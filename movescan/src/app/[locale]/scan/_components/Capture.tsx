@@ -1,16 +1,21 @@
 "use client";
 import { Images, Video } from "lucide-react";
-import { useRef } from "react";
+import { useMemo, useRef } from "react";
 import { buttonClass } from "@/components/Button";
 import type { Dict } from "@/lib/i18n";
+import { CameraView } from "@/components/landing/CameraView";
+import { detectionsFor } from "@/components/landing/HeroVisual";
+import { sampleInventory } from "@/content/sampleInventory";
+import type { Locale } from "@/domain/funFacts";
 import { Shell } from "./Shell";
 
 export type CaptureMode = "video" | "photos";
 
 export function Capture({
-  t, mode, error, onMode, onFiles,
+  t, locale, mode, error, onMode, onFiles,
 }: {
   t: Dict;
+  locale: Locale;
   mode: CaptureMode;
   error: { title: string; hint?: string; toPhotos?: boolean } | null;
   onMode: (m: CaptureMode) => void;
@@ -18,10 +23,12 @@ export function Capture({
 }) {
   const input = useRef<HTMLInputElement>(null);
   const isVideo = mode === "video";
+  const detections = useMemo(() => detectionsFor(sampleInventory(locale), locale), [locale]);
 
   return (
     <Shell
       dark
+      step={2}
       footer={
         <div className="flex flex-col items-center gap-1">
           <label className={buttonClass("primary", "w-full cursor-pointer")}>
@@ -55,19 +62,15 @@ export function Capture({
       <h1 className="mt-6 text-3xl font-semibold tracking-tight">{t.scan.captureTitle}</h1>
 
       {/* viewfinder illustration: the motion users are about to make */}
-      <div className="relative mt-6 aspect-[4/3] overflow-hidden rounded-3xl bg-ink-800" aria-hidden="true">
-        <div className="absolute inset-x-8 bottom-8 h-1/3 rounded-xl bg-ink-700/70" />
-        <div className="absolute bottom-[calc(33%+2rem)] left-10 h-1/4 w-1/5 rounded-lg bg-ink-700/50" />
-        <div className="ms-scanline absolute inset-0">
+      <div className="relative mx-auto mt-6 aspect-[360/600] max-h-[46dvh] overflow-hidden rounded-3xl ring-1 ring-white/10" aria-hidden="true">
+        <CameraView detections={detections} live={t.scan.mockLive} frame={t.scan.mockTime} />
+        <div className="ms-scanline pointer-events-none absolute inset-0">
           <div className="h-0.5 w-full bg-lime shadow-[0_0_24px_4px_rgba(163,230,53,0.5)]" />
         </div>
-        {["left-4 top-4 border-l-2 border-t-2", "right-4 top-4 border-r-2 border-t-2", "bottom-4 left-4 border-b-2 border-l-2", "bottom-4 right-4 border-b-2 border-r-2"].map((c) => (
-          <span key={c} className={`absolute size-8 rounded-sm border-lime ${c}`} />
-        ))}
       </div>
 
       {error ? (
-        <div role="alert" className="mt-6 rounded-2xl border border-ink-700 bg-ink-800 p-4">
+        <div role="alert" className="mt-6 rounded-2xl border border-white/10 bg-white/5 p-4">
           <p className="font-semibold">{error.title}</p>
           {error.hint && <p className="mt-1 text-ink-300">{error.hint}</p>}
           {error.toPhotos && (

@@ -10,13 +10,14 @@ export function Consent({ t, onAccept }: { t: Dict; onAccept: () => void }) {
   return (
     <Shell
       dark
+      step={1}
       footer={
         <Button className="w-full" disabled={!checked} onClick={onAccept}>
           {t.scan.consentCta}
         </Button>
       }
     >
-      <h1 className="mt-8 text-3xl font-semibold tracking-tight">{t.scan.consentTitle}</h1>
+      <h1 className="mt-10 text-3xl font-semibold tracking-tight">{t.scan.consentTitle}</h1>
       <ul className="mt-6 space-y-4">
         {t.scan.consentPoints.map((p) => (
           <li key={p} className="flex gap-3 text-lg leading-snug text-ink-200">
@@ -25,7 +26,7 @@ export function Consent({ t, onAccept }: { t: Dict; onAccept: () => void }) {
           </li>
         ))}
       </ul>
-      <label className="mt-auto flex cursor-pointer items-start gap-3 rounded-2xl border border-ink-700 p-4 pt-4">
+      <label className="mt-auto flex cursor-pointer items-start gap-3 rounded-2xl border border-white/10 bg-white/5 p-4 has-[:checked]:border-lime/60">
         <input
           type="checkbox"
           className="mt-0.5 size-5 shrink-0 accent-lime"

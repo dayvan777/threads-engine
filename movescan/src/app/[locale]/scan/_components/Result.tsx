@@ -3,8 +3,9 @@ import { ArrowRight, Boxes, Pencil, Share2, Sparkles, Truck, Users, Weight } fro
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { Button, buttonClass } from "@/components/Button";
+import { Logo } from "@/components/Logo";
 import type { Item, Totals } from "@/domain/inventory";
-import { priceGuideDE } from "@/domain/totals";
+import { loadPercent, priceGuideDE } from "@/domain/totals";
 import { funFacts, type Locale } from "@/domain/funFacts";
 import { fmt, formatNumber, type Dict } from "@/lib/i18n";
 import { track } from "@/lib/analytics";
@@ -14,7 +15,7 @@ export const COUNTRIES = ["DE", "AT", "CH", "NL", "BE", "PL", "FR", "GB", "US"] 
 
 function Stat({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) {
   return (
-    <div className="rounded-2xl border border-ink-200 bg-white p-4">
+    <div className="rounded-2xl border border-ink-200 bg-white p-4 shadow-[0_8px_24px_-12px_rgba(10,18,32,0.15)]">
       <div className="flex items-center gap-2 text-sm text-ink-500">
         {icon}
         {label}
@@ -104,23 +105,34 @@ export function Result({
 
   return (
     <div className="min-h-dvh bg-paper">
-      <header className="bg-ink-900 px-4 pb-16 pt-6 text-white">
-        <div className="mx-auto max-w-lg">
-          <p className="inline-flex items-center gap-1.5 font-mono text-xs text-lime">
-            <Sparkles className="size-3.5" aria-hidden="true" />
-            {t.result.aiLabel}
-          </p>
-          <h1 className="mt-3 text-lg text-ink-300">{t.result.title}</h1>
-          <p className="tabular mt-1 text-6xl font-semibold tracking-tight" data-testid="volume">
-            {vol} m³
+      <header className="relative overflow-hidden bg-ink-950 px-4 pb-20 pt-3 text-white">
+        <div className="pointer-events-none absolute -right-24 -top-24 size-72 rounded-full bg-lime/15 blur-3xl" aria-hidden="true" />
+        <div className="relative mx-auto max-w-lg">
+          <div className="flex h-12 items-center justify-between">
+            <Logo label={t.brand} />
+            <p className="inline-flex items-center gap-1.5 rounded-full border border-lime/30 bg-lime/10 px-2.5 py-1 text-xs font-medium text-lime">
+              <Sparkles className="size-3.5" aria-hidden="true" />
+              {t.result.aiLabel}
+            </p>
+          </div>
+          <h1 className="mt-8 text-sm font-medium text-ink-400">{t.result.title}</h1>
+          <p className="tabular mt-1 text-7xl font-semibold tracking-[-0.04em]" data-testid="volume">
+            {vol}{" "}<span className="text-3xl font-medium text-ink-400">m³</span>
           </p>
           <p className="tabular mt-2 text-ink-300">
             {totals.itemCount} {t.result.items} · {formatNumber(totals.weightKg, locale, 0)} kg
+          </p>
+          <div className="mt-5 h-1.5 overflow-hidden rounded-full bg-white/10" aria-hidden="true">
+            <div className="h-full rounded-full bg-lime" style={{ width: `${loadPercent(totals)}%` }} />
+          </div>
+          <p className="mt-2 text-xs text-ink-400">
+            {t.result.vehicles[totals.vehicle]} · {fmt(t.landing.mock.load, { p: loadPercent(totals) })}
           </p>
         </div>
       </header>
 
       <Shell
+        bar={false}
         footer={
           <div className="flex gap-2">
             <Button variant="outline" className="shrink-0 px-4" onClick={share} aria-label={t.result.share}>
@@ -134,7 +146,7 @@ export function Result({
           </div>
         }
       >
-        <div className="-mt-14 grid grid-cols-2 gap-3">
+        <div className="relative z-10 -mt-16 grid grid-cols-2 gap-3">
           <Stat icon={<Truck className="size-4" aria-hidden="true" />} label={t.result.vehicle}
             value={`${totals.vehicleCount > 1 ? `${totals.vehicleCount}× ` : ""}${t.result.vehicles[totals.vehicle]}`} />
           <Stat icon={<Users className="size-4" aria-hidden="true" />} label={t.result.crew}
@@ -161,7 +173,7 @@ export function Result({
           {price && (
             <div className="mt-4 border-t border-ink-200 pt-4" data-testid="price">
               <p className="text-sm text-ink-500">{t.result.priceTitle}</p>
-              <p className="tabular mt-1 text-3xl font-semibold tracking-tight">
+              <p className="tabular mt-1 text-4xl font-semibold tracking-tight">
                 {formatNumber(price.lowEur, locale, 0)}–{formatNumber(price.highEur, locale, 0)} €
               </p>
               <p className="mt-1 text-sm text-ink-500">{t.result.priceNote}</p>
@@ -174,7 +186,7 @@ export function Result({
             <h2 className="text-lg font-semibold">{t.result.funTitle}</h2>
             <ul className="mt-3 space-y-2">
               {facts.map((f) => (
-                <li key={f} className="rounded-2xl bg-ink-900 px-4 py-3 text-white">{f}</li>
+                <li key={f} className="rounded-2xl border border-ink-200 bg-white px-4 py-3 leading-snug">{f}</li>
               ))}
             </ul>
           </section>

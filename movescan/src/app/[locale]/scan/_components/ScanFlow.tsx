@@ -154,7 +154,7 @@ export function ScanFlow({ t, locale, defaultCountry }: { t: Dict; locale: Local
 
   switch (state.k) {
     case "loading":
-      return <div className="min-h-dvh bg-ink-900" />;
+      return <div className="min-h-dvh bg-ink-950" />;
     case "consent":
       return <Consent t={t} onAccept={() => setState({ k: "capture", mode: "video", error: null })} />;
     case "capture":
@@ -162,6 +162,7 @@ export function ScanFlow({ t, locale, defaultCountry }: { t: Dict; locale: Local
         <>
           <Capture
             t={t}
+            locale={locale}
             mode={state.mode}
             error={state.error}
             onMode={(mode) => setState({ k: "capture", mode, error: null })}

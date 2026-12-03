@@ -9,7 +9,7 @@ function Ring({ value }: { value: number }) {
   const c = 2 * Math.PI * r;
   return (
     <svg viewBox="0 0 120 120" className="size-40 -rotate-90" aria-hidden="true">
-      <circle cx="60" cy="60" r={r} className="fill-none stroke-ink-700" strokeWidth="8" />
+      <circle cx="60" cy="60" r={r} className="fill-none stroke-white/10" strokeWidth="8" />
       <circle
         cx="60" cy="60" r={r}
         className="fill-none stroke-lime transition-[stroke-dashoffset] duration-500 ease-out"
@@ -50,7 +50,7 @@ export function Progress({
         : t.scan.analyzingSteps[step];
 
   return (
-    <Shell dark>
+    <Shell dark step={3}>
       <div className="flex flex-1 flex-col items-center justify-center text-center" aria-live="polite">
         <div className="relative">
           <Ring value={value} />
