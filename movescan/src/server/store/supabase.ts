@@ -44,6 +44,9 @@ function check<T>(res: { data: T; error: { message: string } | null }): T {
 
 export class SupabaseStore implements Store {
   constructor(private db: SupabaseClient) {}
+  get client() {
+    return this.db;
+  }
 
   static fromServiceKey(url: string, serviceKey: string) {
     return new SupabaseStore(createClient(url, serviceKey, { auth: { persistSession: false } }));

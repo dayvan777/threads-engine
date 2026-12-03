@@ -1,0 +1,60 @@
+import "server-only";
+import Anthropic from "@anthropic-ai/sdk";
+import { SupabaseStore } from "@/server/store/supabase";
+import { MemoryStore } from "@/server/store/memory";
+import type { Store } from "@/server/store/types";
+import { claudeAnalyzer } from "@/server/ai/analyzer";
+import { verifyTurnstile } from "@/server/guards/turnstile";
+import { supabaseFrameStorage } from "@/server/storage/supabaseFrames";
+import { demoAnalyzer, demoFrameStorage } from "@/server/demo";
+import { serverConfig } from "@/lib/config";
+import type { ScanDeps } from "@/server/scans/service";
+
+export function isDemoMode() {
+  if (process.env.MOVESCAN_DEMO !== "1") return false;
+  if (process.env.VERCEL_ENV === "production") throw new Error("MOVESCAN_DEMO must not be set in production");
+  return true;
+}
+
+const g = globalThis as unknown as { __msDemoStore?: MemoryStore };
+
+export type AppDeps = Omit<ScanDeps, "verifyCaptcha"> & {
+  verifyCaptcha: (token: string, ip: string) => Promise<boolean>;
+  ipHashSalt: string;
+  appUrl: string;
+};
+
+let cached: AppDeps | undefined;
+
+export function appDeps(): AppDeps {
+  if (cached) return cached;
+  if (isDemoMode()) {
+    const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
+    cached = {
+      store: (g.__msDemoStore ??= new MemoryStore()),
+      analyzer: demoAnalyzer,
+      storage: demoFrameStorage(appUrl),
+      verifyCaptcha: async () => true,
+      now: () => new Date(),
+      config: { scanModel: "claude-haiku-5-5", dailyAiBudgetEur: 1000, usdPerEur: 1.08, scansPerDevice: 1000, scansPerIp: 1000 },
+      ipHashSalt: "demo",
+      appUrl,
+    };
+    return cached;
+  }
+  const cfg = serverConfig();
+  const store = SupabaseStore.fromServiceKey(cfg.supabaseUrl, cfg.supabaseServiceKey);
+  cached = {
+    store,
+    analyzer: claudeAnalyzer(new Anthropic({ apiKey: cfg.anthropicApiKey, timeout: 280_000 }), cfg.scanModel),
+    storage: supabaseFrameStorage(store.client),
+    verifyCaptcha: (token, ip) => verifyTurnstile(token, ip, cfg.turnstileSecret),
+    now: () => new Date(),
+    config: cfg,
+    ipHashSalt: cfg.ipHashSalt,
+    appUrl: cfg.appUrl,
+  };
+  return cached;
+}
+
+export const storeOnly = (): Store => appDeps().store;
