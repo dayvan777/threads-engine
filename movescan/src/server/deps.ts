@@ -9,6 +9,7 @@ import { supabaseFrameStorage } from "@/server/storage/supabaseFrames";
 import { demoAnalyzer, demoFrameStorage } from "@/server/demo";
 import { serverConfig } from "@/lib/config";
 import type { ScanDeps } from "@/server/scans/service";
+import { resendMailer, type Mailer } from "@/server/email/resend";
 
 export function isDemoMode() {
   if (process.env.MOVESCAN_DEMO !== "1") return false;
@@ -22,6 +23,8 @@ export type AppDeps = Omit<ScanDeps, "verifyCaptcha"> & {
   verifyCaptcha: (token: string, ip: string) => Promise<boolean>;
   ipHashSalt: string;
   appUrl: string;
+  mail: Mailer;
+  cronSecret: string;
 };
 
 let cached: AppDeps | undefined;
@@ -39,6 +42,8 @@ export function appDeps(): AppDeps {
       config: { scanModel: "claude-haiku-5-5", dailyAiBudgetEur: 1000, usdPerEur: 1.08, scansPerDevice: 1000, scansPerIp: 1000 },
       ipHashSalt: "demo",
       appUrl,
+      mail: async (to, _l, kind, url) => console.info(`[demo mail] ${kind} → ${to}: ${url}`),
+      cronSecret: process.env.CRON_SECRET ?? "demo",
     };
     return cached;
   }
@@ -53,6 +58,8 @@ export function appDeps(): AppDeps {
     config: cfg,
     ipHashSalt: cfg.ipHashSalt,
     appUrl: cfg.appUrl,
+    mail: resendMailer(cfg.resendApiKey, cfg.emailFrom),
+    cronSecret: cfg.cronSecret,
   };
   return cached;
 }
