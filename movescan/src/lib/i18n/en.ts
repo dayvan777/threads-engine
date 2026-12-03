@@ -23,6 +23,12 @@ export const en: Dict = {
     trust: "Your video stays on your phone — we only upload still frames and delete them after 24 hours. Results are created by AI and you can change everything.",
     providersLink: "Got a van or strong arms? Become a partner",
   },
+  consent: {
+    text: "We use analytics cookies (PostHog, EU servers) to improve Movescan — only with your consent.",
+    accept: "Allow analytics",
+    decline: "Necessary only",
+    more: "Privacy",
+  },
   footer: { imprint: "Imprint", privacy: "Privacy", madeIn: "Made in Germany" },
   scan: {
     consentTitle: "Before you start",

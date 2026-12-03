@@ -7,6 +7,7 @@ import type { Item, Totals } from "@/domain/inventory";
 import { priceGuideDE } from "@/domain/totals";
 import { funFacts, type Locale } from "@/domain/funFacts";
 import { fmt, formatNumber, type Dict } from "@/lib/i18n";
+import { track } from "@/lib/analytics";
 import { Shell } from "./Shell";
 
 export const COUNTRIES = ["DE", "AT", "CH", "NL", "BE", "PL", "FR", "GB", "US"] as const;
@@ -77,6 +78,7 @@ export function Result({
   async function share() {
     const url = `${window.location.origin}/s/${shareSlug}`;
     const text = fmt(t.result.shareText, { volume: vol, items: totals.itemCount });
+    track("share_clicked", { country });
     void fetch(`/api/scans/${scanId}/share`, { method: "POST" }).catch(() => {});
     if (navigator.share) {
       try {

@@ -21,6 +21,12 @@ export const de = {
     trust: "Dein Video bleibt auf deinem Handy — wir laden nur Einzelbilder hoch und löschen sie nach 24 Stunden. Ergebnis von KI erstellt, du kannst alles ändern.",
     providersLink: "Du hast einen Transporter oder packst gern an? Werde Partner",
   },
+  consent: {
+    text: "Wir nutzen Statistik-Cookies (PostHog, EU-Server), um Movescan zu verbessern — nur mit deiner Zustimmung.",
+    accept: "Statistik erlauben",
+    decline: "Nur notwendige",
+    more: "Datenschutz",
+  },
   footer: { imprint: "Impressum", privacy: "Datenschutz", madeIn: "Gemacht in Deutschland" },
   scan: {
     consentTitle: "Kurz vorab",

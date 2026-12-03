@@ -14,11 +14,13 @@
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.17.0",
+    "@sentry/nextjs": "^11.23.0",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.120.0",
     "clsx": "^2.1.1",
     "lucide-react": "^1.87.0",
     "next": "16.5.0",
+    "posthog-js": "^1.457.5",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "server-only": "^0.0.1",

@@ -24,7 +24,7 @@ export function WaitlistForm({ t, locale, scanId, country: initialCountry }: { t
     email, country, locale, consent,
     ...(plz ? { plz } : {}), ...(month ? { moveMonth: month } : {}), ...(scanId ? { scanId } : {}),
   };
-  const f = useForm(WaitlistSchema, values, "/api/waitlist");
+  const f = useForm(WaitlistSchema, values, "/api/waitlist", "waitlist_joined");
 
   if (f.status === "done") {
     return (

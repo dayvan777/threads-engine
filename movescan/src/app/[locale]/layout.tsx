@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import "../globals.css";
 import { fontClasses } from "../fonts";
 import { getDictionary, isLocale } from "@/lib/i18n";
+import { ConsentBanner } from "@/components/ConsentBanner";
 
 export function generateStaticParams() {
   return [{ locale: "de" }, { locale: "en" }];
@@ -27,7 +28,10 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
   if (!isLocale(locale)) notFound();
   return (
     <html lang={locale} className={`${fontClasses} h-full antialiased`}>
-      <body className="flex min-h-full flex-col">{children}</body>
+      <body className="flex min-h-full flex-col">
+        {children}
+        <ConsentBanner t={getDictionary(locale)} locale={locale} />
+      </body>
     </html>
   );
 }

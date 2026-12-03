@@ -7,6 +7,7 @@ import type { Locale } from "@/domain/funFacts";
 import type { Dict } from "@/lib/i18n";
 import type { FailReason } from "@/server/store/types";
 import { Turnstile } from "@/components/Turnstile";
+import { track } from "@/lib/analytics";
 import { Capture, type CaptureMode } from "./Capture";
 import { Consent } from "./Consent";
 import { Failed } from "./Failed";
@@ -44,9 +45,13 @@ export function ScanFlow({ t, locale, defaultCountry }: { t: Dict; locale: Local
 
   const apply = useCallback((o: Outcome) => {
     switch (o.status) {
-      case "done": return setState({ k: "result", items: o.items, totals: o.totals });
+      case "done":
+        track("scan_completed", { volume: o.totals.volumeM3, items: o.totals.itemCount });
+        return setState({ k: "result", items: o.items, totals: o.totals });
       case "queued": return setState({ k: "queued" });
-      case "failed": return setState({ k: "failed", reason: o.reason });
+      case "failed":
+        track("scan_failed", { reason: o.reason });
+        return setState({ k: "failed", reason: o.reason });
       case "analyzing": return setState({ k: "progress", phase: "analyzing", uploaded: 0, total: 0 });
       case "created": return setState({ k: "consent" });
     }
@@ -104,6 +109,7 @@ export function ScanFlow({ t, locale, defaultCountry }: { t: Dict; locale: Local
     if (mode === "photos" && files.length > MAX_PHOTOS) {
       return setState({ k: "capture", mode, error: { title: t.scan.tooManyPhotos } });
     }
+    track("scan_started", { mode, files: files.length });
     setState({ k: "progress", phase: "preparing", uploaded: 0, total: 0 });
     let blobs: Blob[];
     try {

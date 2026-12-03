@@ -22,7 +22,7 @@ export function ProviderForm({ t }: { t: Dict }) {
   const onToken = useCallback((tok: string) => { token.current = tok; }, []);
 
   const values = { kind, name, email, phone, plz, consent, ...(vehicle && kind !== "helper" ? { vehicle } : {}) };
-  const f = useForm(ProviderInterestSchema, values, "/api/provider-interest");
+  const f = useForm(ProviderInterestSchema, values, "/api/provider-interest", "provider_interest");
 
   if (f.status === "done") {
     return (

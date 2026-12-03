@@ -1,8 +1,9 @@
 "use client";
 import { useCallback, useMemo, useState } from "react";
 import type { z } from "zod";
+import { track, type TrackEvent } from "@/lib/analytics";
 
-export function useForm<S extends z.ZodType>(schema: S, values: unknown, endpoint: string) {
+export function useForm<S extends z.ZodType>(schema: S, values: unknown, endpoint: string, event?: TrackEvent) {
   const [touched, setTouched] = useState<Set<string>>(new Set());
   const [submitted, setSubmitted] = useState(false);
   const [status, setStatus] = useState<"idle" | "sending" | "done" | "error">("idle");
@@ -27,7 +28,10 @@ export function useForm<S extends z.ZodType>(schema: S, values: unknown, endpoin
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ ...(values as object), ...extra }),
       });
-      if (res.ok) return setStatus("done");
+      if (res.ok) {
+        if (event) track(event);
+        return setStatus("done");
+      }
       const body = (await res.json().catch(() => ({}))) as { fields?: string[] };
       if (body.fields?.length) setServerFields(body.fields);
       setStatus("error");
