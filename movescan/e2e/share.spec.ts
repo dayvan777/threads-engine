@@ -1,4 +1,8 @@
 import { expect, test } from "@playwright/test";
+
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("movescan:consent", "denied"));
+});
 import path from "node:path";
 
 test("share page shows totals, has an OG image and leaks nothing private", async ({ page, request }) => {

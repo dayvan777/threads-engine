@@ -2,6 +2,7 @@ import "server-only";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import { notFound, redirect } from "next/navigation";
+import { connection } from "next/server";
 import { appDeps, isDemoMode } from "@/server/deps";
 import { checkAdmin } from "./stats";
 
@@ -29,6 +30,7 @@ async function sessionUserId(): Promise<string | null> {
 
 /** For admin pages: redirects to login without a session, 404s for non-admins. */
 export async function requireAdmin(locale: string) {
+  await connection();
   const store = appDeps().store;
   if (isDemoMode() && "admins" in store && store.admins instanceof Set) store.admins.add("demo-admin");
   const r = await checkAdmin(sessionUserId, store);

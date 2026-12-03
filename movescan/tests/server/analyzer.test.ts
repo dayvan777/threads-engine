@@ -8,7 +8,7 @@ const rawItem = {
 };
 
 function stub(response: object) {
-  const create = vi.fn(async (_p: unknown) => ({ model: "claude-opus-5-5", usage, ...response }));
+  const create = vi.fn(async (...args: unknown[]) => ({ model: "claude-opus-5-5", usage, ...response, _args: args.length }));
   const client = { beta: { messages: { create } } } as unknown as ScanClient;
   return { client, create };
 }

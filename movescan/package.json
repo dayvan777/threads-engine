@@ -10,7 +10,8 @@
     "test": "vitest run",
     "typecheck": "next typegen && tsc --noEmit",
     "e2e": "playwright test --trace off",
-    "prebuild": "tsx scripts/check-legal-env.ts"
+    "prebuild": "tsx scripts/check-legal-env.ts",
+    "eval": "tsx --conditions react-server scripts/eval-scan.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.17.0",
