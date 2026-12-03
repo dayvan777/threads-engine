@@ -1,0 +1,103 @@
+import type { Item, PriceGuide, Totals } from "@/domain/inventory";
+import type { Locale } from "@/domain/funFacts";
+import type { FailReason } from "@/server/store/types";
+
+export type Outcome =
+  | { status: "done"; items: Item[]; totals: Totals; priceGuide?: PriceGuide }
+  | { status: "queued" | "analyzing" | "created" }
+  | { status: "failed"; reason: FailReason };
+
+export class ApiError extends Error {
+  constructor(public readonly code: string, public readonly status: number) {
+    super(code);
+  }
+}
+
+async function call<T>(url: string, init: RequestInit & { token?: string } = {}): Promise<T> {
+  const { token, headers, ...rest } = init;
+  let res: Response;
+  try {
+    res = await fetch(url, {
+      ...rest,
+      headers: {
+        "content-type": "application/json",
+        ...(token ? { authorization: `Bearer ${token}` } : {}),
+        ...headers,
+      },
+    });
+  } catch {
+    throw new ApiError("network", 0);
+  }
+  const body = (await res.json().catch(() => ({}))) as T & { error?: string };
+  if (!res.ok) throw new ApiError(body.error ?? "server", res.status);
+  return body;
+}
+
+export type Created = { scanId: string; shareSlug: string; editToken: string; uploadUrls: string[] };
+
+export const api = {
+  create: (b: { turnstileToken: string; locale: Locale; frameCount: number }) =>
+    call<Created>("/api/scans", { method: "POST", body: JSON.stringify(b) }),
+
+  async upload(urls: string[], blobs: Blob[], onProgress: (done: number) => void) {
+    let done = 0;
+    const queue = blobs.map((b, i) => ({ b, url: urls[i]! }));
+    const worker = async () => {
+      for (let job = queue.shift(); job; job = queue.shift()) {
+        let lastErr: unknown;
+        for (let attempt = 0; attempt < 3; attempt++) {
+          try {
+            const r = await fetch(job.url, { method: "PUT", body: job.b, headers: { "content-type": "image/jpeg", "x-upsert": "true" } });
+            if (!r.ok) throw new ApiError("upload", r.status);
+            lastErr = undefined;
+            break;
+          } catch (e) {
+            lastErr = e;
+            await new Promise((r) => setTimeout(r, 500 * (attempt + 1)));
+          }
+        }
+        if (lastErr) throw lastErr instanceof ApiError ? lastErr : new ApiError("network", 0);
+        onProgress(++done);
+      }
+    };
+    await Promise.all([worker(), worker(), worker(), worker()]);
+  },
+
+  analyze: (id: string, token: string) => call<Outcome>(`/api/scans/${id}/analyze`, { method: "POST", token }),
+  get: (id: string, token: string) => call<Outcome & { shareSlug: string }>(`/api/scans/${id}`, { token }),
+  saveItems: (id: string, token: string, items: Item[]) =>
+    call<{ items: Item[]; totals: Totals; priceGuide?: PriceGuide }>(`/api/scans/${id}`, {
+      method: "PATCH", token, body: JSON.stringify({ items }),
+    }),
+  notify: (id: string, token: string, email: string) =>
+    call<{ ok: true }>(`/api/scans/${id}`, { method: "PATCH", token, body: JSON.stringify({ notifyEmail: email }) }),
+  share: (id: string) => call<{ ok: true }>(`/api/scans/${id}/share`, { method: "POST" }),
+};
+
+export type Session = { scanId: string; editToken: string; shareSlug: string };
+const KEY = "movescan:scan";
+
+export const session = {
+  load(): Session | null {
+    try {
+      const raw = localStorage.getItem(KEY);
+      return raw ? (JSON.parse(raw) as Session) : null;
+    } catch {
+      return null;
+    }
+  },
+  save(s: Session) {
+    try {
+      localStorage.setItem(KEY, JSON.stringify(s));
+    } catch {
+      /* resume just won't work */
+    }
+  },
+  clear() {
+    try {
+      localStorage.removeItem(KEY);
+    } catch {
+      /* ignore */
+    }
+  },
+};
