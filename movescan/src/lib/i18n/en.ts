@@ -79,7 +79,7 @@ export const en: Dict = {
     title: "Your move",
     volume: "Volume",
     weight: "Weight",
-    items: "Items",
+    items: "items",
     boxes: "Boxes",
     vehicle: "Vehicle",
     crew: "Crew",
