@@ -187,7 +187,64 @@ html {
   from { opacity: 0; filter: blur(10px); transform: translateY(14px); }
 }
 
+/* ───────── Hero demo: one phone, 12 s loop ─────────
+ * Base styles are the LAST frame (result visible), so without animation the phone shows the outcome.
+ * Timeline: 0–36 % filming + frames appear · 40–60 % analysing · 62–95 % result · 95–100 % fade out.
+ */
+@property --ms-p {
+  syntax: "<integer>";
+  inherits: false;
+  initial-value: 100;
+}
+.ms-demo { --loop: 12s; }
+.ms-demo-cam { transform: translateY(-21%); animation: ms-demo-cam var(--loop) var(--ease-out-soft) infinite; }
+.ms-demo-finder, .ms-demo-analyze, .ms-demo-black { opacity: 0; }
+.ms-demo-scan { opacity: 0; animation: ms-demo-scan var(--loop) linear infinite; }
+.ms-demo-finder { animation: ms-demo-finder var(--loop) linear infinite; }
+.ms-demo-analyze { animation: ms-demo-analyze var(--loop) linear infinite; }
+.ms-demo-sheet { animation: ms-demo-sheet var(--loop) var(--ease-out-soft) infinite; }
+.ms-demo-black { animation: ms-demo-black var(--loop) linear infinite; }
+.ms-demo-bar { animation: ms-demo-bar var(--loop) linear infinite; }
+.ms-demo-count { counter-reset: msp var(--ms-p); animation: ms-demo-count var(--loop) linear infinite; }
+.ms-demo-count::after { content: counter(msp) "%"; }
+.ms-demo-d1, .ms-demo-d2, .ms-demo-d3 { transform-box: fill-box; transform-origin: center; }
+.ms-demo-d1 { animation: ms-demo-d1 var(--loop) var(--ease-out-soft) infinite; }
+.ms-demo-d2 { animation: ms-demo-d2 var(--loop) var(--ease-out-soft) infinite; }
+.ms-demo-d3 { animation: ms-demo-d3 var(--loop) var(--ease-out-soft) infinite; }
+.ms-demo-t1 { animation: ms-demo-t1 var(--loop) linear infinite; }
+.ms-demo-t2 { animation: ms-demo-t2 var(--loop) linear infinite; }
+.ms-demo-t3 { animation: ms-demo-t3 var(--loop) linear infinite; }
+.ms-demo-t4 { animation: ms-demo-t4 var(--loop) linear infinite; }
+
+@keyframes ms-demo-cam {
+  0% { transform: scale(1.12); }
+  34% { transform: scale(1); }
+  60% { transform: none; }
+  68%, 100% { transform: translateY(-21%); }
+}
+@keyframes ms-demo-scan { 0%, 34% { opacity: 1; } 38%, 100% { opacity: 0; } }
+@keyframes ms-demo-finder { 0%, 34% { opacity: 1; } 39%, 100% { opacity: 0; } }
+@keyframes ms-demo-analyze { 0%, 37% { opacity: 0; } 41%, 59% { opacity: 1; } 63%, 100% { opacity: 0; } }
+@keyframes ms-demo-count { 0%, 40% { --ms-p: 0; } 58%, 100% { --ms-p: 100; } }
+@keyframes ms-demo-bar { 0%, 40% { transform: scaleX(0); } 58%, 100% { transform: scaleX(1); } }
+@keyframes ms-demo-sheet {
+  0%, 59% { transform: translateY(105%); }
+  69%, 100% { transform: none; }
+}
+@keyframes ms-demo-black { 0% { opacity: 1; } 4%, 95% { opacity: 0; } 100% { opacity: 1; } }
+@keyframes ms-demo-d1 { 0%, 11% { opacity: 0; transform: scale(0.94); } 15%, 100% { opacity: 1; transform: none; } }
+@keyframes ms-demo-d2 { 0%, 18% { opacity: 0; transform: scale(0.94); } 22%, 100% { opacity: 1; transform: none; } }
+@keyframes ms-demo-d3 { 0%, 25% { opacity: 0; transform: scale(0.94); } 29%, 100% { opacity: 1; transform: none; } }
+@keyframes ms-demo-t1 { 0%, 44% { opacity: 0; } 45%, 100% { opacity: 1; } }
+@keyframes ms-demo-t2 { 0%, 48% { opacity: 0; } 49%, 100% { opacity: 1; } }
+@keyframes ms-demo-t3 { 0%, 52% { opacity: 0; } 53%, 100% { opacity: 1; } }
+@keyframes ms-demo-t4 { 0%, 56% { opacity: 0; } 57%, 100% { opacity: 1; } }
+
+/* Mobile CTA that follows once the hero button has scrolled away. */
+.ms-sticky { transition: transform 400ms var(--ease-out-soft), opacity 300ms ease; }
+
 @media (prefers-reduced-motion: reduce) {
+  .ms-demo * { animation: none !important; }
   .ms-scanline, .ms-detect, .ms-rise, .ms-enter, .ms-ring, .ms-bar { animation: none; }
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
   * { scroll-behavior: auto !important; transition-duration: 0ms !important; }

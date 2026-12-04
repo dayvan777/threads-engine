@@ -1,24 +1,9 @@
 "use client";
+import { Check } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { Dict } from "@/lib/i18n";
 import { fmt } from "@/lib/i18n";
 import { Shell } from "./Shell";
-
-function Ring({ value }: { value: number }) {
-  const r = 52;
-  const c = 2 * Math.PI * r;
-  return (
-    <svg viewBox="0 0 120 120" className="size-56 -rotate-90" aria-hidden="true">
-      <circle cx="60" cy="60" r={r} className="fill-none stroke-white/[0.08]" strokeWidth="2.5" />
-      <circle
-        cx="60" cy="60" r={r}
-        className="fill-none stroke-sand transition-[stroke-dashoffset] duration-700 ease-out"
-        strokeWidth="2.5" strokeLinecap="round"
-        strokeDasharray={c} strokeDashoffset={c * (1 - Math.min(1, value))}
-      />
-    </svg>
-  );
-}
 
 export function Progress({
   t, phase, uploaded = 0, total = 0, thumbs,
@@ -49,26 +34,50 @@ export function Progress({
       : phase === "uploading" ? fmt(t.scan.uploading, { done: uploaded, total })
         : t.scan.analyzingSteps[step];
 
+  const pct = Math.round(value * 100);
+  const steps = t.scan.analyzingSteps;
+
+  // Big number, one line of what's happening, a thin bar, then the steps ticking off (Cal AI pattern).
   return (
     <Shell dark step={3}>
-      <div className="flex flex-1 flex-col items-center justify-center text-center" aria-live="polite">
-        <div className="relative [view-transition-name:ms-stage]">
-          <Ring value={value} />
-          <span className="absolute inset-0 grid place-items-center">
-            <span>
-              <span className="tabular block text-6xl font-display font-medium tracking-[-0.03em]">{Math.round(value * 100)}<span className="text-2xl text-white/45">%</span></span>
-            </span>
-          </span>
+      <div className="flex flex-1 flex-col justify-center" aria-live="polite">
+        <div className="text-center [view-transition-name:ms-stage]">
+          <p className="tabular font-display text-[5.5rem] font-semibold leading-none tracking-[-0.045em]">
+            {pct}<span className="text-[3rem] text-white/40">%</span>
+          </p>
+          <h1 className="mt-4 font-display text-3xl font-semibold tracking-[-0.03em] text-balance">{t.scan.analyzingTitle}</h1>
+          <div className="mx-auto mt-7 h-1.5 w-full max-w-sm overflow-hidden rounded-full bg-white/[0.08]">
+            <div className="h-full rounded-full bg-sand transition-[width] duration-700 ease-out" style={{ width: `${Math.max(3, pct)}%` }} />
+          </div>
+          <p className="mt-3 min-h-5 text-sm text-white/55">{label}</p>
         </div>
-        <h1 className="mt-10 font-display font-semibold text-4xl tracking-[-0.035em]">{t.scan.analyzingTitle}</h1>
-        <p className="mt-2 min-h-6 text-xs text-sand">{label}</p>
-        {phase === "analyzing" && <p className="mt-4 max-w-xs text-sm text-white/50">{t.scan.analyzingNote}</p>}
+
+        <ul className="mx-auto mt-9 w-full max-w-sm divide-y divide-white/[0.07] border-y border-white/[0.07]">
+          {steps.map((s, i) => {
+            const done = phase === "analyzing" && i < step;
+            const active = phase === "analyzing" && i === step;
+            return (
+              <li key={s} className={`flex items-center justify-between py-3.5 ${done || active ? "text-white" : "text-white/40"}`}>
+                {s}
+                {done ? (
+                  <span className="grid size-5 place-items-center rounded-full bg-sand text-black">
+                    <Check className="size-3.5" strokeWidth={2.5} aria-hidden="true" />
+                  </span>
+                ) : (
+                  <span className={`size-5 rounded-full border ${active ? "animate-pulse border-sand" : "border-white/15"}`} aria-hidden="true" />
+                )}
+              </li>
+            );
+          })}
+        </ul>
+
+        {phase === "analyzing" && <p className="mx-auto mt-5 max-w-sm text-center text-sm text-white/45">{t.scan.analyzingNote}</p>}
 
         {thumbs.length > 0 && (
-          <div className="relative mt-10 grid w-full grid-cols-4 gap-1 overflow-hidden rounded-[1.25rem]">
-            {thumbs.slice(0, 12).map((src, i) => (
+          <div className="relative mx-auto mt-8 grid w-full max-w-sm grid-cols-6 gap-1 overflow-hidden rounded-xl">
+            {thumbs.slice(0, 6).map((src) => (
               // eslint-disable-next-line @next/next/no-img-element -- local object URLs
-              <img key={src} src={src} alt="" className="aspect-square w-full object-cover opacity-60" style={{ animationDelay: `${i * 40}ms` }} />
+              <img key={src} src={src} alt="" className="aspect-square w-full object-cover opacity-50" />
             ))}
             {phase === "analyzing" && (
               <div className="ms-scanline pointer-events-none absolute inset-0">

@@ -29,6 +29,7 @@ export const en: Dict = {
       detected: "{n} items detected",
       range: "Range",
       shareCta: "Share result",
+      editable: "Every line editable",
     },
     lead: "One short video is enough. The AI spots every piece of furniture, works out cubic metres and weight, and tells you which vehicle, how many helpers and how many hours you need.",
     cta: "Scan your place — free",
@@ -52,6 +53,7 @@ export const en: Dict = {
       fragile: "fragile",
       disassembly: "disassembly",
       more: "+ {n} more items",
+      analyzing: "Analysing",
     },
     facts: [
       { value: "30–90 s", label: "Video, one walk through every room" },
@@ -62,6 +64,12 @@ export const en: Dict = {
     howEyebrow: "Process",
     howTitle: "Three steps. No home survey.",
     howLead: "All you need is your phone and two minutes. No app, no account.",
+    tips: {
+      title: "How to get an accurate scan",
+      hint: "Walk slowly, lights on, show every corner once.",
+      good: "Whole room in frame",
+      bad: ["Panned too fast", "Too dark"],
+    },
     steps: [
       { title: "Film it", text: "One slow walk through every room, 30–90 seconds. Or up to 30 photos." },
       { title: "AI counts", text: "Furniture, appliances and boxes are detected — with volume and weight for each." },

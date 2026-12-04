@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Standalone asset scripts (Node, CommonJS), not part of the app:
+    "design/**",
   ]),
 ]);
 

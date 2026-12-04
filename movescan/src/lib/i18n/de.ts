@@ -27,6 +27,7 @@ export const de = {
       detected: "{n} Teile erkannt",
       range: "Spanne",
       shareCta: "Ergebnis teilen",
+      editable: "Jede Zeile anpassbar",
     },
     lead: "Ein kurzes Video reicht. Die KI erkennt jedes Möbelstück, rechnet Kubikmeter und Gewicht aus und sagt dir, welcher Wagen, wie viele Helfer und wie viele Stunden du brauchst.",
     cta: "Wohnung scannen — kostenlos",
@@ -50,6 +51,7 @@ export const de = {
       fragile: "zerbrechlich",
       disassembly: "Demontage",
       more: "+ {n} weitere Teile",
+      analyzing: "Analysiere",
     },
     facts: [
       { value: "30–90 s", label: "Video, einmal durch alle Räume" },
@@ -60,6 +62,12 @@ export const de = {
     howEyebrow: "Ablauf",
     howTitle: "Drei Schritte. Kein Besichtigungstermin.",
     howLead: "Du brauchst nur dein Smartphone und zwei Minuten. Keine App, kein Konto.",
+    tips: {
+      title: "So wird der Scan genau",
+      hint: "Langsam gehen, Licht an, jede Zimmerecke einmal zeigen.",
+      good: "Ganzer Raum im Bild",
+      bad: ["Zu schnell geschwenkt", "Zu dunkel"],
+    },
     steps: [
       { title: "Durchfilmen", text: "Einmal langsam durch alle Räume gehen, 30–90 Sekunden. Oder bis zu 30 Fotos." },
       { title: "KI zählt", text: "Möbel, Geräte und Kartons werden erkannt — mit Volumen und Gewicht pro Stück." },

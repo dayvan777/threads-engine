@@ -30,24 +30,32 @@ function Corners({ x, y, w, h }: Pick<Detection, "x" | "y" | "w" | "h">) {
 }
 
 export function CameraView({
-  detections, live, frame, chrome = true,
-}: { detections: Detection[]; live: string; frame: string; chrome?: boolean }) {
+  detections, live, frame, chrome = true, loop = false,
+}: {
+  detections: Detection[]; live: string; frame: string; chrome?: boolean;
+  /** Inside the looping hero demo: frames follow the demo's timeline instead of appearing once. */
+  loop?: boolean;
+}) {
   return (
     <div className="relative h-full w-full overflow-hidden bg-[#2a2622]" aria-hidden="true">
       {/* eslint-disable-next-line @next/next/no-img-element -- decorative still, sized by its container */}
       <img src="/scan/room.webp" alt="" width={1080} height={1800} className="absolute inset-0 h-full w-full object-cover object-center" fetchPriority="high" />
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_45%,transparent_50%,rgba(0,0,0,0.5))]" />
-      <div className="ms-scanline pointer-events-none absolute inset-0">
-        <div className="h-28 w-full bg-gradient-to-b from-transparent to-white/[0.07]" />
-        <div className="h-px w-full bg-white/70 shadow-[0_0_14px_2px_rgba(255,255,255,0.35)]" />
+      <div className={`pointer-events-none absolute inset-0 ${loop ? "ms-demo-scan" : ""}`}>
+        <div className="ms-scanline absolute inset-0">
+          <div className="h-28 w-full bg-gradient-to-b from-transparent to-white/[0.07]" />
+          <div className="h-px w-full bg-white/70 shadow-[0_0_14px_2px_rgba(255,255,255,0.35)]" />
+        </div>
       </div>
       <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice" className="absolute inset-0 h-full w-full" role="presentation">
         {detections.map((d, i) => {
           const ly = d.labelBelow ? d.y + d.h + 6 : Math.max(52, d.y - 28);
           const lw = d.label.length * 6.4 + 26;
-          const lx = Math.min(d.x + 2, W - lw - 6);
+          // In the tall phone demo the sides of the 360-wide scene are cropped away; keep labels inside.
+          const edge = loop ? 50 : 6;
+          const lx = Math.max(edge, Math.min(d.x + 2, W - lw - edge));
           return (
-            <g key={d.label} className="ms-detect" style={{ animationDelay: `${0.6 + i * 0.5}s` }}>
+            <g key={d.label} className={loop ? `ms-demo-d${i + 1}` : "ms-detect"} style={loop ? undefined : { animationDelay: `${0.6 + i * 0.5}s` }}>
               <rect x={d.x} y={d.y} width={d.w} height={d.h} rx="6" fill="#fff" fillOpacity="0.04" stroke="#fff" strokeOpacity="0.28" />
               <Corners x={d.x} y={d.y} w={d.w} h={d.h} />
               <g transform={`translate(${lx} ${ly})`}>
