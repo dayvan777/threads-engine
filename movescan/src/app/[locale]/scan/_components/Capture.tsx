@@ -62,10 +62,9 @@ export function Capture({
       <h1 className="mt-6 text-3xl font-semibold tracking-tight">{t.scan.captureTitle}</h1>
 
       {/* viewfinder illustration: the motion users are about to make */}
-      <div className="relative mx-auto mt-6 aspect-[360/600] max-h-[46dvh] overflow-hidden rounded-3xl ring-1 ring-white/10" aria-hidden="true">
-        <CameraView detections={detections} live={t.scan.mockLive} frame={t.scan.mockTime} />
-        <div className="ms-scanline pointer-events-none absolute inset-0">
-          <div className="h-0.5 w-full bg-lime shadow-[0_0_24px_4px_rgba(163,230,53,0.5)]" />
+      <div className="ms-glow relative mx-auto mt-6 aspect-[360/600] w-[min(100%,27.6dvh)] rounded-3xl" aria-hidden="true">
+        <div className="h-full overflow-hidden rounded-3xl">
+          <CameraView detections={detections} live={t.scan.mockLive} frame={t.scan.mockTime} />
         </div>
       </div>
 

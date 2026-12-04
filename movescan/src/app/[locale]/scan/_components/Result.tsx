@@ -105,7 +105,7 @@ export function Result({
 
   return (
     <div className="min-h-dvh bg-paper">
-      <header className="relative overflow-hidden bg-ink-950 px-4 pb-20 pt-3 text-white">
+      <header className="relative overflow-hidden bg-night px-4 pb-20 pt-3 text-white">
         <div className="pointer-events-none absolute -right-24 -top-24 size-72 rounded-full bg-lime/15 blur-3xl" aria-hidden="true" />
         <div className="relative mx-auto max-w-lg">
           <div className="flex h-12 items-center justify-between">

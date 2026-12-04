@@ -7,7 +7,7 @@ export function Shell({
   dark, step, bar = true, children, footer,
 }: { dark?: boolean; step?: 1 | 2 | 3; bar?: boolean; children: ReactNode; footer?: ReactNode }) {
   return (
-    <div className={clsx("flex min-h-dvh flex-col", dark ? "bg-ink-950 text-white" : "bg-paper text-text")}>
+    <div className={clsx("flex min-h-dvh flex-col", dark ? "bg-night text-white" : "bg-paper text-text")}>
       <div className="mx-auto flex w-full max-w-lg flex-1 flex-col px-4 pb-6 pt-3 sm:px-6">
         {bar && (
           <div className="flex h-12 items-center justify-between">
@@ -33,7 +33,7 @@ export function Shell({
         <div
           className={clsx(
             "sticky bottom-0 border-t",
-            dark ? "border-white/10 bg-ink-950/95 backdrop-blur" : "border-ink-200 bg-white/95 backdrop-blur",
+            dark ? "border-white/10 bg-night/90 backdrop-blur" : "border-ink-200 bg-white/95 backdrop-blur",
           )}
         >
           <div className="mx-auto w-full max-w-lg px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 sm:px-6">{footer}</div>

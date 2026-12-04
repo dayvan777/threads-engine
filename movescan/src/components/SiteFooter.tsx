@@ -1,16 +1,17 @@
+import clsx from "clsx";
 import Link from "next/link";
 import type { Locale } from "@/domain/funFacts";
 import type { Dict } from "@/lib/i18n";
 import { Logo } from "./Logo";
 
-export function SiteFooter({ locale, t }: { locale: Locale; t: Dict }) {
-  const col = "text-sm text-ink-500 transition-colors hover:text-text";
+export function SiteFooter({ locale, t, dark }: { locale: Locale; t: Dict; dark?: boolean }) {
+  const col = clsx("text-sm transition-colors", dark ? "text-white/50 hover:text-white" : "text-ink-500 hover:text-text");
   return (
-    <footer className="border-t border-ink-200 bg-white">
+    <footer className={clsx("border-t", dark ? "border-white/10 bg-night text-white" : "border-ink-200 bg-white")}>
       <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-[2fr_1fr_1fr]">
         <div>
           <Logo label={t.brand} />
-          <p className="mt-3 max-w-xs text-sm leading-relaxed text-ink-500">{t.footer.tagline}</p>
+          <p className={clsx("mt-3 max-w-xs text-sm leading-relaxed", dark ? "text-white/50" : "text-ink-500")}>{t.footer.tagline}</p>
         </div>
         <nav aria-label={t.footer.product}>
           <p className="text-sm font-semibold">{t.footer.product}</p>
@@ -28,8 +29,8 @@ export function SiteFooter({ locale, t }: { locale: Locale; t: Dict }) {
           </ul>
         </nav>
       </div>
-      <div className="border-t border-ink-200">
-        <div className="mx-auto flex max-w-6xl flex-wrap justify-between gap-2 px-4 py-5 text-xs text-ink-500 sm:px-6">
+      <div className={clsx("border-t", dark ? "border-white/10" : "border-ink-200")}>
+        <div className={clsx("mx-auto flex max-w-6xl flex-wrap justify-between gap-2 px-4 py-5 text-xs sm:px-6", dark ? "text-white/40" : "text-ink-500")}>
           <span>© {new Date().getFullYear()} {t.brand}</span>
           <span>{t.footer.madeIn}</span>
         </div>
