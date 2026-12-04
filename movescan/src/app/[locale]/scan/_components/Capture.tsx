@@ -51,7 +51,7 @@ export function Capture({
           </label>
           <button
             type="button"
-            className="min-h-11 px-3 text-sm text-ink-300 underline-offset-4 hover:text-white hover:underline"
+            className="min-h-11 px-3 text-sm text-white/55 underline-offset-4 hover:text-white hover:underline"
             onClick={() => onMode(isVideo ? "photos" : "video")}
           >
             {isVideo ? t.scan.photosLink : t.scan.videoLink}
@@ -59,19 +59,19 @@ export function Capture({
         </div>
       }
     >
-      <h1 className="mt-6 text-3xl font-semibold tracking-tight">{t.scan.captureTitle}</h1>
+      <h1 className="mt-6 font-serif text-4xl leading-[1.02] tracking-[-0.01em]">{t.scan.captureTitle}</h1>
 
       {/* viewfinder illustration: the motion users are about to make */}
-      <div className="ms-glow relative mx-auto mt-6 aspect-[360/600] w-[min(100%,27.6dvh)] rounded-3xl" aria-hidden="true">
-        <div className="h-full overflow-hidden rounded-3xl">
+      <div className="relative mt-6 aspect-[4/5] max-h-[44dvh] w-full [view-transition-name:ms-stage]" aria-hidden="true">
+        <div className="h-full overflow-hidden rounded-[1.75rem]">
           <CameraView detections={detections} live={t.scan.mockLive} frame={t.scan.mockTime} />
         </div>
       </div>
 
       {error ? (
-        <div role="alert" className="mt-6 rounded-2xl border border-white/10 bg-white/5 p-4">
+        <div role="alert" className="mt-6 rounded-2xl bg-night-800 p-4">
           <p className="font-semibold">{error.title}</p>
-          {error.hint && <p className="mt-1 text-ink-300">{error.hint}</p>}
+          {error.hint && <p className="mt-1 text-white/55">{error.hint}</p>}
           {error.toPhotos && (
             <button type="button" className={buttonClass("primary", "mt-4 w-full")} onClick={() => onMode("photos")}>
               <Images className="size-5" aria-hidden="true" />
@@ -82,8 +82,8 @@ export function Capture({
       ) : (
         <ol className="mt-6 space-y-3">
           {t.scan.captureTips.map((tip, i) => (
-            <li key={tip} className="flex items-baseline gap-3 text-ink-200">
-              <span className="font-mono text-sm text-lime">0{i + 1}</span>
+            <li key={tip} className="flex items-baseline gap-3 text-white/75">
+              <span className="font-mono text-xs text-sand">0{i + 1}</span>
               {tip}
             </li>
           ))}

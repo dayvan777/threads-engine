@@ -10,15 +10,15 @@ const money = (x: number, cur: string) => new Intl.NumberFormat("de-DE", { style
 
 function Table({ caption, head, rows }: { caption: string; head: string[]; rows: (string | number)[][] }) {
   return (
-    <section className="rounded-2xl border border-ink-200 bg-white">
-      <h2 className="border-b border-ink-200 px-4 py-3 font-semibold">{caption}</h2>
+    <section className="rounded-2xl border border-white/10 bg-night-800">
+      <h2 className="border-b border-white/10 px-4 py-3 font-semibold">{caption}</h2>
       {rows.length === 0 ? (
-        <p className="px-4 py-6 text-sm text-ink-500">No data in this period yet.</p>
+        <p className="px-4 py-6 text-sm text-white/55">No data in this period yet.</p>
       ) : (
         <div className="overflow-x-auto">
           <table className="tabular w-full text-sm">
-            <thead><tr className="text-left text-ink-500">{head.map((h, i) => <th key={h} className={`px-4 py-2 font-medium ${i ? "text-right" : ""}`}>{h}</th>)}</tr></thead>
-            <tbody className="divide-y divide-ink-200">
+            <thead><tr className="text-left text-white/55">{head.map((h, i) => <th key={h} className={`px-4 py-2 font-medium ${i ? "text-right" : ""}`}>{h}</th>)}</tr></thead>
+            <tbody className="divide-y divide-white/10">
               {rows.map((r) => (
                 <tr key={String(r[0])}>{r.map((c, i) => <td key={i} className={`px-4 py-2 ${i ? "text-right" : ""}`}>{c}</td>)}</tr>
               ))}
@@ -55,14 +55,14 @@ export default async function AdminPage({ params, searchParams }: PageProps<"/[l
         <h1 className="text-2xl font-semibold tracking-tight">Movescan · Stage 1</h1>
         <nav className="flex gap-1 text-sm">
           {[7, 30, 90].map((n) => (
-            <a key={n} href={`?days=${n}`} className={`rounded-lg px-3 py-2 ${n === days ? "bg-ink-900 text-white" : "hover:bg-ink-200"}`}>{n} days</a>
+            <a key={n} href={`?days=${n}`} className={`rounded-lg px-3 py-2 ${n === days ? "bg-ink-900 text-white" : "hover:bg-white/15"}`}>{n} days</a>
           ))}
         </nav>
       </div>
       <dl className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
         {kpis.map(([k, v]) => (
-          <div key={k} className="rounded-2xl border border-ink-200 bg-white p-4">
-            <dt className="text-sm text-ink-500">{k}</dt>
+          <div key={k} className="rounded-2xl border border-white/10 bg-night-800 p-4">
+            <dt className="text-sm text-white/55">{k}</dt>
             <dd className="tabular mt-1 text-2xl font-semibold">{v}</dd>
           </div>
         ))}

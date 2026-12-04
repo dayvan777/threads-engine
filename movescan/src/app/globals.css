@@ -1,47 +1,53 @@
 @import "tailwindcss";
 
-/* Movescan tokens. 60 % surface · 30 % ink · 10 % lime accent. */
+/*
+ * Movescan tokens — calm, near-black "wearable" look.
+ * Black surfaces, tiles one step lighter, warm white text, a single sand accent.
+ */
 @theme {
-  --color-ink-950: #0a1220;
-  --color-ink-900: #101c2d;
-  --color-ink-800: #16243a;
-  --color-ink-700: #24344f;
-  --color-ink-600: #475569;
-  --color-ink-500: #64748b;
-  --color-ink-400: #94a3b8;
-  --color-ink-300: #cbd5e1;
-  --color-ink-200: #e2e8f0;
-  --color-ink-100: #eef2f6;
-  --color-paper: #f8fafc;
-  --color-text: #172033;
-  --color-lime: #a3e635;
-  --color-lime-600: #84cc16;
-  --color-lime-700: #4d7c0f;
-  --color-lime-100: #ecfccb;
-  --color-lime-50: #f7fee7;
-  --color-danger: #dc2626;
+  --color-ink-950: #0a0a0a;
+  --color-ink-900: #161616;
+  --color-ink-800: #1f1f1f;
+  --color-ink-700: #2a2a2a;
+  --color-ink-600: #525252;
+  --color-ink-500: #737373;
+  --color-ink-400: #a3a3a3;
+  --color-ink-300: #c7c7c7;
+  --color-ink-200: #e5e5e5;
+  --color-ink-100: #f2f2f2;
+  --color-paper: #030303;
+  --color-text: #f2efea;
+  --color-cream: #f3eee8;
+  --color-sand: #e8bd8c;
+  --color-sand-600: #d9a56e;
+  --color-sand-700: #a8743c;
+  --color-sand-100: #f5e6d3;
+  --color-sand-50: #faf4ec;
+  --color-danger: #f87171;
+  --color-night: #030303;
+  --color-night-900: #0b0b0b;
+  --color-night-800: #141414;
+  --color-night-700: #1c1c1c;
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
   --font-serif: var(--font-instrument-serif), ui-serif, Georgia, serif;
-  --color-night: #05070a;
-  --color-night-900: #0b0f14;
-  --color-night-800: #121821;
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 :root {
-  color-scheme: light;
+  color-scheme: dark;
 }
 
 body {
   background: var(--color-paper);
   color: var(--color-text);
   font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-lime-600);
+  outline: 2px solid var(--color-sand);
   outline-offset: 2px;
 }
 
@@ -54,89 +60,144 @@ html {
   font-variant-numeric: tabular-nums;
 }
 
+/* Small uppercase metric label, as on wearable dashboards. */
+.ms-label {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgb(255 255 255 / 0.45);
+}
+
+/* ───────── Scan visuals ───────── */
+
 @keyframes ms-scan {
   0% { transform: translateY(-100%); }
   100% { transform: translateY(100%); }
 }
-@keyframes ms-fade-up {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: none; }
-}
 .ms-scanline {
-  animation: ms-scan 2.4s var(--ease-out-soft) infinite alternate;
+  animation: ms-scan 3.2s var(--ease-out-soft) infinite alternate;
 }
 @keyframes ms-pop {
-  0%, 12% { opacity: 0; transform: scale(0.96); }
-  20%, 100% { opacity: 1; transform: none; }
+  0%, 14% { opacity: 0; transform: scale(0.97); }
+  24%, 100% { opacity: 1; transform: none; }
 }
 /* Detection boxes appear one after another, then stay. */
 .ms-detect {
-  animation: ms-pop 6s var(--ease-out-soft) both;
+  animation: ms-pop 6.5s var(--ease-out-soft) both;
   transform-box: fill-box;
   transform-origin: center;
 }
+
+/* ───────── Entrance (CSS only, plays on first paint) ───────── */
+
+@keyframes ms-rise {
+  from { opacity: 0; transform: translateY(18px); filter: blur(8px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+.ms-rise {
+  animation: ms-rise 1.1s var(--ease-out-soft) both;
+  animation-delay: var(--d, 0ms);
+}
 .ms-enter {
-  animation: ms-fade-up 280ms var(--ease-out-soft) both;
+  animation: ms-rise 520ms var(--ease-out-soft) both;
 }
 
-/* 2026 "AI glow": an iridescent ring that slowly rotates around the scanning frame. */
-@property --ms-angle {
-  syntax: "<angle>";
-  initial-value: 0deg;
-  inherits: false;
+/* Gauges fill and bars grow; paused until their section is revealed. */
+@keyframes ms-ring {
+  from { stroke-dashoffset: var(--c); }
 }
-@keyframes ms-spin {
-  to { --ms-angle: 360deg; }
+.ms-ring {
+  animation: ms-ring 1.8s var(--ease-out-soft) both;
+  animation-delay: var(--rd, 200ms);
 }
-.ms-glow {
+@keyframes ms-grow {
+  from { transform: scaleX(0); }
+}
+.ms-bar {
+  transform-origin: left center;
+  animation: ms-grow 1.6s var(--ease-out-soft) both;
+  animation-delay: var(--rd, 300ms);
+}
+
+/* Slow breathing halo behind the hero result. */
+@keyframes ms-breathe {
+  0%, 100% { opacity: 0.55; transform: scale(1); }
+  50% { opacity: 0.9; transform: scale(1.06); }
+}
+.ms-breathe { animation: ms-breathe 7s ease-in-out infinite; }
+
+/* ───────── Scroll reveal (MotionObserver adds .is-in) ───────── */
+
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  [data-reveal] {
+    opacity: 0;
+    transform: translateY(28px);
+    filter: blur(10px);
+    transition:
+      opacity 1s var(--ease-out-soft),
+      transform 1.1s var(--ease-out-soft),
+      filter 1s var(--ease-out-soft);
+    transition-delay: var(--d, 0ms);
+  }
+  [data-reveal].is-in {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+  [data-reveal]:not(.is-in) .ms-ring,
+  [data-reveal]:not(.is-in) .ms-bar,
+  [data-reveal]:not(.is-in) .ms-detect {
+    animation-play-state: paused;
+  }
+  /* Count-ups stay hidden until they start; shown anyway after 3 s if scripts fail. */
+  @keyframes ms-show { to { visibility: visible; } }
+  [data-count]:not([data-counted]) {
+    visibility: hidden;
+    animation: ms-show 0s 3s forwards;
+  }
+}
+
+/* Soft spotlight that follows the pointer across tiles (MotionObserver sets --mx/--my). */
+.ms-tile {
   position: relative;
   isolation: isolate;
+  background: var(--color-night-800);
+  border-radius: 1.75rem;
 }
-.ms-glow::before,
-.ms-glow::after {
-  content: "";
-  position: absolute;
-  inset: -2px;
-  border-radius: inherit;
-  background: conic-gradient(from var(--ms-angle), #a3e635, #22d3ee, #a78bfa, #f472b6, #fbbf24, #a3e635);
-  animation: ms-spin 6s linear infinite;
-  z-index: -1;
-}
-.ms-glow::after {
-  inset: -14px;
-  filter: blur(34px);
-  opacity: 0.55;
-}
-
-/* Liquid-glass surface for dark sections. */
-.ms-glass {
-  background: linear-gradient(180deg, rgba(30, 36, 46, 0.72), rgba(12, 16, 22, 0.66));
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 24px 60px -24px rgba(0, 0, 0, 0.7);
-  backdrop-filter: blur(18px) saturate(140%);
-  -webkit-backdrop-filter: blur(18px) saturate(140%);
-}
-
-/* Film grain over dark sections. */
-.ms-grain::after {
+.ms-tile::before {
   content: "";
   position: absolute;
   inset: 0;
-  pointer-events: none;
-  opacity: 0.06;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  border-radius: inherit;
+  z-index: -1;
+  opacity: 0;
+  transition: opacity 400ms ease;
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgb(232 189 140 / 0.08), transparent 60%);
 }
+.ms-tile:hover::before { opacity: 1; }
 
-@keyframes ms-float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-8px); }
+/* ───────── Scan-step transitions (View Transitions API) ───────── */
+
+::view-transition-old(root) {
+  animation: 260ms var(--ease-out-soft) both ms-vt-out;
 }
-.ms-float { animation: ms-float 6s ease-in-out infinite; }
+::view-transition-new(root) {
+  animation: 620ms var(--ease-out-soft) both ms-vt-in;
+}
+::view-transition-group(ms-stage) {
+  animation-duration: 650ms;
+  animation-timing-function: var(--ease-out-soft);
+}
+@keyframes ms-vt-out {
+  to { opacity: 0; filter: blur(6px); transform: scale(0.985); }
+}
+@keyframes ms-vt-in {
+  from { opacity: 0; filter: blur(10px); transform: translateY(14px); }
+}
 
 @media (prefers-reduced-motion: reduce) {
-  .ms-glow::before, .ms-glow::after, .ms-float { animation: none; }
-  .ms-scanline { animation: none; }
-  .ms-enter { animation: none; }
-  .ms-detect { animation: none; }
+  .ms-scanline, .ms-detect, .ms-rise, .ms-enter, .ms-ring, .ms-bar, .ms-breathe { animation: none; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
   * { scroll-behavior: auto !important; transition-duration: 0ms !important; }
 }

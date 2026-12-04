@@ -36,15 +36,15 @@ export function ConsentBanner({ t, locale }: { t: Dict; locale: string }) {
   };
 
   return (
-    <div role="dialog" aria-label={t.consent.more} className="fixed inset-x-0 bottom-0 z-50 border-t border-ink-200 bg-white p-4 shadow-[0_-8px_24px_-12px_rgba(16,28,45,0.25)]">
+    <div role="dialog" aria-label={t.consent.more} className="fixed inset-x-0 bottom-0 z-50 border-t border-white/10 bg-night-800 p-4 shadow-[0_-8px_24px_-12px_rgba(16,28,45,0.25)]">
       <div className="mx-auto flex max-w-lg flex-col gap-3">
         <p className="text-sm leading-relaxed text-text">
           {t.consent.text}{" "}
           <Link href={`/${locale}/datenschutz`} className="underline underline-offset-2">{t.consent.more}</Link>
         </p>
         <div className="grid grid-cols-2 gap-2">
-          <button type="button" onClick={() => choose("denied")} className="min-h-11 rounded-full border border-ink-200 px-4 text-sm font-semibold">{t.consent.decline}</button>
-          <button type="button" onClick={() => choose("granted")} className="min-h-11 rounded-full border border-ink-200 px-4 text-sm font-semibold">{t.consent.accept}</button>
+          <button type="button" onClick={() => choose("denied")} className="min-h-11 rounded-full border border-white/10 px-4 text-sm font-semibold">{t.consent.decline}</button>
+          <button type="button" onClick={() => choose("granted")} className="min-h-11 rounded-full border border-white/10 px-4 text-sm font-semibold">{t.consent.accept}</button>
         </div>
       </div>
     </div>

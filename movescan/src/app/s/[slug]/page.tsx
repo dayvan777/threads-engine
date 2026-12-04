@@ -39,18 +39,18 @@ export default async function SharePage({ params }: PageProps<"/s/[slug]">) {
   ];
 
   return (
-    <div className="min-h-dvh bg-paper">
-      <header className="bg-ink-900 px-4 pb-16 pt-4 text-white">
+    <div className="min-h-dvh bg-night">
+      <header className="bg-night-900 px-4 pb-16 pt-4 text-white">
         <div className="mx-auto max-w-lg">
           <Logo label={t.brand} />
-          <p className="mt-8 flex items-center gap-1.5 font-mono text-xs text-lime">
+          <p className="mt-8 flex items-center gap-1.5 font-mono text-xs text-sand">
             <Sparkles className="size-3.5" aria-hidden="true" />
             {t.result.aiLabel}
           </p>
-          <p className="tabular mt-2 text-6xl font-semibold tracking-tight" data-testid="volume">
+          <p className="tabular mt-2 text-7xl font-extralight tracking-[-0.05em]" data-testid="volume">
             {formatNumber(totals.volumeM3, locale)} m³
           </p>
-          <p className="tabular mt-2 text-ink-300" data-testid="item-count">
+          <p className="tabular mt-2 text-white/50" data-testid="item-count">
             {totals.itemCount} {t.result.items} · {formatNumber(totals.weightKg, locale, 0)} kg
           </p>
         </div>
@@ -58,8 +58,8 @@ export default async function SharePage({ params }: PageProps<"/s/[slug]">) {
       <main className="mx-auto max-w-lg px-4 pb-32">
         <div className="-mt-10 grid grid-cols-2 gap-3">
           {stats.map(({ icon: Icon, label, value }) => (
-            <div key={label} className="rounded-2xl border border-ink-200 bg-white p-4">
-              <div className="flex items-center gap-2 text-sm text-ink-500">
+            <div key={label} className="rounded-2xl border border-white/10 bg-night-800 p-4">
+              <div className="flex items-center gap-2 text-sm text-white/55">
                 <Icon className="size-4" aria-hidden="true" />
                 {label}
               </div>
@@ -69,13 +69,13 @@ export default async function SharePage({ params }: PageProps<"/s/[slug]">) {
         </div>
         {facts.length > 0 && (
           <ul className="mt-6 space-y-2">
-            {facts.map((f) => <li key={f} className="rounded-2xl bg-ink-900 px-4 py-3 text-white">{f}</li>)}
+            {facts.map((f) => <li key={f} className="rounded-2xl bg-night-800 px-4 py-3 font-light text-white/80">{f}</li>)}
           </ul>
         )}
         <h2 className="mt-8 text-lg font-semibold">{t.result.listTitle}</h2>
         <div className="mt-3"><InventoryList items={items} locale={locale} /></div>
       </main>
-      <div className="fixed inset-x-0 bottom-0 border-t border-ink-200 bg-white">
+      <div className="fixed inset-x-0 bottom-0 border-t border-white/10 bg-night-800">
         <div className="mx-auto max-w-lg px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3">
           <ButtonLink href={`/${locale}`} className="w-full">
             {t.share.cta}

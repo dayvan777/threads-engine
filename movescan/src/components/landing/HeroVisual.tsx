@@ -1,11 +1,10 @@
-import { Check, Truck, Users } from "lucide-react";
+import type { CSSProperties } from "react";
 import type { Item, Totals } from "@/domain/inventory";
-import { loadPercent, priceGuideDE } from "@/domain/totals";
+import { loadPercent } from "@/domain/totals";
 import type { Locale } from "@/domain/funFacts";
-import { fmt, formatNumber, type Dict } from "@/lib/i18n";
+import { formatNumber, type Dict } from "@/lib/i18n";
+import { CountUp } from "@/components/motion/CountUp";
 import { CameraView, DETECTION_BOXES, type Detection } from "./CameraView";
-
-type Props = { t: Dict; locale: Locale; items: Item[]; totals: Totals };
 
 export function detectionsFor(items: Item[], locale: Locale): Detection[] {
   const label = (i: number) => {
@@ -23,78 +22,55 @@ export function detectionsFor(items: Item[], locale: Locale): Detection[] {
   ];
 }
 
-/** Load gauge: a ring that fills to the share of the vehicle the move takes. */
-export function Ring({ value, size = 64, stroke = 7 }: { value: number; size?: number; stroke?: number }) {
+/** Thin score ring that fills to `value` % (animated by .ms-ring once its section is in view). */
+export function Ring({
+  value, size = 64, stroke = 4, delay = 200, className,
+}: { value: number; size?: number; stroke?: number; delay?: number; className?: string }) {
   const r = (size - stroke) / 2;
   const c = 2 * Math.PI * r;
   return (
-    <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="-rotate-90" aria-hidden="true">
-      <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="rgba(255,255,255,0.1)" strokeWidth={stroke} />
+    <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className={`-rotate-90 ${className ?? ""}`} aria-hidden="true">
+      <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="rgba(255,255,255,0.09)" strokeWidth={stroke} />
       <circle
-        cx={size / 2} cy={size / 2} r={r} fill="none" stroke="url(#ms-ring)" strokeWidth={stroke} strokeLinecap="round"
+        cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#e8bd8c" strokeWidth={stroke} strokeLinecap="round"
         strokeDasharray={c} strokeDashoffset={c * (1 - value / 100)}
+        className="ms-ring" style={{ "--c": c, "--rd": `${delay}ms` } as CSSProperties}
       />
-      <defs>
-        <linearGradient id="ms-ring" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#d9f99d" />
-          <stop offset="1" stopColor="#22d3ee" />
-        </linearGradient>
-      </defs>
     </svg>
   );
 }
 
-/** Phone with the live scan, wrapped in the iridescent AI glow, plus floating glass result cards. */
-export function HeroStage({ t, locale, items, totals }: Props) {
+/** Hero visual: the room as a photo, AI frames appearing one by one, the result reading out below. */
+export function HeroPanel({ t, locale, items, totals }: { t: Dict; locale: Locale; items: Item[]; totals: Totals }) {
   const m = t.landing.mock;
-  const price = priceGuideDE(totals);
   const load = loadPercent(totals);
   return (
-    <div className="relative mx-auto mb-14 w-[min(280px,72vw)] sm:mb-0 sm:w-[300px] lg:w-[320px]" aria-hidden="true">
-      <div className="ms-glow rounded-[3rem]">
-        <div className="rounded-[3rem] bg-black p-[9px]">
-          <div className="relative aspect-[360/600] overflow-hidden rounded-[2.5rem]">
-            <CameraView detections={detectionsFor(items, locale)} live={m.live} frame={m.frame} />
-            <div className="absolute left-1/2 top-2.5 h-6 w-24 -translate-x-1/2 rounded-full bg-black" />
+    <div className="ms-rise relative" style={{ "--d": "250ms" } as CSSProperties} aria-hidden="true">
+      <div className="ms-breathe pointer-events-none absolute -inset-10 -z-10 rounded-full bg-sand/10 blur-[90px]" />
+      <div className="relative aspect-[4/5] overflow-hidden rounded-[2rem] sm:aspect-[5/6] lg:aspect-[4/5]">
+        <CameraView detections={detectionsFor(items, locale).slice(0, 3)} live={m.live} frame={m.frame} />
+        <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black via-black/70 to-transparent" />
+        <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-5 sm:p-7">
+          <div>
+            <p className="ms-label">{m.volume}</p>
+            <p className="tabular mt-1 text-6xl font-extralight leading-none tracking-[-0.04em] text-white sm:text-7xl">
+              <CountUp value={totals.volumeM3} locale={locale} digits={1} delay={900} />
+              <span className="ml-1.5 text-2xl font-light text-white/50">m³</span>
+            </p>
+            <p className="mt-2.5 text-sm text-white/55">
+              {t.result.vehicles[totals.vehicle]} · {totals.itemCount} {t.result.items}
+            </p>
+          </div>
+          <div className="relative shrink-0">
+            <Ring value={load} size={88} stroke={4} delay={1100} />
+            <span className="absolute inset-0 grid place-items-center text-center">
+              <span>
+                <span className="tabular block text-xl font-light leading-none">{load}%</span>
+                <span className="mt-1 block text-[9px] uppercase tracking-[0.14em] text-white/45">{t.landing.bento.load}</span>
+              </span>
+            </span>
           </div>
         </div>
-      </div>
-
-      {/* detected count */}
-      <div className="ms-glass ms-float absolute -right-6 top-16 hidden items-center gap-2 rounded-2xl px-3.5 py-2.5 text-sm text-white sm:flex lg:-right-20">
-        <span className="grid size-6 place-items-center rounded-full bg-lime text-ink-950">
-          <Check className="size-3.5" strokeWidth={3} />
-        </span>
-        {fmt(t.landing.bento.detected, { n: totals.itemCount })}
-      </div>
-
-      {/* volume */}
-      <div className="ms-glass absolute bottom-32 -left-7 rounded-3xl p-3.5 text-white sm:-left-24 sm:bottom-24 sm:p-4 lg:-left-36">
-        <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-white/55">{m.volume}</p>
-        <div className="mt-1 flex items-center gap-3">
-          <p className="tabular text-3xl font-semibold tracking-tight sm:text-4xl">
-            {formatNumber(totals.volumeM3, locale)}
-            <span className="ml-1 text-lg text-white/50">m³</span>
-          </p>
-          <div className="relative hidden sm:block">
-            <Ring value={load} size={52} stroke={6} />
-            <span className="tabular absolute inset-0 grid place-items-center text-[11px] font-semibold">{load}%</span>
-          </div>
-        </div>
-        <p className="mt-1 flex items-center gap-1.5 text-xs text-white/60">
-          <Truck className="size-3.5" /> {t.result.vehicles[totals.vehicle]}
-        </p>
-      </div>
-
-      {/* price + crew */}
-      <div className="ms-glass ms-float absolute -bottom-10 -right-7 rounded-3xl p-3.5 text-white sm:-right-16 sm:bottom-8 sm:p-4 lg:-right-28">
-        <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-white/55">{m.price}</p>
-        <p className="tabular mt-1 text-xl font-semibold tracking-tight sm:text-2xl">
-          {formatNumber(price.lowEur, locale, 0)}–{formatNumber(price.highEur, locale, 0)} €
-        </p>
-        <p className="mt-1 flex items-center gap-1.5 text-xs text-white/60">
-          <Users className="size-3.5" /> {fmt(t.result.helpers, { n: totals.helpers })} · {fmt(t.result.hours, { n: formatNumber(totals.crewHours, locale) })}
-        </p>
       </div>
     </div>
   );

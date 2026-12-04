@@ -5,12 +5,12 @@ import type { ComponentProps, ReactNode } from "react";
 type Variant = "primary" | "dark" | "ghost" | "outline";
 
 const base =
-  "inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 text-base font-semibold transition-[background-color,opacity,transform] duration-150 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50";
+  "inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 text-base font-medium transition-[background-color,opacity,transform] duration-150 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50";
 const variants: Record<Variant, string> = {
-  primary: "bg-lime text-ink-900 hover:bg-lime-600",
-  dark: "bg-ink-900 text-white hover:bg-ink-800",
+  primary: "bg-cream text-black hover:bg-white",
+  dark: "bg-white/10 text-white hover:bg-white/15",
   ghost: "text-current underline-offset-4 hover:underline min-h-11 px-2",
-  outline: "border border-ink-200 bg-white text-text hover:bg-paper",
+  outline: "border border-white/15 text-white hover:bg-white/[0.06]",
 };
 
 export function buttonClass(variant: Variant = "primary", extra?: string) {

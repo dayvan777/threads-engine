@@ -16,8 +16,8 @@ export default async function ImprintPage({ params }: PageProps<"/[locale]/impre
     <>
       <PageHeader locale={locale} t={t} />
       <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-10 sm:px-6">
-        <h1 className="text-3xl font-semibold tracking-tight">{locale === "de" ? "Impressum" : "Imprint"}</h1>
-        <p className="mt-2 text-sm text-ink-500">{locale === "de" ? "Angaben gemäß § 5 DDG" : "Information pursuant to § 5 DDG (German Digital Services Act)"}</p>
+        <h1 className="font-serif text-5xl leading-[1.02] tracking-[-0.01em]">{locale === "de" ? "Impressum" : "Imprint"}</h1>
+        <p className="mt-2 text-sm text-white/55">{locale === "de" ? "Angaben gemäß § 5 DDG" : "Information pursuant to § 5 DDG (German Digital Services Act)"}</p>
         <address className="mt-6 not-italic leading-relaxed">
           {v(e.LEGAL_NAME)}<br />{v(e.LEGAL_STREET)}<br />{v(e.LEGAL_ZIP_CITY)}<br />
           {locale === "de" ? "Deutschland" : "Germany"}
@@ -27,7 +27,7 @@ export default async function ImprintPage({ params }: PageProps<"/[locale]/impre
           {locale === "de" ? "Telefon" : "Phone"}: {v(e.LEGAL_PHONE)}
         </p>
         {e.LEGAL_VAT_ID && <p className="mt-4">USt-IdNr.: {e.LEGAL_VAT_ID}</p>}
-        <p className="mt-6 text-sm leading-relaxed text-ink-500">
+        <p className="mt-6 text-sm leading-relaxed text-white/55">
           {locale === "de"
             ? "Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV: siehe oben."
             : "Responsible for content under § 18(2) MStV: see above."}

@@ -23,7 +23,7 @@ function fromDraft(d: Draft) {
   return ItemFieldsSchema.safeParse({ ...d, qty: num(d.qty), volumeM3: num(d.volumeM3), weightKg: num(d.weightKg) });
 }
 
-const field = "min-h-11 w-full rounded-xl border bg-white px-3 text-base";
+const field = "min-h-11 w-full rounded-xl border bg-night-700 px-3 text-base";
 
 export function InventoryEditor({
   t, locale, initial, onCancel, onSave,
@@ -95,27 +95,27 @@ export function InventoryEditor({
         </div>
       }
     >
-      <div className="sticky top-0 z-10 -mx-4 border-b border-ink-200 bg-paper px-4 py-3 sm:-mx-6 sm:px-6">
-        <h1 className="text-xl font-semibold tracking-tight">{t.editor.title}</h1>
-        <p className="tabular mt-1 text-sm text-ink-500" aria-live="polite" data-testid="live-totals">
+      <div className="sticky top-0 z-10 -mx-4 border-b border-white/[0.07] bg-night/90 px-4 backdrop-blur-xl py-3 sm:-mx-6 sm:px-6">
+        <h1 className="font-serif text-3xl">{t.editor.title}</h1>
+        <p className="tabular mt-1 text-sm text-white/55" aria-live="polite" data-testid="live-totals">
           {formatNumber(totals.volumeM3, locale)} m³ · {totals.itemCount} {t.result.items} · {formatNumber(totals.weightKg, locale, 0)} kg
         </p>
       </div>
 
-      {drafts.length === 0 && <p className="mt-8 text-ink-500">{t.editor.empty}</p>}
+      {drafts.length === 0 && <p className="mt-8 text-white/55">{t.editor.empty}</p>}
 
       <ul className="mt-4 space-y-3">
         {drafts.map((d) => (
-          <li key={d.id} className="rounded-2xl border border-ink-200 bg-white p-4">
+          <li key={d.id} className="rounded-[1.25rem] bg-night-800 p-4">
             <div className="flex items-start gap-2">
               <div className="min-w-0 flex-1">
-                <label htmlFor={`name-${d.id}`} className="text-xs font-medium text-ink-500">{t.editor.name}</label>
+                <label htmlFor={`name-${d.id}`} className="text-xs font-medium text-white/55">{t.editor.name}</label>
                 <input id={`name-${d.id}`} value={d.name} maxLength={60} placeholder={t.editor.newItemName}
                   onChange={(e) => update(d.id, { name: e.target.value })} onBlur={() => blur(d.id, "name")}
                   aria-invalid={errorFor(d, "name")}
-                  className={clsx(field, "mt-1 font-medium", errorFor(d, "name") ? "border-danger" : "border-ink-200")} />
+                  className={clsx(field, "mt-1 font-medium", errorFor(d, "name") ? "border-danger" : "border-white/10")} />
               </div>
-              <button type="button" className="mt-5 grid size-11 shrink-0 place-items-center rounded-xl text-ink-500 hover:bg-paper hover:text-danger"
+              <button type="button" className="mt-5 grid size-11 shrink-0 place-items-center rounded-xl text-white/55 hover:bg-white/5 hover:text-danger"
                 aria-label={fmt(t.editor.removeConfirm, { name: d.name || t.editor.newItemName })}
                 title={fmt(t.editor.removeConfirm, { name: d.name || t.editor.newItemName })}
                 onClick={() => setDrafts((ds) => ds.filter((x) => x.id !== d.id))}>
@@ -125,17 +125,17 @@ export function InventoryEditor({
 
             <div className="mt-3 grid grid-cols-2 gap-3">
               <div>
-                <label htmlFor={`room-${d.id}`} className="text-xs font-medium text-ink-500">{t.editor.room}</label>
+                <label htmlFor={`room-${d.id}`} className="text-xs font-medium text-white/55">{t.editor.room}</label>
                 <input id={`room-${d.id}`} value={d.room} maxLength={40}
                   onChange={(e) => update(d.id, { room: e.target.value })} onBlur={() => blur(d.id, "room")}
                   aria-invalid={errorFor(d, "room")}
-                  className={clsx(field, "mt-1", errorFor(d, "room") ? "border-danger" : "border-ink-200")} />
+                  className={clsx(field, "mt-1", errorFor(d, "room") ? "border-danger" : "border-white/10")} />
               </div>
               <div>
-                <label htmlFor={`cat-${d.id}`} className="text-xs font-medium text-ink-500">{t.editor.category}</label>
+                <label htmlFor={`cat-${d.id}`} className="text-xs font-medium text-white/55">{t.editor.category}</label>
                 <select id={`cat-${d.id}`} value={d.category}
                   onChange={(e) => update(d.id, { category: e.target.value as Item["category"] })}
-                  className={clsx(field, "mt-1 border-ink-200")}>
+                  className={clsx(field, "mt-1 border-white/10")}>
                   {ITEM_CATEGORIES.map((c) => <option key={c} value={c}>{t.editor.categories[c]}</option>)}
                 </select>
               </div>
@@ -143,8 +143,8 @@ export function InventoryEditor({
 
             <div className="mt-3 grid grid-cols-[auto_1fr_1fr] gap-3">
               <div>
-                <span id={`qty-l-${d.id}`} className="text-xs font-medium text-ink-500">{t.editor.qty}</span>
-                <div className="mt-1 flex items-center rounded-xl border border-ink-200" role="group" aria-labelledby={`qty-l-${d.id}`}>
+                <span id={`qty-l-${d.id}`} className="text-xs font-medium text-white/55">{t.editor.qty}</span>
+                <div className="mt-1 flex items-center rounded-xl border border-white/10" role="group" aria-labelledby={`qty-l-${d.id}`}>
                   <button type="button" className="grid size-11 place-items-center" aria-label="−1"
                     onClick={() => update(d.id, { qty: String(Math.max(1, (parseInt(d.qty) || 1) - 1)) })}>
                     <Minus className="size-4" aria-hidden="true" />
@@ -161,13 +161,13 @@ export function InventoryEditor({
               </div>
               {(["volumeM3", "weightKg"] as const).map((k) => (
                 <div key={k}>
-                  <label htmlFor={`${k}-${d.id}`} className="text-xs font-medium text-ink-500">
+                  <label htmlFor={`${k}-${d.id}`} className="text-xs font-medium text-white/55">
                     {k === "volumeM3" ? t.editor.volume : t.editor.weight}
                   </label>
                   <input id={`${k}-${d.id}`} value={d[k]} inputMode="decimal"
                     onChange={(e) => update(d.id, { [k]: e.target.value })} onBlur={() => blur(d.id, k)}
                     aria-invalid={errorFor(d, k)}
-                    className={clsx(field, "tabular mt-1", errorFor(d, k) ? "border-danger" : "border-ink-200")} />
+                    className={clsx(field, "tabular mt-1", errorFor(d, k) ? "border-danger" : "border-white/10")} />
                 </div>
               ))}
             </div>

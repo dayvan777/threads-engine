@@ -21,8 +21,8 @@ export function Failed({
         </div>
       }
     >
-      <h1 className="mt-10 text-3xl font-semibold tracking-tight">{t.scan.failedTitle}</h1>
-      <p role="alert" className="mt-3 text-lg leading-relaxed text-ink-500">{t.scan.failedReasons[reason]}</p>
+      <h1 className="mt-10 font-serif text-5xl leading-[1.02] tracking-[-0.01em]">{t.scan.failedTitle}</h1>
+      <p role="alert" className="mt-3 text-lg leading-relaxed text-white/55">{t.scan.failedReasons[reason]}</p>
     </Shell>
   );
 }

@@ -1,55 +1,43 @@
 import {
-  ArrowRight, ArrowUpRight, Check, Clock, Euro, Fingerprint, LayoutList, Minus, Plus, Share2, Smartphone,
-  Trash2, Truck, UserX, Users, Video, ScanSearch, ListChecks,
+  ArrowRight, ArrowUpRight, Check, Fingerprint, ListChecks, Minus, Plus, ScanSearch, Smartphone, Trash2, UserX, Video,
 } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteNav } from "@/components/SiteNav";
-import { HeroStage, Ring } from "@/components/landing/HeroVisual";
+import { HeroPanel, Ring } from "@/components/landing/HeroVisual";
+import { CountUp } from "@/components/motion/CountUp";
+import { MotionObserver } from "@/components/motion/MotionObserver";
 import { sampleInventory } from "@/content/sampleInventory";
 import { computeTotals, loadPercent, priceGuideDE } from "@/domain/totals";
 import { fmt, formatNumber, getDictionary, isLocale } from "@/lib/i18n";
 
 const STEP_ICONS = [Video, ScanSearch, ListChecks];
 const PRIVACY_ICONS = [Smartphone, Trash2, UserX, Fingerprint];
+const d = (ms: number) => ({ "--d": `${ms}ms` }) as CSSProperties;
 
-function Eyebrow({ children }: { children: ReactNode }) {
-  return (
-    <p className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-lime">
-      <span className="h-px w-6 bg-lime/60" />
-      {children}
-    </p>
-  );
+function Label({ children, className = "" }: { children: ReactNode; className?: string }) {
+  return <p className={`ms-label ${className}`}>{children}</p>;
 }
 
-function H2({ children, accent }: { children: ReactNode; accent?: string }) {
+function H2({ children, className = "" }: { children: ReactNode; className?: string }) {
   return (
-    <h2 className="mt-5 max-w-3xl text-[2.25rem] font-semibold leading-[1.05] tracking-[-0.035em] text-balance sm:text-5xl lg:text-[3.5rem]">
+    <h2 className={`mt-4 max-w-3xl font-serif text-[2.6rem] leading-[1.02] tracking-[-0.015em] text-balance sm:text-6xl lg:text-[4.25rem] ${className}`}>
       {children}
-      {accent && <span className="font-serif font-normal italic tracking-[-0.01em] text-white/70"> {accent}</span>}
     </h2>
   );
 }
 
-function Card({ className = "", children }: { className?: string; children: ReactNode }) {
+function Tile({ className = "", delay = 0, children }: { className?: string; delay?: number; children: ReactNode }) {
   return (
-    <div className={`relative overflow-hidden rounded-[1.75rem] border border-white/10 bg-gradient-to-b from-white/[0.07] to-white/[0.02] p-6 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] sm:p-7 ${className}`}>
+    <div data-reveal style={d(delay)} className={`ms-tile overflow-hidden p-6 sm:p-7 ${className}`}>
       {children}
     </div>
   );
 }
 
-function CardHead({ icon, title, text }: { icon: ReactNode; title: string; text: string }) {
-  return (
-    <div>
-      <span className="grid size-10 place-items-center rounded-xl border border-white/10 bg-white/5 text-lime">{icon}</span>
-      <h3 className="mt-4 text-lg font-semibold tracking-tight">{title}</h3>
-      <p className="mt-1.5 max-w-sm text-[15px] leading-relaxed text-white/55">{text}</p>
-    </div>
-  );
-}
+const pill = "inline-flex h-14 items-center justify-center gap-2 whitespace-nowrap rounded-full px-6 sm:px-7 text-[16px] font-medium transition-[background-color,transform] duration-200 active:scale-[0.98]";
 
 export default async function Landing({ params }: PageProps<"/[locale]">) {
   const { locale } = await params;
@@ -66,94 +54,86 @@ export default async function Landing({ params }: PageProps<"/[locale]">) {
   const [fInv, fVol, fVeh, fCrew, fPrice, fShare] = L.features;
 
   return (
-    <div className="bg-night text-white">
+    <div className="bg-night text-text">
+      <MotionObserver />
       <div className="absolute inset-x-0 top-0 z-40">
-        <SiteNav locale={locale} t={t} dark />
+        <SiteNav locale={locale} t={t} />
       </div>
 
       <main>
         {/* ───────── HERO ───────── */}
-        <section className="ms-grain relative overflow-hidden">
-          <div className="pointer-events-none absolute inset-0" aria-hidden="true">
-            <div className="absolute -left-40 -top-40 size-[640px] rounded-full bg-lime/20 blur-[140px]" />
-            <div className="absolute -right-40 top-20 size-[560px] rounded-full bg-cyan-400/15 blur-[140px]" />
-            <div className="absolute bottom-0 left-1/3 size-[480px] rounded-full bg-violet-500/15 blur-[140px]" />
-            <div className="absolute inset-0 [background-image:linear-gradient(to_right,rgba(255,255,255,0.04)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.04)_1px,transparent_1px)] [background-size:64px_64px] [mask-image:radial-gradient(ellipse_60%_55%_at_50%_35%,#000_30%,transparent_100%)]" />
-          </div>
-
-          <div className="relative mx-auto grid max-w-6xl items-center gap-16 px-5 pb-28 pt-32 sm:px-6 lg:grid-cols-[1.15fr_0.85fr] lg:gap-10 lg:pb-32 lg:pt-36">
-            <div className="text-center lg:text-left">
-              <p className="ms-glass inline-flex items-center gap-2 rounded-full py-1 pl-1 pr-3.5 text-sm text-white/80">
-                <span className="rounded-full bg-lime px-2.5 py-0.5 text-xs font-bold text-ink-950">{L.badge}</span>
-                {L.badgeText}
-              </p>
-              <h1 className="mt-7 text-[2.9rem] font-semibold leading-[0.98] tracking-[-0.045em] text-balance sm:text-7xl lg:text-[4.6rem]">
-                {L.titleLead}{" "}
-                <span className="bg-gradient-to-r from-lime via-[#bef264] to-cyan-300 bg-clip-text pr-1 font-serif font-normal italic tracking-[-0.02em] text-transparent">
-                  {L.titleAccent}
-                </span>
+        <section className="relative overflow-hidden">
+          <div className="pointer-events-none absolute inset-x-0 top-0 h-[520px] bg-[radial-gradient(ellipse_70%_60%_at_20%_0%,rgba(232,189,140,0.10),transparent_70%)]" aria-hidden="true" />
+          <div className="relative mx-auto grid max-w-6xl items-center gap-14 px-5 pb-20 pt-28 sm:px-6 sm:pt-36 lg:grid-cols-[1.1fr_0.9fr] lg:gap-16 lg:pb-28">
+            <div>
+              <Label className="ms-rise flex items-center gap-2.5">
+                <span className="size-1.5 rounded-full bg-sand" />
+                {L.eyebrow}
+              </Label>
+              <h1 className="ms-rise mt-6 font-serif text-[4.4rem] leading-[0.92] tracking-[-0.02em] sm:text-[6.5rem] lg:text-[7.4rem]" style={d(80)}>
+                <span className="block">{L.titleLead}</span>
+                <span className="block text-white/40">{L.titleAccent}</span>
               </h1>
-              <p className="mx-auto mt-7 max-w-xl text-lg leading-relaxed text-white/60 lg:mx-0">{L.lead}</p>
-              <div className="mt-10 flex flex-col items-stretch gap-3 sm:flex-row sm:justify-center lg:justify-start">
-                <Link
-                  href={scan}
-                  className="group inline-flex h-14 items-center justify-center gap-2 rounded-full bg-lime px-7 text-[17px] font-semibold text-ink-950 shadow-[0_0_40px_-6px_rgba(163,230,53,0.65)] transition-[background-color,box-shadow] hover:bg-[#b5f04a] hover:shadow-[0_0_60px_-4px_rgba(163,230,53,0.8)]"
-                >
+              <p className="ms-rise mt-8 max-w-md text-lg font-light leading-relaxed text-white/60" style={d(180)}>{L.lead}</p>
+              <div className="ms-rise mt-10 flex flex-col gap-3 sm:flex-row" style={d(260)}>
+                <Link href={scan} className={`${pill} group bg-cream text-black hover:bg-white`}>
                   {L.cta}
-                  <ArrowRight className="size-5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+                  <ArrowRight className="size-5 transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true" />
                 </Link>
-                <Link href="#how" className="ms-glass inline-flex h-14 items-center justify-center rounded-full px-7 text-[17px] font-medium text-white hover:bg-white/10">
+                <Link href="#how" className={`${pill} border border-white/15 text-white hover:bg-white/[0.06]`}>
                   {L.ctaSecondary}
                 </Link>
               </div>
-              <ul className="mt-8 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-white/55 lg:justify-start">
+              <ul className="ms-rise mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm text-white/45" style={d(340)}>
                 {L.checks.map((c) => (
                   <li key={c} className="inline-flex items-center gap-1.5">
-                    <Check className="size-4 text-lime" aria-hidden="true" />
+                    <Check className="size-4 text-sand" strokeWidth={1.75} aria-hidden="true" />
                     {c}
                   </li>
                 ))}
               </ul>
             </div>
 
-            <HeroStage t={t} locale={locale} items={items} totals={totals} />
+            <HeroPanel t={t} locale={locale} items={items} totals={totals} />
           </div>
         </section>
 
         {/* ───────── FACTS ───────── */}
-        <section className="border-y border-white/10 bg-night-900">
+        <section className="border-y border-white/[0.07]">
           <dl className="mx-auto grid max-w-6xl grid-cols-2 px-5 sm:px-6 lg:grid-cols-4">
             {L.facts.map((f, i) => (
-              <div key={f.label} className={`py-9 lg:px-8 ${i > 0 ? "lg:border-l lg:border-white/10" : ""} ${i % 2 ? "pl-5 lg:pl-8" : ""}`}>
+              <div key={f.label} data-reveal style={d(i * 90)} className={`py-10 lg:px-8 ${i > 0 ? "lg:border-l lg:border-white/[0.07]" : ""} ${i % 2 ? "pl-5 lg:pl-8" : ""}`}>
                 <dt className="sr-only">{f.label}</dt>
-                <dd className="tabular font-serif text-5xl italic tracking-tight text-white">{f.value}</dd>
-                <dd className="mt-2 text-sm leading-snug text-white/50">{f.label}</dd>
+                <dd className="tabular whitespace-nowrap text-[2.6rem] font-extralight leading-none tracking-[-0.04em] sm:text-6xl">{f.value}</dd>
+                <dd className="mt-3 max-w-[15rem] text-sm leading-snug text-white/45">{f.label}</dd>
               </div>
             ))}
           </dl>
         </section>
 
         {/* ───────── HOW ───────── */}
-        <section id="how" className="relative">
-          <div className="mx-auto max-w-6xl px-5 py-24 sm:px-6 sm:py-32">
-            <Eyebrow>{L.howEyebrow}</Eyebrow>
-            <H2>{L.howTitle}</H2>
-            <p className="mt-5 max-w-xl text-lg text-white/55">{L.howLead}</p>
-            <ol className="mt-14 grid gap-4 md:grid-cols-3">
+        <section id="how">
+          <div className="mx-auto max-w-6xl px-5 py-24 sm:px-6 sm:py-36">
+            <div data-reveal>
+              <Label>{L.howEyebrow}</Label>
+              <H2>{L.howTitle}</H2>
+              <p className="mt-6 max-w-lg text-lg font-light text-white/55">{L.howLead}</p>
+            </div>
+            <ol className="mt-16 grid gap-3 md:grid-cols-3">
               {L.steps.map((s, i) => {
                 const Icon = STEP_ICONS[i] ?? Video;
                 return (
-                  <li key={s.title}>
-                    <Card className="h-full">
-                      <div className="flex items-start justify-between">
-                        <span className="font-serif text-7xl italic leading-none text-white/15">0{i + 1}</span>
-                        <span className="grid size-11 place-items-center rounded-2xl bg-lime text-ink-950">
-                          <Icon className="size-5" aria-hidden="true" />
-                        </span>
+                  <li key={s.title} className="flex">
+                    <Tile delay={i * 120} className="flex min-h-[210px] w-full flex-col justify-between gap-10 md:min-h-[280px]">
+                      <div className="flex items-center justify-between">
+                        <span className="font-mono text-xs tracking-[0.2em] text-sand">0{i + 1}</span>
+                        <Icon className="size-6 text-white/60" strokeWidth={1.4} aria-hidden="true" />
                       </div>
-                      <h3 className="mt-10 text-xl font-semibold tracking-tight">{s.title}</h3>
-                      <p className="mt-2 leading-relaxed text-white/55">{s.text}</p>
-                    </Card>
+                      <div>
+                        <h3 className="text-2xl font-light tracking-tight">{s.title}</h3>
+                        <p className="mt-2 leading-relaxed text-white/50">{s.text}</p>
+                      </div>
+                    </Tile>
                   </li>
                 );
               })}
@@ -161,116 +141,146 @@ export default async function Landing({ params }: PageProps<"/[locale]">) {
           </div>
         </section>
 
-        {/* ───────── BENTO RESULT ───────── */}
-        <section id="result" className="relative overflow-hidden border-t border-white/10">
-          <div className="pointer-events-none absolute right-0 top-40 size-[520px] rounded-full bg-lime/10 blur-[140px]" aria-hidden="true" />
-          <div className="relative mx-auto max-w-6xl px-5 py-24 sm:px-6 sm:py-32">
-            <Eyebrow>{B.eyebrow}</Eyebrow>
-            <H2 accent={B.accent}>{B.title}</H2>
+        {/* ───────── RESULT DASHBOARD ───────── */}
+        <section id="result" className="border-t border-white/[0.07]">
+          <div className="mx-auto max-w-6xl px-5 py-24 sm:px-6 sm:py-36">
+            <div data-reveal>
+              <Label>{B.eyebrow}</Label>
+              <H2>
+                {B.title} <span className="text-white/40">{B.accent}</span>
+              </H2>
+            </div>
 
-            <div className="mt-14 grid gap-4 md:grid-cols-6" aria-label={L.mock.sample}>
-              {/* volume + load */}
-              <Card className="md:col-span-4">
-                <div className="flex flex-col gap-8 sm:flex-row sm:items-end sm:justify-between">
-                  <div>
-                    <p className="text-xs font-semibold uppercase tracking-[0.16em] text-white/45">
-                      {fVol!.title} · {L.mock.sample}
-                    </p>
-                    <p className="tabular mt-3 text-7xl font-semibold tracking-[-0.05em] sm:text-8xl">
-                      {formatNumber(totals.volumeM3, locale)}
-                      <span className="ml-2 font-serif text-4xl font-normal italic text-white/45">m³</span>
-                    </p>
-                    <p className="mt-3 text-white/55">
-                      {fmt(L.mock.items, { n: totals.itemCount })} · {formatNumber(totals.weightKg, locale, 0)} kg
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-4">
-                    <div className="relative">
-                      <Ring value={load} size={112} stroke={10} />
-                      <span className="tabular absolute inset-0 grid place-items-center text-2xl font-semibold">{load}%</span>
-                    </div>
+            <div className="mt-16 grid gap-3 md:grid-cols-12" aria-label={L.mock.sample}>
+              {/* volume ring */}
+              <Tile className="flex flex-col items-center justify-between text-center md:col-span-6 md:row-span-2">
+                <Label className="self-start">{fVol!.title} · {L.mock.sample}</Label>
+                <div className="relative my-8">
+                  <Ring value={load} size={248} stroke={5} delay={300} />
+                  <div className="absolute inset-0 grid place-items-center">
                     <div>
-                      <p className="text-sm text-white/45">{B.load}</p>
-                      <p className="font-semibold">{t.result.vehicles[totals.vehicle]}</p>
+                      <p className="tabular text-7xl font-extralight leading-none tracking-[-0.05em]">
+                        <CountUp value={totals.volumeM3} locale={locale} digits={1} delay={200} />
+                      </p>
+                      <p className="mt-3 text-lg font-light text-white/45">m³</p>
                     </div>
                   </div>
                 </div>
-                <p className="mt-8 max-w-md text-[15px] leading-relaxed text-white/50">{fVol!.text}</p>
-              </Card>
+                <dl className="grid w-full grid-cols-3 border-t border-white/[0.07] pt-5 text-left">
+                  <div>
+                    <dt className="ms-label">{t.result.weight}</dt>
+                    <dd className="tabular mt-1.5 text-2xl font-light">
+                      <CountUp value={totals.weightKg} locale={locale} /> <span className="text-sm text-white/45">kg</span>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="ms-label">{t.result.items}</dt>
+                    <dd className="tabular mt-1.5 text-2xl font-light"><CountUp value={totals.itemCount} locale={locale} /></dd>
+                  </div>
+                  <div>
+                    <dt className="ms-label">{t.result.boxes}</dt>
+                    <dd className="tabular mt-1.5 text-2xl font-light"><CountUp value={totals.boxes} locale={locale} /></dd>
+                  </div>
+                </dl>
+              </Tile>
+
+              {/* vehicle */}
+              <Tile delay={100} className="md:col-span-6">
+                <Label>{fVeh!.title}</Label>
+                <p className="mt-3 text-3xl font-light tracking-tight sm:text-4xl">{t.result.vehicles[totals.vehicle]}</p>
+                <div className="mt-8 h-1 overflow-hidden rounded-full bg-white/[0.08]">
+                  <div className="ms-bar h-full rounded-full bg-sand" style={{ width: `${load}%` }} />
+                </div>
+                <div className="mt-3 flex justify-between text-sm text-white/45">
+                  <span>{fmt(L.mock.load, { p: load })}</span>
+                  <span className="tabular">{load}%</span>
+                </div>
+              </Tile>
+
+              {/* crew */}
+              <Tile delay={180} className="md:col-span-3">
+                <Label>{B.helpersLabel}</Label>
+                <p className="tabular mt-6 text-6xl font-extralight tracking-[-0.04em]"><CountUp value={totals.helpers} locale={locale} /></p>
+                <p className="mt-2 text-sm text-white/45">{fCrew!.title}</p>
+              </Tile>
+              <Tile delay={240} className="md:col-span-3">
+                <Label>{B.hoursLabel}</Label>
+                <p className="tabular mt-6 text-6xl font-extralight tracking-[-0.04em]">
+                  <CountUp value={totals.crewHours} locale={locale} digits={1} /><span className="ml-1 text-2xl text-white/45">h</span>
+                </p>
+                <p className="mt-2 text-sm text-white/45">{t.result.crew} · {fmt(t.result.helpers, { n: totals.helpers })}</p>
+              </Tile>
+
+              {/* price */}
+              <Tile className="md:col-span-7">
+                <Label>{fPrice!.title}</Label>
+                <p className="tabular mt-6 text-6xl font-extralight tracking-[-0.045em] sm:text-7xl">
+                  <CountUp value={price.lowEur} locale={locale} />–<CountUp value={price.highEur} locale={locale} />
+                  <span className="ml-2 text-3xl text-white/45">€</span>
+                </p>
+                <div className="relative mt-8 h-1 rounded-full bg-white/[0.08]">
+                  <div className="absolute inset-y-0 left-[22%] right-[30%]">
+                    <div className="ms-bar h-full rounded-full bg-gradient-to-r from-sand/50 to-sand" />
+                  </div>
+                </div>
+                <p className="mt-4 max-w-md text-sm leading-relaxed text-white/40">{t.result.priceNote}</p>
+              </Tile>
 
               {/* inventory */}
-              <Card className="md:col-span-2 md:row-span-2">
-                <CardHead icon={<LayoutList className="size-5" />} title={fInv!.title} text={fInv!.text} />
-                <ul className="mt-6 divide-y divide-white/10 border-t border-white/10 text-sm">
+              <Tile delay={120} className="md:col-span-5 md:row-span-2">
+                <Label>{fInv!.title} · {living[0]?.room}</Label>
+                <ul className="mt-5 divide-y divide-white/[0.07]">
                   {living.map((it) => (
-                    <li key={it.id} className="flex items-center gap-3 py-3">
-                      <span className="tabular w-7 text-white/40">{it.qty}×</span>
-                      <span className="min-w-0 flex-1 truncate">{it.name}</span>
-                      <span className="tabular text-white/50">{formatNumber(it.qty * it.volumeM3, locale)} m³</span>
+                    <li key={it.id} className="flex items-center gap-3 py-3.5 text-[15px]">
+                      <span className="tabular w-7 text-white/35">{it.qty}×</span>
+                      <span className="min-w-0 flex-1 truncate font-light">{it.name}</span>
+                      <span className="tabular text-white/45">{formatNumber(it.qty * it.volumeM3, locale)} m³</span>
                     </li>
                   ))}
                 </ul>
-                <p className="mt-3 text-xs text-white/40">{fmt(L.mock.more, { n: totals.itemCount - living.reduce((n, it) => n + it.qty, 0) })}</p>
-              </Card>
-
-              {/* vehicle */}
-              <Card className="md:col-span-2">
-                <CardHead icon={<Truck className="size-5" />} title={fVeh!.title} text={fVeh!.text} />
-                <div className="mt-6 h-2 overflow-hidden rounded-full bg-white/10">
-                  <div className="h-full rounded-full bg-gradient-to-r from-lime to-cyan-300" style={{ width: `${load}%` }} />
-                </div>
-                <p className="mt-2 text-xs text-white/45">{fmt(L.mock.load, { p: load })}</p>
-              </Card>
-
-              {/* crew */}
-              <Card className="md:col-span-2">
-                <CardHead icon={<Users className="size-5" />} title={fCrew!.title} text={fCrew!.text} />
-                <p className="tabular mt-6 text-3xl font-semibold tracking-tight">
-                  {totals.helpers} <span className="text-white/40">×</span> {formatNumber(totals.crewHours, locale)} h
-                </p>
-              </Card>
-
-              {/* price */}
-              <Card className="md:col-span-3">
-                <CardHead icon={<Euro className="size-5" />} title={fPrice!.title} text={fPrice!.text} />
-                <p className="tabular mt-6 text-5xl font-semibold tracking-[-0.04em]">
-                  {formatNumber(price.lowEur, locale, 0)}–{formatNumber(price.highEur, locale, 0)} €
-                </p>
-                <div className="relative mt-5 h-2 rounded-full bg-white/10">
-                  <div className="absolute inset-y-0 left-[22%] right-[30%] rounded-full bg-gradient-to-r from-lime/70 to-lime" />
-                </div>
-                <p className="mt-2 text-xs text-white/40">{t.result.priceNote}</p>
-              </Card>
+                <p className="mt-3 text-sm text-white/35">{fmt(L.mock.more, { n: totals.itemCount - living.reduce((n, it) => n + it.qty, 0) })}</p>
+              </Tile>
 
               {/* share */}
-              <Card className="md:col-span-3">
-                <CardHead icon={<Share2 className="size-5" />} title={fShare!.title} text={fShare!.text} />
-                <div className="mt-6 flex items-center justify-between gap-4 rounded-2xl border border-white/10 bg-black/40 p-4">
-                  <div>
-                    <p className="text-xs text-white/45">{t.share.by}</p>
-                    <p className="tabular text-2xl font-semibold">{fmt(t.share.title, { volume: formatNumber(totals.volumeM3, locale) })}</p>
+              <Tile delay={60} className="md:col-span-7">
+                <Label>{fShare!.title}</Label>
+                <div className="mt-5 flex flex-col items-start justify-between gap-4 rounded-2xl bg-black p-5 sm:flex-row sm:items-center">
+                  <div className="min-w-0">
+                    <p className="text-xs text-white/40">{t.share.by}</p>
+                    <p className="tabular mt-1 text-2xl font-light">{fmt(t.share.title, { volume: formatNumber(totals.volumeM3, locale) })}</p>
                   </div>
-                  <span className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-white px-4 text-sm font-semibold text-ink-950">
+                  <span className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-cream px-4 text-sm font-medium text-black">
                     <ArrowUpRight className="size-4" aria-hidden="true" />
                     {B.shareCta}
                   </span>
                 </div>
-              </Card>
+              </Tile>
             </div>
           </div>
         </section>
 
         {/* ───────── COMPARE ───────── */}
-        <section className="border-t border-white/10">
-          <div className="mx-auto max-w-6xl px-5 py-24 sm:px-6 sm:py-32">
-            <Eyebrow>{L.compareEyebrow}</Eyebrow>
-            <H2>{L.compareTitle}</H2>
-            <div className="mt-12 overflow-hidden rounded-[1.75rem] border border-white/10">
+        <section className="border-t border-white/[0.07]">
+          <div className="mx-auto max-w-6xl px-5 py-24 sm:px-6 sm:py-36">
+            <div data-reveal>
+              <Label>{L.compareEyebrow}</Label>
+              <H2>{L.compareTitle}</H2>
+            </div>
+            <ul data-reveal style={d(120)} className="mt-12 space-y-2.5 sm:hidden">
+              {L.compareRows.map(([k, a, b]) => (
+                <li key={k} className="ms-tile p-5">
+                  <p className="ms-label">{k}</p>
+                  <p className="mt-3 flex gap-2 font-light text-white/40"><Minus className="mt-1 size-4 shrink-0 text-white/25" aria-hidden="true" /><span><span className="sr-only">{L.compareHead[1]}: </span>{a}</span></p>
+                  <p className="mt-2 flex gap-2"><Check className="mt-1 size-4 shrink-0 text-sand" strokeWidth={1.75} aria-hidden="true" /><span><span className="sr-only">{L.compareHead[2]}: </span>{b}</span></p>
+                </li>
+              ))}
+            </ul>
+            <div data-reveal style={d(120)} className="mt-14 hidden overflow-hidden rounded-[1.75rem] bg-night-800 sm:block">
               <table className="w-full text-left text-[15px]">
                 <thead>
-                  <tr className="border-b border-white/10">
+                  <tr className="border-b border-white/[0.07]">
                     {L.compareHead.map((h, i) => (
-                      <th key={i} scope="col" className={`px-4 py-5 font-semibold sm:px-7 ${i === 2 ? "bg-lime text-ink-950" : "text-white/60"} ${i === 0 ? "w-[22%]" : ""}`}>
+                      <th key={i} scope="col" className={`px-4 py-5 text-[11px] font-medium uppercase tracking-[0.16em] sm:px-7 ${i === 2 ? "bg-white/[0.04] text-sand" : "text-white/40"} ${i === 0 ? "w-[22%]" : ""}`}>
                         {h}
                       </th>
                     ))}
@@ -278,13 +288,13 @@ export default async function Landing({ params }: PageProps<"/[locale]">) {
                 </thead>
                 <tbody>
                   {L.compareRows.map(([k, a, b]) => (
-                    <tr key={k} className="border-b border-white/10 last:border-0">
-                      <th scope="row" className="px-4 py-5 align-top font-medium text-white/45 sm:px-7">{k}</th>
-                      <td className="px-4 py-5 align-top text-white/55 sm:px-7">
-                        <span className="flex gap-2"><Minus className="mt-1 size-4 shrink-0 text-white/30" aria-hidden="true" />{a}</span>
+                    <tr key={k} className="border-b border-white/[0.07] last:border-0">
+                      <th scope="row" className="px-4 py-5 align-top font-normal text-white/40 sm:px-7">{k}</th>
+                      <td className="px-4 py-5 align-top font-light text-white/45 sm:px-7">
+                        <span className="flex gap-2"><Minus className="mt-1 size-4 shrink-0 text-white/25" aria-hidden="true" />{a}</span>
                       </td>
-                      <td className="bg-lime/[0.07] px-4 py-5 align-top font-medium sm:px-7">
-                        <span className="flex gap-2"><Check className="mt-1 size-4 shrink-0 text-lime" aria-hidden="true" />{b}</span>
+                      <td className="bg-white/[0.04] px-4 py-5 align-top sm:px-7">
+                        <span className="flex gap-2"><Check className="mt-1 size-4 shrink-0 text-sand" strokeWidth={1.75} aria-hidden="true" />{b}</span>
                       </td>
                     </tr>
                   ))}
@@ -295,77 +305,71 @@ export default async function Landing({ params }: PageProps<"/[locale]">) {
         </section>
 
         {/* ───────── PRIVACY ───────── */}
-        <section id="privacy" className="ms-grain relative overflow-hidden border-t border-white/10 bg-night-900">
-          <div className="pointer-events-none absolute -left-32 bottom-0 size-[480px] rounded-full bg-cyan-400/10 blur-[140px]" aria-hidden="true" />
-          <div className="relative mx-auto max-w-6xl px-5 py-24 sm:px-6 sm:py-32">
-            <Eyebrow>{L.privacyEyebrow}</Eyebrow>
-            <H2>{L.privacyTitle}</H2>
-            <div className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <section id="privacy" className="border-t border-white/[0.07]">
+          <div className="mx-auto grid max-w-6xl gap-14 px-5 py-24 sm:px-6 sm:py-36 lg:grid-cols-[0.9fr_1.1fr]">
+            <div data-reveal>
+              <Label>{L.privacyEyebrow}</Label>
+              <H2>{L.privacyTitle}</H2>
+              <Link href={`/${locale}/datenschutz`} className="group mt-10 inline-flex min-h-11 items-center gap-2 text-white/70 hover:text-white">
+                {L.privacyLink}
+                <ArrowRight className="size-4 transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true" />
+              </Link>
+            </div>
+            <div className="grid gap-x-10 sm:grid-cols-2">
               {L.privacyPoints.map((p, i) => {
                 const Icon = PRIVACY_ICONS[i] ?? Smartphone;
                 return (
-                  <Card key={p.title}>
-                    <Icon className="size-6 text-lime" aria-hidden="true" />
-                    <h3 className="mt-8 font-semibold">{p.title}</h3>
-                    <p className="mt-2 text-[15px] leading-relaxed text-white/50">{p.text}</p>
-                  </Card>
+                  <div key={p.title} data-reveal style={d(i * 100)} className="border-t border-white/[0.09] py-8">
+                    <Icon className="size-6 text-sand" strokeWidth={1.4} aria-hidden="true" />
+                    <h3 className="mt-6 text-lg font-normal">{p.title}</h3>
+                    <p className="mt-2 font-light leading-relaxed text-white/50">{p.text}</p>
+                  </div>
                 );
               })}
             </div>
-            <Link href={`/${locale}/datenschutz`} className="mt-10 inline-flex min-h-11 items-center gap-2 font-medium text-lime underline-offset-4 hover:underline">
-              {L.privacyLink}
-              <ArrowRight className="size-4" aria-hidden="true" />
-            </Link>
           </div>
         </section>
 
         {/* ───────── PARTNERS ───────── */}
-        <section className="border-t border-white/10">
-          <div className="mx-auto max-w-6xl px-5 py-24 sm:px-6 sm:py-32">
-            <Card className="grid items-center gap-10 p-8 sm:p-12 lg:grid-cols-[1.2fr_1fr]">
-              <div>
-                <Eyebrow>{L.partnersEyebrow}</Eyebrow>
-                <H2>{L.partnersTitle}</H2>
-                <p className="mt-5 max-w-xl text-lg leading-relaxed text-white/55">{L.partnersText}</p>
-                <Link href={`/${locale}/providers`} className="mt-9 inline-flex h-12 items-center gap-2 rounded-full bg-white px-6 font-semibold text-ink-950 hover:bg-white/90">
-                  {L.partnersCta}
-                  <ArrowRight className="size-5" aria-hidden="true" />
-                </Link>
-              </div>
-              <ul className="space-y-3">
-                {L.partnersPoints.map((p, i) => {
-                  const Icon = [Euro, Clock, LayoutList][i] ?? Check;
-                  return (
-                    <li key={p} className="flex items-center gap-4 rounded-2xl border border-white/10 bg-black/30 p-4">
-                      <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-lime/15 text-lime">
-                        <Icon className="size-5" aria-hidden="true" />
-                      </span>
-                      <span className="font-medium">{p}</span>
-                    </li>
-                  );
-                })}
-              </ul>
-            </Card>
+        <section className="mx-auto max-w-6xl px-5 sm:px-6">
+          <div data-reveal className="ms-tile grid items-end gap-10 p-8 sm:p-14 lg:grid-cols-[1.3fr_1fr]">
+            <div>
+              <Label>{L.partnersEyebrow}</Label>
+              <H2 className="lg:text-6xl">{L.partnersTitle}</H2>
+              <p className="mt-6 max-w-xl text-lg font-light leading-relaxed text-white/55">{L.partnersText}</p>
+              <Link href={`/${locale}/providers`} className={`${pill} group mt-10 bg-cream text-black hover:bg-white`}>
+                {L.partnersCta}
+                <ArrowRight className="size-5 transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true" />
+              </Link>
+            </div>
+            <ul className="divide-y divide-white/[0.08] border-y border-white/[0.08]">
+              {L.partnersPoints.map((p, i) => (
+                <li key={p} className="flex items-center gap-4 py-5">
+                  <span className="font-mono text-xs text-sand">0{i + 1}</span>
+                  <span className="font-light">{p}</span>
+                </li>
+              ))}
+            </ul>
           </div>
         </section>
 
         {/* ───────── FAQ ───────── */}
-        <section id="faq" className="border-t border-white/10">
-          <div className="mx-auto grid max-w-6xl gap-10 px-5 py-24 sm:px-6 sm:py-32 lg:grid-cols-[1fr_1.6fr]">
-            <div>
-              <Eyebrow>FAQ</Eyebrow>
+        <section id="faq">
+          <div className="mx-auto grid max-w-6xl gap-10 px-5 py-24 sm:px-6 sm:py-36 lg:grid-cols-[1fr_1.6fr]">
+            <div data-reveal>
+              <Label>FAQ</Label>
               <H2>{L.faqTitle}</H2>
             </div>
-            <div className="divide-y divide-white/10 border-y border-white/10">
+            <div data-reveal style={d(120)} className="divide-y divide-white/[0.08] border-y border-white/[0.08]">
               {L.faq.map((f) => (
                 <details key={f.q} className="group">
-                  <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-4 py-6 text-lg font-medium [&::-webkit-details-marker]:hidden">
+                  <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-4 py-6 text-lg font-light [&::-webkit-details-marker]:hidden">
                     {f.q}
-                    <span className="grid size-9 shrink-0 place-items-center rounded-full border border-white/15 transition-[transform,background-color] duration-200 group-open:rotate-45 group-open:bg-lime group-open:text-ink-950">
-                      <Plus className="size-4" aria-hidden="true" />
+                    <span className="grid size-9 shrink-0 place-items-center rounded-full border border-white/15 transition-[transform,background-color,color,border-color] duration-300 group-open:rotate-45 group-open:border-sand group-open:bg-sand group-open:text-black">
+                      <Plus className="size-4" strokeWidth={1.5} aria-hidden="true" />
                     </span>
                   </summary>
-                  <p className="pb-7 pr-12 leading-relaxed text-white/55">{f.a}</p>
+                  <p className="ms-enter pb-7 pr-12 font-light leading-relaxed text-white/55">{f.a}</p>
                 </details>
               ))}
             </div>
@@ -373,24 +377,20 @@ export default async function Landing({ params }: PageProps<"/[locale]">) {
         </section>
 
         {/* ───────── FINAL CTA ───────── */}
-        <section className="px-5 pb-24 sm:px-6">
-          <div className="ms-grain relative mx-auto max-w-6xl overflow-hidden rounded-[2.5rem] border border-white/10 px-6 py-20 text-center sm:py-28">
-            <div className="pointer-events-none absolute inset-0" aria-hidden="true">
-              <div className="absolute -bottom-48 left-1/2 h-96 w-[820px] -translate-x-1/2 rounded-full bg-lime/30 blur-[120px]" />
-              <div className="absolute -top-40 right-0 size-80 rounded-full bg-violet-500/20 blur-[120px]" />
+        <section className="mx-auto max-w-6xl px-5 pb-24 sm:px-6">
+          <div data-reveal className="relative overflow-hidden rounded-[2.5rem]">
+            {/* eslint-disable-next-line @next/next/no-img-element -- decorative backdrop */}
+            <img src="/scan/room.webp" alt="" aria-hidden="true" loading="lazy" className="absolute inset-0 h-full w-full object-cover object-[50%_55%]" />
+            <div className="absolute inset-0 bg-black/65" />
+            <div className="absolute inset-0 bg-gradient-to-t from-black via-black/20 to-black/40" />
+            <div className="relative px-5 py-24 text-center sm:py-36">
+              <h2 className="mx-auto max-w-3xl font-serif text-6xl leading-[0.95] tracking-[-0.02em] text-balance sm:text-8xl">{L.finalTitle}</h2>
+              <p className="mt-6 text-lg font-light text-white/65">{L.finalText}</p>
+              <Link href={scan} className={`${pill} group mt-10 bg-cream text-black hover:bg-white`}>
+                {L.cta}
+                <ArrowRight className="size-5 transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true" />
+              </Link>
             </div>
-            <h2 className="relative text-5xl font-semibold tracking-[-0.045em] text-balance sm:text-7xl">
-              {L.finalTitle.split(" ").slice(0, -2).join(" ")}{" "}
-              <span className="font-serif font-normal italic text-lime">{L.finalTitle.split(" ").slice(-2).join(" ")}</span>
-            </h2>
-            <p className="relative mt-5 text-lg text-white/60">{L.finalText}</p>
-            <Link
-              href={scan}
-              className="relative mt-10 inline-flex h-14 items-center gap-2 rounded-full bg-lime px-8 text-[17px] font-semibold text-ink-950 shadow-[0_0_50px_-6px_rgba(163,230,53,0.7)] hover:bg-[#b5f04a]"
-            >
-              {L.cta}
-              <ArrowRight className="size-5" aria-hidden="true" />
-            </Link>
           </div>
         </section>
       </main>

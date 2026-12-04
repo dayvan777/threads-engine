@@ -27,7 +27,7 @@ export function ProviderForm({ t }: { t: Dict }) {
   if (f.status === "done") {
     return (
       <p role="status" className="flex gap-3 rounded-2xl bg-ink-900 p-5 text-white">
-        <CheckCircle2 className="size-6 shrink-0 text-lime" aria-hidden="true" />
+        <CheckCircle2 className="size-6 shrink-0 text-sand" aria-hidden="true" />
         {t.providers.done}
       </p>
     );
@@ -39,8 +39,8 @@ export function ProviderForm({ t }: { t: Dict }) {
         <legend className="font-medium">{t.providers.kind}</legend>
         <div className="mt-2 grid gap-2">
           {(Object.keys(t.providers.kinds) as Kind[]).map((k) => (
-            <label key={k} className={`flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border px-4 ${kind === k ? "border-ink-900 bg-white" : "border-ink-200 bg-white/60"}`}>
-              <input type="radio" name="kind" value={k} checked={kind === k} onChange={() => setKind(k)} className="size-4 accent-ink-900" />
+            <label key={k} className={`flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border px-4 ${kind === k ? "border-sand/70 bg-sand/10" : "border-white/10 bg-white/[0.03]"}`}>
+              <input type="radio" name="kind" value={k} checked={kind === k} onChange={() => setKind(k)} className="size-4 accent-sand" />
               {t.providers.kinds[k]}
             </label>
           ))}

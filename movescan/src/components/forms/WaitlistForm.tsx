@@ -29,7 +29,7 @@ export function WaitlistForm({ t, locale, scanId, country: initialCountry }: { t
   if (f.status === "done") {
     return (
       <p role="status" className="flex gap-3 rounded-2xl bg-ink-900 p-5 text-white">
-        <CheckCircle2 className="size-6 shrink-0 text-lime" aria-hidden="true" />
+        <CheckCircle2 className="size-6 shrink-0 text-sand" aria-hidden="true" />
         {t.waitlist.done}
       </p>
     );

@@ -27,7 +27,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   return (
-    <html lang={locale} className={`${fontClasses} h-full antialiased`}>
+    <html lang={locale} data-scroll-behavior="smooth" className={`${fontClasses} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
         {children}
         <ConsentBanner t={getDictionary(locale)} locale={locale} />

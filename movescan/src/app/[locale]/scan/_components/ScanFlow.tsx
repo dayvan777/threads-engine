@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { ApiError, api, session, type Outcome, type Session } from "@/client/api";
 import { MAX_PHOTOS, VideoDecodeError, extractVideoFrames, resizeImages } from "@/client/extractFrames";
 import type { Item, Totals } from "@/domain/inventory";
@@ -30,7 +31,20 @@ type State =
 const RETRYABLE: FailReason[] = ["refused", "no_items", "invalid_output", "ai_error"];
 
 export function ScanFlow({ t, locale, defaultCountry }: { t: Dict; locale: Locale; defaultCountry: string }) {
-  const [state, setState] = useState<State>({ k: "loading" });
+  const [state, setRaw] = useState<State>({ k: "loading" });
+  const kind = useRef<State["k"]>("loading");
+  // Moving to another step cross-fades through a View Transition; updates within a step stay instant.
+  const setState = useCallback((next: State) => {
+    const prev = kind.current;
+    kind.current = next.k;
+    type VT = { ready: Promise<void>; finished: Promise<void>; updateCallbackDone: Promise<void> };
+    const doc = document as Document & { startViewTransition?: (cb: () => void) => VT };
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (prev === next.k || prev === "loading" || calm || !doc.startViewTransition) return setRaw(next);
+    const vt = doc.startViewTransition(() => flushSync(() => setRaw(next)));
+    // A newer step can interrupt this one; the state update still happens, only the animation is skipped.
+    for (const p of [vt.ready, vt.finished, vt.updateCallbackDone]) p.catch(() => {});
+  }, []);
   const [thumbs, setThumbs] = useState<string[]>([]);
   const sess = useRef<Session | null>(null);
   const [active, setActive] = useState<Session | null>(null);
@@ -55,7 +69,7 @@ export function ScanFlow({ t, locale, defaultCountry }: { t: Dict; locale: Local
       case "analyzing": return setState({ k: "progress", phase: "analyzing", uploaded: 0, total: 0 });
       case "created": return setState({ k: "consent" });
     }
-  }, []);
+  }, [setState]);
 
   // Resume a scan from this device.
   useEffect(() => {
@@ -74,7 +88,7 @@ export function ScanFlow({ t, locale, defaultCountry }: { t: Dict; locale: Local
         apply(o);
       })
       .catch(fresh);
-  }, [apply, setSession]);
+  }, [apply, setSession, setState]);
 
   // While another request analyses this scan, poll for the outcome.
   useEffect(() => {

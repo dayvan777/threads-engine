@@ -16,9 +16,9 @@ export function QueuedEmailForm({ t, onSubmit }: { t: Dict; onSubmit: (email: st
 
   return (
     <Shell>
-      <Clock className="mt-10 size-10 text-ink-500" aria-hidden="true" />
-      <h1 className="mt-4 text-3xl font-semibold tracking-tight">{t.scan.queuedTitle}</h1>
-      <p className="mt-3 text-lg leading-relaxed text-ink-500">{t.scan.queuedText}</p>
+      <Clock className="mt-10 size-10 text-white/55" aria-hidden="true" />
+      <h1 className="mt-4 font-serif text-5xl leading-[1.02] tracking-[-0.01em]">{t.scan.queuedTitle}</h1>
+      <p className="mt-3 text-lg leading-relaxed text-white/55">{t.scan.queuedText}</p>
       {state === "done" ? (
         <p role="status" className="mt-8 rounded-2xl bg-ink-900 p-4 text-white">{t.scan.emailSaved}</p>
       ) : (
@@ -42,7 +42,7 @@ export function QueuedEmailForm({ t, onSubmit }: { t: Dict; onSubmit: (email: st
           <input id="q-email" type="email" autoComplete="email" value={email}
             onChange={(e) => { setEmail(e.target.value); if (state === "error") setState("idle"); }}
             onBlur={() => setTouched(true)} aria-invalid={showErr} aria-describedby="q-email-err"
-            className={`mt-2 min-h-12 w-full rounded-xl border bg-white px-4 text-base ${showErr ? "border-danger" : "border-ink-200"}`} />
+            className={`mt-2 min-h-12 w-full rounded-xl border bg-night-800 px-4 text-base ${showErr ? "border-danger" : "border-white/10"}`} />
           <p id="q-email-err" className="mt-1 min-h-5 text-sm text-danger">
             {showErr ? t.errors.email : state === "error" ? t.errors.generic : ""}
           </p>

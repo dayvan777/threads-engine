@@ -1,7 +1,8 @@
 /**
- * The phone's camera view during a scan: a rendered living room (public/scan/room.webp)
- * with the AI's detection frames on top. Decorative — the page says the same in text.
- * Box coordinates come from the 3D scene the image was rendered from (360×600 space).
+ * The camera view during a scan: a rendered living room (public/scan/room.webp) with the
+ * AI's detection frames on top. Decorative — the page says the same in text.
+ * Box coordinates come from the 3D scene the image was rendered from (360×600 space);
+ * image and overlay are both cropped "cover"-style, so any container aspect stays aligned.
  */
 export type Detection = { label: string; x: number; y: number; w: number; h: number; labelBelow?: boolean };
 
@@ -17,9 +18,9 @@ export const DETECTION_BOXES = {
 } as const;
 
 function Corners({ x, y, w, h }: Pick<Detection, "x" | "y" | "w" | "h">) {
-  const c = 12;
+  const c = 10;
   return (
-    <g fill="none" stroke="#d9f99d" strokeWidth="2.5" strokeLinecap="round">
+    <g fill="none" stroke="#fff" strokeWidth="1.6" strokeLinecap="round">
       <path d={`M${x} ${y + c}V${y}h${c}`} />
       <path d={`M${x + w - c} ${y}h${c}v${c}`} />
       <path d={`M${x + w} ${y + h - c}v${c}h-${c}`} />
@@ -28,29 +29,31 @@ function Corners({ x, y, w, h }: Pick<Detection, "x" | "y" | "w" | "h">) {
   );
 }
 
-export function CameraView({ detections, live, frame }: { detections: Detection[]; live: string; frame: string }) {
+export function CameraView({
+  detections, live, frame, chrome = true,
+}: { detections: Detection[]; live: string; frame: string; chrome?: boolean }) {
   return (
-    <div className="relative h-full w-full overflow-hidden bg-[#d9d2c6]" aria-hidden="true">
+    <div className="relative h-full w-full overflow-hidden bg-[#2a2622]" aria-hidden="true">
       {/* eslint-disable-next-line @next/next/no-img-element -- decorative still, sized by its container */}
-      <img src="/scan/room.webp" alt="" width={1080} height={1800} className="absolute inset-0 h-full w-full object-cover" fetchPriority="high" />
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_40%,transparent_55%,rgba(0,0,0,0.45))]" />
+      <img src="/scan/room.webp" alt="" width={1080} height={1800} className="absolute inset-0 h-full w-full object-cover object-center" fetchPriority="high" />
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_45%,transparent_50%,rgba(0,0,0,0.5))]" />
       <div className="ms-scanline pointer-events-none absolute inset-0">
-        <div className="h-24 w-full bg-gradient-to-b from-transparent to-lime/10" />
-        <div className="h-px w-full bg-lime shadow-[0_0_18px_3px_rgba(163,230,53,0.7)]" />
+        <div className="h-28 w-full bg-gradient-to-b from-transparent to-white/[0.07]" />
+        <div className="h-px w-full bg-white/70 shadow-[0_0_14px_2px_rgba(255,255,255,0.35)]" />
       </div>
-      <svg viewBox={`0 0 ${W} ${H}`} className="absolute inset-0 h-full w-full" role="presentation">
+      <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice" className="absolute inset-0 h-full w-full" role="presentation">
         {detections.map((d, i) => {
           const ly = d.labelBelow ? d.y + d.h + 6 : Math.max(52, d.y - 28);
-          const lw = d.label.length * 6.6 + 24;
-          const lx = Math.min(d.x + 4, W - lw - 6);
+          const lw = d.label.length * 6.4 + 26;
+          const lx = Math.min(d.x + 2, W - lw - 6);
           return (
-            <g key={d.label} className="ms-detect" style={{ animationDelay: `${0.5 + i * 0.45}s` }}>
-              <rect x={d.x} y={d.y} width={d.w} height={d.h} rx="8" fill="#a3e635" fillOpacity="0.1" stroke="#d9f99d" strokeOpacity="0.55" />
+            <g key={d.label} className="ms-detect" style={{ animationDelay: `${0.6 + i * 0.5}s` }}>
+              <rect x={d.x} y={d.y} width={d.w} height={d.h} rx="6" fill="#fff" fillOpacity="0.04" stroke="#fff" strokeOpacity="0.28" />
               <Corners x={d.x} y={d.y} w={d.w} h={d.h} />
               <g transform={`translate(${lx} ${ly})`}>
-                <rect width={lw} height="22" rx="11" fill="#0b0f14" fillOpacity="0.72" stroke="#ffffff" strokeOpacity="0.18" />
-                <circle cx="11" cy="11" r="3.2" fill="#a3e635" />
-                <text x="19" y="15" fill="#fff" fontSize="11" fontWeight="500" fontFamily="var(--font-geist-sans), sans-serif">
+                <rect width={lw} height="22" rx="11" fill="#000" fillOpacity="0.62" />
+                <circle cx="11.5" cy="11" r="3" fill="#e8bd8c" />
+                <text x="20" y="15" fill="#fff" fontSize="10.5" fontWeight="500" letterSpacing="0.2" fontFamily="var(--font-geist-sans), sans-serif">
                   {d.label}
                 </text>
               </g>
@@ -58,13 +61,15 @@ export function CameraView({ detections, live, frame }: { detections: Detection[
           );
         })}
       </svg>
-      <div className="absolute inset-x-3 top-9 flex items-center justify-between">
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-black/45 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-md">
-          <span className="size-1.5 animate-pulse rounded-full bg-red-500" />
-          {live}
-        </span>
-        <span className="rounded-full border border-white/20 bg-black/45 px-2.5 py-1 font-mono text-[10px] text-white/80 backdrop-blur-md">{frame}</span>
-      </div>
+      {chrome && (
+        <div className="absolute inset-x-3 top-4 flex items-center justify-between">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-black/55 px-2.5 py-1 text-[10px] font-medium uppercase tracking-[0.14em] text-white backdrop-blur-md">
+            <span className="size-1.5 animate-pulse rounded-full bg-red-500" />
+            {live}
+          </span>
+          <span className="rounded-full bg-black/55 px-2.5 py-1 font-mono text-[10px] text-white/80 backdrop-blur-md">{frame}</span>
+        </div>
+      )}
     </div>
   );
 }

@@ -26,7 +26,7 @@ export function resendMailer(apiKey: string | undefined, from: string): Mailer {
     }
     const html = `<div style="font-family:system-ui,sans-serif;max-width:480px;margin:auto;color:#172033">
 <p style="font-size:16px;line-height:1.5">${esc(c.body)}</p>
-<p><a href="${esc(url)}" style="display:inline-block;background:#a3e635;color:#101c2d;padding:12px 22px;border-radius:999px;font-weight:600;text-decoration:none">${esc(c.cta)}</a></p>
+<p><a href="${esc(url)}" style="display:inline-block;background:#e8bd8c;color:#111111;padding:12px 22px;border-radius:999px;font-weight:600;text-decoration:none">${esc(c.cta)}</a></p>
 <p style="font-size:12px;color:#64748b">Movescan</p></div>`;
     const res = await fetch("https://api.resend.com/emails", {
       method: "POST",

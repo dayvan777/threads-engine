@@ -1,42 +1,37 @@
-import clsx from "clsx";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { Logo } from "@/components/Logo";
 
-/** Full-height mobile-first frame. `dark` for capture/progress steps, light for results and forms. */
+/** Full-height mobile-first frame for every scan step: black, logo, a thin three-part progress bar. */
 export function Shell({
-  dark, step, bar = true, children, footer,
+  step, bar = true, children, footer,
 }: { dark?: boolean; step?: 1 | 2 | 3; bar?: boolean; children: ReactNode; footer?: ReactNode }) {
   return (
-    <div className={clsx("flex min-h-dvh flex-col", dark ? "bg-night text-white" : "bg-paper text-text")}>
-      <div className="mx-auto flex w-full max-w-lg flex-1 flex-col px-4 pb-6 pt-3 sm:px-6">
+    <div className="flex min-h-dvh flex-col bg-night text-text">
+      <div className="mx-auto flex w-full max-w-lg flex-1 flex-col px-5 pb-6 pt-3 sm:px-6">
         {bar && (
           <div className="flex h-12 items-center justify-between">
             <Logo label="Movescan" />
             {step && (
-              <div className="flex items-center gap-2" aria-hidden="true">
-                <span className={clsx("tabular font-mono text-xs", dark ? "text-ink-400" : "text-ink-500")}>{step}/3</span>
+              <div className="flex items-center gap-2.5" aria-hidden="true">
+                <span className="tabular font-mono text-[11px] text-white/40">0{step} / 03</span>
                 <div className="flex gap-1">
                   {[1, 2, 3].map((i) => (
-                    <span
-                      key={i}
-                      className={clsx("h-1 w-5 rounded-full", i <= step ? "bg-lime" : dark ? "bg-white/15" : "bg-ink-200")}
-                    />
+                    <span key={i} className="h-0.5 w-6 overflow-hidden rounded-full bg-white/12">
+                      {i <= step && (
+                        <span className="ms-bar block h-full bg-sand" style={{ "--rd": i === step ? "150ms" : "0ms" } as CSSProperties} />
+                      )}
+                    </span>
                   ))}
                 </div>
               </div>
             )}
           </div>
         )}
-        {children}
+        <div className="ms-enter flex flex-1 flex-col">{children}</div>
       </div>
       {footer && (
-        <div
-          className={clsx(
-            "sticky bottom-0 border-t",
-            dark ? "border-white/10 bg-night/90 backdrop-blur" : "border-ink-200 bg-white/95 backdrop-blur",
-          )}
-        >
-          <div className="mx-auto w-full max-w-lg px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 sm:px-6">{footer}</div>
+        <div className="sticky bottom-0 border-t border-white/[0.07] bg-night/85 backdrop-blur-xl">
+          <div className="mx-auto w-full max-w-lg px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 sm:px-6">{footer}</div>
         </div>
       )}
     </div>

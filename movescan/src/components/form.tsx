@@ -8,7 +8,7 @@ export function Field({
   return (
     <div>
       <label htmlFor={id} className="font-medium">{label}</label>
-      {hint && <span className="ml-2 text-sm text-ink-500">{hint}</span>}
+      {hint && <span className="ml-2 text-sm text-white/55">{hint}</span>}
       <div className="mt-1.5">{children}</div>
       <p id={`${id}-err`} className="mt-1 min-h-5 text-sm text-danger">{error || ""}</p>
     </div>
@@ -17,8 +17,8 @@ export function Field({
 
 export function inputClass(invalid?: boolean) {
   return clsx(
-    "min-h-12 w-full rounded-xl border bg-white px-4 text-base",
-    invalid ? "border-danger" : "border-ink-200",
+    "min-h-12 w-full rounded-xl border bg-night-800 px-4 text-base outline-none transition-colors focus:border-sand/60",
+    invalid ? "border-danger" : "border-white/10",
   );
 }
 
@@ -34,8 +34,8 @@ export function Checkbox({ id, label, error, ...p }: ComponentProps<"input"> & {
   return (
     <div>
       <label htmlFor={id} className="flex cursor-pointer items-start gap-3">
-        <input id={id} type="checkbox" aria-invalid={!!error} aria-describedby={`${id}-err`} className="mt-0.5 size-5 shrink-0 accent-ink-900" {...p} />
-        <span className="leading-snug text-ink-500">{label}</span>
+        <input id={id} type="checkbox" aria-invalid={!!error} aria-describedby={`${id}-err`} className="mt-0.5 size-5 shrink-0 accent-sand" {...p} />
+        <span className="leading-snug text-white/55">{label}</span>
       </label>
       <p id={`${id}-err`} className="mt-1 min-h-5 text-sm text-danger">{error || ""}</p>
     </div>

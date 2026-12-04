@@ -18,8 +18,8 @@ export default async function WaitlistPage({ params, searchParams }: PageProps<"
     <>
       <PageHeader locale={locale} t={t} />
       <main className="mx-auto w-full max-w-lg flex-1 px-4 py-10 sm:px-6">
-        <h1 className="text-3xl font-semibold tracking-tight">{country === "DE" ? t.waitlist.title : t.result.ctaOther}</h1>
-        <p className="mt-3 text-lg leading-relaxed text-ink-500">{t.waitlist.lead}</p>
+        <h1 className="font-serif text-5xl leading-[1.02] tracking-[-0.01em]">{country === "DE" ? t.waitlist.title : t.result.ctaOther}</h1>
+        <p className="mt-3 text-lg leading-relaxed text-white/55">{t.waitlist.lead}</p>
         <div className="mt-8"><WaitlistForm t={t} locale={locale} scanId={scan} country={country} /></div>
       </main>
       <SiteFooter locale={locale} t={t} />
