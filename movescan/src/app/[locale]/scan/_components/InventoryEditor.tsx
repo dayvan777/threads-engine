@@ -96,7 +96,7 @@ export function InventoryEditor({
       }
     >
       <div className="sticky top-0 z-10 -mx-4 border-b border-white/[0.07] bg-night/90 px-4 backdrop-blur-xl py-3 sm:-mx-6 sm:px-6">
-        <h1 className="font-serif text-3xl">{t.editor.title}</h1>
+        <h1 className="font-display font-semibold text-3xl">{t.editor.title}</h1>
         <p className="tabular mt-1 text-sm text-white/55" aria-live="polite" data-testid="live-totals">
           {formatNumber(totals.volumeM3, locale)} m³ · {totals.itemCount} {t.result.items} · {formatNumber(totals.weightKg, locale, 0)} kg
         </p>

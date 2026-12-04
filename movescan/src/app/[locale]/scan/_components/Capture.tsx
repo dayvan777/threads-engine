@@ -59,7 +59,7 @@ export function Capture({
         </div>
       }
     >
-      <h1 className="mt-6 font-serif text-4xl leading-[1.02] tracking-[-0.01em]">{t.scan.captureTitle}</h1>
+      <h1 className="mt-6 font-display font-semibold text-4xl leading-[1.02] tracking-[-0.035em]">{t.scan.captureTitle}</h1>
 
       {/* viewfinder illustration: the motion users are about to make */}
       <div className="relative mt-6 aspect-[4/5] max-h-[44dvh] w-full [view-transition-name:ms-stage]" aria-hidden="true">
@@ -83,7 +83,7 @@ export function Capture({
         <ol className="mt-6 space-y-3">
           {t.scan.captureTips.map((tip, i) => (
             <li key={tip} className="flex items-baseline gap-3 text-white/75">
-              <span className="font-mono text-xs text-sand">0{i + 1}</span>
+              <span className="text-xs text-sand">0{i + 1}</span>
               {tip}
             </li>
           ))}

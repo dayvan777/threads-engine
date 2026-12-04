@@ -19,7 +19,7 @@ function Stat({ label, value, children }: { label: string; value: string; childr
   return (
     <div className="ms-tile p-4 sm:p-5">
       <p className="ms-label">{label}</p>
-      <p className="tabular mt-2 text-lg font-light leading-snug">{value}</p>
+      <p className="tabular mt-2 text-lg leading-snug">{value}</p>
       {children}
     </div>
   );
@@ -40,7 +40,7 @@ export function InventoryList({ items, locale }: { items: Item[]; locale: Locale
           <ul className="mt-2.5 divide-y divide-white/[0.07] rounded-[1.25rem] bg-night-800">
             {list.map((it) => (
               <li key={it.id} className="flex items-baseline justify-between gap-3 px-4 py-3">
-                <span className="min-w-0 font-light">
+                <span className="min-w-0">
                   <span className="tabular mr-2 text-white/35">{it.qty}×</span>
                   {it.name}
                 </span>
@@ -108,7 +108,6 @@ export function Result({
   return (
     <div className="min-h-dvh bg-night text-text">
       <header className="relative overflow-hidden px-5 pb-4 pt-3">
-        <div className="ms-breathe pointer-events-none absolute left-1/2 top-24 size-80 -translate-x-1/2 rounded-full bg-sand/10 blur-[90px]" aria-hidden="true" />
         <div className="relative mx-auto max-w-lg">
           <div className="flex h-12 items-center">
             <Logo label={t.brand} />
@@ -119,8 +118,8 @@ export function Result({
               <Ring value={load} size={232} stroke={3} delay={250} />
               <div className="absolute inset-0 grid place-items-center">
                 <div>
-                  <p className="tabular text-[4.25rem] font-extralight leading-none tracking-[-0.05em]" data-testid="volume">
-                    <CountUp value={totals.volumeM3} locale={locale} digits={1} duration={1400} />{" "}<span className="text-2xl font-light text-white/45">m³</span>
+                  <p className="tabular text-[4.25rem] font-display font-medium leading-none tracking-[-0.03em]" data-testid="volume">
+                    <CountUp value={totals.volumeM3} locale={locale} digits={1} duration={1400} />{" "}<span className="text-2xl text-white/45">m³</span>
                   </p>
                   <p className="tabular mt-3 text-sm text-white/45">
                     {totals.itemCount} {t.result.items} · {formatNumber(totals.weightKg, locale, 0)} kg
@@ -183,20 +182,20 @@ export function Result({
           {price && (
             <div className="mt-5 border-t border-white/[0.07] pt-5" data-testid="price">
               <p className="ms-label">{t.result.priceTitle}</p>
-              <p className="tabular mt-2 text-5xl font-extralight tracking-[-0.04em]">
+              <p className="tabular mt-2 text-5xl font-display font-medium tracking-[-0.03em]">
                 {formatNumber(price.lowEur, locale, 0)}–{formatNumber(price.highEur, locale, 0)} <span className="text-2xl text-white/45">€</span>
               </p>
-              <p className="mt-2 text-sm font-light leading-relaxed text-white/45">{t.result.priceNote}</p>
+              <p className="mt-2 text-sm leading-relaxed text-white/45">{t.result.priceNote}</p>
             </div>
           )}
         </div>
 
         {facts.length > 0 && (
           <section className="mt-8">
-            <h2 className="font-serif text-3xl">{t.result.funTitle}</h2>
+            <h2 className="font-display font-semibold text-3xl">{t.result.funTitle}</h2>
             <ul className="mt-4 space-y-2">
               {facts.map((f) => (
-                <li key={f} className="flex gap-3 rounded-[1.25rem] bg-night-800 px-4 py-3.5 font-light leading-snug text-white/80">
+                <li key={f} className="flex gap-3 rounded-[1.25rem] bg-night-800 px-4 py-3.5 leading-snug text-white/80">
                   <span className="mt-2 size-1.5 shrink-0 rounded-full bg-sand" aria-hidden="true" />
                   {f}
                 </li>
@@ -207,7 +206,7 @@ export function Result({
 
         <section className="mt-8">
           <div className="flex items-center justify-between">
-            <h2 className="font-serif text-3xl">{t.result.listTitle}</h2>
+            <h2 className="font-display font-semibold text-3xl">{t.result.listTitle}</h2>
             <Button variant="ghost" onClick={onEdit}>
               <Pencil className="size-4" aria-hidden="true" />
               {t.result.edit}

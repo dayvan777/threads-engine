@@ -17,7 +17,7 @@ export function QueuedEmailForm({ t, onSubmit }: { t: Dict; onSubmit: (email: st
   return (
     <Shell>
       <Clock className="mt-10 size-10 text-white/55" aria-hidden="true" />
-      <h1 className="mt-4 font-serif text-5xl leading-[1.02] tracking-[-0.01em]">{t.scan.queuedTitle}</h1>
+      <h1 className="mt-4 font-display font-semibold text-5xl leading-[1.02] tracking-[-0.035em]">{t.scan.queuedTitle}</h1>
       <p className="mt-3 text-lg leading-relaxed text-white/55">{t.scan.queuedText}</p>
       {state === "done" ? (
         <p role="status" className="mt-8 rounded-2xl bg-ink-900 p-4 text-white">{t.scan.emailSaved}</p>

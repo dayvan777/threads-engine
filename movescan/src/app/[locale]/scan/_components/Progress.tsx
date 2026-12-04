@@ -56,13 +56,13 @@ export function Progress({
           <Ring value={value} />
           <span className="absolute inset-0 grid place-items-center">
             <span>
-              <span className="tabular block text-6xl font-extralight tracking-[-0.04em]">{Math.round(value * 100)}<span className="text-2xl text-white/45">%</span></span>
+              <span className="tabular block text-6xl font-display font-medium tracking-[-0.03em]">{Math.round(value * 100)}<span className="text-2xl text-white/45">%</span></span>
             </span>
           </span>
         </div>
-        <h1 className="mt-10 font-serif text-4xl tracking-[-0.01em]">{t.scan.analyzingTitle}</h1>
-        <p className="mt-2 min-h-6 font-mono text-xs uppercase tracking-[0.12em] text-sand">{label}</p>
-        {phase === "analyzing" && <p className="mt-4 max-w-xs text-sm font-light text-white/50">{t.scan.analyzingNote}</p>}
+        <h1 className="mt-10 font-display font-semibold text-4xl tracking-[-0.035em]">{t.scan.analyzingTitle}</h1>
+        <p className="mt-2 min-h-6 text-xs text-sand">{label}</p>
+        {phase === "analyzing" && <p className="mt-4 max-w-xs text-sm text-white/50">{t.scan.analyzingNote}</p>}
 
         {thumbs.length > 0 && (
           <div className="relative mt-10 grid w-full grid-cols-4 gap-1 overflow-hidden rounded-[1.25rem]">

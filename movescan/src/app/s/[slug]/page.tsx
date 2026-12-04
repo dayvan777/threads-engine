@@ -43,11 +43,11 @@ export default async function SharePage({ params }: PageProps<"/s/[slug]">) {
       <header className="bg-night-900 px-4 pb-16 pt-4 text-white">
         <div className="mx-auto max-w-lg">
           <Logo label={t.brand} />
-          <p className="mt-8 flex items-center gap-1.5 font-mono text-xs text-sand">
+          <p className="mt-8 flex items-center gap-1.5 text-xs text-sand">
             <Sparkles className="size-3.5" aria-hidden="true" />
             {t.result.aiLabel}
           </p>
-          <p className="tabular mt-2 text-7xl font-extralight tracking-[-0.05em]" data-testid="volume">
+          <p className="tabular mt-2 text-7xl font-display font-medium tracking-[-0.03em]" data-testid="volume">
             {formatNumber(totals.volumeM3, locale)} m³
           </p>
           <p className="tabular mt-2 text-white/50" data-testid="item-count">
@@ -69,7 +69,7 @@ export default async function SharePage({ params }: PageProps<"/s/[slug]">) {
         </div>
         {facts.length > 0 && (
           <ul className="mt-6 space-y-2">
-            {facts.map((f) => <li key={f} className="rounded-2xl bg-night-800 px-4 py-3 font-light text-white/80">{f}</li>)}
+            {facts.map((f) => <li key={f} className="rounded-2xl bg-night-800 px-4 py-3 text-white/80">{f}</li>)}
           </ul>
         )}
         <h2 className="mt-8 text-lg font-semibold">{t.result.listTitle}</h2>

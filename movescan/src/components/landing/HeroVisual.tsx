@@ -29,7 +29,7 @@ export function Ring({
   const r = (size - stroke) / 2;
   const c = 2 * Math.PI * r;
   return (
-    <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className={`-rotate-90 ${className ?? ""}`} aria-hidden="true">
+    <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className={`-rotate-90 ${className ??""}`} aria-hidden="true">
       <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="rgba(255,255,255,0.09)" strokeWidth={stroke} />
       <circle
         cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#e8bd8c" strokeWidth={stroke} strokeLinecap="round"
@@ -46,16 +46,15 @@ export function HeroPanel({ t, locale, items, totals }: { t: Dict; locale: Local
   const load = loadPercent(totals);
   return (
     <div className="ms-rise relative" style={{ "--d": "250ms" } as CSSProperties} aria-hidden="true">
-      <div className="ms-breathe pointer-events-none absolute -inset-10 -z-10 rounded-full bg-sand/10 blur-[90px]" />
       <div className="relative aspect-[4/5] overflow-hidden rounded-[2rem] sm:aspect-[5/6] lg:aspect-[4/5]">
         <CameraView detections={detectionsFor(items, locale).slice(0, 3)} live={m.live} frame={m.frame} />
         <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black via-black/70 to-transparent" />
         <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-5 sm:p-7">
           <div>
             <p className="ms-label">{m.volume}</p>
-            <p className="tabular mt-1 text-6xl font-extralight leading-none tracking-[-0.04em] text-white sm:text-7xl">
+            <p className="tabular mt-1 text-6xl font-display font-medium leading-none tracking-[-0.03em] text-white sm:text-7xl">
               <CountUp value={totals.volumeM3} locale={locale} digits={1} delay={900} />
-              <span className="ml-1.5 text-2xl font-light text-white/50">m³</span>
+              <span className="ml-1.5 text-2xl text-white/50">m³</span>
             </p>
             <p className="mt-2.5 text-sm text-white/55">
               {t.result.vehicles[totals.vehicle]} · {totals.itemCount} {t.result.items}
@@ -65,8 +64,8 @@ export function HeroPanel({ t, locale, items, totals }: { t: Dict; locale: Local
             <Ring value={load} size={88} stroke={4} delay={1100} />
             <span className="absolute inset-0 grid place-items-center text-center">
               <span>
-                <span className="tabular block text-xl font-light leading-none">{load}%</span>
-                <span className="mt-1 block text-[9px] uppercase tracking-[0.14em] text-white/45">{t.landing.bento.load}</span>
+                <span className="tabular block text-xl leading-none">{load}%</span>
+                <span className="mt-1 block text-[9px] text-white/45">{t.landing.bento.load}</span>
               </span>
             </span>
           </div>

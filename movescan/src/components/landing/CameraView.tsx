@@ -53,7 +53,7 @@ export function CameraView({
               <g transform={`translate(${lx} ${ly})`}>
                 <rect width={lw} height="22" rx="11" fill="#000" fillOpacity="0.62" />
                 <circle cx="11.5" cy="11" r="3" fill="#e8bd8c" />
-                <text x="20" y="15" fill="#fff" fontSize="10.5" fontWeight="500" letterSpacing="0.2" fontFamily="var(--font-geist-sans), sans-serif">
+                <text x="20" y="15" fill="#fff" fontSize="10.5" fontWeight="500" fontFamily="var(--font-funnel-sans), sans-serif">
                   {d.label}
                 </text>
               </g>
@@ -63,11 +63,11 @@ export function CameraView({
       </svg>
       {chrome && (
         <div className="absolute inset-x-3 top-4 flex items-center justify-between">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-black/55 px-2.5 py-1 text-[10px] font-medium uppercase tracking-[0.14em] text-white backdrop-blur-md">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-black/55 px-2.5 py-1 text-[11px] font-medium text-white backdrop-blur-md">
             <span className="size-1.5 animate-pulse rounded-full bg-red-500" />
             {live}
           </span>
-          <span className="rounded-full bg-black/55 px-2.5 py-1 font-mono text-[10px] text-white/80 backdrop-blur-md">{frame}</span>
+          <span className="rounded-full bg-black/55 px-2.5 py-1 text-[11px] tabular text-white/80 backdrop-blur-md">{frame}</span>
         </div>
       )}
     </div>

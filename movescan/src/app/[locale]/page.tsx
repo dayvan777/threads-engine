@@ -23,7 +23,7 @@ function Label({ children, className = "" }: { children: ReactNode; className?: 
 
 function H2({ children, className = "" }: { children: ReactNode; className?: string }) {
   return (
-    <h2 className={`mt-4 max-w-3xl font-serif text-[2.6rem] leading-[1.02] tracking-[-0.015em] text-balance sm:text-6xl lg:text-[4.25rem] ${className}`}>
+    <h2 className={`mt-4 max-w-3xl font-display font-semibold text-[2.3rem] leading-[1.05] tracking-[-0.035em] text-balance sm:text-5xl lg:text-[3.6rem] ${className}`}>
       {children}
     </h2>
   );
@@ -51,7 +51,7 @@ export default async function Landing({ params }: PageProps<"/[locale]">) {
   const load = loadPercent(totals);
   const scan = `/${locale}/scan`;
   const living = items.filter((it) => it.room === items[0]?.room);
-  const [fInv, fVol, fVeh, fCrew, fPrice, fShare] = L.features;
+  const [fInv, fVol, fVeh, , fPrice, fShare] = L.features;
 
   return (
     <div className="bg-night text-text">
@@ -63,18 +63,16 @@ export default async function Landing({ params }: PageProps<"/[locale]">) {
       <main>
         {/* ───────── HERO ───────── */}
         <section className="relative overflow-hidden">
-          <div className="pointer-events-none absolute inset-x-0 top-0 h-[520px] bg-[radial-gradient(ellipse_70%_60%_at_20%_0%,rgba(232,189,140,0.10),transparent_70%)]" aria-hidden="true" />
           <div className="relative mx-auto grid max-w-6xl items-center gap-14 px-5 pb-20 pt-28 sm:px-6 sm:pt-36 lg:grid-cols-[1.1fr_0.9fr] lg:gap-16 lg:pb-28">
             <div>
               <Label className="ms-rise flex items-center gap-2.5">
-                <span className="size-1.5 rounded-full bg-sand" />
                 {L.eyebrow}
               </Label>
-              <h1 className="ms-rise mt-6 font-serif text-[4.4rem] leading-[0.92] tracking-[-0.02em] sm:text-[6.5rem] lg:text-[7.4rem]" style={d(80)}>
+              <h1 className="ms-rise mt-6 font-display font-semibold text-[3.4rem] leading-[0.95] tracking-[-0.035em] sm:text-[5.2rem] lg:text-[5.6rem]" style={d(80)}>
                 <span className="block">{L.titleLead}</span>
-                <span className="block text-white/40">{L.titleAccent}</span>
+                <span className="block">{L.titleAccent}</span>
               </h1>
-              <p className="ms-rise mt-8 max-w-md text-lg font-light leading-relaxed text-white/60" style={d(180)}>{L.lead}</p>
+              <p className="ms-rise mt-8 max-w-md text-lg leading-relaxed text-white/60" style={d(180)}>{L.lead}</p>
               <div className="ms-rise mt-10 flex flex-col gap-3 sm:flex-row" style={d(260)}>
                 <Link href={scan} className={`${pill} group bg-cream text-black hover:bg-white`}>
                   {L.cta}
@@ -104,7 +102,7 @@ export default async function Landing({ params }: PageProps<"/[locale]">) {
             {L.facts.map((f, i) => (
               <div key={f.label} data-reveal style={d(i * 90)} className={`py-10 lg:px-8 ${i > 0 ? "lg:border-l lg:border-white/[0.07]" : ""} ${i % 2 ? "pl-5 lg:pl-8" : ""}`}>
                 <dt className="sr-only">{f.label}</dt>
-                <dd className="tabular whitespace-nowrap text-[2.6rem] font-extralight leading-none tracking-[-0.04em] sm:text-6xl">{f.value}</dd>
+                <dd className="tabular whitespace-nowrap text-[2.6rem] font-display font-medium leading-none tracking-[-0.03em] sm:text-6xl">{f.value}</dd>
                 <dd className="mt-3 max-w-[15rem] text-sm leading-snug text-white/45">{f.label}</dd>
               </div>
             ))}
@@ -117,7 +115,7 @@ export default async function Landing({ params }: PageProps<"/[locale]">) {
             <div data-reveal>
               <Label>{L.howEyebrow}</Label>
               <H2>{L.howTitle}</H2>
-              <p className="mt-6 max-w-lg text-lg font-light text-white/55">{L.howLead}</p>
+              <p className="mt-6 max-w-lg text-lg text-white/55">{L.howLead}</p>
             </div>
             <ol className="mt-16 grid gap-3 md:grid-cols-3">
               {L.steps.map((s, i) => {
@@ -126,11 +124,11 @@ export default async function Landing({ params }: PageProps<"/[locale]">) {
                   <li key={s.title} className="flex">
                     <Tile delay={i * 120} className="flex min-h-[210px] w-full flex-col justify-between gap-10 md:min-h-[280px]">
                       <div className="flex items-center justify-between">
-                        <span className="font-mono text-xs tracking-[0.2em] text-sand">0{i + 1}</span>
+                        <span className="text-xs text-sand">0{i + 1}</span>
                         <Icon className="size-6 text-white/60" strokeWidth={1.4} aria-hidden="true" />
                       </div>
                       <div>
-                        <h3 className="text-2xl font-light tracking-tight">{s.title}</h3>
+                        <h3 className="text-2xl tracking-tight">{s.title}</h3>
                         <p className="mt-2 leading-relaxed text-white/50">{s.text}</p>
                       </div>
                     </Tile>
@@ -147,7 +145,7 @@ export default async function Landing({ params }: PageProps<"/[locale]">) {
             <div data-reveal>
               <Label>{B.eyebrow}</Label>
               <H2>
-                {B.title} <span className="text-white/40">{B.accent}</span>
+                {B.title} {B.accent}
               </H2>
             </div>
 
@@ -159,27 +157,27 @@ export default async function Landing({ params }: PageProps<"/[locale]">) {
                   <Ring value={load} size={248} stroke={5} delay={300} />
                   <div className="absolute inset-0 grid place-items-center">
                     <div>
-                      <p className="tabular text-7xl font-extralight leading-none tracking-[-0.05em]">
+                      <p className="tabular text-7xl font-display font-medium leading-none tracking-[-0.03em]">
                         <CountUp value={totals.volumeM3} locale={locale} digits={1} delay={200} />
                       </p>
-                      <p className="mt-3 text-lg font-light text-white/45">m³</p>
+                      <p className="mt-3 text-lg text-white/45">m³</p>
                     </div>
                   </div>
                 </div>
                 <dl className="grid w-full grid-cols-3 border-t border-white/[0.07] pt-5 text-left">
                   <div>
                     <dt className="ms-label">{t.result.weight}</dt>
-                    <dd className="tabular mt-1.5 text-2xl font-light">
+                    <dd className="tabular mt-1.5 text-2xl">
                       <CountUp value={totals.weightKg} locale={locale} /> <span className="text-sm text-white/45">kg</span>
                     </dd>
                   </div>
                   <div>
                     <dt className="ms-label">{t.result.items}</dt>
-                    <dd className="tabular mt-1.5 text-2xl font-light"><CountUp value={totals.itemCount} locale={locale} /></dd>
+                    <dd className="tabular mt-1.5 text-2xl"><CountUp value={totals.itemCount} locale={locale} /></dd>
                   </div>
                   <div>
                     <dt className="ms-label">{t.result.boxes}</dt>
-                    <dd className="tabular mt-1.5 text-2xl font-light"><CountUp value={totals.boxes} locale={locale} /></dd>
+                    <dd className="tabular mt-1.5 text-2xl"><CountUp value={totals.boxes} locale={locale} /></dd>
                   </div>
                 </dl>
               </Tile>
@@ -187,7 +185,7 @@ export default async function Landing({ params }: PageProps<"/[locale]">) {
               {/* vehicle */}
               <Tile delay={100} className="md:col-span-6">
                 <Label>{fVeh!.title}</Label>
-                <p className="mt-3 text-3xl font-light tracking-tight sm:text-4xl">{t.result.vehicles[totals.vehicle]}</p>
+                <p className="mt-3 text-3xl tracking-tight sm:text-4xl">{t.result.vehicles[totals.vehicle]}</p>
                 <div className="mt-8 h-1 overflow-hidden rounded-full bg-white/[0.08]">
                   <div className="ms-bar h-full rounded-full bg-sand" style={{ width: `${load}%` }} />
                 </div>
@@ -200,21 +198,19 @@ export default async function Landing({ params }: PageProps<"/[locale]">) {
               {/* crew */}
               <Tile delay={180} className="md:col-span-3">
                 <Label>{B.helpersLabel}</Label>
-                <p className="tabular mt-6 text-6xl font-extralight tracking-[-0.04em]"><CountUp value={totals.helpers} locale={locale} /></p>
-                <p className="mt-2 text-sm text-white/45">{fCrew!.title}</p>
+                <p className="tabular mt-6 text-6xl font-display font-medium tracking-[-0.03em]"><CountUp value={totals.helpers} locale={locale} /></p>
               </Tile>
               <Tile delay={240} className="md:col-span-3">
                 <Label>{B.hoursLabel}</Label>
-                <p className="tabular mt-6 text-6xl font-extralight tracking-[-0.04em]">
+                <p className="tabular mt-6 text-6xl font-display font-medium tracking-[-0.03em]">
                   <CountUp value={totals.crewHours} locale={locale} digits={1} /><span className="ml-1 text-2xl text-white/45">h</span>
                 </p>
-                <p className="mt-2 text-sm text-white/45">{t.result.crew} · {fmt(t.result.helpers, { n: totals.helpers })}</p>
               </Tile>
 
               {/* price */}
               <Tile className="md:col-span-7">
                 <Label>{fPrice!.title}</Label>
-                <p className="tabular mt-6 text-6xl font-extralight tracking-[-0.045em] sm:text-7xl">
+                <p className="tabular mt-6 text-6xl font-display font-medium tracking-[-0.03em] sm:text-7xl">
                   <CountUp value={price.lowEur} locale={locale} />–<CountUp value={price.highEur} locale={locale} />
                   <span className="ml-2 text-3xl text-white/45">€</span>
                 </p>
@@ -233,7 +229,7 @@ export default async function Landing({ params }: PageProps<"/[locale]">) {
                   {living.map((it) => (
                     <li key={it.id} className="flex items-center gap-3 py-3.5 text-[15px]">
                       <span className="tabular w-7 text-white/35">{it.qty}×</span>
-                      <span className="min-w-0 flex-1 truncate font-light">{it.name}</span>
+                      <span className="min-w-0 flex-1 truncate">{it.name}</span>
                       <span className="tabular text-white/45">{formatNumber(it.qty * it.volumeM3, locale)} m³</span>
                     </li>
                   ))}
@@ -247,7 +243,7 @@ export default async function Landing({ params }: PageProps<"/[locale]">) {
                 <div className="mt-5 flex flex-col items-start justify-between gap-4 rounded-2xl bg-black p-5 sm:flex-row sm:items-center">
                   <div className="min-w-0">
                     <p className="text-xs text-white/40">{t.share.by}</p>
-                    <p className="tabular mt-1 text-2xl font-light">{fmt(t.share.title, { volume: formatNumber(totals.volumeM3, locale) })}</p>
+                    <p className="tabular mt-1 text-2xl">{fmt(t.share.title, { volume: formatNumber(totals.volumeM3, locale) })}</p>
                   </div>
                   <span className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-cream px-4 text-sm font-medium text-black">
                     <ArrowUpRight className="size-4" aria-hidden="true" />
@@ -270,7 +266,7 @@ export default async function Landing({ params }: PageProps<"/[locale]">) {
               {L.compareRows.map(([k, a, b]) => (
                 <li key={k} className="ms-tile p-5">
                   <p className="ms-label">{k}</p>
-                  <p className="mt-3 flex gap-2 font-light text-white/40"><Minus className="mt-1 size-4 shrink-0 text-white/25" aria-hidden="true" /><span><span className="sr-only">{L.compareHead[1]}: </span>{a}</span></p>
+                  <p className="mt-3 flex gap-2 text-white/40"><Minus className="mt-1 size-4 shrink-0 text-white/25" aria-hidden="true" /><span><span className="sr-only">{L.compareHead[1]}: </span>{a}</span></p>
                   <p className="mt-2 flex gap-2"><Check className="mt-1 size-4 shrink-0 text-sand" strokeWidth={1.75} aria-hidden="true" /><span><span className="sr-only">{L.compareHead[2]}: </span>{b}</span></p>
                 </li>
               ))}
@@ -280,7 +276,7 @@ export default async function Landing({ params }: PageProps<"/[locale]">) {
                 <thead>
                   <tr className="border-b border-white/[0.07]">
                     {L.compareHead.map((h, i) => (
-                      <th key={i} scope="col" className={`px-4 py-5 text-[11px] font-medium uppercase tracking-[0.16em] sm:px-7 ${i === 2 ? "bg-white/[0.04] text-sand" : "text-white/40"} ${i === 0 ? "w-[22%]" : ""}`}>
+                      <th key={i} scope="col" className={`px-4 py-5 text-[11px] font-medium sm:px-7 ${i === 2 ? "bg-white/[0.04] text-sand" : "text-white/40"} ${i === 0 ? "w-[22%]" : ""}`}>
                         {h}
                       </th>
                     ))}
@@ -290,7 +286,7 @@ export default async function Landing({ params }: PageProps<"/[locale]">) {
                   {L.compareRows.map(([k, a, b]) => (
                     <tr key={k} className="border-b border-white/[0.07] last:border-0">
                       <th scope="row" className="px-4 py-5 align-top font-normal text-white/40 sm:px-7">{k}</th>
-                      <td className="px-4 py-5 align-top font-light text-white/45 sm:px-7">
+                      <td className="px-4 py-5 align-top text-white/45 sm:px-7">
                         <span className="flex gap-2"><Minus className="mt-1 size-4 shrink-0 text-white/25" aria-hidden="true" />{a}</span>
                       </td>
                       <td className="bg-white/[0.04] px-4 py-5 align-top sm:px-7">
@@ -322,7 +318,7 @@ export default async function Landing({ params }: PageProps<"/[locale]">) {
                   <div key={p.title} data-reveal style={d(i * 100)} className="border-t border-white/[0.09] py-8">
                     <Icon className="size-6 text-sand" strokeWidth={1.4} aria-hidden="true" />
                     <h3 className="mt-6 text-lg font-normal">{p.title}</h3>
-                    <p className="mt-2 font-light leading-relaxed text-white/50">{p.text}</p>
+                    <p className="mt-2 leading-relaxed text-white/50">{p.text}</p>
                   </div>
                 );
               })}
@@ -335,8 +331,8 @@ export default async function Landing({ params }: PageProps<"/[locale]">) {
           <div data-reveal className="ms-tile grid items-end gap-10 p-8 sm:p-14 lg:grid-cols-[1.3fr_1fr]">
             <div>
               <Label>{L.partnersEyebrow}</Label>
-              <H2 className="lg:text-6xl">{L.partnersTitle}</H2>
-              <p className="mt-6 max-w-xl text-lg font-light leading-relaxed text-white/55">{L.partnersText}</p>
+              <H2 className="lg:text-5xl">{L.partnersTitle}</H2>
+              <p className="mt-6 max-w-xl text-lg leading-relaxed text-white/55">{L.partnersText}</p>
               <Link href={`/${locale}/providers`} className={`${pill} group mt-10 bg-cream text-black hover:bg-white`}>
                 {L.partnersCta}
                 <ArrowRight className="size-5 transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true" />
@@ -345,8 +341,8 @@ export default async function Landing({ params }: PageProps<"/[locale]">) {
             <ul className="divide-y divide-white/[0.08] border-y border-white/[0.08]">
               {L.partnersPoints.map((p, i) => (
                 <li key={p} className="flex items-center gap-4 py-5">
-                  <span className="font-mono text-xs text-sand">0{i + 1}</span>
-                  <span className="font-light">{p}</span>
+                  <span className="text-xs text-sand">0{i + 1}</span>
+                  <span className="">{p}</span>
                 </li>
               ))}
             </ul>
@@ -363,13 +359,13 @@ export default async function Landing({ params }: PageProps<"/[locale]">) {
             <div data-reveal style={d(120)} className="divide-y divide-white/[0.08] border-y border-white/[0.08]">
               {L.faq.map((f) => (
                 <details key={f.q} className="group">
-                  <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-4 py-6 text-lg font-light [&::-webkit-details-marker]:hidden">
+                  <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-4 py-6 text-lg [&::-webkit-details-marker]:hidden">
                     {f.q}
                     <span className="grid size-9 shrink-0 place-items-center rounded-full border border-white/15 transition-[transform,background-color,color,border-color] duration-300 group-open:rotate-45 group-open:border-sand group-open:bg-sand group-open:text-black">
                       <Plus className="size-4" strokeWidth={1.5} aria-hidden="true" />
                     </span>
                   </summary>
-                  <p className="ms-enter pb-7 pr-12 font-light leading-relaxed text-white/55">{f.a}</p>
+                  <p className="ms-enter pb-7 pr-12 leading-relaxed text-white/55">{f.a}</p>
                 </details>
               ))}
             </div>
@@ -384,8 +380,8 @@ export default async function Landing({ params }: PageProps<"/[locale]">) {
             <div className="absolute inset-0 bg-black/65" />
             <div className="absolute inset-0 bg-gradient-to-t from-black via-black/20 to-black/40" />
             <div className="relative px-5 py-24 text-center sm:py-36">
-              <h2 className="mx-auto max-w-3xl font-serif text-6xl leading-[0.95] tracking-[-0.02em] text-balance sm:text-8xl">{L.finalTitle}</h2>
-              <p className="mt-6 text-lg font-light text-white/65">{L.finalText}</p>
+              <h2 className="mx-auto max-w-3xl font-display font-semibold text-5xl leading-[0.98] tracking-[-0.035em] text-balance sm:text-7xl">{L.finalTitle}</h2>
+              <p className="mt-6 text-lg text-white/65">{L.finalText}</p>
               <Link href={scan} className={`${pill} group mt-10 bg-cream text-black hover:bg-white`}>
                 {L.cta}
                 <ArrowRight className="size-5 transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true" />

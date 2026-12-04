@@ -1,6 +1,6 @@
-import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
+import { Funnel_Display, Funnel_Sans } from "next/font/google";
 
-export const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
-export const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
-export const serif = Instrument_Serif({ variable: "--font-instrument-serif", subsets: ["latin"], weight: "400", style: ["normal", "italic"] });
-export const fontClasses = `${geistSans.variable} ${geistMono.variable} ${serif.variable}`;
+// Deliberately not Geist / Inter / Instrument Serif: those read as generated-site defaults.
+export const display = Funnel_Display({ variable: "--font-funnel-display", subsets: ["latin"], weight: ["400", "500", "600", "700"] });
+export const sans = Funnel_Sans({ variable: "--font-funnel-sans", subsets: ["latin"], weight: ["400", "500", "600"] });
+export const fontClasses = `${display.variable} ${sans.variable}`;

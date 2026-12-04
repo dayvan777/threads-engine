@@ -17,10 +17,10 @@ export function Consent({ t, onAccept }: { t: Dict; onAccept: () => void }) {
         </Button>
       }
     >
-      <h1 className="mt-10 font-serif text-5xl leading-[1.02] tracking-[-0.01em]">{t.scan.consentTitle}</h1>
+      <h1 className="mt-10 font-display font-semibold text-5xl leading-[1.02] tracking-[-0.035em]">{t.scan.consentTitle}</h1>
       <ul className="mt-6 space-y-4">
         {t.scan.consentPoints.map((p) => (
-          <li key={p} className="flex gap-3 text-lg font-light leading-snug text-white/75">
+          <li key={p} className="flex gap-3 text-lg leading-snug text-white/75">
             <Check className="mt-1 size-5 shrink-0 text-sand" strokeWidth={1.75} aria-hidden="true" />
             {p}
           </li>

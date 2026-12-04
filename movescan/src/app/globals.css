@@ -28,9 +28,8 @@
   --color-night-900: #0b0b0b;
   --color-night-800: #141414;
   --color-night-700: #1c1c1c;
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
-  --font-serif: var(--font-instrument-serif), ui-serif, Georgia, serif;
+  --font-sans: var(--font-funnel-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-funnel-display), var(--font-funnel-sans), ui-sans-serif, system-ui, sans-serif;
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -60,13 +59,12 @@ html {
   font-variant-numeric: tabular-nums;
 }
 
-/* Small uppercase metric label, as on wearable dashboards. */
+/* Quiet metric label: small, sentence case, muted. */
 .ms-label {
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 500;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: rgb(255 255 255 / 0.45);
+  line-height: 1.3;
+  color: rgb(255 255 255 / 0.5);
 }
 
 /* ───────── Scan visuals ───────── */
@@ -119,13 +117,6 @@ html {
   animation: ms-grow 1.6s var(--ease-out-soft) both;
   animation-delay: var(--rd, 300ms);
 }
-
-/* Slow breathing halo behind the hero result. */
-@keyframes ms-breathe {
-  0%, 100% { opacity: 0.55; transform: scale(1); }
-  50% { opacity: 0.9; transform: scale(1.06); }
-}
-.ms-breathe { animation: ms-breathe 7s ease-in-out infinite; }
 
 /* ───────── Scroll reveal (MotionObserver adds .is-in) ───────── */
 
@@ -197,7 +188,7 @@ html {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ms-scanline, .ms-detect, .ms-rise, .ms-enter, .ms-ring, .ms-bar, .ms-breathe { animation: none; }
+  .ms-scanline, .ms-detect, .ms-rise, .ms-enter, .ms-ring, .ms-bar { animation: none; }
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
   * { scroll-behavior: auto !important; transition-duration: 0ms !important; }
 }

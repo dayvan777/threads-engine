@@ -13,7 +13,7 @@ export default async function ProvidersPage({ params }: PageProps<"/[locale]/pro
     <>
       <PageHeader locale={locale} t={t} />
       <main className="mx-auto w-full max-w-lg flex-1 px-4 py-10 sm:px-6">
-        <h1 className="font-serif text-5xl leading-[1.02] tracking-[-0.01em]">{t.providers.title}</h1>
+        <h1 className="font-display font-semibold text-5xl leading-[1.02] tracking-[-0.035em]">{t.providers.title}</h1>
         <p className="mt-3 text-lg leading-relaxed text-white/55">{t.providers.lead}</p>
         <ul className="mt-6 space-y-3">
           {t.providers.points.map((p) => (

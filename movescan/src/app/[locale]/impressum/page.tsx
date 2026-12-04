@@ -16,7 +16,7 @@ export default async function ImprintPage({ params }: PageProps<"/[locale]/impre
     <>
       <PageHeader locale={locale} t={t} />
       <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-10 sm:px-6">
-        <h1 className="font-serif text-5xl leading-[1.02] tracking-[-0.01em]">{locale === "de" ? "Impressum" : "Imprint"}</h1>
+        <h1 className="font-display font-semibold text-5xl leading-[1.02] tracking-[-0.035em]">{locale === "de" ? "Impressum" : "Imprint"}</h1>
         <p className="mt-2 text-sm text-white/55">{locale === "de" ? "Angaben gemäß § 5 DDG" : "Information pursuant to § 5 DDG (German Digital Services Act)"}</p>
         <address className="mt-6 not-italic leading-relaxed">
           {v(e.LEGAL_NAME)}<br />{v(e.LEGAL_STREET)}<br />{v(e.LEGAL_ZIP_CITY)}<br />

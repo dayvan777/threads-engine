@@ -10,7 +10,7 @@ export function SiteFooter({ locale, t }: { locale: Locale; t: Dict; dark?: bool
       <div className="mx-auto grid max-w-6xl gap-10 px-5 py-14 sm:px-6 md:grid-cols-[2fr_1fr_1fr]">
         <div>
           <Logo label={t.brand} />
-          <p className="mt-4 max-w-xs text-sm font-light leading-relaxed text-white/45">{t.footer.tagline}</p>
+          <p className="mt-4 max-w-xs text-sm leading-relaxed text-white/45">{t.footer.tagline}</p>
         </div>
         <nav aria-label={t.footer.product}>
           <p className="ms-label">{t.footer.product}</p>
