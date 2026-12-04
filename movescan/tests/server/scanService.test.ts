@@ -77,6 +77,23 @@ describe("analyzeScan", () => {
     expect(r.priceGuide).toBeDefined();
   });
 
+  it("deletes the frames right after a successful analysis", async () => {
+    const storage = fakeStorage();
+    const d = deps({ storage });
+    const c = await created(d);
+    await analyzeScan(d, { scanId: c.scanId, editToken: c.editToken });
+    expect(storage.deleted).toEqual([c.scanId]);
+    expect((await d.store.getScanById(c.scanId))?.framesDeletedAt).toEqual(NOW);
+  });
+
+  it("keeps the frames when the analysis fails, so a retry still works", async () => {
+    const storage = fakeStorage();
+    const d = deps({ storage, analyzer: { analyze: async () => { throw new Error("down"); } } });
+    const c = await created(d);
+    await analyzeScan(d, { scanId: c.scanId, editToken: c.editToken });
+    expect(storage.deleted).toEqual([]);
+  });
+
   it("no price guide outside Germany", async () => {
     const d = deps();
     const c = await createScan(d, { ...input, country: "US" });

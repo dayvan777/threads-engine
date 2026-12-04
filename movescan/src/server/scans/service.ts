@@ -183,6 +183,14 @@ export async function analyzeScan(
     model: result.model,
     costMicroUsd: row.costMicroUsd + result.costMicroUsd,
   });
+  // The images have done their job: delete them now instead of waiting for the 24 h cleanup.
+  // If this fails, the cleanup job still removes them later.
+  try {
+    await deps.storage.deleteFrames(row.id, row.frameCount);
+    await deps.store.updateScan(row.id, { framesDeletedAt: deps.now() });
+  } catch (e) {
+    console.error("frame deletion after analysis failed", e);
+  }
   const pg = withPrice(row, totals);
   return { status: "done", items: result.items, totals, ...(pg ? { priceGuide: pg } : {}) };
 }
