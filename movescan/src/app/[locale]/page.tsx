@@ -75,7 +75,7 @@ export default async function Landing({ params }: PageProps<"/[locale]">) {
       <main>
         {/* ───────── HERO: one phone tells the story, text stays still (Cal AI pattern) ───────── */}
         <section className="relative">
-          <div className="mx-auto grid max-w-6xl items-center gap-8 px-5 pb-16 pt-[4.75rem] sm:px-6 sm:pt-32 lg:grid-cols-[1fr_auto] lg:gap-20 lg:pb-28">
+          <div className="mx-auto grid max-w-6xl items-center gap-8 px-5 pb-16 pt-[4.75rem] sm:px-6 sm:pt-32 lg:grid-cols-[1fr_1fr] lg:gap-10 lg:pb-28">
             <div className="order-2 text-center lg:order-1 lg:text-left">
               <Label className="ms-rise hidden lg:block">{L.eyebrow}</Label>
               <h1 className="ms-rise font-display font-semibold text-[3.1rem] leading-[0.95] tracking-[-0.035em] sm:text-[4.8rem] lg:mt-6 lg:text-[5.6rem]" style={d(80)}>
@@ -104,7 +104,7 @@ export default async function Landing({ params }: PageProps<"/[locale]">) {
             </div>
 
             <div className="ms-rise order-1 flex justify-center lg:order-2" style={d(150)}>
-              <PhoneDemo t={t} locale={locale} items={items} totals={totals} price={price} className="h-[min(52svh,500px)] sm:h-[560px] lg:h-[min(80vh,680px)]" />
+              <PhoneDemo t={t} locale={locale} items={items} totals={totals} price={price} className="h-[min(52svh,500px)] sm:h-[560px] lg:h-[min(82vh,720px)]" />
             </div>
           </div>
         </section>
@@ -298,7 +298,7 @@ export default async function Landing({ params }: PageProps<"/[locale]">) {
           <div data-reveal className="grid items-end gap-10 rounded-[2rem] bg-night-800 p-7 sm:p-12 lg:grid-cols-[1.3fr_1fr]">
             <div>
               <Label>{L.partnersEyebrow}</Label>
-              <H2 className="sm:text-4xl lg:text-[2.75rem]">{L.partnersTitle}</H2>
+              <H2 className="text-[2rem] sm:text-4xl lg:text-[2.75rem]">{L.partnersTitle}</H2>
               <p className="mt-5 max-w-xl leading-relaxed text-white/55">{L.partnersText}</p>
               <Link href={`/${locale}/providers`} className={`${pill} group mt-8 bg-cream text-black hover:bg-white`}>
                 {L.partnersCta}

@@ -9,21 +9,10 @@ import { loadPercent, priceGuideDE } from "@/domain/totals";
 import { funFacts, type Locale } from "@/domain/funFacts";
 import { fmt, formatNumber, type Dict } from "@/lib/i18n";
 import { track } from "@/lib/analytics";
-import { Ring } from "@/components/landing/HeroVisual";
 import { CountUp } from "@/components/motion/CountUp";
 import { Shell } from "./Shell";
 
 export const COUNTRIES = ["DE", "AT", "CH", "NL", "BE", "PL", "FR", "GB", "US"] as const;
-
-function Stat({ label, value, children }: { label: string; value: string; children?: React.ReactNode }) {
-  return (
-    <div className="ms-tile p-4 sm:p-5">
-      <p className="ms-label">{label}</p>
-      <p className="tabular mt-2 text-lg leading-snug">{value}</p>
-      {children}
-    </div>
-  );
-}
 
 export function groupByRoom(items: Item[]) {
   const map = new Map<string, Item[]>();
@@ -57,7 +46,7 @@ export function InventoryList({ items, locale }: { items: Item[]; locale: Locale
 }
 
 export function Result({
-  t, locale, items, totals, scanId, shareSlug, defaultCountry, onEdit, onNewScan,
+  t, locale, items, totals, scanId, shareSlug, defaultCountry, photos = [], onEdit, onNewScan,
 }: {
   t: Dict;
   locale: Locale;
@@ -66,6 +55,8 @@ export function Result({
   scanId: string;
   shareSlug: string;
   defaultCountry: string;
+  /** Frames from this scan (object URLs). Empty after a reload — then the header has no photo. */
+  photos?: string[];
   onEdit: () => void;
   onNewScan: () => void;
 }) {
@@ -105,35 +96,57 @@ export function Result({
 
   const load = loadPercent(totals);
 
+  // A frame from the middle of the video: the start is often still moving or pointing at the floor.
+  const photo = photos[Math.floor(photos.length / 2)];
+
   return (
     <div className="min-h-dvh bg-night text-text">
-      <header className="relative overflow-hidden px-5 pb-4 pt-3">
+      {/* Your room on top, the result as a sheet below (same composition as the landing page). */}
+      <header className="relative">
         <div className="relative mx-auto max-w-lg">
-          <div className="flex h-12 items-center">
-            <Logo label={t.brand} />
-          </div>
-          <div className="ms-enter mt-6 flex flex-col items-center text-center">
-            <h1 className="ms-label">{t.result.title}</h1>
-            <div className="relative mt-5 [view-transition-name:ms-stage]">
-              <Ring value={load} size={232} stroke={3} delay={250} />
-              <div className="absolute inset-0 grid place-items-center">
-                <div>
-                  <p className="tabular text-[4.25rem] font-display font-medium leading-none tracking-[-0.03em]" data-testid="volume">
-                    <CountUp value={totals.volumeM3} locale={locale} digits={1} duration={1400} />{" "}<span className="text-2xl text-white/45">m³</span>
-                  </p>
-                  <p className="tabular mt-3 text-sm text-white/45">
-                    {totals.itemCount} {t.result.items} · {formatNumber(totals.weightKg, locale, 0)} kg
-                  </p>
-                </div>
-              </div>
+          <div className={`relative overflow-hidden [view-transition-name:ms-stage] ${photo ? "aspect-[4/3] sm:mt-4 sm:rounded-[2rem]" : "h-16"}`}>
+            {photo && (
+              <>
+                {/* eslint-disable-next-line @next/next/no-img-element -- local object URL of the user's own frame */}
+                <img src={photo} alt="" className="absolute inset-0 h-full w-full object-cover" />
+                <div className="absolute inset-0 bg-gradient-to-b from-black/55 via-transparent to-black/30" />
+                <span className="absolute bottom-9 left-5 rounded-full bg-black/60 px-3 py-1 text-xs text-white/85 backdrop-blur-md">
+                  {fmt(t.result.frames, { n: photos.length })}
+                </span>
+              </>
+            )}
+            <div className="absolute inset-x-5 top-3 flex h-12 items-center">
+              <Logo label={t.brand} />
             </div>
-            <p className="mt-5 text-sm text-white/50">
-              {t.result.vehicles[totals.vehicle]} · {fmt(t.landing.mock.load, { p: load })}
+          </div>
+
+          <div className={`ms-enter relative rounded-t-[2rem] bg-night px-5 pt-7 ${photo ? "-mt-6" : ""}`}>
+            <div className="flex items-center justify-between gap-3">
+              <h1 className="ms-label">{t.result.title}</h1>
+              <p className="inline-flex items-center gap-1.5 rounded-full border border-sand/25 px-3 py-1 text-xs text-sand">
+                <Sparkles className="size-3" aria-hidden="true" />
+                {t.result.aiLabel}
+              </p>
+            </div>
+            <p className="tabular mt-3 font-display text-[4.5rem] font-semibold leading-none tracking-[-0.04em]" data-testid="volume">
+              <CountUp value={totals.volumeM3} locale={locale} digits={1} duration={1400} />{" "}<span className="text-3xl font-medium text-white/45">m³</span>
             </p>
-            <p className="mt-4 inline-flex items-center gap-1.5 rounded-full border border-sand/25 px-3 py-1 text-xs text-sand">
-              <Sparkles className="size-3" aria-hidden="true" />
-              {t.result.aiLabel}
+            <p className="tabular mt-3 text-white/55">
+              {totals.itemCount} {t.result.items} · {formatNumber(totals.weightKg, locale, 0)} kg · {totals.boxes} {t.result.boxes}
             </p>
+
+            <div className="mt-7">
+              <div className="flex items-baseline justify-between gap-4">
+                <p className="text-xl">
+                  {totals.vehicleCount > 1 ? `${totals.vehicleCount}× ` : ""}{t.result.vehicles[totals.vehicle]}
+                </p>
+                <p className="tabular text-white/55">{load} %</p>
+              </div>
+              <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-white/[0.08]" aria-hidden="true">
+                <div className="ms-bar h-full rounded-full bg-sand" style={{ width: `${load}%` }} />
+              </div>
+              <p className="mt-2 text-sm text-white/40">{t.result.vehicle} · {fmt(t.landing.mock.load, { p: load })}</p>
+            </div>
           </div>
         </div>
       </header>
@@ -153,20 +166,18 @@ export function Result({
           </div>
         }
       >
-        <div className="ms-enter mt-2 grid grid-cols-2 gap-2.5" style={{ animationDelay: "120ms" }}>
-          <Stat label={t.result.vehicle}
-            value={`${totals.vehicleCount > 1 ? `${totals.vehicleCount}× ` : ""}${t.result.vehicles[totals.vehicle]}`}>
-            <div className="mt-3 h-0.5 overflow-hidden rounded-full bg-white/[0.08]" aria-hidden="true">
-              <div className="ms-bar h-full rounded-full bg-sand" style={{ width: `${load}%` }} />
-            </div>
-          </Stat>
-          <Stat label={t.result.crew}
-            value={`${fmt(t.result.helpers, { n: totals.helpers })} · ${fmt(t.result.hours, { n: formatNumber(totals.crewHours, locale) })}`} />
-          <Stat label={t.result.weight} value={`${formatNumber(totals.weightKg, locale, 0)} kg`} />
-          <Stat label={t.result.boxes} value={String(totals.boxes)} />
-        </div>
+        <dl className="ms-enter grid grid-cols-2 gap-4 border-y border-white/[0.08] py-5" style={{ animationDelay: "120ms" }}>
+          <div>
+            <dt className="ms-label">{t.landing.bento.helpersLabel}</dt>
+            <dd className="tabular mt-1 text-2xl">{totals.helpers}</dd>
+          </div>
+          <div>
+            <dt className="ms-label">{t.landing.bento.hoursLabel}</dt>
+            <dd className="tabular mt-1 text-2xl">{formatNumber(totals.crewHours, locale)} h</dd>
+          </div>
+        </dl>
 
-        <div className="ms-tile ms-enter mt-2.5 p-5" style={{ animationDelay: "200ms" }}>
+        <div className="ms-tile ms-enter mt-5 p-5" style={{ animationDelay: "200ms" }}>
           <div className="flex items-center justify-between gap-3">
             <label htmlFor="country" className="ms-label">{t.result.country}</label>
             <select

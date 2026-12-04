@@ -13,7 +13,7 @@ export function Shell({
             <Logo label="Movescan" />
             {step && (
               <div className="flex items-center gap-2.5" aria-hidden="true">
-                <span className="tabular text-[11px] text-white/40">0{step} / 03</span>
+                <span className="tabular text-xs text-white/45">{step}/3</span>
                 <div className="flex gap-1">
                   {[1, 2, 3].map((i) => (
                     <span key={i} className="h-0.5 w-6 overflow-hidden rounded-full bg-white/12">

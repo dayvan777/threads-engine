@@ -191,6 +191,7 @@ export const en: Dict = {
   },
   result: {
     aiLabel: "Created by AI — please check",
+    frames: "{n} frames analysed",
     title: "Your move",
     volume: "Volume",
     weight: "Weight",

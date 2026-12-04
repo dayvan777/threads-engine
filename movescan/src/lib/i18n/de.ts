@@ -189,6 +189,7 @@ export const de = {
   },
   result: {
     aiLabel: "Von KI erstellt — bitte prüfen",
+    frames: "{n} Bilder analysiert",
     title: "Dein Umzug",
     volume: "Volumen",
     weight: "Gewicht",
