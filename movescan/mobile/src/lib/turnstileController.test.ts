@@ -4,8 +4,9 @@ import { createTurnstileController } from "./turnstileController";
 function setup() {
   const onToken = vi.fn();
   const onError = vi.fn();
-  const c = createTurnstileController({ onToken, onError, timeoutMs: 15_000 });
-  return { c, onToken, onError };
+  const onCancel = vi.fn();
+  const c = createTurnstileController({ onToken, onError, onCancel, timeoutMs: 15_000, interactiveTimeoutMs: 120_000 });
+  return { c, onToken, onError, onCancel };
 }
 
 beforeEach(() => vi.useFakeTimers());
@@ -30,12 +31,45 @@ describe("turnstile controller", () => {
     expect(onToken).toHaveBeenCalledWith("t");
     expect(onError).not.toHaveBeenCalled();
   });
-  it("interaction pauses the timeout", () => {
+  it("interaction replaces the short timeout with the interactive one", () => {
     const { c, onError } = setup();
     c.start();
     c.handle({ kind: "interaction", active: true });
-    vi.advanceTimersByTime(60_000);
+    vi.advanceTimersByTime(119_999);
     expect(onError).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(1);
+    expect(onError).toHaveBeenCalledTimes(1);
+    expect(onError).toHaveBeenCalledWith("captcha");
+  });
+  it("cancel settles once with a cancel, never an error, and stops the timers", () => {
+    const { c, onError, onCancel } = setup();
+    c.start();
+    c.handle({ kind: "interaction", active: true });
+    c.cancel();
+    c.cancel();
+    vi.advanceTimersByTime(300_000);
+    expect(onCancel).toHaveBeenCalledTimes(1);
+    expect(onError).not.toHaveBeenCalled();
+  });
+  it("events after a cancel are ignored", () => {
+    const { c, onToken, onError, onCancel } = setup();
+    c.start();
+    c.cancel();
+    c.handle({ kind: "token", token: "t" });
+    c.handle({ kind: "error" });
+    c.handle({ kind: "expired" });
+    vi.advanceTimersByTime(300_000);
+    expect(onToken).not.toHaveBeenCalled();
+    expect(onError).not.toHaveBeenCalled();
+    expect(onCancel).toHaveBeenCalledTimes(1);
+  });
+  it("cancel after an error does nothing", () => {
+    const { c, onError, onCancel } = setup();
+    c.start();
+    c.handle({ kind: "error" });
+    c.cancel();
+    expect(onError).toHaveBeenCalledTimes(1);
+    expect(onCancel).not.toHaveBeenCalled();
   });
   it("after-interactive without a token re-arms the timeout", () => {
     const { c, onError } = setup();

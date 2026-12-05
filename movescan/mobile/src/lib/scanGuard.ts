@@ -27,7 +27,16 @@ function guardApi(api: Api, check: () => void): Api {
       return result;
     };
   }
-  return out as Api;
+  const guarded = out as Api;
+  return {
+    ...guarded,
+    // Checked after every frame, so an abandoned scan stops uploading instead of finishing in the background.
+    upload: (urls, uris, onProgress) =>
+      guarded.upload(urls, uris, (done) => {
+        check();
+        onProgress(done);
+      }),
+  };
 }
 
 /** For one-off calls on a scan (save the list, notify, share): refused once the scan is abandoned. */

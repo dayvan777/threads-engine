@@ -9,7 +9,7 @@ import { ApiError, createApi, type Api } from "~/lib/api";
 import { ConfigError, apiBaseUrl } from "~/lib/config";
 import { previewFrames } from "~/lib/progress";
 import { Cancelled, guardApiCalls, guardResumeDeps, guardRunDeps } from "~/lib/scanGuard";
-import { reduce, resume, runScan, type RetryContext, type ScanDeps, type Session, type State } from "~/lib/scanMachine";
+import { reduce, resume, retryContextFor, runScan, type RetryContext, type ScanDeps, type Session, type State } from "~/lib/scanMachine";
 import { createSessionStore } from "~/lib/session";
 import { deleteCacheFiles, sweepAppCache, uploadFrame } from "~/native/files";
 import { photosToFrames, videoToFrames } from "~/native/prepareFrames";
@@ -59,7 +59,8 @@ if (!DEMO) {
 }
 const pause = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
-type TokenRequest = { resolve(token: string): void; reject(e: unknown): void };
+/** `scan`: closing the check abandons the scan; `form`: it only rejects the request with `Cancelled`. */
+type TokenRequest = { resolve(token: string): void; reject(e: unknown): void; purpose: "scan" | "form" };
 
 const Ctx = createContext<ScanStore | null>(null);
 
@@ -119,10 +120,10 @@ export function ScanProvider({ locale, children }: { locale: Locale; children: R
 
   /** One Turnstile token at a time; the widget is mounted only while a request is open. */
   const requestToken = useCallback(
-    () =>
+    (purpose: TokenRequest["purpose"]) =>
       new Promise<string>((resolve, reject) => {
         if (token.current) return reject(new ApiError("captcha", 0));
-        token.current = { resolve, reject };
+        token.current = { resolve, reject, purpose };
         setTokenKey((k) => k + 1);
         setTokenPending(true);
       }),
@@ -215,7 +216,7 @@ export function ScanProvider({ locale, children }: { locale: Locale; children: R
                 }
                 return uris;
               },
-              token: requestToken,
+              token: () => requestToken("scan"),
             },
             isCurrent,
             deleteFrames,
@@ -224,10 +225,11 @@ export function ScanProvider({ locale, children }: { locale: Locale; children: R
         );
         if (!isCurrent()) return void deleteFrames(made);
         retryCtx.current = ctx;
-        // No scan was created: the frames are useless (a retry prepares new ones).
+        // No scan to continue (none created, or its upload URLs were refused): the frames are useless,
+        // a retry prepares new ones.
         if (!ctx) {
           forgetPreviews();
-          await deleteFrames(made);
+          await deleteFrames([...made, ...(prior?.fileUris ?? [])]);
         }
       }, prior?.session),
     [baseDeps, getApi, guarded, deleteFrames, forgetPreviews, requestToken],
@@ -305,10 +307,9 @@ export function ScanProvider({ locale, children }: { locale: Locale; children: R
 
   const retry = useCallback(() => {
     if (state.k !== "failed") return;
-    if (retryCtx.current) void run(retryCtx.current);
-    else if (state.scan) void runResume(state.scan);
-    else void run();
-  }, [state, run, runResume]);
+    // A failed scan restored after a relaunch has no context in memory: it is analysed again.
+    void run(retryContextFor(retryCtx.current, state));
+  }, [state, run]);
 
   const reset = useCallback(async () => {
     gen.current++;
@@ -321,6 +322,12 @@ export function ScanProvider({ locale, children }: { locale: Locale; children: R
     dispatch({ t: "reset" });
     await Promise.all([sessions.clearSession().catch(() => {}), deleteCacheFiles(files)]);
   }, [sessions, settleToken, forgetPreviews]);
+
+  /** The user closed the interactive Turnstile check: a scan is abandoned (back to the start), a form just stops. */
+  const cancelToken = useCallback(() => {
+    if (token.current?.purpose === "scan") void reset();
+    else settleToken((r) => r.reject(new Cancelled()));
+  }, [reset, settleToken]);
 
   const accept = useCallback(() => dispatch({ t: "accept" }), []);
 
@@ -369,7 +376,7 @@ export function ScanProvider({ locale, children }: { locale: Locale; children: R
       if (DEMO) return pause(400);
       // The API first: a build without an API URL fails here (ConfigError) before asking for a captcha.
       const client = await getApi();
-      const turnstileToken = await requestToken();
+      const turnstileToken = await requestToken("form");
       await client.waitlist({ ...values, turnstileToken });
     },
     [getApi, requestToken],
@@ -392,6 +399,7 @@ export function ScanProvider({ locale, children }: { locale: Locale; children: R
           locale={locale}
           onToken={(t) => settleToken((r) => r.resolve(t))}
           onError={(code) => settleToken((r) => r.reject(new ApiError(code, 0)))}
+          onCancel={cancelToken}
         />
       ) : null}
     </Ctx.Provider>

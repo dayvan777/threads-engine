@@ -53,9 +53,12 @@ export function createApi(o: {
 
     async upload(urls: string[], fileUris: string[], onProgress: (done: number) => void): Promise<void> {
       let done = 0;
+      // Once one frame has failed (or progress refused to go on), no worker starts another.
+      let stopped = false;
       const queue = fileUris.map((uri, i) => ({ uri, url: urls[i]! }));
-      const worker = async () => {
-        for (let job = queue.shift(); job; job = queue.shift()) {
+      const next = () => (stopped ? undefined : queue.shift());
+      const work = async () => {
+        for (let job = next(); job; job = next()) {
           let failed = true;
           let status = 0;
           for (let attempt = 0; attempt < UPLOAD_ATTEMPTS; attempt++) {
@@ -72,6 +75,14 @@ export function createApi(o: {
           }
           if (failed) throw new ApiError(status ? "upload" : "network", status);
           onProgress(++done);
+        }
+      };
+      const worker = async () => {
+        try {
+          await work();
+        } catch (e) {
+          stopped = true;
+          throw e;
         }
       };
       await Promise.all(Array.from({ length: UPLOAD_WORKERS }, worker));

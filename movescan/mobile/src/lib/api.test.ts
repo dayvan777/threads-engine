@@ -43,6 +43,19 @@ test("upload reports progress per frame", async () => {
   expect(seen).toEqual([1, 2]);
 });
 
+test("upload starts no further frames once one has failed", async () => {
+  // f0 is refused at once; every other frame takes a timer tick, so f0 fails while f1–f3 are under way.
+  const up = vi.fn(async (_url: string, uri: string) =>
+    uri === "f0" ? 403 : new Promise<number>((r) => setTimeout(() => r(200), 0)));
+  const { api } = make(vi.fn() as unknown as typeof fetch, up as never);
+  const uris = Array.from({ length: 10 }, (_, i) => `f${i}`);
+  const err = await api.upload(uris, uris, () => {}).catch((e) => e);
+  expect(err).toMatchObject({ code: "upload", status: 403 });
+  await new Promise((r) => setTimeout(r, 10));
+  // f0's three attempts plus the three frames already under way; f4–f9 never start.
+  expect(up).toHaveBeenCalledTimes(6);
+});
+
 test("absolute URLs", async () => {
   const f = vi.fn(async () => json(200, { scanId: "a", shareSlug: "b", editToken: "c", uploadUrls: [] }));
   await make(f as unknown as typeof fetch).api.create({ turnstileToken: "t", locale: "de", frameCount: 1 });

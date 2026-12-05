@@ -18,7 +18,7 @@ describe("guidanceFor", () => {
     expect(line(5, "video", true)).toBe("Schwenke ruhig von links nach rechts.");
     expect(line(12.9, "video", true)).toBe("Schwenke ruhig von links nach rechts.");
     expect(line(13, "video", true)).toBe("Zeig auch Schränke geöffnet.");
-    expect(line(21, "video", true)).toBe("Weiter zum nächsten Raum, sag ihn dabei laut an.");
+    expect(line(21, "video", true)).toBe("Weiter zum nächsten Raum.");
     expect(line(29, "video", true)).toBe("Schwenke ruhig von links nach rechts.");
   });
 

@@ -1,3 +1,5 @@
+import type { Locale } from "@/domain/funFacts";
+
 /** The build is missing configuration it cannot run without (shown to the user as failure code "config"). */
 export class ConfigError extends Error {
   constructor(message: string) {
@@ -18,4 +20,14 @@ export function apiBaseUrl(value: string | undefined = process.env.EXPO_PUBLIC_A
 
 export function hasApiBaseUrl(value: string | undefined = process.env.EXPO_PUBLIC_API_URL): boolean {
   return !!value?.trim();
+}
+
+/** The web privacy policy on the API's origin, or null when the build has no API URL (the link is then hidden). */
+export function privacyUrl(locale: Locale, value: string | undefined = process.env.EXPO_PUBLIC_API_URL): string | null {
+  try {
+    return `${apiBaseUrl(value)}/${locale}/datenschutz`;
+  } catch (e) {
+    if (e instanceof ConfigError) return null;
+    throw e;
+  }
 }

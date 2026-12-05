@@ -44,6 +44,25 @@ const MAX_POLLS = POLL_TIMEOUT_MS / POLL_INTERVAL_MS;
  */
 export type RetryContext = { session: Session; uploadUrls: string[]; fileUris: string[]; uploaded: boolean };
 
+/**
+ * What `retry()` continues from: the failed run's own context, or, for a failed scan restored after a
+ * relaunch (no context in memory), a re-analysis of that scan. Analyse is safe to repeat: the server
+ * answers with the scan's current state when it is already analysing or done.
+ */
+export function retryContextFor(ctx: RetryContext | undefined, state: State): RetryContext | undefined {
+  if (ctx) return ctx;
+  if (state.k === "failed" && state.scan) return { session: state.scan, uploadUrls: [], fileUris: [], uploaded: true };
+  return undefined;
+}
+
+/**
+ * Storage refused the PUT (4xx other than 408/429): the signed upload URLs have expired or are invalid,
+ * so uploading to them again cannot work; only a new scan gets fresh ones.
+ */
+function uploadUrlsRefused(e: unknown): boolean {
+  return e instanceof ApiError && e.code === "upload" && e.status >= 400 && e.status < 500 && e.status !== 408 && e.status !== 429;
+}
+
 export type ScanDeps = {
   api: Api;
   locale: Locale;
@@ -96,8 +115,9 @@ async function analyse(deps: ScanDeps, scan: Session): Promise<void> {
 }
 
 /**
- * Runs one scan end to end. Returns the retry context (undefined if no scan was created yet).
- * Retrying with it re-uploads the same frames to the same scan or re-runs analysis; it never calls `create` again.
+ * Runs one scan end to end. Returns the retry context (undefined if no scan was created yet, or if its
+ * upload URLs were refused). Retrying with it re-uploads the same frames to the same scan or re-runs
+ * analysis; it never calls `create` again.
  */
 export async function runScan(deps: RunDeps, prior?: RetryContext): Promise<RetryContext | undefined> {
   const { api, emit } = deps;
@@ -137,6 +157,11 @@ export async function runScan(deps: RunDeps, prior?: RetryContext): Promise<Retr
     try {
       await api.upload(ctx.uploadUrls, ctx.fileUris, (done) => emit({ t: "uploading", done, total }));
     } catch (e) {
+      // No retry context and no scan in the state: a retry prepares new frames and creates a new scan.
+      if (uploadUrlsRefused(e)) {
+        emit({ t: "failed", code: "upload_expired" });
+        return undefined;
+      }
       emit({ t: "failed", code: codeOf(e), scan: ctx.session });
       return ctx;
     }

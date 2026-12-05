@@ -147,7 +147,7 @@ export const de = {
   scan: {
     consentTitle: "Kurz vorab",
     consentPoints: [
-      "Eine KI analysiert Einzelbilder aus deinem Video.",
+      "Einzelbilder aus deinem Video werden von einem KI-Anbieter (Anthropic, USA) analysiert.",
       "Das Video selbst wird nicht hochgeladen oder gespeichert.",
       "Bitte keine Personen, Dokumente oder Bildschirminhalte filmen.",
     ],
@@ -294,6 +294,7 @@ export const de = {
     generic: "Etwas ist schiefgelaufen. Bitte erneut versuchen.",
   },
   app: {
+    privacyLink: "Datenschutzerklärung",
     welcome: {
       title: "Dein Umzug, kalkuliert aus einem Video",
       lead: "Film deine Wohnung einmal durch. Movescan zählt die Möbel und rechnet die Kubikmeter aus. Kostenlos, ohne Anmeldung.",
@@ -319,7 +320,7 @@ export const de = {
         start: "Filme langsam. Zeig jeden Raum und jede Ecke.",
         pan: "Schwenke ruhig von links nach rechts.",
         cabinets: "Zeig auch Schränke geöffnet.",
-        nextRoom: "Weiter zum nächsten Raum, sag ihn dabei laut an.",
+        nextRoom: "Weiter zum nächsten Raum.",
         photos: "Fotografiere jeden Raum aus zwei Ecken.",
       },
       short: {
@@ -367,6 +368,12 @@ export const de = {
     },
     progress: {
       note: "Dauert meist 20–60 Sekunden. Lass die App dabei geöffnet.",
+      cancel: {
+        title: "Scan abbrechen?",
+        text: "Der Scan wird gestoppt. Danach kannst du neu anfangen.",
+        keep: "Weiter scannen",
+        confirm: "Scan abbrechen",
+      },
     },
     failed: {
       captcha: "Die Sicherheitsprüfung hat nicht geklappt. Bitte versuch es noch einmal.",

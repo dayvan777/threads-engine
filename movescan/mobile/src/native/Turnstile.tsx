@@ -1,18 +1,23 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
+import { Button } from "~/components/Button";
 import { WebView, type WebViewMessageEvent } from "react-native-webview";
 import { createTurnstileController } from "~/lib/turnstileController";
 import { parseTurnstileMessage, turnstileHtml } from "~/lib/turnstileMessage";
 
 const TIMEOUT_MS = 15_000;
+/** An interactive check left alone this long fails like any other captcha error. */
+const INTERACTIVE_TIMEOUT_MS = 2 * 60_000;
 const COPY = {
-  de: "Kurz bestätigen, dass du kein Bot bist",
-  en: "Quick check that you're not a bot",
+  de: { title: "Kurz bestätigen, dass du kein Bot bist", cancel: "Abbrechen" },
+  en: { title: "Quick check that you're not a bot", cancel: "Cancel" },
 } as const;
 
 type Props = {
   onToken: (token: string) => void;
   onError: (code: "captcha") => void;
+  /** The user closed the interactive check. */
+  onCancel: () => void;
   locale: "de" | "en";
   siteKey?: string;
   baseUrl?: string;
@@ -20,11 +25,12 @@ type Props = {
 
 /**
  * Obtains a Cloudflare Turnstile token. Invisible unless Turnstile asks for a tap
- * (interaction-only), then shown as a centred card. No site key → reports "" at once.
+ * (interaction-only), then shown as a centred card the user can cancel. No site key → reports "" at once.
  */
 export function TurnstileToken({
   onToken,
   onError,
+  onCancel,
   locale,
   siteKey = process.env.EXPO_PUBLIC_TURNSTILE_SITE_KEY,
   baseUrl = process.env.EXPO_PUBLIC_API_URL,
@@ -33,8 +39,10 @@ export function TurnstileToken({
   const [nonce, setNonce] = useState(0);
   const onTokenRef = useRef(onToken);
   const onErrorRef = useRef(onError);
+  const onCancelRef = useRef(onCancel);
   onTokenRef.current = onToken;
   onErrorRef.current = onError;
+  onCancelRef.current = onCancel;
   const controller = useRef<ReturnType<typeof createTurnstileController> | null>(null);
 
   useEffect(() => {
@@ -45,7 +53,9 @@ export function TurnstileToken({
     const c = createTurnstileController({
       onToken: (t) => onTokenRef.current(t),
       onError: (code) => onErrorRef.current(code),
+      onCancel: () => onCancelRef.current(),
       timeoutMs: TIMEOUT_MS,
+      interactiveTimeoutMs: INTERACTIVE_TIMEOUT_MS,
     });
     controller.current = c;
     c.start();
@@ -69,7 +79,7 @@ export function TurnstileToken({
   return (
     <View pointerEvents={interactive ? "auto" : "none"} style={interactive ? styles.backdrop : styles.hidden}>
       <View style={interactive ? styles.card : styles.hidden}>
-        {interactive ? <Text style={styles.text}>{COPY[locale]}</Text> : null}
+        {interactive ? <Text style={styles.text}>{COPY[locale].title}</Text> : null}
         <WebView
           key={nonce}
           originWhitelist={["*"]}
@@ -80,6 +90,9 @@ export function TurnstileToken({
           scrollEnabled={false}
           javaScriptEnabled
         />
+        {interactive ? (
+          <Button variant="text" label={COPY[locale].cancel} onPress={() => controller.current?.cancel()} />
+        ) : null}
       </View>
     </View>
   );

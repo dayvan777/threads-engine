@@ -149,7 +149,7 @@ export const en: Dict = {
   scan: {
     consentTitle: "Before you start",
     consentPoints: [
-      "An AI analyses still frames from your video.",
+      "Still frames from your video are analysed by an AI provider (Anthropic, USA).",
       "The video itself is never uploaded or stored.",
       "Please don't film people, documents or screen contents.",
     ],
@@ -296,6 +296,7 @@ export const en: Dict = {
     generic: "Something went wrong. Please try again.",
   },
   app: {
+    privacyLink: "Privacy policy",
     welcome: {
       title: "Your move, calculated from one video",
       lead: "Film one walk through your home. Movescan counts the furniture and works out the cubic metres. Free, no sign-up.",
@@ -321,7 +322,7 @@ export const en: Dict = {
         start: "Film slowly. Show every room and every corner.",
         pan: "Pan calmly from left to right.",
         cabinets: "Show cupboards open too.",
-        nextRoom: "Move on to the next room and say its name out loud.",
+        nextRoom: "Move on to the next room.",
         photos: "Photograph every room from two corners.",
       },
       short: {
@@ -369,6 +370,12 @@ export const en: Dict = {
     },
     progress: {
       note: "Usually takes 20–60 seconds. Keep the app open meanwhile.",
+      cancel: {
+        title: "Cancel the scan?",
+        text: "The scan stops here. You can start a new one afterwards.",
+        keep: "Keep scanning",
+        confirm: "Cancel scan",
+      },
     },
     failed: {
       captcha: "The security check didn't work. Please try again.",

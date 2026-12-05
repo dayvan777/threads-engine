@@ -9,9 +9,11 @@ import { COUNTRIES } from "@/domain/forms";
 import { Button } from "~/components/Button";
 import { Footer } from "~/components/Footer";
 import { Icon } from "~/components/Icon";
+import { PrivacyLink } from "~/components/PrivacyLink";
 import { Sheet } from "~/components/Sheet";
 import { TextField } from "~/components/TextField";
 import { SheetHeader } from "~/components/edit/SheetHeader";
+import { Cancelled } from "~/lib/scanGuard";
 import { initialCountry, invalidFields, upcomingMonths, waitlistError, type WaitlistDraft } from "~/lib/waitlist";
 import { useScan } from "~/scan/ScanProvider";
 import { colors, fonts, radius, space, type } from "~/theme";
@@ -55,6 +57,8 @@ export default function WaitlistScreen() {
       await joinWaitlist({ ...values, consent: true });
       setStatus("done");
     } catch (e) {
+      // The user closed the security check: back to the form, nothing went wrong.
+      if (e instanceof Cancelled) return setStatus("idle");
       setSendError(waitlistError(e, t));
       setStatus("error");
     }
@@ -163,6 +167,7 @@ export default function WaitlistScreen() {
             <Text style={styles.error} accessibilityLiveRegion="polite">
               {show("consent") ? t.errors.consent : status === "error" ? sendError : ""}
             </Text>
+            <PrivacyLink label={t.app.privacyLink} locale={locale} />
           </View>
         )}
       </ScrollView>

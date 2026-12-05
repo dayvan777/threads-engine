@@ -15,6 +15,8 @@ export function failureView(code: string, t: Dict): { text: string; canRetry: bo
     case "ip_limit": return { text: t.scan.limitIp, canRetry: false };
     case "network":
     case "upload": return { text: t.scan.networkError, canRetry: true };
+    // The signed upload URLs were refused: a retry creates a new scan (see runScan).
+    case "upload_expired": return { text: t.errors.generic, canRetry: true };
     case "captcha": return { text: t.app.failed.captcha, canRetry: true };
     case "timeout": return { text: t.app.failed.timeout, canRetry: true };
     case "not_found":

@@ -27,6 +27,7 @@ const UNDO_MS = 5000;
 /** Edit the inventory (patterns §3): steppers, swipe to move/remove with undo, add from the catalogue. */
 export default function EditScreen() {
   const { state } = useScan();
+  if (state.k === "consent") return <Redirect href="/" />;
   if (state.k !== "done") return <Redirect href="/scan/result" />;
   return <Editor initial={state.result.items} />;
 }

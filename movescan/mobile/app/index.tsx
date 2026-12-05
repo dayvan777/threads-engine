@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { BrandMark } from "~/components/BrandMark";
 import { Button } from "~/components/Button";
 import { Icon } from "~/components/Icon";
+import { PrivacyLink } from "~/components/PrivacyLink";
 import { useScan } from "~/scan/ScanProvider";
 import { colors, radius, space, type } from "~/theme";
 
@@ -12,7 +13,7 @@ import { colors, radius, space, type } from "~/theme";
 export default function WelcomeScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { t, state, accept } = useScan();
+  const { t, locale, state, accept } = useScan();
   const [checked, setChecked] = useState(false);
 
   // A scan already under way (or restored after a relaunch) continues where it is.
@@ -46,6 +47,7 @@ export default function WelcomeScreen() {
           </View>
           <Text style={[type.body, styles.flex]}>{t.scan.consentCheck}</Text>
         </Pressable>
+        <PrivacyLink label={t.app.privacyLink} locale={locale} style={styles.privacy} />
       </ScrollView>
 
       <View style={[styles.footer, { paddingBottom: insets.bottom + space.lg }]}>
@@ -96,6 +98,7 @@ const styles = StyleSheet.create({
   },
   boxOn: { backgroundColor: colors.sand, borderColor: colors.sand },
   flex: { flex: 1 },
+  privacy: { marginTop: space.md },
   footer: {
     paddingHorizontal: space.xl,
     paddingTop: space.md,

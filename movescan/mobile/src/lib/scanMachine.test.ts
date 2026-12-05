@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { ApiError, type Api } from "~/lib/api";
-import { reduce, resume, runScan, type Event, type RunDeps, type Session, type State } from "~/lib/scanMachine";
+import { reduce, resume, retryContextFor, runScan, type Event, type RetryContext, type RunDeps, type Session, type State } from "~/lib/scanMachine";
 import { createSessionStore, SESSION_KEY } from "~/lib/session";
 
 const scan: Session = { scanId: "s1", editToken: "tok", shareSlug: "slug" };
@@ -153,6 +153,33 @@ describe("robustness", () => {
     expect(events.at(-1)?.t).toBe("done");
   });
 
+  it.each([400, 403, 404])("a %i on upload (signed URLs expired) fails without a retry context, so a retry starts over", async (status) => {
+    const upload = vi.fn(async () => { throw new ApiError("upload", status); });
+    const { deps, events } = setup({ upload });
+    expect(await runScan(deps)).toBeUndefined();
+    expect(events.at(-1)).toEqual({ t: "failed", code: "upload_expired" });
+  });
+
+  it("an upload retry that hits expired URLs gives up its old context", async () => {
+    const upload = vi.fn()
+      .mockRejectedValueOnce(new ApiError("network", 0))
+      .mockRejectedValueOnce(new ApiError("upload", 403));
+    const { deps, events, api } = setup({ upload });
+    const ctx = await runScan(deps);
+    expect(ctx).toBeDefined();
+    expect(await runScan(deps, ctx)).toBeUndefined();
+    expect(events.at(-1)).toEqual({ t: "failed", code: "upload_expired" });
+    expect(api.create).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([408, 429, 500, 503])("a %i on upload keeps the scan for a retry to the same URLs", async (status) => {
+    const upload = vi.fn(async () => { throw new ApiError("upload", status); });
+    const { deps, events } = setup({ upload });
+    const ctx = await runScan(deps);
+    expect(ctx).toMatchObject({ session: scan, uploadUrls: ["u1", "u2"], uploaded: false });
+    expect(events.at(-1)).toEqual({ t: "failed", code: "upload", scan });
+  });
+
   it("a failing save does not lose the scan or cause a second create", async () => {
     const upload = vi.fn()
       .mockRejectedValueOnce(new ApiError("network", 0))
@@ -191,6 +218,39 @@ describe("robustness", () => {
     await runScan(deps);
     expect(get).toHaveBeenCalledTimes(1);
     expect(events.at(-1)).toEqual({ t: "failed", code, scan });
+  });
+});
+
+describe("retryContextFor", () => {
+  const ctx: RetryContext = { session: scan, uploadUrls: ["u1"], fileUris: ["f1"], uploaded: false };
+
+  it("prefers the context of the run that failed", () => {
+    expect(retryContextFor(ctx, { k: "failed", code: "network", scan })).toBe(ctx);
+  });
+
+  it("re-analyses a failed scan restored after a relaunch (no context in memory)", () => {
+    expect(retryContextFor(undefined, { k: "failed", code: "ai_error", scan })).toEqual({
+      session: scan, uploadUrls: [], fileUris: [], uploaded: true,
+    });
+  });
+
+  it("has nothing to continue when no scan was created", () => {
+    expect(retryContextFor(undefined, { k: "failed", code: "captcha" })).toBeUndefined();
+    expect(retryContextFor(undefined, { k: "consent" })).toBeUndefined();
+  });
+
+  it("a restored scan's context goes straight to analysing: no frames, token, create, upload or save", async () => {
+    const analyze = vi.fn(async () => done);
+    const { deps, events, api } = setup({ analyze });
+    deps.token = vi.fn(async () => "cap");
+    await runScan(deps, retryContextFor(undefined, { k: "failed", code: "ai_error", scan }));
+    expect(kinds(events)).toEqual(["analyzing", "done"]);
+    expect(analyze).toHaveBeenCalledWith("s1", "tok");
+    expect(deps.frames).not.toHaveBeenCalled();
+    expect(deps.token).not.toHaveBeenCalled();
+    expect(api.create).not.toHaveBeenCalled();
+    expect(api.upload).not.toHaveBeenCalled();
+    expect(deps.save).not.toHaveBeenCalled();
   });
 });
 

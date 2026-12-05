@@ -1,0 +1,7 @@
+{
+  "ios": {
+    "NSCameraUsageDescription": "Movescan nutzt die Kamera, damit du deine Wohnung filmen kannst. Die Bilder werden nur für die Analyse verwendet.",
+    "NSMicrophoneUsageDescription": "Movescan nimmt keinen Ton auf.",
+    "NSPhotoLibraryUsageDescription": "Wähle Fotos deiner Räume für die Analyse aus."
+  }
+}

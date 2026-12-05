@@ -1,7 +1,7 @@
 import { CameraView, useCameraPermissions } from "expo-camera";
 import { launchImageLibraryAsync } from "expo-image-picker";
 import { useKeepAwake } from "expo-keep-awake";
-import { useRouter } from "expo-router";
+import { Redirect, useRouter } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AppState, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -28,7 +28,16 @@ import { colors, space } from "~/theme";
 const TIPS_SEEN_KEY = "movescan.captureTipsSeen";
 const NOTICE_MS = 3000;
 
+/** Only reachable through the consent screen: a deep link without consent in this session goes home. */
 export default function CaptureScreen() {
+  const { state } = useScan();
+  // Decided once on entry: the state moves on to "preparing" while this screen is being replaced.
+  const [consented] = useState(state.k === "capture");
+  if (!consented) return <Redirect href="/" />;
+  return <Capture />;
+}
+
+function Capture() {
   useKeepAwake(); // a walk-through takes longer than the auto-lock delay
   const router = useRouter();
   const insets = useSafeAreaInsets();

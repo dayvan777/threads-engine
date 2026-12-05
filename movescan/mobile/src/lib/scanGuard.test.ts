@@ -12,7 +12,7 @@ function setup() {
   const events: Event[] = [];
   const api = {
     create: vi.fn(async () => created),
-    upload: vi.fn(async () => {}),
+    upload: vi.fn(async (_u: string[], _f: string[], _p: (n: number) => void) => {}),
     analyze: vi.fn(async () => done),
     get: vi.fn(async () => ({ ...done, shareSlug: "slug" })),
   };
@@ -107,6 +107,27 @@ describe("guardRunDeps after cancel", () => {
     api.upload.mockImplementationOnce(async () => cancel());
     await runScan(guarded);
     expect(api.analyze).not.toHaveBeenCalled();
+  });
+});
+
+describe("guardRunDeps upload", () => {
+  it("a cancel mid-upload stops the upload at the next frame and reports no more progress", async () => {
+    const { api, guarded, cancel } = setup();
+    const progress = vi.fn();
+    let thrown: unknown;
+    api.upload.mockImplementationOnce(async (_u: string[], _f: string[], p: (n: number) => void) => {
+      p(1);
+      cancel();
+      try {
+        p(2);
+      } catch (e) {
+        thrown = e;
+        throw e;
+      }
+    });
+    await expect(guarded.api.upload(["u1", "u2"], ["f1", "f2"], progress)).rejects.toBeInstanceOf(Cancelled);
+    expect(thrown).toBeInstanceOf(Cancelled);
+    expect(progress).toHaveBeenCalledTimes(1);
   });
 });
 

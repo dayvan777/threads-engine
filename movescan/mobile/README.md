@@ -34,6 +34,13 @@ npx eas-cli submit --platform ios --profile production # upload to TestFlight
 
 After the App Store Connect app record exists, add its numeric id as `submit.production.ios.ascAppId` in `eas.json`.
 
+Native modules: `expo-router` pulls in `react-native-gesture-handler`, `react-native-reanimated` and
+`react-native-worklets` (peer dependencies of its drawer layout), at versions outside SDK 58. The app uses none of them, so
+`package.json` excludes them from autolinking (`expo.autolinking.exclude`). Using `expo-router/drawer` or the JS stack
+needs them: then remove the exclusion and add them with the versions in `node_modules/expo/bundledNativeModules.json`.
+
+Permission texts: German in `locales/de.json` (also the Info.plist base), English in `locales/en.json`.
+
 ## One-time owner setup
 
 1. Create the app record in App Store Connect (bundle id `de.movescan.app`, name Movescan).

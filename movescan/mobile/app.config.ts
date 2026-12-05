@@ -1,8 +1,10 @@
 import type { ExpoConfig } from "expo/config";
+import de from "./locales/de.json";
 
-const camera = "Movescan nutzt die Kamera, damit du deine Wohnung filmen kannst. Die Bilder werden nur für die Analyse verwendet.";
-const microphone = "Movescan nimmt keinen Ton auf.";
-const photos = "Wähle Fotos deiner Räume für die Analyse aus.";
+// German permission texts are the base (Info.plist); locales/*.json localise them per device language.
+const camera = de.ios.NSCameraUsageDescription;
+const microphone = de.ios.NSMicrophoneUsageDescription;
+const photos = de.ios.NSPhotoLibraryUsageDescription;
 const coal = "#0b0a09";
 
 // Set by `eas init` / the EAS build environment; omitted when unset.
@@ -57,6 +59,7 @@ const config: ExpoConfig = {
       })),
     },
   },
+  locales: { de: "./locales/de.json", en: "./locales/en.json" },
   plugins: [
     "expo-router",
     "expo-font",
