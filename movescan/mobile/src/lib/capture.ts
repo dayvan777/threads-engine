@@ -33,9 +33,3 @@ export function formatElapsed(sec: number): string {
   const s = Math.max(0, Math.floor(sec));
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 }
-
-/** True for a file strictly inside the app's cache directory — the only files we ever delete. */
-export function isCacheFile(uri: string, cacheDir: string | null): boolean {
-  if (!cacheDir || !uri.startsWith(cacheDir) || uri.length === cacheDir.length) return false;
-  return !uri.slice(cacheDir.length).split("/").includes("..");
-}

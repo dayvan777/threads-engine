@@ -205,6 +205,7 @@ export default function CaptureScreen() {
             ref={camera}
             style={StyleSheet.absoluteFill}
             facing="back"
+            videoQuality="720p" // frames are at most 1024 px, more only costs storage and time
             mode={mode === "video" ? "video" : "picture"}
             mute // no audio track, so no microphone permission
             enableTorch={torch}

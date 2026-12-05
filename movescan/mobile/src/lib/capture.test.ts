@@ -1,5 +1,5 @@
 import { getDictionary } from "@/lib/i18n";
-import { MIN_VIDEO_SEC, TARGET_HINT_FROM_SEC, formatElapsed, guidanceFor, isCacheFile, shouldConfirmStop, showTargetHint } from "~/lib/capture";
+import { MIN_VIDEO_SEC, TARGET_HINT_FROM_SEC, formatElapsed, guidanceFor, shouldConfirmStop, showTargetHint } from "~/lib/capture";
 
 const g = getDictionary("de").app.capture.guidance;
 const line = (elapsed: number, mode: "video" | "photos", rec: boolean) => g[guidanceFor(elapsed, mode, rec)];
@@ -53,16 +53,5 @@ describe("formatElapsed", () => {
     expect(formatElapsed(9.8)).toBe("0:09");
     expect(formatElapsed(75)).toBe("1:15");
     expect(formatElapsed(600)).toBe("10:00");
-  });
-});
-
-describe("isCacheFile", () => {
-  const cache = "file:///var/mobile/Containers/Data/Application/X/Library/Caches/";
-  it("only accepts files inside the app cache directory", () => {
-    expect(isCacheFile(`${cache}ImageManipulator/a.jpg`, cache)).toBe(true);
-    expect(isCacheFile("file:///var/mobile/Media/DCIM/a.jpg", cache)).toBe(false);
-    expect(isCacheFile(`${cache}../Documents/a.jpg`, cache)).toBe(false);
-    expect(isCacheFile(`${cache}a.jpg`, null)).toBe(false);
-    expect(isCacheFile(cache, cache)).toBe(false);
   });
 });
