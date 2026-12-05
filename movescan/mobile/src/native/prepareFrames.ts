@@ -1,6 +1,7 @@
 import { ImageManipulator, SaveFormat } from "expo-image-manipulator";
 import { getThumbnailAsync } from "expo-video-thumbnails";
 import { JPEG_QUALITY, MAX_PHOTOS, MAX_SIDE, planVideoFrames, scaledSize } from "~/lib/frames";
+import { deleteCacheFiles } from "~/native/files";
 
 /** Re-encodes an image as JPEG q0.7, resizing only if its longest side exceeds 1024 px. */
 async function toFrame(uri: string, width?: number, height?: number): Promise<string> {
@@ -22,12 +23,21 @@ async function toFrame(uri: string, width?: number, height?: number): Promise<st
   return saved.uri;
 }
 
-/** Sequential on purpose: keeps memory low on older iPhones. */
+/** Sequential on purpose: keeps memory low on older iPhones. Thumbnails are deleted as soon as they are re-encoded. */
 export async function videoToFrames(uri: string, durationSec: number): Promise<string[]> {
   const out: string[] = [];
-  for (const time of planVideoFrames(durationSec)) {
-    const thumb = await getThumbnailAsync(uri, { time });
-    out.push(await toFrame(thumb.uri, thumb.width, thumb.height));
+  try {
+    for (const time of planVideoFrames(durationSec)) {
+      const thumb = await getThumbnailAsync(uri, { time });
+      try {
+        out.push(await toFrame(thumb.uri, thumb.width, thumb.height));
+      } finally {
+        await deleteCacheFiles([thumb.uri]);
+      }
+    }
+  } catch (e) {
+    await deleteCacheFiles(out); // a half-finished batch is useless; don't leave it in the cache
+    throw e;
   }
   return out;
 }
@@ -35,6 +45,11 @@ export async function videoToFrames(uri: string, durationSec: number): Promise<s
 export async function photosToFrames(uris: string[]): Promise<string[]> {
   if (uris.length > MAX_PHOTOS) throw new RangeError("too many photos");
   const out: string[] = [];
-  for (const uri of uris) out.push(await toFrame(uri));
+  try {
+    for (const uri of uris) out.push(await toFrame(uri));
+  } catch (e) {
+    await deleteCacheFiles(out);
+    throw e;
+  }
   return out;
 }

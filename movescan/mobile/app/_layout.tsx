@@ -1,5 +1,63 @@
+// Per-weight imports, so only the six weights we use are bundled.
+import { FunnelDisplay_500Medium } from "@expo-google-fonts/funnel-display/500Medium";
+import { FunnelDisplay_600SemiBold } from "@expo-google-fonts/funnel-display/600SemiBold";
+import { FunnelDisplay_700Bold } from "@expo-google-fonts/funnel-display/700Bold";
+import { FunnelSans_400Regular } from "@expo-google-fonts/funnel-sans/400Regular";
+import { FunnelSans_500Medium } from "@expo-google-fonts/funnel-sans/500Medium";
+import { FunnelSans_600SemiBold } from "@expo-google-fonts/funnel-sans/600SemiBold";
+import { useFonts } from "expo-font";
+import { getLocales } from "expo-localization";
 import { Stack } from "expo-router";
+import * as SplashScreen from "expo-splash-screen";
+import { StatusBar } from "expo-status-bar";
+import { useEffect, useMemo } from "react";
+import { useReduceMotion } from "~/components/useReduceMotion";
+import { pickLocale } from "~/lib/locale";
+import { ScanProvider, useScan } from "~/scan/ScanProvider";
+import { colors, fonts } from "~/theme";
+
+void SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
-  return <Stack screenOptions={{ headerShown: false }} />;
+  const [fontsLoaded, fontError] = useFonts({
+    [fonts.display500]: FunnelDisplay_500Medium,
+    [fonts.display600]: FunnelDisplay_600SemiBold,
+    [fonts.display700]: FunnelDisplay_700Bold,
+    [fonts.sans400]: FunnelSans_400Regular,
+    [fonts.sans500]: FunnelSans_500Medium,
+    [fonts.sans600]: FunnelSans_600SemiBold,
+  });
+  const locale = useMemo(() => pickLocale(getLocales().map((l) => l.languageCode)), []);
+
+  return (
+    <ScanProvider locale={locale}>
+      {/* A font that fails to load falls back to the system face rather than blocking the app. */}
+      <Screens fontsReady={fontsLoaded || fontError !== null} />
+    </ScanProvider>
+  );
+}
+
+/** Keeps the splash up until the fonts are in and any saved scan has been read. */
+function Screens({ fontsReady }: { fontsReady: boolean }) {
+  const { ready } = useScan();
+  const reduceMotion = useReduceMotion();
+  const show = fontsReady && ready;
+
+  useEffect(() => {
+    if (show) void SplashScreen.hideAsync();
+  }, [show]);
+
+  if (!show) return null;
+  return (
+    <>
+      <StatusBar style="light" />
+      <Stack
+        screenOptions={{
+          headerShown: false,
+          contentStyle: { backgroundColor: colors.coal950 },
+          animation: reduceMotion ? "none" : "default",
+        }}
+      />
+    </>
+  );
 }
