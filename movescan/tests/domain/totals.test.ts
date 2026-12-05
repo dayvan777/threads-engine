@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { computeTotals, priceGuideDE } from "@/domain/totals";
+import { computeTotals, loadPercent, priceGuideDE, vehicleCapacityM3 } from "@/domain/totals";
 import { InventorySchema } from "@/domain/inventory";
 import { FIXTURE, item } from "../fixtures";
 
@@ -49,5 +49,18 @@ describe("InventorySchema bounds", () => {
   });
   it("accepts the fixture", () => {
     expect(InventorySchema.safeParse(FIXTURE).success).toBe(true);
+  });
+});
+
+describe("vehicleCapacityM3", () => {
+  const base = computeTotals([]);
+  it("is the load space of the suggested vehicle(s)", () => {
+    expect(vehicleCapacityM3({ ...base, vehicle: "car" })).toBe(1.5);
+    expect(vehicleCapacityM3({ ...base, vehicle: "van_3_5t" })).toBe(16);
+    expect(vehicleCapacityM3({ ...base, vehicle: "truck_7_5t", vehicleCount: 2 })).toBe(76);
+  });
+  it("is what loadPercent divides by", () => {
+    const t = { ...base, vehicle: "van_3_5t" as const, volumeM3: 11.6 };
+    expect(loadPercent(t)).toBe(Math.round((11.6 / vehicleCapacityM3(t)) * 100));
   });
 });

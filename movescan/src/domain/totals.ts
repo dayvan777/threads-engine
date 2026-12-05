@@ -78,9 +78,12 @@ export function priceGuideDE(t: Totals, r: PriceRates = DEFAULT_RATES): PriceGui
   };
 }
 
+/** Load space of the suggested vehicle(s) in m³ (all trucks together when several are needed). */
+export function vehicleCapacityM3(t: Pick<Totals, "vehicle" | "vehicleCount">, c: TotalsCoefficients = DEFAULT_COEFFICIENTS): number {
+  return t.vehicle === "car" ? c.carMaxM3 : t.vehicle === "van_3_5t" ? c.vanMaxM3 : c.truckCapacityM3 * t.vehicleCount;
+}
+
 /** How full the suggested vehicle(s) get, 0–100. */
 export function loadPercent(t: Totals, c: TotalsCoefficients = DEFAULT_COEFFICIENTS): number {
-  const capacity =
-    t.vehicle === "car" ? c.carMaxM3 : t.vehicle === "van_3_5t" ? c.vanMaxM3 : c.truckCapacityM3 * t.vehicleCount;
-  return Math.min(100, Math.round((t.volumeM3 / capacity) * 100));
+  return Math.min(100, Math.round((t.volumeM3 / vehicleCapacityM3(t, c)) * 100));
 }
