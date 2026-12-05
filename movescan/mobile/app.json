@@ -1,0 +1,12 @@
+{
+  "expo": {
+    "name": "Movescan",
+    "slug": "movescan",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "movescan",
+    "userInterfaceStyle": "automatic",
+    "ios": { "supportsTablet": false, "bundleIdentifier": "app.movescan.ios" },
+    "plugins": ["expo-router"]
+  }
+}

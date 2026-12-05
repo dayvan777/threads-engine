@@ -10,6 +10,7 @@ export default defineConfig({
   },
   test: {
     include: ["tests/**/*.test.ts"],
+    exclude: ["mobile/**", "node_modules/**"],
     environment: "node",
   },
 });

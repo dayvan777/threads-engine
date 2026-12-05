@@ -14,6 +14,8 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // Standalone asset scripts (Node, CommonJS), not part of the app:
     "design/**",
+    // Expo app has its own toolchain:
+    "mobile/**",
   ]),
 ]);
 
