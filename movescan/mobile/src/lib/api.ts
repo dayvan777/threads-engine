@@ -1,0 +1,95 @@
+import type { Item, PriceGuide, Totals } from "@/domain/inventory";
+import type { Locale } from "@/domain/funFacts";
+import type { WaitlistInput } from "@/domain/forms";
+import type { Created, Outcome } from "@/client/api";
+
+export type { Created, Outcome };
+
+/** Uploads one local file to a signed URL and returns the HTTP status. */
+export type Uploader = (url: string, fileUri: string) => Promise<number>;
+
+export class ApiError extends Error {
+  constructor(public readonly code: string, public readonly status: number) {
+    super(code);
+  }
+}
+
+const UPLOAD_WORKERS = 4;
+const UPLOAD_ATTEMPTS = 3;
+
+export function createApi(o: {
+  baseUrl: string;
+  deviceId: string;
+  fetch?: typeof fetch;
+  upload: Uploader;
+  sleep?: (ms: number) => Promise<void>;
+}) {
+  const doFetch = o.fetch ?? fetch;
+  const sleep = o.sleep ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)));
+
+  async function call<T>(path: string, init: { method?: string; token?: string; body?: unknown } = {}): Promise<T> {
+    let res: Response;
+    try {
+      res = await doFetch(`${o.baseUrl}${path}`, {
+        method: init.method ?? "GET",
+        headers: {
+          "content-type": "application/json",
+          cookie: `msd=${o.deviceId}`,
+          ...(init.token ? { authorization: `Bearer ${init.token}` } : {}),
+        },
+        ...(init.body !== undefined ? { body: JSON.stringify(init.body) } : {}),
+      });
+    } catch {
+      throw new ApiError("network", 0);
+    }
+    const body = (await res.json().catch(() => ({}))) as T & { error?: string };
+    if (!res.ok) throw new ApiError(body.error ?? "server", res.status);
+    return body;
+  }
+
+  return {
+    create: (b: { turnstileToken: string; locale: Locale; frameCount: number }) =>
+      call<Created>("/api/scans", { method: "POST", body: b }),
+
+    async upload(urls: string[], fileUris: string[], onProgress: (done: number) => void): Promise<void> {
+      let done = 0;
+      const queue = fileUris.map((uri, i) => ({ uri, url: urls[i]! }));
+      const worker = async () => {
+        for (let job = queue.shift(); job; job = queue.shift()) {
+          let failed = true;
+          let status = 0;
+          for (let attempt = 0; attempt < UPLOAD_ATTEMPTS; attempt++) {
+            try {
+              status = await o.upload(job.url, job.uri);
+              if (status >= 200 && status < 300) {
+                failed = false;
+                break;
+              }
+            } catch {
+              status = 0;
+            }
+            if (attempt < UPLOAD_ATTEMPTS - 1) await sleep(500 * (attempt + 1));
+          }
+          if (failed) throw new ApiError(status ? "upload" : "network", status);
+          onProgress(++done);
+        }
+      };
+      await Promise.all(Array.from({ length: UPLOAD_WORKERS }, worker));
+    },
+
+    analyze: (id: string, token: string) => call<Outcome>(`/api/scans/${id}/analyze`, { method: "POST", token }),
+    get: (id: string, token: string) => call<Outcome & { shareSlug: string }>(`/api/scans/${id}`, { token }),
+    saveItems: (id: string, token: string, items: Item[]) =>
+      call<{ items: Item[]; totals: Totals; priceGuide?: PriceGuide }>(`/api/scans/${id}`, {
+        method: "PATCH", token, body: { items },
+      }),
+    async share(id: string): Promise<void> {
+      await call(`/api/scans/${id}/share`, { method: "POST" });
+    },
+    async waitlist(b: WaitlistInput): Promise<void> {
+      await call("/api/waitlist", { method: "POST", body: b });
+    },
+  };
+}
+
+export type Api = ReturnType<typeof createApi>;
