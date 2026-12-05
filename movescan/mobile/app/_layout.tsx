@@ -11,7 +11,9 @@ import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { useEffect, useMemo } from "react";
+import { ConfigBanner } from "~/components/ConfigBanner";
 import { useReduceMotion } from "~/components/useReduceMotion";
+import { hasApiBaseUrl } from "~/lib/config";
 import { pickLocale } from "~/lib/locale";
 import { ScanProvider, useScan } from "~/scan/ScanProvider";
 import { colors, fonts } from "~/theme";
@@ -62,6 +64,7 @@ function Screens({ fontsReady }: { fontsReady: boolean }) {
         <Stack.Screen name="scan/progress" options={{ gestureEnabled: false }} />
         <Stack.Screen name="scan/result" options={{ gestureEnabled: false }} />
       </Stack>
+      {__DEV__ && !hasApiBaseUrl() ? <ConfigBanner /> : null}
     </>
   );
 }

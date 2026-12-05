@@ -7,8 +7,9 @@ import { colors, fonts, radius } from "~/theme";
 
 const CYCLE_MS = 1400;
 const FADE_MS = 700;
-const SWEEP_MS = 3200;
-const TAIL = 96;
+const SWEEP_MS = 2600;
+const TAIL = 112;
+const LINE = 2;
 
 /**
  * The user's own frames, cross-fading every 1.4 s, under viewfinder corners and (while analysing) a sweeping
@@ -53,28 +54,35 @@ function FadeImage({ uri, visible, instant }: { uri: string; visible: boolean; i
   return <Animated.Image source={{ uri }} resizeMode="cover" style={[StyleSheet.absoluteFill, { opacity }]} />;
 }
 
-/** A 2 px sand line with a soft tail above it, sweeping down and back (3.2 s each way). */
+/**
+ * The web `ms-scanline`, made clearly visible: a 2 px sand line with a glow and a soft sand fade trailing above
+ * it, sweeping top to bottom inside the stage. It fades out in the last few percent and in again at the top,
+ * so the jump back is never seen. Off under Reduce Motion (the caller does not render it).
+ */
 function ScanBand({ height }: { height: number }) {
-  const y = useRef(new Animated.Value(0)).current;
+  const p = useRef(new Animated.Value(0)).current;
   useEffect(() => {
-    const ease = Easing.bezier(0.22, 1, 0.36, 1);
+    // The jump back to the top is an explicit zero-length step: a loop of one timing does not restart on web.
     const loop = Animated.loop(
       Animated.sequence([
-        Animated.timing(y, { toValue: 1, duration: SWEEP_MS, easing: ease, useNativeDriver: true }),
-        Animated.timing(y, { toValue: 0, duration: SWEEP_MS, easing: ease, useNativeDriver: true }),
+        Animated.timing(p, { toValue: 1, duration: SWEEP_MS, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
+        Animated.timing(p, { toValue: 0, duration: 0, useNativeDriver: true }),
       ]),
     );
     loop.start();
     return () => loop.stop();
-  }, [y]);
-  const translateY = y.interpolate({ inputRange: [0, 1], outputRange: [-TAIL, height - TAIL] });
+  }, [p]);
+  // The band's bottom edge (the line) runs from the top of the stage to its bottom.
+  const translateY = p.interpolate({ inputRange: [0, 1], outputRange: [-TAIL, height - TAIL - LINE] });
+  const opacity = p.interpolate({ inputRange: [0, 0.08, 0.9, 1], outputRange: [0, 1, 1, 0] });
   return (
-    <Animated.View pointerEvents="none" style={[styles.band, { transform: [{ translateY }] }]}>
+    <Animated.View pointerEvents="none" style={[styles.band, { opacity, transform: [{ translateY }] }]}>
       <Svg width="100%" height={TAIL}>
         <Defs>
           <LinearGradient id="tail" x1="0" y1="0" x2="0" y2="1">
             <Stop offset="0" stopColor={colors.sand} stopOpacity={0} />
-            <Stop offset="1" stopColor={colors.sand} stopOpacity={0.25} />
+            <Stop offset="0.7" stopColor={colors.sand} stopOpacity={0.14} />
+            <Stop offset="1" stopColor={colors.sand} stopOpacity={0.38} />
           </LinearGradient>
         </Defs>
         <Rect x="0" y="0" width="100%" height={TAIL} fill="url(#tail)" />
@@ -101,11 +109,11 @@ const styles = StyleSheet.create({
   dim: { ...StyleSheet.absoluteFill, backgroundColor: "rgba(0,0,0,0.3)" },
   band: { position: "absolute", left: 0, right: 0, top: 0 },
   line: {
-    height: 2,
+    height: LINE,
     backgroundColor: colors.sand,
     shadowColor: colors.sand,
-    shadowOpacity: 0.55,
-    shadowRadius: 9,
+    shadowOpacity: 0.9,
+    shadowRadius: 10,
     shadowOffset: { width: 0, height: 0 },
   },
   corners: { position: "absolute", top: 16, left: 16, right: 16, bottom: 16 },

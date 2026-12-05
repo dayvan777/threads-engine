@@ -19,6 +19,7 @@ export function failureView(code: string, t: Dict): { text: string; canRetry: bo
     case "timeout": return { text: t.app.failed.timeout, canRetry: true };
     case "not_found":
     case "unauthorized": return { text: t.app.failed.lost, canRetry: false };
+    case "config": return { text: t.app.failed.config, canRetry: false };
     case "frames": return { text: t.scan.videoError, canRetry: false };
     case "too_many_photos": return { text: t.scan.tooManyPhotos, canRetry: false };
     default: return { text: t.errors.generic, canRetry: true };

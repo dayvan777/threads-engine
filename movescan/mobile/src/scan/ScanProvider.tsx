@@ -1,11 +1,12 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from "react";
-import { Linking } from "react-native";
+import { Linking, Platform } from "react-native";
 import type { WaitlistInput } from "@/domain/forms";
 import type { Locale } from "@/domain/funFacts";
 import type { Item } from "@/domain/inventory";
 import { computeTotals, priceGuideDE } from "@/domain/totals";
 import { getDictionary, type Dict } from "@/lib/i18n";
 import { ApiError, createApi, type Api } from "~/lib/api";
+import { ConfigError, apiBaseUrl } from "~/lib/config";
 import { previewFrames } from "~/lib/progress";
 import { Cancelled, guardApiCalls, guardResumeDeps, guardRunDeps } from "~/lib/scanGuard";
 import { reduce, resume, runScan, type RetryContext, type ScanDeps, type Session, type State } from "~/lib/scanMachine";
@@ -28,8 +29,13 @@ type ScanStore = {
   retry(): void;
   /** Forgets the current scan (session, retry context, temporary files) and returns to consent. */
   reset(): Promise<void>;
-  /** Up to 12 of this scan's frames for the progress screen; empty after a relaunch. */
+  /**
+   * Up to 12 of this scan's frames for the progress screen; once the result is in, only the middle one is kept
+   * (the result's photo). Empty after a relaunch.
+   */
   previews: string[];
+  /** How many frames this scan analysed (0 when unknown, e.g. after a relaunch). */
+  frameCount: number;
   /** Saves an edited inventory; the result then shows the server's totals. */
   saveItems(items: Item[]): Promise<void>;
   /** Where to send the result of a queued scan. */
@@ -40,7 +46,17 @@ type ScanStore = {
 };
 
 /** Web demo build only (EXPO_PUBLIC_DEMO=1): screens open on sample data, nothing reaches the server. */
-const DEMO = process.env.EXPO_PUBLIC_DEMO === "1";
+const DEMO = Platform.OS === "web" && process.env.EXPO_PUBLIC_DEMO === "1";
+const DEMO_FRAME_COUNT = 24;
+
+// Say it once, loudly, at startup: without the API URL every scan fails with "config".
+if (!DEMO) {
+  try {
+    apiBaseUrl();
+  } catch (e) {
+    console.error(e instanceof Error ? e.message : e);
+  }
+}
 const pause = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
 type TokenRequest = { resolve(token: string): void; reject(e: unknown): void };
@@ -61,6 +77,7 @@ export function ScanProvider({ locale, children }: { locale: Locale; children: R
   const [tokenPending, setTokenPending] = useState(false);
   const [tokenKey, setTokenKey] = useState(0);
   const [previews, setPreviews] = useState<string[]>([]);
+  const [frameCount, setFrameCount] = useState(0);
   const sessions = useMemo(() => createSessionStore(secureStore), []);
   const stateRef = useRef(state);
   stateRef.current = state;
@@ -76,8 +93,11 @@ export function ScanProvider({ locale, children }: { locale: Locale; children: R
   const kept = useRef(new Set<string>());
 
   const getApi = useCallback(() => {
-    api.current ??= getNativeDeviceId()
-      .then((deviceId) => createApi({ baseUrl: process.env.EXPO_PUBLIC_API_URL ?? "", deviceId, upload: uploadFrame }))
+    api.current ??= Promise.resolve()
+      .then(async () => {
+        const baseUrl = apiBaseUrl(); // throws ConfigError when the build has no API URL
+        return createApi({ baseUrl, deviceId: await getNativeDeviceId(), upload: uploadFrame });
+      })
       .catch((e: unknown) => {
         api.current = null; // try the keychain again next time
         throw e;
@@ -112,6 +132,7 @@ export function ScanProvider({ locale, children }: { locale: Locale; children: R
   const forgetPreviews = useCallback(() => {
     kept.current = new Set();
     setPreviews([]);
+    setFrameCount(0);
   }, []);
 
   /** The progress screen is done with the previews: delete them. */
@@ -121,6 +142,16 @@ export function ScanProvider({ locale, children }: { locale: Locale; children: R
     forgetPreviews();
     void deleteFrames(uris);
   }, [deleteFrames, forgetPreviews]);
+
+  /** The result shows one photo: keep the middle preview (the start is often still moving), delete the rest. */
+  const keepResultPhoto = useCallback(() => {
+    const uris = [...kept.current];
+    if (uris.length <= 1) return;
+    const photo = uris[Math.floor(uris.length / 2)]!;
+    kept.current = new Set([photo]);
+    setPreviews([photo]);
+    void deleteFrames(uris.filter((u) => u !== photo));
+  }, [deleteFrames]);
 
   const baseDeps = useCallback(
     (api: Api): ScanDeps => ({
@@ -142,7 +173,8 @@ export function ScanProvider({ locale, children }: { locale: Locale; children: R
       await body(g);
     } catch (e) {
       if (gen.current === g && !(e instanceof Cancelled)) {
-        dispatch({ t: "failed", code: e instanceof ApiError ? e.code : "unknown", ...(scan ? { scan } : {}) });
+        const code = e instanceof ApiError ? e.code : e instanceof ConfigError ? "config" : "unknown";
+        dispatch({ t: "failed", code, ...(scan ? { scan } : {}) });
       }
     } finally {
       if (busyGen.current === g) busyGen.current = -1;
@@ -179,6 +211,7 @@ export function ScanProvider({ locale, children }: { locale: Locale; children: R
                   const shown = previewFrames(uris);
                   kept.current = new Set(shown);
                   setPreviews(shown);
+                  setFrameCount(uris.length);
                 }
                 return uris;
               },
@@ -208,22 +241,32 @@ export function ScanProvider({ locale, children }: { locale: Locale; children: R
     [baseDeps, getApi, guarded],
   );
 
+  // Demo build only: open the screen named in ?demo= on sample data.
   useEffect(() => {
     let alive = true;
     if (DEMO) {
-      // Constant-folded away unless EXPO_PUBLIC_DEMO=1, so the demo data is not in the app bundle.
+      // Constant-folded away unless this is the web demo build, so the demo data is not in the app bundle.
       const demo = require("~/lib/demo") as typeof import("~/lib/demo");
+      const { demoFrames } = require("~/demo/frames") as typeof import("~/demo/frames");
       void Linking.getInitialURL().then((url) => {
         if (!alive) return;
         const kind = demo.demoKind(url ?? null);
         if (kind) dispatch(demo.demoEvent(kind, locale));
-        if (kind === "progress") setPreviews((require("~/demo/frames") as typeof import("~/demo/frames")).demoFrames());
+        if (kind === "progress" || kind === "result" || kind === "edit") {
+          setPreviews(demoFrames());
+          setFrameCount(DEMO_FRAME_COUNT);
+        }
         setReady(true);
       });
-      return () => {
-        alive = false;
-      };
     }
+    return () => {
+      alive = false;
+    };
+  }, [locale]);
+
+  useEffect(() => {
+    if (DEMO) return;
+    let alive = true;
     // Nothing runs yet, so leftovers from a launch that was killed mid-scan can go; a resume needs no local files.
     void Promise.all([sessions.load(), sweepAppCache().catch(() => {})]).then(([saved]) => {
       if (!alive) return;
@@ -236,12 +279,14 @@ export function ScanProvider({ locale, children }: { locale: Locale; children: R
     return () => {
       alive = false;
     };
-  }, [sessions, runResume, locale]);
+  }, [sessions, runResume]);
 
-  // Previews are kept through a failure (an upload retry needs those frames); a result or the queue ends them.
+  // Previews are kept through a failure (an upload retry needs those frames); the queue ends them,
+  // a result keeps one as its photo.
   useEffect(() => {
-    if (state.k === "done" || state.k === "queued") dropPreviews();
-  }, [state.k, dropPreviews]);
+    if (state.k === "queued") dropPreviews();
+    if (state.k === "done") keepResultPhoto();
+  }, [state.k, dropPreviews, keepResultPhoto]);
 
   const start = useCallback(
     (next: ScanSource) => {
@@ -331,9 +376,9 @@ export function ScanProvider({ locale, children }: { locale: Locale; children: R
   const value = useMemo<ScanStore>(
     () => ({
       state, locale, t: getDictionary(locale), ready, accept, start, retry, reset,
-      previews, saveItems, notifyEmail, share, joinWaitlist,
+      previews, frameCount, saveItems, notifyEmail, share, joinWaitlist,
     }),
-    [state, locale, ready, accept, start, retry, reset, previews, saveItems, notifyEmail, share, joinWaitlist],
+    [state, locale, ready, accept, start, retry, reset, previews, frameCount, saveItems, notifyEmail, share, joinWaitlist],
   );
 
   return (

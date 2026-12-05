@@ -41,7 +41,11 @@ export function ItemRow({ item, locale, t, editing, open, onOpen, onClose, onDra
         accessibilityLabel={`${item.name}, ${item.qty}×`}
         accessibilityHint={e.renameTitle}
         accessibilityActions={[{ name: "move", label: e.move }, { name: "remove", label: removeLabel }]}
-        onAccessibilityAction={(ev) => (ev.nativeEvent.actionName === "move" ? onMove() : onRemove())}
+        onAccessibilityAction={(ev) => {
+          // Only the two actions this row declares; anything else the system sends is ignored.
+          if (ev.nativeEvent.actionName === "move") onMove();
+          else if (ev.nativeEvent.actionName === "remove") onRemove();
+        }}
       >
         <Text style={styles.title} numberOfLines={1}>{item.name}</Text>
         <Text style={styles.sub}>{fmt(e.perUnit, { v: formatNumber(item.volumeM3, locale, 2) })}</Text>

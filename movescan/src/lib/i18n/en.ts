@@ -374,6 +374,7 @@ export const en: Dict = {
       captcha: "The security check didn't work. Please try again.",
       timeout: "The analysis is taking unusually long. Try again in a moment.",
       lost: "This scan is no longer available. Please start a new one.",
+      config: "This version of the app isn't set up correctly. Please update the app.",
     },
     edit: {
       editMode: "Edit",
@@ -389,6 +390,7 @@ export const en: Dict = {
       searchLabel: "Search items",
       added: "Added",
       custom: "Add your own item",
+      limit: "The list is full: it can hold up to 300 items.",
       customNamed: "Add “{name}” as your own item",
       size: "Size",
       sizes: { S: "Small, about a box", M: "Medium, about a chair", L: "Large, about an armchair", XL: "Very large, about a wardrobe" },

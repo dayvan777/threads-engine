@@ -6,7 +6,7 @@ import { LayoutAnimation, Pressable, ScrollView, StyleSheet, Text, View } from "
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { Item } from "@/domain/inventory";
 import { MAX_ITEMS } from "@/domain/inventory";
-import { groupByRoom } from "@/domain/rooms";
+import { roomTotals } from "@/domain/rooms";
 import { computeTotals } from "@/domain/totals";
 import { fmt, formatNumber } from "@/lib/i18n";
 import { Button } from "~/components/Button";
@@ -52,8 +52,13 @@ function Editor({ initial }: { initial: Item[] }) {
   const [footerH, setFooterH] = useState(0);
 
   const totals = useMemo(() => computeTotals(s.items), [s.items]);
-  const sections = useMemo(() => groupByRoom(s.items), [s.items]);
-  const rooms = sections.length ? sections.map(([room]) => room) : [t.editor.newItemRoom];
+  // Rooms with their totals (shared with the web), each with its items in list order.
+  const sections = useMemo(
+    () => roomTotals(s.items).map((r) => ({ ...r, list: s.items.filter((it) => it.room === r.room) })),
+    [s.items],
+  );
+  const rooms = sections.length ? sections.map((r) => r.room) : [t.editor.newItemRoom];
+  const atLimit = s.items.length >= MAX_ITEMS;
 
   // The undo toast stays 5 s.
   useEffect(() => {
@@ -123,12 +128,12 @@ function Editor({ initial }: { initial: Item[] }) {
           </View>
         ) : null}
 
-        {sections.map(([room, list]) => (
+        {sections.map(({ room, count, vol, list }) => (
           <View key={room} style={styles.section}>
             <View style={styles.head}>
               <Text style={styles.room} accessibilityRole="header" numberOfLines={1}>{room}</Text>
               <Text style={styles.sub}>
-                {list.reduce((n, it) => n + it.qty, 0)} · {formatNumber(list.reduce((v, it) => v + it.qty * it.volumeM3, 0), locale)} m³
+                {count} · {formatNumber(vol, locale)} m³
               </Text>
             </View>
             <View style={styles.card}>
@@ -159,7 +164,7 @@ function Editor({ initial }: { initial: Item[] }) {
                   />
                 </View>
               ))}
-              {s.items.length < MAX_ITEMS ? (
+              {!atLimit ? (
                 <Pressable
                   accessibilityRole="button"
                   accessibilityLabel={`${t.editor.add}, ${room}`}
@@ -209,6 +214,7 @@ function Editor({ initial }: { initial: Item[] }) {
           locale={locale}
           rooms={rooms.includes(sheet.room) ? rooms : [...rooms, sheet.room]}
           room={sheet.room}
+          atLimit={atLimit}
           onAdd={(room, fields) => act({ t: "add", id: randomUUID(), room, fields })}
           onClose={() => setSheet(null)}
         />

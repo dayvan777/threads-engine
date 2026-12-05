@@ -372,6 +372,7 @@ export const de = {
       captcha: "Die Sicherheitsprüfung hat nicht geklappt. Bitte versuch es noch einmal.",
       timeout: "Die Analyse dauert ungewöhnlich lange. Versuch es gleich noch einmal.",
       lost: "Dieser Scan ist nicht mehr verfügbar. Starte bitte einen neuen.",
+      config: "Diese App-Version ist nicht richtig eingerichtet. Bitte aktualisiere die App.",
     },
     edit: {
       editMode: "Bearbeiten",
@@ -387,6 +388,7 @@ export const de = {
       searchLabel: "Teil suchen",
       added: "Hinzugefügt",
       custom: "Eigenes Teil anlegen",
+      limit: "Die Liste ist voll: mehr als 300 Teile gehen nicht.",
       customNamed: "„{name}“ als eigenes Teil anlegen",
       size: "Größe",
       sizes: { S: "Klein, etwa ein Karton", M: "Mittel, etwa ein Stuhl", L: "Groß, etwa ein Sessel", XL: "Sehr groß, etwa ein Schrank" },

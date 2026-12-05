@@ -17,13 +17,15 @@ const SIZE_KEYS = Object.keys(SIZES) as Size[];
 /**
  * Add items from the catalogue (Sortly, TapCook): search with autofocus, one tap adds one piece and the sheet
  * stays open for more. No match: "Eigenes Teil anlegen" asks only for a name and a size. The room comes from
- * the section the + was tapped in and can be changed with the chips.
+ * the section the + was tapped in and can be changed with the chips. At the list's limit (MAX_ITEMS) adding
+ * would do nothing, so the results and the custom form are disabled under a hint that says why.
  */
-export function AddSheet({ t, locale, rooms, room: initialRoom, onAdd, onClose }: {
+export function AddSheet({ t, locale, rooms, room: initialRoom, atLimit, onAdd, onClose }: {
   t: Dict;
   locale: Locale;
   rooms: string[];
   room: string;
+  atLimit: boolean;
   onAdd: (room: string, fields: NewItemFields) => void;
   onClose: () => void;
 }) {
@@ -35,7 +37,7 @@ export function AddSheet({ t, locale, rooms, room: initialRoom, onAdd, onClose }
   const e = t.app.edit;
 
   const addCustom = () => {
-    if (!custom) return;
+    if (!custom || atLimit) return;
     if (!custom.name.trim()) return setCustom({ ...custom, touched: true });
     onAdd(room, fromSize(custom.name, custom.size));
     setCustom(null);
@@ -45,6 +47,9 @@ export function AddSheet({ t, locale, rooms, room: initialRoom, onAdd, onClose }
   return (
     <Sheet onDismiss={onClose} dismissLabel={e.done}>
       <SheetHeader title={t.editor.add} action={e.done} onAction={onClose} />
+      {atLimit ? (
+        <Text style={styles.limit} accessibilityRole="alert">{e.limit}</Text>
+      ) : null}
 
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips} keyboardShouldPersistTaps="handled">
         {rooms.map((r) => (
@@ -92,7 +97,7 @@ export function AddSheet({ t, locale, rooms, room: initialRoom, onAdd, onClose }
             {e.sizes[custom.size]} · {formatNumber(SIZES[custom.size].volumeM3, locale)} m³
           </Text>
           <Text style={styles.fine}>{e.sizeNote}</Text>
-          <Button label={e.addCustom} onPress={addCustom} />
+          <Button label={e.addCustom} onPress={addCustom} disabled={atLimit} />
         </View>
       ) : (
         <>
@@ -121,11 +126,13 @@ export function AddSheet({ t, locale, rooms, room: initialRoom, onAdd, onClose }
                   accessibilityRole="button"
                   accessibilityLabel={`${entry[locale]}, ${formatNumber(entry.volumeM3, locale)} m³`}
                   accessibilityHint={n ? `${e.added} ${n}×` : undefined}
+                  accessibilityState={{ disabled: atLimit }}
+                  disabled={atLimit}
                   onPress={() => {
                     onAdd(room, fromCatalogue(entry, locale));
                     setAdded((a) => ({ ...a, [entry.id]: n + 1 }));
                   }}
-                  style={({ pressed }) => [styles.result, pressed && styles.resultPressed]}
+                  style={({ pressed }) => [styles.result, pressed && styles.resultPressed, atLimit && styles.off]}
                 >
                   <Text style={styles.resultName} numberOfLines={1}>{entry[locale]}</Text>
                   <Text style={styles.resultVol}>{formatNumber(entry.volumeM3, locale)} m³</Text>
@@ -137,7 +144,7 @@ export function AddSheet({ t, locale, rooms, room: initialRoom, onAdd, onClose }
                 </Pressable>
               );
             })}
-            {query.trim() ? (
+            {query.trim() && !atLimit ? (
               <Pressable
                 accessibilityRole="button"
                 onPress={() => setCustom({ name: query.trim().slice(0, 60), size: "M", touched: false })}
@@ -180,6 +187,15 @@ const styles = StyleSheet.create({
   count: { minWidth: 28, height: 28, borderRadius: 14, paddingHorizontal: 6, backgroundColor: colors.sand, alignItems: "center", justifyContent: "center" },
   countText: { fontFamily: fonts.sans600, fontSize: 13, color: colors.coal950, fontVariant: ["tabular-nums"] },
   customLink: { color: colors.sand },
+  off: { opacity: 0.4 },
+  limit: {
+    ...type.body,
+    color: colors.sand,
+    paddingHorizontal: space.md,
+    paddingVertical: space.sm,
+    borderRadius: radius.md,
+    backgroundColor: "rgba(232,189,140,0.08)",
+  },
   custom: { gap: space.sm },
   fieldLabel: { ...type.ui, color: colors.text },
   sizes: { flexDirection: "row", gap: space.sm },

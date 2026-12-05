@@ -33,3 +33,7 @@ test("anything else gets the generic text and a retry", () => {
   expect(failureView("server", t)).toEqual({ text: t.errors.generic, canRetry: true });
   expect(failureView("something_new", t)).toEqual({ text: t.errors.generic, canRetry: true });
 });
+
+test("a missing API configuration says so and offers no retry", () => {
+  expect(failureView("config", t)).toEqual({ text: t.app.failed.config, canRetry: false });
+});

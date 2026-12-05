@@ -13,8 +13,10 @@ import { CountUp } from "~/components/CountUp";
 import { Footer } from "~/components/Footer";
 import { GrowBar } from "~/components/GrowBar";
 import { InventoryList } from "~/components/result/InventoryList";
+import { ResultPhoto } from "~/components/result/ResultPhoto";
 import { RoomBar } from "~/components/result/RoomBar";
 import { TopBar } from "~/components/TopBar";
+import { apiBaseUrl } from "~/lib/config";
 import { goHome } from "~/scan/navigation";
 import { useScan } from "~/scan/ScanProvider";
 import { colors, fonts, radius, space, type } from "~/theme";
@@ -31,7 +33,9 @@ type Done = Extract<ReturnType<typeof useScan>["state"], { k: "done" }>;
 
 function Result({ scan, result }: { scan: Done["scan"]; result: Done["result"] }) {
   const router = useRouter();
-  const { t, locale, share, reset } = useScan();
+  const { t, locale, share, reset, previews, frameCount } = useScan();
+  // The provider keeps the middle frame for the result; none after a relaunch, then there is no photo.
+  const photo = previews[Math.floor(previews.length / 2)];
   const { items, totals, priceGuide } = result;
   const facts = useMemo(() => funFacts(items, totals, locale), [items, totals, locale]);
   const load = loadPercent(totals);
@@ -39,9 +43,9 @@ function Result({ scan, result }: { scan: Done["scan"]; result: Done["result"] }
 
   async function onShare() {
     share();
-    const url = `${process.env.EXPO_PUBLIC_API_URL ?? ""}/s/${scan.shareSlug}`;
+    const message = fmt(t.result.shareText, { volume: vol, items: totals.itemCount });
     try {
-      await Share.share({ message: fmt(t.result.shareText, { volume: vol, items: totals.itemCount }), url });
+      await Share.share({ message, url: `${apiBaseUrl()}/s/${scan.shareSlug}` });
     } catch {
       // The share sheet failed to open; nothing to undo.
     }
@@ -49,8 +53,11 @@ function Result({ scan, result }: { scan: Done["scan"]; result: Done["result"] }
 
   return (
     <View style={styles.screen}>
-      <TopBar brand={t.brand} />
-      <ScrollView contentContainerStyle={styles.content}>
+      {photo ? null : <TopBar brand={t.brand} />}
+      <ScrollView>
+        {photo ? <ResultPhoto uri={photo} frameCount={frameCount} t={t} /> : null}
+        {/* With a photo, the result is a sheet over its lower edge (same composition as the web). */}
+        <View style={[styles.content, photo ? styles.sheet : null]}>
         <View style={styles.headRow}>
           <Text style={styles.label} accessibilityRole="header">{t.result.title}</Text>
           <View style={styles.aiChip}>
@@ -147,6 +154,7 @@ function Result({ scan, result }: { scan: Done["scan"]; result: Done["result"] }
             goHome(router);
           }}
         />
+        </View>
       </ScrollView>
 
       <Footer>
@@ -175,7 +183,8 @@ function Result({ scan, result }: { scan: Done["scan"]; result: Done["result"] }
 const tabular = { fontVariant: ["tabular-nums" as const] };
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.coal950 },
-  content: { paddingHorizontal: space.xl, paddingTop: space.xl, paddingBottom: space.xxl },
+  content: { paddingHorizontal: space.xl, paddingTop: space.xl, paddingBottom: space.xxl, backgroundColor: colors.coal950 },
+  sheet: { marginTop: -space.xxl, paddingTop: 28, borderTopLeftRadius: 32, borderTopRightRadius: 32 },
   headRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: space.md },
   label: { fontFamily: fonts.sans500, fontSize: 13, lineHeight: 17, color: "rgba(255,255,255,0.5)" },
   aiChip: {

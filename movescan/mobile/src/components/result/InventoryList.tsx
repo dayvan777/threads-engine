@@ -1,27 +1,25 @@
 import { StyleSheet, Text, View } from "react-native";
 import type { Locale } from "@/domain/funFacts";
 import type { Item } from "@/domain/inventory";
-import { groupByRoom } from "@/domain/rooms";
+import { roomTotals } from "@/domain/rooms";
 import { formatNumber } from "@/lib/i18n";
 import { CategoryIcon } from "~/components/CategoryIcon";
 import { colors, fonts, radius, space } from "~/theme";
-
-const sum = (list: Item[], f: (it: Item) => number) => list.reduce((s, it) => s + f(it), 0);
 
 /** Items grouped by room with a subtotal per room; each row: icon tile, name, weight, qty, m³ (as the web). */
 export function InventoryList({ items, locale }: { items: Item[]; locale: Locale }) {
   return (
     <View style={styles.sections}>
-      {groupByRoom(items).map(([room, list]) => (
+      {roomTotals(items).map(({ room, count, vol }) => (
         <View key={room}>
           <View style={styles.head}>
             <Text style={styles.room} accessibilityRole="header">{room}</Text>
             <Text style={styles.sub}>
-              {sum(list, (it) => it.qty)} · {formatNumber(sum(list, (it) => it.qty * it.volumeM3), locale)} m³
+              {count} · {formatNumber(vol, locale)} m³
             </Text>
           </View>
           <View style={styles.card}>
-            {list.map((it, i) => (
+            {items.filter((it) => it.room === room).map((it, i) => (
               <View key={it.id} style={[styles.row, i > 0 && styles.divider]} accessible>
                 <View style={styles.tile}>
                   <CategoryIcon category={it.category} />
