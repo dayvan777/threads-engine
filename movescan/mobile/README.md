@@ -1,0 +1,49 @@
+# Movescan iOS app
+
+Expo (SDK 58, expo-router) app. Shares domain code with the web app via the `@/*` alias (`../src`); mobile-only code lives in `src` under `~/*`.
+
+## Run
+
+```
+npm install
+npx expo start          # Expo Go / dev client
+npm test && npm run typecheck
+```
+
+## Environment variables
+
+| Variable | Purpose |
+| --- | --- |
+| `EXPO_PUBLIC_API_URL` | Public production domain of the web app (never a Vercel preview URL). |
+| `EXPO_PUBLIC_TURNSTILE_SITE_KEY` | Cloudflare Turnstile site key. |
+| `EXPO_PUBLIC_DEMO` | Local demo mode only. Never set it in an EAS environment. |
+| `EAS_PROJECT_ID` | EAS project id; `extra.eas.projectId` is omitted when unset. |
+
+`eas.json` deliberately contains no values. Set the `EXPO_PUBLIC_*` variables as EAS environment variables
+(expo.dev project > Environment variables, or `eas env:create`) for the `preview` and `production` environments.
+
+## Build and submit
+
+```
+npx eas-cli login
+npx eas-cli init                                   # once; writes the project id (or export EAS_PROJECT_ID)
+npx eas-cli build --platform ios --profile preview     # internal distribution
+npx eas-cli build --platform ios --profile production  # build number auto-increments
+npx eas-cli submit --platform ios --profile production # upload to TestFlight
+```
+
+After the App Store Connect app record exists, add its numeric id as `submit.production.ios.ascAppId` in `eas.json`.
+
+## One-time owner setup
+
+1. Create the app record in App Store Connect (bundle id `de.movescan.app`, name Movescan).
+2. Create an App Store Connect API key (Users and Access > Integrations) and add it on expo.dev
+   (project > Credentials > iOS > App Store Connect API key), so `eas submit` runs non-interactively.
+3. Set the EAS environment variables above and run `eas init`.
+
+## Privacy manifest
+
+Declared in `app.config.ts` (`ios.privacyManifests`): no tracking; collected data: photos/videos (app functionality),
+email address (waitlist/notify opt-in), device id (cookie `msd`), none linked to identity. Required-reason APIs:
+file timestamp C617.1 and disk space E174.1 (expo-file-system, React Native), system boot time 35F9.1 (React Native),
+UserDefaults CA92.1 (expo-constants, expo-localization, React Native).
