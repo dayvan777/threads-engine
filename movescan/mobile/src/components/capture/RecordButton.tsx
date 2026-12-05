@@ -2,15 +2,15 @@ import { useEffect, useRef } from "react";
 import { Animated, Pressable, StyleSheet, View } from "react-native";
 import { useReduceMotion } from "~/components/useReduceMotion";
 import type { CaptureMode } from "~/lib/capture";
-import { colors, motion } from "~/theme";
+import { camera, motion } from "~/theme";
 
 const SIZE = 72;
 const INNER = 58;
 const STOP = 24;
 
 /**
- * Video: cream ring with a sand disc; while recording a coal rounded square grows out of a circle (150 ms).
- * Photos: a plain cream shutter.
+ * Video: light ring with a yellow disc; while recording a dark rounded square grows out of a circle (150 ms).
+ * Photos: a plain light shutter.
  */
 export function RecordButton({ mode, recording, label, disabled, onPress }: {
   mode: CaptureMode;
@@ -32,7 +32,7 @@ export function RecordButton({ mode, recording, label, disabled, onPress }: {
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled: !!disabled }}
       disabled={disabled} onPress={onPress} style={({ pressed }) => [styles.ring, pressed && styles.pressed]}>
-      <View style={[styles.inner, { backgroundColor: mode === "photos" ? colors.cream : colors.sand }]}>
+      <View style={[styles.inner, { backgroundColor: mode === "photos" ? camera.text : camera.accent }]}>
         {mode === "video" ? (
           <Animated.View
             style={{
@@ -40,7 +40,7 @@ export function RecordButton({ mode, recording, label, disabled, onPress }: {
               height: stopSize,
               borderRadius: morph.interpolate({ inputRange: [0, 1], outputRange: [INNER / 2, 6] }),
               opacity: morph,
-              backgroundColor: colors.coal950,
+              backgroundColor: camera.bg,
             }}
           />
         ) : null}
@@ -55,7 +55,7 @@ const styles = StyleSheet.create({
     height: SIZE,
     borderRadius: SIZE / 2,
     borderWidth: 4,
-    borderColor: colors.cream,
+    borderColor: camera.text,
     alignItems: "center",
     justifyContent: "center",
   },

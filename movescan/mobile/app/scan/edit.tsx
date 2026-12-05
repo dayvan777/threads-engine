@@ -8,10 +8,12 @@ import type { Item } from "@/domain/inventory";
 import { MAX_ITEMS } from "@/domain/inventory";
 import { roomTotals } from "@/domain/rooms";
 import { computeTotals } from "@/domain/totals";
-import { LaderaumBar } from "~/components/result/LaderaumBar";
+import { LoadBar } from "~/components/LoadBar";
 import { editFooter } from "~/lib/editFooter";
 import { vehicleName } from "~/lib/inventoryList";
 import { laderaum } from "~/lib/laderaum";
+import { rankedRooms } from "~/lib/resultFacts";
+import { roomColorMap } from "~/lib/roomColors";
 import { fmt, formatNumber } from "@/lib/i18n";
 import { Button } from "~/components/Button";
 import { AddSheet } from "~/components/edit/AddSheet";
@@ -59,12 +61,15 @@ function Editor({ initial }: { initial: Item[] }) {
   const totals = useMemo(() => computeTotals(s.items), [s.items]);
   const saved = useMemo(() => computeTotals(initial), [initial]);
   const foot = editFooter(saved, totals);
-  const bar = useMemo(() => laderaum(s.items, totals), [s.items, totals]);
+  // Each room keeps the colour it has on the result (by size there); rooms added here take the next free colours.
+  const savedColors = useMemo(() => roomColorMap(rankedRooms(initial).map((r) => r.room)), [initial]);
   // Rooms with their totals (shared with the web), each with its items in list order.
   const sections = useMemo(
     () => roomTotals(s.items).map((r) => ({ ...r, list: s.items.filter((it) => it.room === r.room) })),
     [s.items],
   );
+  const colorOf = useMemo(() => roomColorMap(sections.map((r) => r.room), savedColors), [sections, savedColors]);
+  const bar = useMemo(() => laderaum(s.items, totals, colorOf), [s.items, totals, colorOf]);
   const rooms = sections.length ? sections.map((r) => r.room) : [t.editor.newItemRoom];
   const atLimit = s.items.length >= MAX_ITEMS;
 
@@ -128,9 +133,9 @@ function Editor({ initial }: { initial: Item[] }) {
           <View style={styles.empty}>
             <Text style={[type.body, styles.muted]}>{t.editor.empty}</Text>
             <Button
-              variant="outline"
+              variant="secondary"
               label={t.editor.add}
-              icon={<Plus size={20} color={colors.text} strokeWidth={2} />}
+              icon={<Plus size={20} color={colors.ink} strokeWidth={2.4} />}
               onPress={() => setSheet({ k: "add", room: t.editor.newItemRoom })}
             />
           </View>
@@ -138,7 +143,7 @@ function Editor({ initial }: { initial: Item[] }) {
 
         {sections.map(({ room, count, vol, list }) => (
           <View key={room} style={styles.section}>
-            <View style={styles.head}>
+            <View style={[styles.head, { backgroundColor: colorOf.get(room) ?? colors.mistDeep }]}>
               <Text style={styles.room} accessibilityRole="header" numberOfLines={1}>{room}</Text>
               <Text style={styles.sub}>{fmt(e.sectionSub, { v: formatNumber(vol, locale), n: count })}</Text>
             </View>
@@ -177,7 +182,7 @@ function Editor({ initial }: { initial: Item[] }) {
                   onPress={() => setSheet({ k: "add", room })}
                   style={({ pressed }) => [styles.addRow, styles.divider, pressed && styles.pressed]}
                 >
-                  <Plus size={18} color={colors.sand} strokeWidth={2} />
+                  <Plus size={18} color={colors.ink} strokeWidth={2.6} />
                   <Text style={styles.addText}>{t.editor.add}</Text>
                 </Pressable>
               ) : null}
@@ -187,7 +192,7 @@ function Editor({ initial }: { initial: Item[] }) {
       </ScrollView>
 
       <View onLayout={(ev) => setFooterH(ev.nativeEvent.layout.height)}>
-        <Footer>
+        <Footer line>
           {status === "invalid" || status === "error" ? (
             <Text style={styles.error} accessibilityRole="alert">
               {status === "invalid" ? t.editor.invalid : t.editor.saveError}
@@ -213,7 +218,7 @@ function Editor({ initial }: { initial: Item[] }) {
               </Text>
             </View>
             <View style={styles.mini}>
-              <LaderaumBar model={bar} t={t} locale={locale} size="mini" animate={false} />
+              <LoadBar model={bar} />
             </View>
           </View>
           <Button label={status === "saving" ? t.editor.saving : t.editor.save} busy={status === "saving"} onPress={() => void save()} />
@@ -258,27 +263,27 @@ function Editor({ initial }: { initial: Item[] }) {
 
 const tabular = { fontVariant: ["tabular-nums" as const] };
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.coal950 },
+  screen: { flex: 1, backgroundColor: colors.paper },
   nav: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: space.md },
-  navText: { color: colors.text, fontSize: 17 },
-  navDone: { color: colors.sand, fontFamily: fonts.sans600 },
+  navText: { color: colors.ink, fontFamily: fonts.sans600, fontSize: 17 },
+  navDone: { fontFamily: fonts.sans700, textDecorationLine: "underline" },
   content: { paddingHorizontal: space.xl, paddingTop: space.sm, paddingBottom: space.x4 },
-  muted: { color: colors.muted },
+  muted: { color: colors.inkSoft },
   empty: { marginTop: space.xxl, gap: space.lg },
-  section: { marginTop: space.x3 },
-  head: { flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", gap: space.md, paddingHorizontal: space.xs },
-  room: { flexShrink: 1, fontFamily: fonts.display600, fontSize: 22, lineHeight: 26, letterSpacing: -0.5, color: colors.text },
-  sub: { fontFamily: fonts.sans400, fontSize: 15, lineHeight: 20, color: colors.soft, ...tabular },
-  card: { marginTop: space.md, borderRadius: 20, backgroundColor: colors.coal800, overflow: "hidden" },
-  divider: { borderTopWidth: StyleSheet.hairlineWidth, borderColor: "rgba(255,255,255,0.08)" },
-  addRow: { flexDirection: "row", alignItems: "center", gap: space.sm, minHeight: 52, paddingHorizontal: space.lg },
-  pressed: { backgroundColor: colors.coal700 },
-  addText: { fontFamily: fonts.sans500, fontSize: 16, color: colors.sand },
-  error: { ...type.label, color: colors.danger },
+  section: { marginTop: space.xxl, borderRadius: 24, overflow: "hidden", backgroundColor: colors.mist },
+  head: { flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", gap: space.md, paddingHorizontal: space.lg, paddingTop: 14, paddingBottom: 12 },
+  room: { flexShrink: 1, fontFamily: fonts.display800, fontSize: 21, lineHeight: 25, letterSpacing: -0.4, color: colors.ink },
+  sub: { fontFamily: fonts.sans700, fontSize: 15, lineHeight: 20, color: colors.ink, ...tabular },
+  card: { backgroundColor: colors.mist },
+  divider: { borderTopWidth: 1, borderColor: colors.line },
+  addRow: { flexDirection: "row", alignItems: "center", gap: space.sm, minHeight: 54, paddingHorizontal: space.lg },
+  pressed: { backgroundColor: colors.mistDeep },
+  addText: { fontFamily: fonts.sans700, fontSize: 16, color: colors.ink },
+  error: { ...type.label, fontFamily: fonts.sans600, color: colors.danger },
   footLine: { flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", gap: space.md },
-  total: { fontFamily: fonts.display600, fontSize: 24, lineHeight: 28, letterSpacing: -0.6, color: colors.text, ...tabular },
-  delta: { fontFamily: fonts.sans500, fontSize: 15, letterSpacing: 0, color: colors.sand },
+  total: { fontFamily: fonts.display800, fontSize: 26, lineHeight: 30, letterSpacing: -0.7, color: colors.ink, ...tabular },
+  delta: { fontFamily: fonts.sans700, fontSize: 15, letterSpacing: 0, color: colors.ink },
   mini: { marginTop: space.sm, marginBottom: space.xs },
-  vehicleLine: { flexShrink: 1, fontFamily: fonts.sans400, fontSize: 14, lineHeight: 19, color: colors.soft, ...tabular },
-  switched: { fontFamily: fonts.sans500, color: colors.cream },
+  vehicleLine: { flexShrink: 1, fontFamily: fonts.sans500, fontSize: 15, lineHeight: 20, color: colors.inkSoft, ...tabular },
+  switched: { fontFamily: fonts.sans700, color: colors.ink, backgroundColor: colors.yellow, overflow: "hidden", borderRadius: 10, paddingHorizontal: 8, paddingVertical: 2 },
 });

@@ -8,7 +8,7 @@ import { roomItems } from "~/lib/resultFacts";
 import { colors, fonts, space } from "~/theme";
 
 /** One room's items, the most volume first: quantity, name in full, m³ for that quantity. */
-export function RoomSheet({ room, items, t, locale, onClose }: { room: string; items: Item[]; t: Dict; locale: Locale; onClose: () => void }) {
+export function RoomSheet({ room, color, items, t, locale, onClose }: { room: string; color?: string; items: Item[]; t: Dict; locale: Locale; onClose: () => void }) {
   const { height } = useWindowDimensions();
   const list = roomItems(items, room);
   const vol = list.reduce((s, it) => s + it.qty * it.volumeM3, 0);
@@ -18,7 +18,9 @@ export function RoomSheet({ room, items, t, locale, onClose }: { room: string; i
     <Sheet onDismiss={onClose} dismissLabel={r.how.close}>
       <View>
         <SheetHeader title={room} action={r.how.close} onAction={onClose} />
-        <Text style={styles.sub}>{fmt(r.roomLine, { v: formatNumber(vol, locale), n: count })}</Text>
+        <View style={[styles.chip, { backgroundColor: color ?? colors.mist }]}>
+          <Text style={styles.sub}>{fmt(r.roomLine, { v: formatNumber(vol, locale), n: count })}</Text>
+        </View>
       </View>
       <ScrollView style={{ maxHeight: height * 0.55 }}>
         {list.map((it, i) => (
@@ -35,10 +37,11 @@ export function RoomSheet({ room, items, t, locale, onClose }: { room: string; i
 
 const tabular = { fontVariant: ["tabular-nums" as const] };
 const styles = StyleSheet.create({
-  sub: { marginTop: 2, fontFamily: fonts.sans400, fontSize: 15, lineHeight: 20, color: colors.muted, ...tabular },
+  chip: { alignSelf: "flex-start", marginTop: space.xs, borderRadius: 16, paddingHorizontal: 12, paddingVertical: 6 },
+  sub: { fontFamily: fonts.sans700, fontSize: 15, lineHeight: 20, color: colors.ink, ...tabular },
   row: { flexDirection: "row", alignItems: "baseline", gap: space.md, paddingVertical: space.md },
-  divider: { borderTopWidth: StyleSheet.hairlineWidth, borderColor: colors.line },
-  qty: { width: 32, fontFamily: fonts.sans400, fontSize: 16, lineHeight: 21, color: colors.muted, ...tabular },
-  name: { flex: 1, fontFamily: fonts.sans400, fontSize: 16, lineHeight: 21, color: colors.cream },
-  vol: { fontFamily: fonts.sans400, fontSize: 16, lineHeight: 21, color: colors.soft, ...tabular },
+  divider: { borderTopWidth: 1, borderColor: colors.line },
+  qty: { width: 34, fontFamily: fonts.sans600, fontSize: 16, lineHeight: 21, color: colors.inkSoft, ...tabular },
+  name: { flex: 1, fontFamily: fonts.sans500, fontSize: 16, lineHeight: 21, color: colors.ink },
+  vol: { fontFamily: fonts.sans600, fontSize: 16, lineHeight: 21, color: colors.ink, ...tabular },
 });

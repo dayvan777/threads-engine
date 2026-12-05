@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Animated, Easing, Keyboard, Pressable, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useReduceMotion } from "~/components/useReduceMotion";
-import { colors, motion, radius, space } from "~/theme";
+import { colors, motion, space } from "~/theme";
 
 /**
  * Bottom sheet drawn inside the screen (not a Modal), so the screen's close button stays reachable above it.
@@ -55,17 +55,15 @@ export function Sheet({ children, dim = true, onDismiss, dismissLabel }: {
 }
 
 const styles = StyleSheet.create({
-  backdrop: { ...StyleSheet.absoluteFill, backgroundColor: "rgba(0,0,0,0.55)" },
+  backdrop: { ...StyleSheet.absoluteFill, backgroundColor: colors.backdrop },
   panel: {
     position: "absolute",
     left: 0,
     right: 0,
     bottom: 0,
-    backgroundColor: colors.coal900,
-    borderTopLeftRadius: radius.xl,
-    borderTopRightRadius: radius.xl,
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.line,
+    backgroundColor: colors.paper,
+    borderTopLeftRadius: 28,
+    borderTopRightRadius: 28,
     paddingHorizontal: space.xxl,
     paddingTop: space.xxl,
     gap: space.lg,

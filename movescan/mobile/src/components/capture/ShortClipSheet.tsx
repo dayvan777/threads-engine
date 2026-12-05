@@ -18,7 +18,7 @@ export function ShortClipSheet({ c, onKeep, onFinish }: {
       </View>
       <View>
         <Button label={c.short.keep} onPress={onKeep} />
-        <Button variant="text" label={c.short.finish} onPress={onFinish} style={styles.secondary} />
+        <Button variant="secondary" label={c.short.finish} onPress={onFinish} style={styles.secondary} />
       </View>
     </Sheet>
   );
@@ -26,6 +26,6 @@ export function ShortClipSheet({ c, onKeep, onFinish }: {
 
 const styles = StyleSheet.create({
   copy: { gap: space.sm },
-  text: { color: colors.soft },
-  secondary: { marginTop: space.xs },
+  text: { color: colors.inkSoft },
+  secondary: { marginTop: space.sm },
 });

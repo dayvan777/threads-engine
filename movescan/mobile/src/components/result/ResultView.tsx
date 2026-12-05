@@ -1,8 +1,7 @@
-import ArrowRight from "lucide-react-native/icons/arrow-right";
 import ChevronRight from "lucide-react-native/icons/chevron-right";
 import ShareIcon from "lucide-react-native/icons/share";
 import { useMemo, useState, type ReactNode } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Image, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { Locale } from "@/domain/funFacts";
 import type { Item, PriceGuide, Totals } from "@/domain/inventory";
@@ -10,21 +9,19 @@ import { fmt, formatNumber, type Dict } from "@/lib/i18n";
 import { Button } from "~/components/Button";
 import { CategoryIcon } from "~/components/CategoryIcon";
 import { CountUp } from "~/components/CountUp";
-import { FloatButton } from "~/components/FloatButton";
 import { Footer } from "~/components/Footer";
 import { Icon } from "~/components/Icon";
-import { FramePager } from "~/components/result/FramePager";
-import { HelperGlyphs } from "~/components/result/HelperGlyphs";
+import { RoundButton } from "~/components/RoundButton";
 import { HowSheet } from "~/components/result/HowSheet";
-import { LaderaumBar } from "~/components/result/LaderaumBar";
+import { RoomCards } from "~/components/result/RoomCards";
 import { RoomSheet } from "~/components/result/RoomSheet";
-import { VanLadder } from "~/components/result/VanLadder";
+import { FitPill } from "~/components/result/FitPill";
+import { VanHero } from "~/components/VanHero";
+import { boxesText, crewText, itemsText } from "~/lib/crew";
 import { laderaum } from "~/lib/laderaum";
-import { vehicleLadder } from "~/lib/ladder";
 import type { Frame } from "~/lib/progress";
-import { effortText } from "~/lib/crew";
-import { biggestItems, flagsSummary, rankedRooms } from "~/lib/resultFacts";
-import { colors, fonts, hit, radius, space } from "~/theme";
+import { biggestItems, flagsSummary } from "~/lib/resultFacts";
+import { colors, fonts, radius, space, type } from "~/theme";
 
 const COUNT_MS = 600;
 
@@ -33,9 +30,10 @@ export type ResultActions =
   | { mode: "example"; onClose: () => void; onCta: () => void };
 
 /**
- * The result as one story: the user's frames, the m³ and the Laderaum bar (does it fit), the van ladder, the
- * effort and price with its calculation, where the numbers come from, then rooms and largest pieces.
- * The example ("Beispiel ansehen") is the same screen on sample data: no edit, no share, no waitlist.
+ * The result as one yellow block and the facts under it: the m³ with pieces, weight and boxes, the vehicle with
+ * every room's cartons in it and the free space, and the black "fits" pill. Below: one card per room (same colours
+ * as the cartons; a tap lists the room), the price with "So rechnen wir", what to check, the largest pieces and
+ * the user's own frames. The example ("Beispiel ansehen") is the same screen on sample data: no edit, no share.
  */
 export function ResultView({ items, totals, priceGuide, frames, frameCount, t, locale, actions, sheet }: {
   items: Item[];
@@ -50,161 +48,135 @@ export function ResultView({ items, totals, priceGuide, frames, frameCount, t, l
   sheet?: ReactNode;
 }) {
   const insets = useSafeAreaInsets();
+  const { width } = useWindowDimensions();
   const r = t.app.result;
   const [room, setRoom] = useState<string | null>(null);
   const [how, setHow] = useState(false);
-  const bar = useMemo(() => laderaum(items, totals), [items, totals]);
-  const ladder = useMemo(() => vehicleLadder(totals), [totals]);
-  const rooms = useMemo(() => rankedRooms(items), [items]);
+  const load = useMemo(() => laderaum(items, totals), [items, totals]);
   const biggest = useMemo(() => biggestItems(items), [items]);
   const flags = useMemo(() => flagsSummary(items), [items]);
-  const example = actions.mode === "example";
+  const colorOf = useMemo(() => new Map(load.segments.map((s) => [s.room, s.color])), [load]);
   const n = (v: number, d = 1) => formatNumber(v, locale, d);
 
-  const close = <Icon name="x" size={22} />;
-  const effort = effortText(t, totals, locale);
+  const volume = n(totals.volumeM3);
+  const big = volume.length <= 4 ? 96 : volume.length === 5 ? 80 : 66;
+  const stats = [itemsText(t, totals.itemCount), fmt(r.kg, { kg: n(totals.weightKg, 0) }), boxesText(t, totals.boxes)];
   const watch = [
     ...(flags.fragile > 0 ? [fmt(r.fragile, { n: flags.fragile })] : []),
     ...(flags.disassembly > 0 ? [fmt(r.disassembly, { n: flags.disassembly })] : []),
   ].join(" · ");
+  const price = priceGuide ? `${n(priceGuide.lowEur, 0)}–${n(priceGuide.highEur, 0)} €` : null;
 
   return (
     <View style={styles.screen}>
       <ScrollView contentContainerStyle={styles.scroll}>
-        {frames.length > 0 ? (
-          <View style={{ paddingTop: insets.top + space.xs }}>
-            <FramePager frames={frames} total={frameCount} t={t} />
-            <View style={[styles.float, { top: insets.top + space.xs + space.md }]}>
-              <FloatButton label={r.close} onPress={actions.onClose}>{close}</FloatButton>
-            </View>
+        <View style={[styles.block, { paddingTop: insets.top + space.xs }]}>
+          <View style={styles.top}>
+            <RoundButton label={r.close} onPress={actions.onClose}>
+              <Icon name="x" size={20} strokeWidth={2.6} />
+            </RoundButton>
+            {actions.mode === "scan" ? (
+              <RoundButton label={t.result.share} text={r.share} onPress={actions.onShare}>
+                <ShareIcon size={18} color={colors.ink} strokeWidth={2.4} />
+              </RoundButton>
+            ) : (
+              <View style={styles.exampleTag}>
+                <Text style={styles.exampleText}>{r.example}</Text>
+              </View>
+            )}
           </View>
+
+          <View style={styles.numRow}>
+            <View style={styles.volume} accessible accessibilityLabel={`${volume} m³`}>
+              <CountUp value={totals.volumeM3} locale={locale} duration={COUNT_MS}
+                style={[type.number, styles.big, { fontSize: big, lineHeight: big * 0.92, letterSpacing: -big / 24 }]} />
+              <Text style={[styles.unit, { fontSize: big * 0.4 }]}>m³</Text>
+            </View>
+            <Text style={styles.stats}>{stats.join("\n")}</Text>
+          </View>
+
+          <View style={styles.hero}>
+            <VanHero model={load} t={t} locale={locale} width={width} pad={28} delay={150} />
+          </View>
+        </View>
+        <FitPill model={load} totals={totals} t={t} style={styles.fit} />
+
+        <RoomCards segments={load.segments} t={t} locale={locale} onRoom={setRoom} style={styles.rooms} />
+
+        {price ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`${price}, ${crewText(t, totals, locale)}, ${r.priceNote}`}
+            accessibilityHint={r.how.open}
+            onPress={() => setHow(true)}
+            style={({ pressed }) => [styles.card, styles.priceCard, pressed && styles.pressed]}
+          >
+            <Text style={styles.price}>{price}</Text>
+            <Text style={styles.priceLine}>{crewText(t, totals, locale)}</Text>
+            <Text style={styles.priceNote}>{r.priceNote}</Text>
+            <View style={styles.how}>
+              <Text style={styles.howText}>{r.how.open}</Text>
+              <ChevronRight size={20} color={colors.ink} strokeWidth={2.6} />
+            </View>
+          </Pressable>
         ) : (
-          <View style={[styles.bare, { paddingTop: insets.top + space.xs }]}>
-            <Pressable accessibilityRole="button" accessibilityLabel={r.close} onPress={actions.onClose} hitSlop={4}
-              style={({ pressed }) => [styles.closeBare, pressed && styles.pressed]}>
-              {close}
-            </Pressable>
+          <View style={[styles.card, styles.priceCard]} accessible>
+            <Text style={styles.price}>{crewText(t, totals, locale)}</Text>
           </View>
         )}
-
-        <View style={styles.content}>
-          {example ? <Text style={styles.example}>{r.example}</Text> : null}
-          <View style={styles.volumeRow} accessible accessibilityLabel={`${n(totals.volumeM3)} m³`}>
-            <CountUp value={totals.volumeM3} locale={locale} duration={COUNT_MS} style={styles.volume} />
-            <Text style={styles.unit}> m³</Text>
-          </View>
-          <Text style={styles.summary}>
-            {fmt(r.summary, { items: totals.itemCount, kg: n(totals.weightKg, 0), boxes: totals.boxes })}
-          </Text>
-
-          <View style={styles.bar}>
-            <LaderaumBar model={bar} t={t} locale={locale} delay={COUNT_MS} onRoom={setRoom} />
-          </View>
-
-          <Section title={r.ladderTitle}>
-            <VanLadder model={ladder} volumeM3={totals.volumeM3} t={t} locale={locale} delay={COUNT_MS + 900} />
-          </Section>
-
-          <Section title={r.effortTitle}>
-            <View style={styles.effort} accessible accessibilityLabel={effort}>
-              <HelperGlyphs n={totals.helpers} />
-              <Text style={styles.effortText}>{effort}</Text>
-            </View>
-            {priceGuide ? (
-              <>
-                <Text style={styles.price}>
-                  {n(priceGuide.lowEur, 0)}–{n(priceGuide.highEur, 0)} €
-                </Text>
-                <Text style={styles.priceNote}>{r.priceNote}</Text>
-                <Pressable accessibilityRole="button" onPress={() => setHow(true)} hitSlop={6}
-                  style={({ pressed }) => [styles.link, pressed && styles.pressed]}>
-                  <Text style={styles.linkText}>{r.how.open}</Text>
-                  <ChevronRight size={18} color={colors.sand} strokeWidth={2} />
-                </Pressable>
-              </>
-            ) : null}
-          </Section>
-
-          <View style={styles.rows}>
+        {actions.mode === "scan" || watch ? (
+          <View style={[styles.card, styles.facts]}>
             {actions.mode === "scan" ? (
-              <Pressable accessibilityRole="button" onPress={actions.onEdit}
-                style={({ pressed }) => [styles.factRow, pressed && styles.pressed]}>
+              <Pressable accessibilityRole="button" onPress={actions.onEdit} style={({ pressed }) => [styles.factRow, pressed && styles.pressed]}>
                 <View style={styles.flex}>
                   <Text style={styles.factText}>{frameCount > 0 ? fmt(r.estimated, { n: frameCount }) : r.estimatedUnknown}</Text>
-                  <Text style={styles.factLink}>{r.check}</Text>
+                  <Text style={styles.factStrong}>{r.check}</Text>
                 </View>
-                <ChevronRight size={18} color={colors.muted} strokeWidth={2} />
+                <ChevronRight size={20} color={colors.ink} strokeWidth={2.4} />
               </Pressable>
             ) : null}
             {watch ? (
               <View style={[styles.factRow, actions.mode === "scan" && styles.divider]} accessible>
-                <Text style={styles.factLabel}>{r.watchTitle}</Text>
+                <Text style={styles.factText}>{r.watchTitle}</Text>
                 <Text style={styles.factValue}>{watch}</Text>
               </View>
             ) : null}
           </View>
+        ) : null}
 
-          <Section title={r.roomsTitle}>
-            {rooms.map((x, i) => (
-              <Pressable
-                key={x.room}
-                accessibilityRole="button"
-                accessibilityLabel={`${x.room}, ${fmt(r.roomLine, { v: n(x.vol), n: x.count })}`}
-                accessibilityHint={r.roomHint}
-                onPress={() => setRoom(x.room)}
-                style={({ pressed }) => [styles.roomRow, i > 0 && styles.divider, pressed && styles.pressed]}
-              >
-                <View style={styles.roomLine}>
-                  <Text style={styles.roomName} numberOfLines={1}>{x.room}</Text>
-                  <Text style={styles.roomValue}>{fmt(r.roomLine, { v: n(x.vol), n: x.count })}</Text>
-                  <ChevronRight size={18} color={colors.muted} strokeWidth={2} />
+        {biggest.length > 0 ? (
+          <Section title={r.biggestTitle}>
+            {biggest.map((it) => (
+              <View key={it.id} style={styles.itemRow} accessible>
+                <View style={[styles.itemIcon, { backgroundColor: colorOf.get(it.room) ?? colors.mist }]}>
+                  <CategoryIcon category={it.category} size={22} />
                 </View>
-                <View style={styles.roomTrack}>
-                  <View style={[styles.roomFill, { width: `${Math.max(2, x.share * 100)}%` }]} />
-                </View>
-              </Pressable>
-            ))}
-          </Section>
-
-          {biggest.length > 0 ? (
-            <Section title={r.biggestTitle}>
-              {biggest.map((it, i) => (
-                <View key={it.id} style={[styles.itemRow, i > 0 && styles.divider]} accessible>
-                  <CategoryIcon category={it.category} size={20} color={colors.sand} />
+                <View style={styles.flex}>
                   <Text style={styles.itemName}>{it.name}</Text>
                   <Text style={styles.itemValue}>{fmt(r.itemLine, { v: n(it.volumeM3), kg: n(it.weightKg, 0) })}</Text>
                 </View>
+              </View>
+            ))}
+          </Section>
+        ) : null}
+
+        {frames.length > 0 ? (
+          <Section title={r.framesTitle}>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.frames} style={styles.framesWrap}>
+              {frames.map((f) => (
+                <Image key={f.n} source={{ uri: f.uri }} resizeMode="cover" style={styles.frame}
+                  accessibilityLabel={fmt(r.frameOf, { n: f.n, total: Math.max(frameCount, f.n) })} />
               ))}
-            </Section>
-          ) : null}
-        </View>
+            </ScrollView>
+          </Section>
+        ) : null}
       </ScrollView>
 
       <Footer>
-        {actions.mode === "scan" ? (
-          <View style={styles.actions}>
-            <Button
-              variant="outline"
-              label=""
-              accessibilityLabel={t.result.share}
-              icon={<ShareIcon size={20} color={colors.text} strokeWidth={1.75} />}
-              style={styles.shareBtn}
-              onPress={actions.onShare}
-            />
-            <Button
-              label={priceGuide ? r.cta : t.result.ctaOther}
-              labelStyle={styles.ctaLabel}
-              iconAfter={<ArrowRight size={20} color={colors.black} strokeWidth={2} />}
-              style={styles.cta}
-              onPress={actions.onCta}
-            />
-          </View>
-        ) : (
-          <Button label={r.exampleCta} onPress={actions.onCta} />
-        )}
+        <Button label={actions.mode === "scan" ? (priceGuide ? r.cta : t.result.ctaOther) : r.exampleCta} onPress={actions.onCta} />
       </Footer>
 
-      {room ? <RoomSheet room={room} items={items} t={t} locale={locale} onClose={() => setRoom(null)} /> : null}
+      {room ? <RoomSheet room={room} color={colorOf.get(room)} items={items} t={t} locale={locale} onClose={() => setRoom(null)} /> : null}
       {how ? <HowSheet totals={totals} t={t} locale={locale} onClose={() => setHow(false)} /> : null}
       {sheet}
     </View>
@@ -214,55 +186,51 @@ export function ResultView({ items, totals, priceGuide, frames, frameCount, t, l
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <View style={styles.section}>
-      <Text style={styles.sectionTitle} accessibilityRole="header">{title}</Text>
+      <Text style={type.section} accessibilityRole="header">{title}</Text>
       <View style={styles.sectionBody}>{children}</View>
     </View>
   );
 }
 
 const tabular = { fontVariant: ["tabular-nums" as const] };
+const FIT_H = 52;
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.coal950 },
-  scroll: { paddingBottom: space.x4 },
-  float: { position: "absolute", left: 24 },
-  bare: { paddingHorizontal: space.md },
-  closeBare: { width: hit, height: hit, borderRadius: hit / 2, alignItems: "center", justifyContent: "center", backgroundColor: colors.coal800 },
-  pressed: { opacity: 0.6 },
-  content: { paddingHorizontal: space.xl, paddingTop: space.xl },
-  example: { fontFamily: fonts.sans500, fontSize: 15, lineHeight: 20, color: colors.sand, marginBottom: space.xs },
-  volumeRow: { flexDirection: "row", alignItems: "baseline" },
-  volume: { fontFamily: fonts.display600, fontSize: 68, lineHeight: 72, letterSpacing: -2.6, color: colors.cream, ...tabular },
-  unit: { fontFamily: fonts.display500, fontSize: 30, lineHeight: 34, color: "rgba(255,255,255,0.5)" },
-  summary: { marginTop: space.xs, fontFamily: fonts.sans400, fontSize: 16, lineHeight: 22, color: colors.soft, ...tabular },
-  bar: { marginTop: space.x3 },
-  section: { marginTop: space.x3, paddingTop: space.xxl, borderTopWidth: StyleSheet.hairlineWidth, borderColor: colors.line },
-  sectionTitle: { fontFamily: fonts.display600, fontSize: 22, lineHeight: 26, letterSpacing: -0.5, color: colors.cream },
-  sectionBody: { marginTop: space.lg },
-  effort: { flexDirection: "row", alignItems: "center", gap: space.md },
-  effortText: { flex: 1, fontFamily: fonts.sans400, fontSize: 17, lineHeight: 23, color: colors.cream, ...tabular },
-  price: { marginTop: space.xl, fontFamily: fonts.display500, fontSize: 28, lineHeight: 32, letterSpacing: -0.6, color: colors.cream, ...tabular },
-  priceNote: { marginTop: 2, fontFamily: fonts.sans400, fontSize: 14, lineHeight: 19, color: colors.muted },
-  link: { marginTop: space.md, flexDirection: "row", alignItems: "center", gap: 2, minHeight: hit, alignSelf: "flex-start" },
-  linkText: { fontFamily: fonts.sans500, fontSize: 16, lineHeight: 21, color: colors.sand },
-  rows: { marginTop: space.xl, borderRadius: radius.lg, backgroundColor: colors.coal900, paddingHorizontal: space.lg },
-  factRow: { flexDirection: "row", alignItems: "center", gap: space.md, minHeight: 52, paddingVertical: space.md },
+  screen: { flex: 1, backgroundColor: colors.paper },
+  scroll: { paddingBottom: space.x3 },
+  block: { backgroundColor: colors.yellow, borderBottomLeftRadius: radius.block, borderBottomRightRadius: radius.block, paddingBottom: FIT_H / 2 + space.sm },
+  top: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", paddingHorizontal: space.xl, paddingTop: space.xs },
+  exampleTag: { height: 36, borderRadius: 18, paddingHorizontal: 14, justifyContent: "center", backgroundColor: colors.onColor },
+  exampleText: { fontFamily: fonts.sans600, fontSize: 15, lineHeight: 20, color: colors.ink },
+  numRow: { flexDirection: "row", alignItems: "flex-end", paddingHorizontal: space.xl, paddingTop: space.md, gap: space.md },
+  volume: { flexDirection: "row", alignItems: "flex-end" },
+  big: { includeFontPadding: false },
+  unit: { fontFamily: fonts.display800, color: colors.ink, marginLeft: 4, marginBottom: 4 },
+  stats: { flex: 1, textAlign: "right", fontFamily: fonts.sans600, fontSize: 16, lineHeight: 21, color: colors.ink, ...tabular },
+  hero: { marginTop: -space.md },
+  fit: { marginTop: -FIT_H / 2, marginHorizontal: space.xl, height: FIT_H },
+  rooms: { marginTop: space.lg, marginHorizontal: space.xl },
+  card: { marginHorizontal: space.xl, borderRadius: radius.xl, backgroundColor: colors.mist },
+  priceCard: { marginTop: space.md - 2, padding: space.lg, paddingLeft: space.lg + 2 },
   flex: { flex: 1 },
-  factText: { fontFamily: fonts.sans400, fontSize: 16, lineHeight: 21, color: colors.cream },
-  factLink: { marginTop: 2, fontFamily: fonts.sans400, fontSize: 15, lineHeight: 20, color: colors.sand },
-  factLabel: { fontFamily: fonts.sans400, fontSize: 16, lineHeight: 21, color: colors.cream },
-  factValue: { flex: 1, textAlign: "right", fontFamily: fonts.sans400, fontSize: 15, lineHeight: 21, color: colors.soft, ...tabular },
-  divider: { borderTopWidth: StyleSheet.hairlineWidth, borderColor: colors.line },
-  roomRow: { paddingVertical: space.md },
-  roomLine: { flexDirection: "row", alignItems: "center", gap: space.sm },
-  roomName: { flex: 1, fontFamily: fonts.sans400, fontSize: 17, lineHeight: 22, color: colors.cream },
-  roomValue: { fontFamily: fonts.sans400, fontSize: 15, lineHeight: 20, color: colors.soft, ...tabular },
-  roomTrack: { marginTop: space.sm, marginRight: 26, height: 4, borderRadius: 2, backgroundColor: "rgba(255,255,255,0.06)" },
-  roomFill: { height: 4, borderRadius: 2, backgroundColor: colors.sand600 },
-  itemRow: { flexDirection: "row", alignItems: "center", gap: space.md, paddingVertical: space.md },
-  itemName: { flex: 1, fontFamily: fonts.sans400, fontSize: 17, lineHeight: 22, color: colors.cream },
-  itemValue: { fontFamily: fonts.sans400, fontSize: 15, lineHeight: 20, color: colors.soft, ...tabular },
-  actions: { flexDirection: "row", gap: space.sm },
-  shareBtn: { width: 52, paddingHorizontal: 0 },
-  cta: { flex: 1, paddingHorizontal: space.lg },
-  ctaLabel: { fontSize: 15, lineHeight: 19, flexShrink: 1, textAlign: "center" },
+  price: { fontFamily: fonts.display800, fontSize: 30, lineHeight: 33, letterSpacing: -0.6, color: colors.ink, ...tabular },
+  priceLine: { marginTop: space.xs, fontFamily: fonts.sans600, fontSize: 15, lineHeight: 20, color: colors.inkSoft, ...tabular },
+  priceNote: { marginTop: 1, fontFamily: fonts.sans500, fontSize: 14, lineHeight: 19, color: colors.inkMuted },
+  how: { marginTop: space.md, minHeight: 46, borderRadius: 23, backgroundColor: colors.white, flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingLeft: space.lg, paddingRight: space.md },
+  howText: { fontFamily: fonts.sans700, fontSize: 16, lineHeight: 21, color: colors.ink },
+  facts: { marginTop: space.md - 2, paddingHorizontal: space.lg + 2 },
+  factRow: { flexDirection: "row", alignItems: "center", gap: space.md, minHeight: 56, paddingVertical: space.md },
+  factText: { fontFamily: fonts.sans500, fontSize: 15, lineHeight: 20, color: colors.inkSoft },
+  factStrong: { marginTop: 2, fontFamily: fonts.sans600, fontSize: 16, lineHeight: 21, color: colors.ink },
+  factValue: { flex: 1, textAlign: "right", fontFamily: fonts.sans600, fontSize: 15, lineHeight: 20, color: colors.ink, ...tabular },
+  divider: { borderTopWidth: 1, borderColor: colors.line },
+  pressed: { opacity: 0.7 },
+  section: { marginTop: space.x3, paddingHorizontal: space.xl },
+  sectionBody: { marginTop: space.md, gap: space.sm },
+  itemRow: { flexDirection: "row", alignItems: "center", gap: space.md, minHeight: 56 },
+  itemIcon: { width: 44, height: 44, borderRadius: 14, alignItems: "center", justifyContent: "center" },
+  itemName: { fontFamily: fonts.sans600, fontSize: 17, lineHeight: 22, color: colors.ink },
+  itemValue: { marginTop: 1, fontFamily: fonts.sans500, fontSize: 15, lineHeight: 20, color: colors.inkSoft, ...tabular },
+  framesWrap: { marginHorizontal: -space.xl },
+  frames: { gap: space.sm, paddingHorizontal: space.xl },
+  frame: { width: 144, height: 108, borderRadius: radius.lg, backgroundColor: colors.mist },
 });

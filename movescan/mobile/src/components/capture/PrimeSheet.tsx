@@ -13,14 +13,14 @@ export function PrimeSheet({ c, onContinue, onPhotos }: {
 }) {
   return (
     <Sheet>
-      <Icon name="camera" size={32} color={colors.sand} />
+      <View style={styles.icon}><Icon name="camera" size={26} strokeWidth={2.2} /></View>
       <View style={styles.copy}>
         <Text style={type.sheetTitle} accessibilityRole="header">{c.prime.title}</Text>
         <Text style={[type.body, styles.text]}>{c.prime.text}</Text>
       </View>
       <View>
         <Button label={c.prime.cta} onPress={onContinue} />
-        <Button variant="text" label={c.prime.photos} onPress={onPhotos} style={styles.secondary} />
+        <Button variant="secondary" label={c.prime.photos} onPress={onPhotos} style={styles.secondary} />
       </View>
     </Sheet>
   );
@@ -28,6 +28,7 @@ export function PrimeSheet({ c, onContinue, onPhotos }: {
 
 const styles = StyleSheet.create({
   copy: { gap: space.sm },
-  text: { color: colors.soft },
-  secondary: { marginTop: space.xs },
+  text: { color: colors.inkSoft },
+  secondary: { marginTop: space.sm },
+  icon: { width: 52, height: 52, borderRadius: 26, backgroundColor: colors.yellow, alignItems: "center", justifyContent: "center" },
 });

@@ -6,7 +6,7 @@ import { colors, motion } from "~/theme";
 
 const COLS = 6;
 const GAP = 4;
-const DIM = 0.22;
+const DIM = 0.25;
 
 /**
  * The scan's frames as a 6-column grid. The first `filled` tiles are at full strength (uploaded, or all of them
@@ -41,5 +41,5 @@ function Tile({ uri, size, on }: { uri: string; size: number; on: boolean }) {
 
 const styles = StyleSheet.create({
   grid: { flexDirection: "row", flexWrap: "wrap", gap: GAP },
-  tile: { borderRadius: 6, overflow: "hidden", backgroundColor: colors.coal800 },
+  tile: { borderRadius: 8, overflow: "hidden", backgroundColor: colors.mistDeep },
 });

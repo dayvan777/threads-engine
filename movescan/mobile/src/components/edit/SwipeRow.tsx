@@ -11,7 +11,7 @@ const ACTIONS_W = ACTION_W * 2;
 const FULL_SWIPE = 0.6;
 
 /**
- * Swipe left to reveal "Verschieben" (sand) and "Entfernen" (red), as FamCal; a full swipe deletes.
+ * Swipe left to reveal "Verschieben" (yellow) and "Entfernen" (red), as FamCal; a full swipe deletes.
  * Only one row is open at a time (`open` is owned by the list). The same actions exist without the gesture
  * (accessibility actions and the edit mode), so the swipe is a shortcut, not the only way.
  */
@@ -86,8 +86,8 @@ export function SwipeRow({ children, open, onOpen, onClose, onMove, onRemove, on
         importantForAccessibility="no-hide-descendants"
         accessibilityElementsHidden
       >
-        <Action label={labels.move} color={colors.sand} onPress={onMove} icon={<ArrowRightLeft size={20} color={colors.coal950} strokeWidth={1.75} />} />
-        <Action label={labels.remove} color={colors.danger} onPress={() => settle(-width.current, onRemove)} icon={<Trash2 size={20} color={colors.coal950} strokeWidth={1.75} />} />
+        <Action label={labels.move} color={colors.yellow} fg={colors.ink} onPress={onMove} icon={<ArrowRightLeft size={20} color={colors.ink} strokeWidth={2.2} />} />
+        <Action label={labels.remove} color={colors.danger} fg={colors.white} onPress={() => settle(-width.current, onRemove)} icon={<Trash2 size={20} color={colors.white} strokeWidth={2.2} />} />
       </Animated.View>
       <Animated.View style={[styles.front, { transform: [{ translateX: x }] }]} {...pan.panHandlers}>
         {children}
@@ -96,11 +96,11 @@ export function SwipeRow({ children, open, onOpen, onClose, onMove, onRemove, on
   );
 }
 
-function Action({ label, color, icon, onPress }: { label: string; color: string; icon: ReactNode; onPress: () => void }) {
+function Action({ label, color, fg, icon, onPress }: { label: string; color: string; fg: string; icon: ReactNode; onPress: () => void }) {
   return (
     <Pressable onPress={onPress} style={({ pressed }) => [styles.action, { backgroundColor: color }, pressed && { opacity: 0.8 }]}>
       {icon}
-      <Text style={styles.actionText} numberOfLines={1}>{label}</Text>
+      <Text style={[styles.actionText, { color: fg }]} numberOfLines={1}>{label}</Text>
     </Pressable>
   );
 }
@@ -109,6 +109,6 @@ const styles = StyleSheet.create({
   clip: { overflow: "hidden" },
   actions: { position: "absolute", top: 0, right: 0, bottom: 0, width: ACTIONS_W, flexDirection: "row" },
   action: { width: ACTION_W, alignItems: "center", justifyContent: "center", gap: 4 },
-  actionText: { fontFamily: fonts.sans500, fontSize: 12, lineHeight: 16, color: colors.coal950 },
-  front: { backgroundColor: colors.coal800 },
+  actionText: { fontFamily: fonts.sans600, fontSize: 13, lineHeight: 17 },
+  front: { backgroundColor: colors.mist },
 });

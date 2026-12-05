@@ -102,15 +102,15 @@ export function AddSheet({ t, locale, rooms, room: initialRoom, atLimit, onAdd, 
       ) : (
         <>
           <View style={styles.search}>
-            <Search size={18} color={colors.muted} strokeWidth={1.75} />
+            <Search size={18} color={colors.inkMuted} strokeWidth={2.2} />
             <TextInput
               accessibilityLabel={e.searchLabel}
               value={query}
               onChangeText={setQuery}
               placeholder={e.search}
               placeholderTextColor="rgba(255,255,255,0.35)"
-              selectionColor={colors.sand}
-              keyboardAppearance="dark"
+              selectionColor={colors.ink}
+              keyboardAppearance="light"
               autoFocus
               autoCorrect={false}
               returnKeyType="search"
@@ -139,7 +139,7 @@ export function AddSheet({ t, locale, rooms, room: initialRoom, atLimit, onAdd, 
                   {n ? (
                     <View style={styles.count}><Text style={styles.countText}>+{n}</Text></View>
                   ) : (
-                    <View style={styles.plus}><Plus size={16} color={colors.cream} strokeWidth={2} /></View>
+                    <View style={styles.plus}><Plus size={16} color={colors.ink} strokeWidth={2.6} /></View>
                   )}
                 </Pressable>
               );
@@ -164,10 +164,10 @@ export function AddSheet({ t, locale, rooms, room: initialRoom, atLimit, onAdd, 
 
 const styles = StyleSheet.create({
   chips: { gap: space.sm },
-  chip: { minHeight: 36, justifyContent: "center", paddingHorizontal: 14, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.line },
-  chipOn: { borderColor: "rgba(232,189,140,0.6)", backgroundColor: "rgba(232,189,140,0.08)" },
-  chipText: { ...type.ui, color: colors.soft },
-  chipTextOn: { color: colors.sand },
+  chip: { minHeight: 38, justifyContent: "center", paddingHorizontal: 14, borderRadius: radius.pill, backgroundColor: colors.mist },
+  chipOn: { backgroundColor: colors.ink },
+  chipText: { ...type.ui, fontSize: 15 },
+  chipTextOn: { color: colors.white },
   search: {
     flexDirection: "row",
     alignItems: "center",
@@ -175,34 +175,34 @@ const styles = StyleSheet.create({
     minHeight: 48,
     paddingHorizontal: space.md,
     borderRadius: radius.md,
-    backgroundColor: colors.coal800,
+    backgroundColor: colors.mist,
   },
-  searchInput: { flex: 1, minHeight: 48, fontFamily: fonts.sans400, fontSize: 17, color: colors.text },
+  searchInput: { flex: 1, minHeight: 48, fontFamily: fonts.sans500, fontSize: 17, color: colors.ink },
   results: { maxHeight: 300, marginHorizontal: -space.sm },
   result: { flexDirection: "row", alignItems: "center", gap: space.md, minHeight: 52, paddingHorizontal: space.sm, borderRadius: radius.md },
-  resultPressed: { backgroundColor: colors.coal800 },
-  resultName: { flex: 1, fontFamily: fonts.sans400, fontSize: 17, color: colors.text },
-  resultVol: { fontFamily: fonts.sans400, fontSize: 14, color: colors.muted, fontVariant: ["tabular-nums"] },
-  plus: { width: 28, height: 28, borderRadius: 14, backgroundColor: colors.coal700, alignItems: "center", justifyContent: "center" },
-  count: { minWidth: 28, height: 28, borderRadius: 14, paddingHorizontal: 6, backgroundColor: colors.sand, alignItems: "center", justifyContent: "center" },
-  countText: { fontFamily: fonts.sans600, fontSize: 13, color: colors.coal950, fontVariant: ["tabular-nums"] },
-  customLink: { color: colors.sand },
+  resultPressed: { backgroundColor: colors.mist },
+  resultName: { flex: 1, fontFamily: fonts.sans500, fontSize: 17, color: colors.ink },
+  resultVol: { fontFamily: fonts.sans500, fontSize: 15, color: colors.inkSoft, fontVariant: ["tabular-nums"] },
+  plus: { width: 30, height: 30, borderRadius: 15, backgroundColor: colors.mist, alignItems: "center", justifyContent: "center" },
+  count: { minWidth: 30, height: 30, borderRadius: 15, paddingHorizontal: 6, backgroundColor: colors.yellow, alignItems: "center", justifyContent: "center" },
+  countText: { fontFamily: fonts.sans700, fontSize: 14, color: colors.ink, fontVariant: ["tabular-nums"] },
+  customLink: { color: colors.ink, textDecorationLine: "underline" },
   off: { opacity: 0.4 },
   limit: {
     ...type.body,
-    color: colors.sand,
+    color: colors.ink,
     paddingHorizontal: space.md,
     paddingVertical: space.sm,
     borderRadius: radius.md,
-    backgroundColor: "rgba(232,189,140,0.08)",
+    backgroundColor: colors.yellow,
   },
   custom: { gap: space.sm },
-  fieldLabel: { ...type.ui, color: colors.text },
+  fieldLabel: { ...type.ui },
   sizes: { flexDirection: "row", gap: space.sm },
-  size: { flex: 1, minHeight: 44, alignItems: "center", justifyContent: "center", borderRadius: radius.md, borderWidth: 1, borderColor: colors.line },
-  sizeOn: { borderColor: colors.sand, backgroundColor: "rgba(232,189,140,0.08)" },
-  sizeText: { fontFamily: fonts.sans500, fontSize: 16, color: colors.soft },
-  sizeTextOn: { color: colors.sand },
-  sizeHint: { ...type.bodyMuted, color: colors.soft },
+  size: { flex: 1, minHeight: 46, alignItems: "center", justifyContent: "center", borderRadius: radius.md, backgroundColor: colors.mist },
+  sizeOn: { backgroundColor: colors.ink },
+  sizeText: { fontFamily: fonts.sans600, fontSize: 16, color: colors.ink },
+  sizeTextOn: { color: colors.white },
+  sizeHint: { ...type.bodySoft },
   fine: { ...type.label, marginBottom: space.sm },
 });

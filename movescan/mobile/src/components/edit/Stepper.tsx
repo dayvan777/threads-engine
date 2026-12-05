@@ -44,7 +44,7 @@ export function Stepper({ qty, onStep, onSet, labels }: {
         onPressOut={stop}
         style={({ pressed }) => [styles.btn, pressed && styles.pressed, disabled && styles.disabled]}
       >
-        <Glyph size={16} color={colors.cream} strokeWidth={2} />
+        <Glyph size={16} color={colors.ink} strokeWidth={2.6} />
       </Pressable>
     );
   };
@@ -62,9 +62,9 @@ export function Stepper({ qty, onStep, onSet, labels }: {
           setDraft(null);
         }}
         keyboardType="number-pad"
-        keyboardAppearance="dark"
+        keyboardAppearance="light"
         selectTextOnFocus
-        selectionColor={colors.sand}
+        selectionColor={colors.ink}
         style={styles.num}
       />
       {button(1)}
@@ -75,17 +75,17 @@ export function Stepper({ qty, onStep, onSet, labels }: {
 const D = 32;
 const styles = StyleSheet.create({
   row: { flexDirection: "row", alignItems: "center", gap: 2 },
-  btn: { width: D, height: D, borderRadius: D / 2, backgroundColor: colors.coal600, alignItems: "center", justifyContent: "center" },
-  pressed: { backgroundColor: "#40382f" },
-  disabled: { opacity: 0.35 },
+  btn: { width: D, height: D, borderRadius: D / 2, backgroundColor: colors.white, alignItems: "center", justifyContent: "center" },
+  pressed: { backgroundColor: colors.mistDeep },
+  disabled: { opacity: 0.3 },
   num: {
     width: 40,
     height: 40,
     padding: 0,
     textAlign: "center",
-    fontFamily: fonts.sans500,
-    fontSize: 17,
-    color: colors.text,
+    fontFamily: fonts.display800,
+    fontSize: 18,
+    color: colors.ink,
     fontVariant: ["tabular-nums"],
   },
 });

@@ -81,10 +81,10 @@ export function ItemRow({ item, locale, t, editing, open, onOpen, onClose, onDra
 
 const styles = StyleSheet.create({
   row: { flexDirection: "row", alignItems: "center", gap: space.md, minHeight: 60, paddingLeft: space.lg, paddingRight: space.md },
-  minus: { width: 22, height: 22, borderRadius: 11, backgroundColor: colors.danger, alignItems: "center", justifyContent: "center" },
-  minusBar: { width: 10, height: 2, borderRadius: 1, backgroundColor: colors.coal950 },
+  minus: { width: 24, height: 24, borderRadius: 12, backgroundColor: colors.danger, alignItems: "center", justifyContent: "center" },
+  minusBar: { width: 11, height: 2.5, borderRadius: 1, backgroundColor: colors.white },
   name: { flex: 1, minWidth: 0, paddingVertical: 10 },
-  title: { fontFamily: fonts.sans400, fontSize: 17, lineHeight: 22, color: colors.cream },
-  sub: { marginTop: 2, fontFamily: fonts.sans400, fontSize: 14, lineHeight: 19, color: "rgba(255,255,255,0.5)", fontVariant: ["tabular-nums"] },
-  tag: { color: colors.sand600 },
+  title: { fontFamily: fonts.sans600, fontSize: 17, lineHeight: 22, color: colors.ink },
+  sub: { marginTop: 2, fontFamily: fonts.sans500, fontSize: 14, lineHeight: 19, color: colors.inkSoft, fontVariant: ["tabular-nums"] },
+  tag: { fontFamily: fonts.sans700, color: colors.ink },
 });

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Animated, StyleSheet } from "react-native";
 import { useReduceMotion } from "~/components/useReduceMotion";
-import { colors, motion, radius, space, type } from "~/theme";
+import { camera, motion, radius, space, type } from "~/theme";
 
 /** One guidance line at a time; a new line cross-fades in 150 ms (instant with Reduce Motion). */
 export function GuidancePill({ text }: { text: string }) {
@@ -21,7 +21,7 @@ export function GuidancePill({ text }: { text: string }) {
   }, [text, shown, reduce, opacity]);
 
   return (
-    <Animated.Text accessibilityLiveRegion="polite" style={[type.ui, styles.pill, { opacity }]}>
+    <Animated.Text accessibilityLiveRegion="polite" style={[type.ui, styles.pill, { color: camera.text, opacity }]}>
       {shown}
     </Animated.Text>
   );
@@ -36,6 +36,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.lg,
     paddingVertical: space.sm + 2,
     borderRadius: radius.lg,
-    backgroundColor: colors.coal900,
+    backgroundColor: camera.panel,
   },
 });

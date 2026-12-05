@@ -79,7 +79,7 @@ function LeaveSheet({ c, onKeep, onLeave }: { c: Dict["app"]["result"]["leave"];
       </View>
       <View>
         <Button label={c.keep} onPress={onKeep} />
-        <Button variant="text" label={c.confirm} onPress={onLeave} style={styles.secondary} />
+        <Button variant="secondary" label={c.confirm} onPress={onLeave} style={styles.secondary} />
       </View>
     </Sheet>
   );
@@ -87,6 +87,6 @@ function LeaveSheet({ c, onKeep, onLeave }: { c: Dict["app"]["result"]["leave"];
 
 const styles = StyleSheet.create({
   copy: { gap: space.sm },
-  text: { color: colors.soft },
-  secondary: { marginTop: space.xs },
+  text: { color: colors.inkSoft },
+  secondary: { marginTop: space.sm },
 });

@@ -17,3 +17,9 @@ export function effortText(t: Dict, c: Crew, locale: Locale): string {
 /** The short crew line for the share card and the waitlist: "3 Helfer · ≈ 3,5 h". */
 export const crewText = (t: Dict, c: Crew, locale: Locale): string =>
   fmt(t.app.share.crewLine, { helpers: helpersText(t, c.helpers), hours: formatNumber(c.crewHours, locale) });
+
+/** "1 Teil" / "40 Teile". */
+export const itemsText = (t: Dict, n: number): string => fmt(pick(t.app.result.itemsCount, n), { n });
+
+/** "1 Karton" / "21 Kartons". */
+export const boxesText = (t: Dict, n: number): string => fmt(pick(t.app.result.boxesCount, n), { n });

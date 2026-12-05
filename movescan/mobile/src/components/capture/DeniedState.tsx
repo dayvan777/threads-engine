@@ -2,7 +2,7 @@ import { Linking, StyleSheet, Text, View } from "react-native";
 import { Button } from "~/components/Button";
 import { Icon } from "~/components/Icon";
 import type { Dict } from "@/lib/i18n";
-import { colors, space, type } from "~/theme";
+import { camera, space, type } from "~/theme";
 
 /**
  * Takes the viewfinder's place when the camera is denied, restricted or fails to start.
@@ -16,14 +16,14 @@ export function DeniedState({ c, failed, onPhotos }: {
   const copy = failed ? c.failed : c.denied;
   return (
     <View style={styles.wrap}>
-      <Icon name="camera" size={48} color={colors.sand} strokeWidth={1.5} />
-      <Text style={[type.sheetTitle, styles.center]} accessibilityRole="header">{copy.title}</Text>
+      <Icon name="camera" size={48} color={camera.accent} strokeWidth={1.8} />
+      <Text style={[type.sheetTitle, styles.center, styles.title]} accessibilityRole="header">{copy.title}</Text>
       <Text style={[type.body, styles.center, styles.text]}>{copy.text}</Text>
       <View style={styles.actions}>
-        {failed ? null : <Button label={c.denied.settings} onPress={() => void Linking.openSettings()} />}
-        <Button variant={failed ? "primary" : "text"} label={c.denied.photos} onPress={onPhotos} />
+        {failed ? null : <Button variant="accent" label={c.denied.settings} onPress={() => void Linking.openSettings()} />}
+        <Button variant={failed ? "accent" : "textOnDark"} label={c.denied.photos} onPress={onPhotos} />
       </View>
-      {failed ? null : <Text style={[type.bodyMuted, styles.center]}>{c.denied.restricted}</Text>}
+      {failed ? null : <Text style={[type.label, styles.center, styles.muted]}>{c.denied.restricted}</Text>}
     </View>
   );
 }
@@ -31,6 +31,8 @@ export function DeniedState({ c, failed, onPhotos }: {
 const styles = StyleSheet.create({
   wrap: { flex: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: space.x3, gap: space.md },
   center: { textAlign: "center" },
-  text: { color: colors.soft },
+  title: { color: camera.text },
+  text: { color: camera.soft },
+  muted: { color: camera.muted, fontSize: 15, lineHeight: 21 },
   actions: { alignSelf: "stretch", marginTop: space.md, gap: space.xs },
 });

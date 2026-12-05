@@ -103,9 +103,9 @@ export function ShareSheet({ items, totals, priceGuide, shareSlug, t, locale, on
             value={price}
             onValueChange={setPrice}
             accessibilityLabel={s.price}
-            trackColor={{ false: colors.coal600, true: colors.sand600 }}
-            thumbColor={colors.cream}
-            ios_backgroundColor={colors.coal600}
+            trackColor={{ false: colors.mistDeep, true: colors.ink }}
+            thumbColor={colors.white}
+            ios_backgroundColor={colors.mistDeep}
           />
         </View>
       ) : null}
@@ -117,16 +117,16 @@ export function ShareSheet({ items, totals, priceGuide, shareSlug, t, locale, on
 }
 
 const styles = StyleSheet.create({
-  segments: { flexDirection: "row", padding: 3, borderRadius: radius.md, backgroundColor: colors.coal800 },
-  segment: { flex: 1, minHeight: 36, alignItems: "center", justifyContent: "center", borderRadius: 9 },
-  segmentOn: { backgroundColor: colors.coal600 },
-  segmentText: { fontFamily: fonts.sans500, fontSize: 15, lineHeight: 20, color: colors.muted },
-  segmentTextOn: { color: colors.cream },
+  segments: { flexDirection: "row", padding: 4, borderRadius: radius.pill, backgroundColor: colors.mist },
+  segment: { flex: 1, minHeight: 40, alignItems: "center", justifyContent: "center", borderRadius: radius.pill },
+  segmentOn: { backgroundColor: colors.ink },
+  segmentText: { fontFamily: fonts.sans600, fontSize: 15, lineHeight: 20, color: colors.ink },
+  segmentTextOn: { color: colors.white },
   preview: { height: PREVIEW_H, alignItems: "center" },
-  frame: { borderRadius: radius.md, overflow: "hidden", borderWidth: StyleSheet.hairlineWidth, borderColor: colors.line },
-  paper: { borderRadius: 4, borderWidth: 0 },
+  frame: { borderRadius: radius.md, overflow: "hidden" },
+  paper: { borderRadius: 4, borderWidth: 1, borderColor: colors.line },
   scaled: { transformOrigin: "top left" },
   toggle: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", minHeight: 44 },
-  toggleText: { fontFamily: fonts.sans400, fontSize: 17, lineHeight: 22, color: colors.cream },
-  error: { fontFamily: fonts.sans400, fontSize: 14, lineHeight: 19, color: colors.danger },
+  toggleText: { fontFamily: fonts.sans600, fontSize: 17, lineHeight: 22, color: colors.ink },
+  error: { fontFamily: fonts.sans600, fontSize: 15, lineHeight: 20, color: colors.danger },
 });

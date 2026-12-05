@@ -34,7 +34,7 @@ const shapes = {
 
 export type IconName = keyof typeof shapes;
 
-export function Icon({ name, size = 24, color = colors.cream, strokeWidth = 1.75 }: {
+export function Icon({ name, size = 24, color = colors.ink, strokeWidth = 1.75 }: {
   name: IconName; size?: number; color?: string; strokeWidth?: number;
 }) {
   return (

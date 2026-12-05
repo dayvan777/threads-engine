@@ -14,5 +14,5 @@ export function ConfigBanner() {
 
 const styles = StyleSheet.create({
   banner: { position: "absolute", top: 0, left: 0, right: 0, paddingBottom: 6, paddingHorizontal: 12, backgroundColor: colors.danger, zIndex: 1000 },
-  text: { fontFamily: fonts.sans600, fontSize: 13, color: colors.coal950, textAlign: "center" },
+  text: { fontFamily: fonts.sans600, fontSize: 13, color: colors.white, textAlign: "center" },
 });

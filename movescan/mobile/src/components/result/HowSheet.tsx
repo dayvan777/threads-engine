@@ -57,14 +57,14 @@ function Row({ label, calc, value }: { label: string; calc: string; value: strin
 
 const tabular = { fontVariant: ["tabular-nums" as const] };
 const styles = StyleSheet.create({
-  row: { flexDirection: "row", alignItems: "center", gap: space.lg, paddingVertical: space.md, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: colors.line },
+  row: { flexDirection: "row", alignItems: "center", gap: space.lg, paddingVertical: space.md, borderBottomWidth: 1, borderColor: colors.line },
   flex: { flex: 1 },
-  label: { fontFamily: fonts.sans500, fontSize: 16, lineHeight: 21, color: colors.cream },
-  calc: { marginTop: 2, fontFamily: fonts.sans400, fontSize: 14, lineHeight: 19, color: colors.muted, ...tabular },
-  value: { fontFamily: fonts.sans400, fontSize: 16, lineHeight: 21, color: colors.cream, ...tabular },
-  total: { flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", paddingTop: space.md },
-  totalLabel: { fontFamily: fonts.sans500, fontSize: 16, lineHeight: 21, color: colors.cream },
-  totalValue: { fontFamily: fonts.display500, fontSize: 24, lineHeight: 28, color: colors.cream, ...tabular },
+  label: { fontFamily: fonts.sans600, fontSize: 17, lineHeight: 22, color: colors.ink },
+  calc: { marginTop: 2, fontFamily: fonts.sans500, fontSize: 15, lineHeight: 20, color: colors.inkSoft, ...tabular },
+  value: { fontFamily: fonts.sans600, fontSize: 17, lineHeight: 22, color: colors.ink, ...tabular },
+  total: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: space.md, paddingVertical: space.md, paddingHorizontal: space.lg, borderRadius: 20, backgroundColor: colors.yellow },
+  totalLabel: { fontFamily: fonts.sans700, fontSize: 17, lineHeight: 22, color: colors.ink },
+  totalValue: { fontFamily: fonts.display800, fontSize: 26, lineHeight: 30, color: colors.ink, ...tabular },
   notes: { gap: space.sm },
-  note: { fontFamily: fonts.sans400, fontSize: 14, lineHeight: 20, color: colors.muted },
+  note: { fontFamily: fonts.sans500, fontSize: 15, lineHeight: 21, color: colors.inkSoft },
 });

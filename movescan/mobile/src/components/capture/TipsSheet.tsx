@@ -21,7 +21,7 @@ export function TipsSheet({ c, onClose }: { c: Dict["app"]["capture"]; onClose: 
       <View style={[styles.list, styles.tips]}>
         {c.tipsSheet.tips.map((s) => (
           <View key={s} style={styles.row}>
-            <View style={styles.icon}><Icon name="check" size={20} color={colors.sand} /></View>
+            <View style={styles.icon}><Icon name="check" size={18} strokeWidth={2.6} /></View>
             <Text style={[type.body, styles.flex, styles.soft]}>{s}</Text>
           </View>
         ))}
@@ -33,10 +33,10 @@ export function TipsSheet({ c, onClose }: { c: Dict["app"]["capture"]; onClose: 
 
 const styles = StyleSheet.create({
   list: { gap: space.md },
-  tips: { paddingTop: space.lg, borderTopWidth: StyleSheet.hairlineWidth, borderColor: colors.line },
+  tips: { paddingTop: space.lg, borderTopWidth: 1, borderColor: colors.line },
   row: { flexDirection: "row", gap: space.md, alignItems: "flex-start" },
-  num: { width: 20, fontFamily: fonts.display600, fontSize: 17, lineHeight: 23, color: colors.sand },
-  icon: { width: 20, paddingTop: 1 },
+  num: { width: 26, height: 26, borderRadius: 13, overflow: "hidden", textAlign: "center", backgroundColor: colors.yellow, fontFamily: fonts.display800, fontSize: 15, lineHeight: 26, color: colors.ink },
+  icon: { width: 26, alignItems: "center", paddingTop: 2 },
   flex: { flex: 1 },
-  soft: { color: colors.soft },
+  soft: { color: colors.inkSoft },
 });

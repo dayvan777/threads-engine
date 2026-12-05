@@ -33,11 +33,11 @@ export function QueuedView({ t, onSubmit, onNewScan }: { t: Dict; onSubmit: (ema
     <StatusScreen
       title={t.scan.queuedTitle}
       body={t.scan.queuedText}
-      footer={<Button variant="text" label={t.scan.newScan} labelStyle={styles.secondary} onPress={onNewScan} />}
+      footer={<Button variant="secondary" label={t.scan.newScan} onPress={onNewScan} />}
     >
       {state === "done" ? (
         <View style={styles.saved} accessibilityLiveRegion="polite">
-          <Icon name="check" size={22} color={colors.sand} />
+          <Icon name="check" size={22} strokeWidth={2.6} />
           <Text style={[type.body, styles.flex]}>{t.scan.emailSaved}</Text>
         </View>
       ) : (
@@ -68,14 +68,13 @@ export function QueuedView({ t, onSubmit, onNewScan }: { t: Dict; onSubmit: (ema
 
 const styles = StyleSheet.create({
   form: { marginTop: space.x3, gap: space.xs },
-  secondary: { color: colors.cream },
   saved: {
     marginTop: space.x3,
     flexDirection: "row",
     gap: space.md,
     padding: space.lg,
     borderRadius: radius.lg,
-    backgroundColor: colors.coal800,
+    backgroundColor: colors.yellow,
   },
   flex: { flex: 1 },
 });

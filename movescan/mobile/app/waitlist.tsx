@@ -13,7 +13,7 @@ import { PrivacyLink } from "~/components/PrivacyLink";
 import { Sheet } from "~/components/Sheet";
 import { TextField } from "~/components/TextField";
 import { SheetHeader } from "~/components/edit/SheetHeader";
-import { LaderaumBar } from "~/components/result/LaderaumBar";
+import { LoadBar } from "~/components/LoadBar";
 import { laderaum } from "~/lib/laderaum";
 import { fmt, formatNumber } from "@/lib/i18n";
 import { Cancelled } from "~/lib/scanGuard";
@@ -87,20 +87,19 @@ export default function WaitlistScreen() {
           hitSlop={8}
           style={({ pressed }) => [styles.back, pressed && { opacity: 0.6 }]}
         >
-          <ChevronLeft size={26} color={colors.text} strokeWidth={1.75} />
+          <ChevronLeft size={26} color={colors.ink} strokeWidth={2.4} />
         </Pressable>
       </View>
 
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" automaticallyAdjustKeyboardInsets>
         {done && bar ? (
           <View style={styles.recap} accessible accessibilityLabel={recapText(done.totals)}>
-            <Text style={styles.recapText}>
+            <View style={styles.recapLine}>
               <Text style={styles.recapVolume}>{formatNumber(done.totals.volumeM3, locale)} m³</Text>
-              {" · "}
-              {crewText(t, done.totals, locale)}
-            </Text>
+              <Text style={styles.recapText}>{crewText(t, done.totals, locale)}</Text>
+            </View>
             <View style={styles.recapBar}>
-              <LaderaumBar model={bar} t={t} locale={locale} size="mini" animate={false} />
+              <LoadBar model={bar} height={12} track={colors.onColor} />
             </View>
           </View>
         ) : null}
@@ -109,7 +108,7 @@ export default function WaitlistScreen() {
 
         {status === "done" ? (
           <View style={styles.done} accessibilityLiveRegion="polite">
-            <Icon name="check" size={22} color={colors.sand} />
+            <Icon name="check" size={22} strokeWidth={2.6} />
             <Text style={[type.body, styles.flex]}>{fmt(t.app.waitlist.done, { email: maskEmail(email) })}</Text>
           </View>
         ) : (
@@ -138,7 +137,7 @@ export default function WaitlistScreen() {
                   <Text style={styles.selectText} numberOfLines={1}>
                     {t.app.countries[country as keyof typeof t.app.countries] ?? country}
                   </Text>
-                  <ChevronDown size={18} color={colors.muted} strokeWidth={1.75} />
+                  <ChevronDown size={18} color={colors.ink} strokeWidth={2.4} />
                 </Pressable>
               </View>
               <View style={styles.flex}>
@@ -185,7 +184,7 @@ export default function WaitlistScreen() {
               style={[styles.check, consent && styles.checkOn, show("consent") && styles.checkErr]}
             >
               <View style={[styles.box, consent && styles.boxOn]}>
-                {consent ? <Icon name="check" size={16} color={colors.coal950} strokeWidth={2.5} /> : null}
+                {consent ? <Icon name="check" size={16} color={colors.yellow} strokeWidth={3} /> : null}
               </View>
               <Text style={[type.body, styles.flex]}>{t.waitlist.consent}</Text>
             </Pressable>
@@ -221,7 +220,7 @@ export default function WaitlistScreen() {
                 style={({ pressed }) => [styles.option, pressed && styles.pressed]}
               >
                 <Text style={[styles.optionText, c === country && styles.optionOn]}>{t.app.countries[c]}</Text>
-                {c === country ? <Icon name="check" size={18} color={colors.sand} /> : null}
+                {c === country ? <Icon name="check" size={18} strokeWidth={2.6} /> : null}
               </Pressable>
             ))}
           </View>
@@ -232,65 +231,64 @@ export default function WaitlistScreen() {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.coal950 },
+  screen: { flex: 1, backgroundColor: colors.paper },
   nav: { paddingHorizontal: space.sm },
   back: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
-  content: { paddingHorizontal: space.xl, paddingTop: space.md, paddingBottom: space.x3 },
+  content: { paddingHorizontal: space.xl, paddingTop: space.sm, paddingBottom: space.x3 },
   lead: { marginTop: space.md },
-  recap: { marginBottom: space.x3, paddingBottom: space.lg, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: colors.line },
-  recapText: { fontFamily: fonts.sans400, fontSize: 16, lineHeight: 22, color: colors.soft, fontVariant: ["tabular-nums"] },
-  recapVolume: { fontFamily: fonts.display600, fontSize: 20, color: colors.cream },
-  recapBar: { marginTop: space.sm },
-  form: { marginTop: space.x3, gap: space.xs },
+  recap: { marginBottom: space.xxl, padding: space.lg, paddingLeft: space.lg + 2, borderRadius: 24, backgroundColor: colors.yellow },
+  recapLine: { flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", gap: space.md },
+  recapText: { flexShrink: 1, fontFamily: fonts.sans600, fontSize: 16, lineHeight: 21, color: colors.ink, fontVariant: ["tabular-nums"] },
+  recapVolume: { fontFamily: fonts.display800, fontSize: 30, lineHeight: 34, letterSpacing: -0.8, color: colors.ink, fontVariant: ["tabular-nums"] },
+  recapBar: { marginTop: space.md },
+  form: { marginTop: space.xxl, gap: space.xs },
   cols: { flexDirection: "row", gap: space.md },
   flex: { flex: 1 },
-  label: { ...type.ui, color: colors.text, marginBottom: space.sm },
+  label: { ...type.ui, marginBottom: space.sm },
   select: {
-    minHeight: 50,
+    minHeight: 54,
     flexDirection: "row",
     alignItems: "center",
     gap: space.sm,
     paddingHorizontal: space.lg,
-    borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: colors.line,
-    backgroundColor: colors.coal800,
+    borderRadius: radius.lg,
+    backgroundColor: colors.mist,
   },
-  selectText: { flex: 1, fontFamily: fonts.sans400, fontSize: 17, color: colors.text },
-  pressed: { backgroundColor: colors.coal700 },
+  selectText: { flex: 1, fontFamily: fonts.sans500, fontSize: 17, color: colors.ink },
+  pressed: { backgroundColor: colors.mistDeep },
   monthsWrap: { marginHorizontal: -space.xl, marginBottom: space.xl },
   months: { gap: space.sm, paddingHorizontal: space.xl },
-  chip: { minHeight: 40, justifyContent: "center", paddingHorizontal: 14, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.line },
-  chipOn: { borderColor: "rgba(232,189,140,0.6)", backgroundColor: "rgba(232,189,140,0.08)" },
-  chipText: { ...type.ui, color: colors.soft },
-  chipTextOn: { color: colors.sand },
+  chip: { minHeight: 42, justifyContent: "center", paddingHorizontal: 16, borderRadius: radius.pill, backgroundColor: colors.mist },
+  chipOn: { backgroundColor: colors.ink },
+  chipText: { ...type.ui, fontSize: 15 },
+  chipTextOn: { color: colors.white },
   check: {
     flexDirection: "row",
     alignItems: "flex-start",
     gap: space.md,
     padding: space.lg,
     borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: colors.line,
-    backgroundColor: colors.coal800,
+    borderWidth: 2,
+    borderColor: colors.mist,
+    backgroundColor: colors.mist,
   },
-  checkOn: { borderColor: "rgba(232,189,140,0.6)" },
+  checkOn: { borderColor: colors.ink },
   checkErr: { borderColor: colors.danger },
   box: {
-    width: 22,
-    height: 22,
-    marginTop: 1,
-    borderRadius: 6,
-    borderWidth: 1.5,
-    borderColor: colors.muted,
+    width: 24,
+    height: 24,
+    borderRadius: 7,
+    borderWidth: 2,
+    borderColor: colors.ink,
+    backgroundColor: colors.white,
     alignItems: "center",
     justifyContent: "center",
   },
-  boxOn: { backgroundColor: colors.sand, borderColor: colors.sand },
-  error: { ...type.label, color: colors.danger, minHeight: 20, marginTop: space.xs },
-  done: { marginTop: space.x3, flexDirection: "row", gap: space.md, padding: space.lg, borderRadius: radius.lg, backgroundColor: colors.coal800 },
-  list: { borderRadius: radius.lg, backgroundColor: colors.coal800, overflow: "hidden" },
-  option: { flexDirection: "row", alignItems: "center", minHeight: 50, paddingHorizontal: space.lg, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: colors.line },
-  optionText: { flex: 1, fontFamily: fonts.sans400, fontSize: 17, color: colors.text },
-  optionOn: { color: colors.sand },
+  boxOn: { backgroundColor: colors.ink },
+  error: { ...type.label, fontFamily: fonts.sans600, color: colors.danger, minHeight: 20, marginTop: space.xs },
+  done: { marginTop: space.xxl, flexDirection: "row", gap: space.md, padding: space.lg, borderRadius: radius.xl, backgroundColor: colors.yellow },
+  list: { borderRadius: radius.lg, backgroundColor: colors.mist, overflow: "hidden" },
+  option: { flexDirection: "row", alignItems: "center", minHeight: 52, paddingHorizontal: space.lg, borderBottomWidth: 1, borderColor: colors.line },
+  optionText: { flex: 1, fontFamily: fonts.sans500, fontSize: 17, color: colors.ink },
+  optionOn: { fontFamily: fonts.sans700 },
 });

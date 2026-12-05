@@ -1,6 +1,7 @@
 import { CameraView, useCameraPermissions } from "expo-camera";
 import { launchImageLibraryAsync } from "expo-image-picker";
 import { useKeepAwake } from "expo-keep-awake";
+import { StatusBar } from "expo-status-bar";
 import { Redirect, useRouter } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AppState, StyleSheet, View } from "react-native";
@@ -23,7 +24,7 @@ import { MAX_PHOTOS } from "~/lib/frames";
 import { deleteCacheFiles } from "~/native/files";
 import { secureStore } from "~/native/secureStore";
 import { useScan, type ScanSource } from "~/scan/ScanProvider";
-import { colors, space } from "~/theme";
+import { camera, space } from "~/theme";
 
 const TIPS_SEEN_KEY = "movescan.captureTipsSeen";
 const NOTICE_MS = 3000;
@@ -37,7 +38,17 @@ export default function CaptureScreen() {
   return <Capture />;
 }
 
+/** The camera chrome is dark: light status bar while it is on screen. */
 function Capture() {
+  return (
+    <>
+      <StatusBar style="light" />
+      <CaptureBody />
+    </>
+  );
+}
+
+function CaptureBody() {
   useKeepAwake(); // a walk-through takes longer than the auto-lock delay
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -276,12 +287,12 @@ function Capture() {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.coal950 },
-  viewfinder: { flex: 1, backgroundColor: colors.black, overflow: "hidden" },
-  denied: { ...StyleSheet.absoluteFill, backgroundColor: colors.coal950 },
+  screen: { flex: 1, backgroundColor: camera.bg },
+  viewfinder: { flex: 1, backgroundColor: "#000000", overflow: "hidden" },
+  denied: { ...StyleSheet.absoluteFill, backgroundColor: camera.bg },
   top: { position: "absolute", top: 0, left: 0, right: 0 },
   guidance: { position: "absolute", left: 0, right: 0, bottom: space.lg },
-  band: { backgroundColor: colors.coal950, paddingTop: space.sm },
+  band: { backgroundColor: camera.bg, paddingTop: space.sm },
   switch: { minHeight: 44, justifyContent: "center" },
   controls: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: space.x3, marginTop: space.sm },
   side: { width: 48, alignItems: "center" },

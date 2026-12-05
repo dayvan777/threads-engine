@@ -1,7 +1,7 @@
 import { launchImageLibraryAsync } from "expo-image-picker";
 import { Redirect, useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
-import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { fmt, type Dict } from "@/lib/i18n";
 import { Button } from "~/components/Button";
@@ -10,6 +10,9 @@ import { FailedView } from "~/components/progress/FailedView";
 import { Filmstrip } from "~/components/progress/Filmstrip";
 import { QueuedView } from "~/components/progress/QueuedView";
 import { Sheet } from "~/components/Sheet";
+import { VanHero } from "~/components/VanHero";
+import { computeTotals } from "@/domain/totals";
+import { laderaum } from "~/lib/laderaum";
 import { formatElapsed } from "~/lib/capture";
 import { needsConsent, type FailAction } from "~/lib/failure";
 import { MAX_PHOTOS } from "~/lib/frames";
@@ -17,7 +20,7 @@ import { filledTiles, progressView } from "~/lib/progress";
 import type { State } from "~/lib/scanMachine";
 import { goHome } from "~/scan/navigation";
 import { useScan } from "~/scan/ScanProvider";
-import { colors, fonts, space, type } from "~/theme";
+import { colors, fonts, radius, space, type } from "~/theme";
 
 type Working = Extract<State, { k: "capture" | "preparing" | "uploading" | "analyzing" }>;
 
@@ -97,14 +100,18 @@ function useElapsed(running: boolean): number {
   return sec;
 }
 
+/** The empty van on the analysing screen: the load space the result will fill (nothing in it yet). */
+const EMPTY = laderaum([], { ...computeTotals([]), vehicle: "van_3_5t" });
+
 /**
  * Honest waiting: while uploading, the real count of frames up and the filmstrip lighting up tile by tile;
  * while analysing (one request, no progress to report), the frames, the time so far and what to expect.
  * The headline changes only when the stage does.
  */
 function WorkingView({ state, onCancel }: { state: Working; onCancel: () => void }) {
-  const { t, previews, frameCount } = useScan();
+  const { t, locale, previews, frameCount } = useScan();
   const insets = useSafeAreaInsets();
+  const { width } = useWindowDimensions();
   const [confirm, setConfirm] = useState(false);
   const p = t.app.progress;
   const view = progressView(state);
@@ -115,10 +122,15 @@ function WorkingView({ state, onCancel }: { state: Working; onCancel: () => void
 
   return (
     <View style={styles.screen}>
-      <ScrollView contentContainerStyle={[styles.content, { paddingTop: insets.top + space.x5 }]}>
-        <View accessible accessibilityLiveRegion="polite" accessibilityLabel={spoken ? `${title}, ${spoken}` : title}>
-          <Text style={styles.title} accessibilityRole="header">{title}</Text>
-          {big ? <Text style={styles.big}>{big}</Text> : null}
+      <ScrollView contentContainerStyle={styles.content}>
+        <View style={[styles.block, { paddingTop: insets.top + space.xl }]}>
+          <View accessible accessibilityLiveRegion="polite" accessibilityLabel={spoken ? `${title}, ${spoken}` : title} style={styles.head}>
+            <Text style={styles.title} accessibilityRole="header">{title}</Text>
+            {big ? <Text style={styles.big}>{big}</Text> : null}
+          </View>
+          <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
+            <VanHero model={EMPTY} t={t} locale={locale} width={width} maxHeight={220} pad={18} animate={false} free={false} />
+          </View>
         </View>
 
         {previews.length > 0 ? (
@@ -138,7 +150,7 @@ function WorkingView({ state, onCancel }: { state: Working; onCancel: () => void
         </View>
       </ScrollView>
       <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, space.lg) }]}>
-        <Button variant="text" label={p.cancel.confirm} onPress={() => setConfirm(true)} />
+        <Button variant="secondary" label={p.cancel.confirm} onPress={() => setConfirm(true)} />
       </View>
       {confirm ? <CancelSheet c={p.cancel} onKeep={() => setConfirm(false)} onCancel={onCancel} /> : null}
     </View>
@@ -159,30 +171,24 @@ function CancelSheet({ c, onKeep, onCancel }: {
       </View>
       <View>
         <Button label={c.keep} onPress={onKeep} />
-        <Button variant="text" label={c.confirm} onPress={onCancel} style={styles.sheetSecondary} />
+        <Button variant="secondary" label={c.confirm} onPress={onCancel} style={styles.sheetSecondary} />
       </View>
     </Sheet>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.coal950 },
-  content: { flexGrow: 1, paddingHorizontal: space.xl, paddingBottom: space.xxl },
-  title: { fontFamily: fonts.display600, fontSize: 28, lineHeight: 32, letterSpacing: -0.7, color: colors.cream },
-  big: {
-    marginTop: space.md,
-    fontFamily: fonts.display600,
-    fontSize: 56,
-    lineHeight: 60,
-    letterSpacing: -2,
-    color: colors.cream,
-    fontVariant: ["tabular-nums"],
-  },
-  strip: { marginTop: space.x3 },
-  notes: { marginTop: space.xxl, gap: space.sm },
-  note: { fontFamily: fonts.sans400, fontSize: 16, lineHeight: 22, color: colors.soft },
-  footer: { paddingHorizontal: space.xl, alignItems: "center" },
+  screen: { flex: 1, backgroundColor: colors.paper },
+  content: { flexGrow: 1, paddingBottom: space.xxl },
+  block: { backgroundColor: colors.yellow, borderBottomLeftRadius: radius.block, borderBottomRightRadius: radius.block, paddingBottom: space.md },
+  head: { paddingHorizontal: space.xl },
+  title: { fontFamily: fonts.display800, fontSize: 30, lineHeight: 33, letterSpacing: -0.9, color: colors.ink },
+  big: { marginTop: space.sm, fontFamily: fonts.display800, fontSize: 72, lineHeight: 74, letterSpacing: -3, color: colors.ink, fontVariant: ["tabular-nums"] },
+  strip: { marginTop: space.xxl, paddingHorizontal: space.xl },
+  notes: { marginTop: space.xl, gap: space.sm, paddingHorizontal: space.xl },
+  note: { fontFamily: fonts.sans500, fontSize: 16, lineHeight: 22, color: colors.inkSoft },
+  footer: { paddingHorizontal: space.xl, paddingTop: space.sm, backgroundColor: colors.paper },
   sheetCopy: { gap: space.sm },
-  sheetText: { color: colors.soft },
-  sheetSecondary: { marginTop: space.xs },
+  sheetText: { color: colors.inkSoft },
+  sheetSecondary: { marginTop: space.sm },
 });

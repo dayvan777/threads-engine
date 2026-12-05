@@ -23,5 +23,5 @@ export function PrivacyLink({ label, locale, style }: { label: string; locale: L
 const styles = StyleSheet.create({
   link: { minHeight: hit, justifyContent: "center", alignSelf: "flex-start" },
   pressed: { opacity: 0.6 },
-  text: { ...type.ui, color: colors.sand, textDecorationLine: "underline" },
+  text: { ...type.ui, color: colors.ink, textDecorationLine: "underline" },
 });

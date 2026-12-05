@@ -18,7 +18,7 @@ const CATEGORY_ICON = {
   storage: Archive, electronics: Tv, decor: Flower2, sports: Bike, other: Box,
 } satisfies Record<Item["category"], unknown>;
 
-export function CategoryIcon({ category, size = 18, color = colors.sand }: { category: Item["category"]; size?: number; color?: string }) {
+export function CategoryIcon({ category, size = 18, color = colors.ink }: { category: Item["category"]; size?: number; color?: string }) {
   const Icon = CATEGORY_ICON[category] ?? Box;
-  return <Icon size={size} color={color} strokeWidth={1.6} accessible={false} />;
+  return <Icon size={size} color={color} strokeWidth={1.9} accessible={false} />;
 }

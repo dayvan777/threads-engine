@@ -33,7 +33,7 @@ export function MoveSheet({ t, rooms, current, onMove, onClose }: {
               style={({ pressed }) => [styles.room, pressed && styles.pressed]}
             >
               <Text style={[styles.roomText, here && styles.here]}>{r}</Text>
-              {here ? <Icon name="check" size={18} color={colors.sand} /> : null}
+              {here ? <Icon name="check" size={18} strokeWidth={2.6} /> : null}
             </Pressable>
           );
         })}
@@ -48,10 +48,10 @@ export function MoveSheet({ t, rooms, current, onMove, onClose }: {
 }
 
 const styles = StyleSheet.create({
-  rooms: { borderRadius: radius.lg, backgroundColor: colors.coal800, overflow: "hidden" },
-  room: { flexDirection: "row", alignItems: "center", minHeight: 50, paddingHorizontal: space.lg, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: colors.line },
-  pressed: { backgroundColor: colors.coal700 },
-  roomText: { flex: 1, fontFamily: fonts.sans400, fontSize: 17, color: colors.text },
-  here: { color: colors.sand },
+  rooms: { borderRadius: radius.lg, backgroundColor: colors.mist, overflow: "hidden" },
+  room: { flexDirection: "row", alignItems: "center", minHeight: 50, paddingHorizontal: space.lg, borderBottomWidth: 1, borderColor: colors.line },
+  pressed: { backgroundColor: colors.mistDeep },
+  roomText: { flex: 1, fontFamily: fonts.sans500, fontSize: 17, color: colors.ink },
+  here: { fontFamily: fonts.sans700 },
   newRoom: { gap: space.xs },
 });

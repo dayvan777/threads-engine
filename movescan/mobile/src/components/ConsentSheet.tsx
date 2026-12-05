@@ -17,7 +17,7 @@ export function ConsentSheet({ onClose, onContinue }: { onClose: () => void; onC
       <View style={styles.points}>
         {t.scan.consentPoints.map((p) => (
           <View key={p} style={styles.point}>
-            <View style={styles.pointIcon}><Icon name="check" size={18} color={colors.sand} /></View>
+            <View style={styles.pointIcon}><Icon name="check" size={18} color={colors.ink} strokeWidth={2.4} /></View>
             <Text style={styles.pointText}>{p}</Text>
           </View>
         ))}
@@ -29,7 +29,7 @@ export function ConsentSheet({ onClose, onContinue }: { onClose: () => void; onC
         style={[styles.check, checked && styles.checkOn]}
       >
         <View style={[styles.box, checked && styles.boxOn]}>
-          {checked ? <Icon name="check" size={16} color={colors.coal950} strokeWidth={2.5} /> : null}
+          {checked ? <Icon name="check" size={16} color={colors.yellow} strokeWidth={3} /> : null}
         </View>
         <Text style={styles.checkText}>{t.scan.consentCheck}</Text>
       </Pressable>
@@ -42,21 +42,21 @@ export function ConsentSheet({ onClose, onContinue }: { onClose: () => void; onC
 const styles = StyleSheet.create({
   points: { gap: space.md },
   point: { flexDirection: "row", gap: space.md },
-  pointIcon: { paddingTop: 2 },
-  pointText: { flex: 1, fontFamily: fonts.sans400, fontSize: 16, lineHeight: 22, color: colors.soft },
+  pointIcon: { width: 28, height: 28, borderRadius: 14, backgroundColor: colors.yellow, alignItems: "center", justifyContent: "center", marginTop: -3 },
+  pointText: { flex: 1, fontFamily: fonts.sans500, fontSize: 16, lineHeight: 22, color: colors.inkSoft },
   check: {
     flexDirection: "row",
     alignItems: "flex-start",
     gap: space.md,
     padding: space.lg,
     borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: colors.line,
-    backgroundColor: colors.coal800,
+    borderWidth: 2,
+    borderColor: colors.mist,
+    backgroundColor: colors.mist,
   },
-  checkOn: { borderColor: "rgba(232,189,140,0.6)" },
-  box: { width: 22, height: 22, marginTop: 1, borderRadius: 6, borderWidth: 1.5, borderColor: colors.muted, alignItems: "center", justifyContent: "center" },
-  boxOn: { backgroundColor: colors.sand, borderColor: colors.sand },
-  checkText: { flex: 1, fontFamily: fonts.sans400, fontSize: 16, lineHeight: 22, color: colors.cream },
+  checkOn: { borderColor: colors.ink },
+  box: { width: 24, height: 24, borderRadius: 7, borderWidth: 2, borderColor: colors.ink, alignItems: "center", justifyContent: "center", backgroundColor: colors.white },
+  boxOn: { backgroundColor: colors.ink },
+  checkText: { flex: 1, fontFamily: fonts.sans600, fontSize: 16, lineHeight: 22, color: colors.ink },
   privacy: { marginTop: -space.sm },
 });

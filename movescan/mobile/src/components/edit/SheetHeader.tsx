@@ -15,5 +15,5 @@ export function SheetHeader({ title, action, onAction }: { title: string; action
 const styles = StyleSheet.create({
   row: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: -10 },
   title: { flex: 1 },
-  action: { color: colors.sand },
+  action: { color: colors.ink },
 });
