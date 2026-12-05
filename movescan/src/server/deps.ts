@@ -32,11 +32,12 @@ let cached: AppDeps | undefined;
 export function appDeps(): AppDeps {
   if (cached) return cached;
   if (isDemoMode()) {
-    const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
+    const appUrl =
+      process.env.NEXT_PUBLIC_APP_URL ?? (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "http://localhost:3000");
     cached = {
       store: (g.__msDemoStore ??= new MemoryStore()),
       analyzer: demoAnalyzer,
-      storage: demoFrameStorage(appUrl),
+      storage: demoFrameStorage(),
       verifyCaptcha: async () => true,
       now: () => new Date(),
       config: { scanModel: "claude-haiku-5-5", dailyAiBudgetEur: 1000, usdPerEur: 1.08, scansPerDevice: 1000, scansPerIp: 1000 },

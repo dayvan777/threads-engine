@@ -10,10 +10,11 @@ import type { FrameStorage } from "@/server/scans/service";
 const g = globalThis as unknown as { __msFrames?: Map<string, Buffer> };
 export const demoFrames = (g.__msFrames ??= new Map<string, Buffer>());
 
-export function demoFrameStorage(appUrl: string): FrameStorage {
+export function demoFrameStorage(): FrameStorage {
   return {
+    // Same-origin relative URLs: work on any host or port (preview deployments have no fixed app URL).
     createUploadUrls: async (scanId, n) =>
-      Array.from({ length: n }, (_, i) => `${appUrl}/api/demo/frames/${scanId}/${i}`),
+      Array.from({ length: n }, (_, i) => `/api/demo/frames/${scanId}/${i}`),
     readFrames: async (scanId, n) => {
       const out: FrameInput[] = [];
       for (let i = 0; i < n; i++) {
