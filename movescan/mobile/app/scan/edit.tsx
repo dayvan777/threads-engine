@@ -8,6 +8,10 @@ import type { Item } from "@/domain/inventory";
 import { MAX_ITEMS } from "@/domain/inventory";
 import { roomTotals } from "@/domain/rooms";
 import { computeTotals } from "@/domain/totals";
+import { LaderaumBar } from "~/components/result/LaderaumBar";
+import { editFooter } from "~/lib/editFooter";
+import { vehicleName } from "~/lib/inventoryList";
+import { laderaum } from "~/lib/laderaum";
 import { fmt, formatNumber } from "@/lib/i18n";
 import { Button } from "~/components/Button";
 import { AddSheet } from "~/components/edit/AddSheet";
@@ -53,6 +57,9 @@ function Editor({ initial }: { initial: Item[] }) {
   const [footerH, setFooterH] = useState(0);
 
   const totals = useMemo(() => computeTotals(s.items), [s.items]);
+  const saved = useMemo(() => computeTotals(initial), [initial]);
+  const foot = editFooter(saved, totals);
+  const bar = useMemo(() => laderaum(s.items, totals), [s.items, totals]);
   // Rooms with their totals (shared with the web), each with its items in list order.
   const sections = useMemo(
     () => roomTotals(s.items).map((r) => ({ ...r, list: s.items.filter((it) => it.room === r.room) })),
@@ -133,9 +140,7 @@ function Editor({ initial }: { initial: Item[] }) {
           <View key={room} style={styles.section}>
             <View style={styles.head}>
               <Text style={styles.room} accessibilityRole="header" numberOfLines={1}>{room}</Text>
-              <Text style={styles.sub}>
-                {count} · {formatNumber(vol, locale)} m³
-              </Text>
+              <Text style={styles.sub}>{fmt(e.sectionSub, { v: formatNumber(vol, locale), n: count })}</Text>
             </View>
             <View style={styles.card}>
               {list.map((it, i) => (
@@ -188,15 +193,30 @@ function Editor({ initial }: { initial: Item[] }) {
               {status === "invalid" ? t.editor.invalid : t.editor.saveError}
             </Text>
           ) : null}
-          <View style={styles.bar}>
-            <View style={styles.totals} accessibilityLiveRegion="polite">
-              <Text style={styles.total}>{formatNumber(totals.volumeM3, locale)} m³</Text>
-              <Text style={styles.totalSub}>
-                {totals.itemCount} {t.result.items} · {formatNumber(totals.weightKg, locale, 0)} kg
+          <View accessibilityLiveRegion="polite">
+            <View style={styles.footLine}>
+              <Text style={styles.total}>
+                {formatNumber(foot.volumeM3, locale)} m³
+                {foot.deltaM3 !== 0 ? (
+                  <Text style={styles.delta}>
+                    {"  "}
+                    {fmt(e.delta, { d: `${foot.deltaM3 > 0 ? "+" : "−"}${formatNumber(Math.abs(foot.deltaM3), locale)}` })}
+                  </Text>
+                ) : null}
+              </Text>
+              <Text style={[styles.vehicleLine, foot.change !== "same" && styles.switched]} numberOfLines={1}>
+                {foot.change === "up"
+                  ? fmt(e.needs, { vehicle: vehicleName(t, foot) })
+                  : foot.change === "down"
+                    ? e.enough[foot.vehicle]
+                    : fmt(e.footerLoad, { vehicle: vehicleName(t, foot), p: foot.loadPct })}
               </Text>
             </View>
-            <Button label={status === "saving" ? t.editor.saving : t.editor.save} busy={status === "saving"} onPress={() => void save()} style={styles.save} />
+            <View style={styles.mini}>
+              <LaderaumBar model={bar} t={t} locale={locale} size="mini" animate={false} />
+            </View>
           </View>
+          <Button label={status === "saving" ? t.editor.saving : t.editor.save} busy={status === "saving"} onPress={() => void save()} />
         </Footer>
       </View>
 
@@ -247,17 +267,18 @@ const styles = StyleSheet.create({
   empty: { marginTop: space.xxl, gap: space.lg },
   section: { marginTop: space.x3 },
   head: { flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", gap: space.md, paddingHorizontal: space.xs },
-  room: { flexShrink: 1, fontFamily: fonts.display600, fontSize: 20, lineHeight: 24, letterSpacing: -0.4, color: colors.text },
-  sub: { fontFamily: fonts.sans400, fontSize: 14, lineHeight: 19, color: colors.muted, ...tabular },
+  room: { flexShrink: 1, fontFamily: fonts.display600, fontSize: 22, lineHeight: 26, letterSpacing: -0.5, color: colors.text },
+  sub: { fontFamily: fonts.sans400, fontSize: 15, lineHeight: 20, color: colors.soft, ...tabular },
   card: { marginTop: space.md, borderRadius: 20, backgroundColor: colors.coal800, overflow: "hidden" },
   divider: { borderTopWidth: StyleSheet.hairlineWidth, borderColor: "rgba(255,255,255,0.08)" },
   addRow: { flexDirection: "row", alignItems: "center", gap: space.sm, minHeight: 52, paddingHorizontal: space.lg },
   pressed: { backgroundColor: colors.coal700 },
   addText: { fontFamily: fonts.sans500, fontSize: 16, color: colors.sand },
   error: { ...type.label, color: colors.danger },
-  bar: { flexDirection: "row", alignItems: "center", gap: space.lg },
-  totals: { flex: 1 },
+  footLine: { flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", gap: space.md },
   total: { fontFamily: fonts.display600, fontSize: 24, lineHeight: 28, letterSpacing: -0.6, color: colors.text, ...tabular },
-  totalSub: { fontFamily: fonts.sans400, fontSize: 13, lineHeight: 17, color: colors.muted, ...tabular },
-  save: { paddingHorizontal: space.xl },
+  delta: { fontFamily: fonts.sans500, fontSize: 15, letterSpacing: 0, color: colors.sand },
+  mini: { marginTop: space.sm, marginBottom: space.xs },
+  vehicleLine: { flexShrink: 1, fontFamily: fonts.sans400, fontSize: 14, lineHeight: 19, color: colors.soft, ...tabular },
+  switched: { fontFamily: fonts.sans500, color: colors.cream },
 });

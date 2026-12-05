@@ -7,7 +7,8 @@ import { Stepper } from "./Stepper";
 import { SwipeRow } from "./SwipeRow";
 
 /**
- * One inventory row: name (tap to rename) with the size per piece under it, stepper on the right.
+ * One inventory row: the full name (two lines, tap to rename) with size and weight per piece and quiet
+ * "zerbrechlich" / "abbauen" tags under it, stepper on the right.
  * Swipe left for move/remove; in edit mode a red minus button removes instead. VoiceOver gets both as actions.
  */
 export function ItemRow({ item, locale, t, editing, open, onOpen, onClose, onDragging, onStep, onSetQty, onRename, onMove, onRemove }: {
@@ -47,8 +48,12 @@ export function ItemRow({ item, locale, t, editing, open, onOpen, onClose, onDra
           else if (ev.nativeEvent.actionName === "remove") onRemove();
         }}
       >
-        <Text style={styles.title} numberOfLines={1}>{item.name}</Text>
-        <Text style={styles.sub}>{fmt(e.perUnit, { v: formatNumber(item.volumeM3, locale, 2) })}</Text>
+        <Text style={styles.title} numberOfLines={2}>{item.name}</Text>
+        <Text style={styles.sub}>
+          {fmt(e.perUnitWeight, { v: formatNumber(item.volumeM3, locale, 2), kg: formatNumber(item.weightKg, locale, 0) })}
+          {item.fragile ? <Text style={styles.tag}>{`  ${e.fragile}`}</Text> : null}
+          {item.needsDisassembly ? <Text style={styles.tag}>{`  ${e.disassembly}`}</Text> : null}
+        </Text>
       </Pressable>
       <Stepper
         qty={item.qty}
@@ -80,5 +85,6 @@ const styles = StyleSheet.create({
   minusBar: { width: 10, height: 2, borderRadius: 1, backgroundColor: colors.coal950 },
   name: { flex: 1, minWidth: 0, paddingVertical: 10 },
   title: { fontFamily: fonts.sans400, fontSize: 17, lineHeight: 22, color: colors.cream },
-  sub: { marginTop: 2, fontFamily: fonts.sans400, fontSize: 13, lineHeight: 17, color: "rgba(255,255,255,0.45)", fontVariant: ["tabular-nums"] },
+  sub: { marginTop: 2, fontFamily: fonts.sans400, fontSize: 14, lineHeight: 19, color: "rgba(255,255,255,0.5)", fontVariant: ["tabular-nums"] },
+  tag: { color: colors.sand600 },
 });

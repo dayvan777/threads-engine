@@ -13,14 +13,20 @@ import { PrivacyLink } from "~/components/PrivacyLink";
 import { Sheet } from "~/components/Sheet";
 import { TextField } from "~/components/TextField";
 import { SheetHeader } from "~/components/edit/SheetHeader";
+import { LaderaumBar } from "~/components/result/LaderaumBar";
+import { laderaum } from "~/lib/laderaum";
+import { fmt, formatNumber } from "@/lib/i18n";
 import { Cancelled } from "~/lib/scanGuard";
-import { initialCountry, invalidFields, upcomingMonths, waitlistError, type WaitlistDraft } from "~/lib/waitlist";
+import { initialCountry, invalidFields, maskEmail, upcomingMonths, waitlistError, type WaitlistDraft } from "~/lib/waitlist";
 import { useScan } from "~/scan/ScanProvider";
 import { colors, fonts, radius, space, type } from "~/theme";
 
 const UUID = /^[0-9a-f-]{36}$/;
 
-/** The web's waitlist form (email, country, PLZ for DE, optional month, consent) with the scan id attached. */
+/**
+ * The web's waitlist form (email, country, PLZ for DE, optional month, consent) with the scan id attached,
+ * under a one-line recap of the scan it is for. Only what is true today; the confirmation replaces the form.
+ */
 export default function WaitlistScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -40,6 +46,8 @@ export default function WaitlistScreen() {
   const [sendError, setSendError] = useState("");
   const [picking, setPicking] = useState(false);
   const months = useMemo(() => upcomingMonths(new Date()), []);
+  const done = state.k === "done" ? state.result : null;
+  const bar = useMemo(() => (done ? laderaum(done.items, done.totals) : null), [done]);
 
   const values: WaitlistDraft = {
     email, country, locale, consent,
@@ -48,6 +56,10 @@ export default function WaitlistScreen() {
   const invalid = invalidFields(values);
   const show = (f: string) => invalid.has(f) && (submitted || touched.has(f));
   const blur = (f: string) => () => setTouched((s) => new Set(s).add(f));
+
+  function recapText(totals: { volumeM3: number; helpers: number; crewHours: number }) {
+    return fmt(t.app.waitlist.recap, { v: formatNumber(totals.volumeM3, locale), helpers: totals.helpers, hours: formatNumber(totals.crewHours, locale) });
+  }
 
   async function submit() {
     setSubmitted(true);
@@ -79,13 +91,25 @@ export default function WaitlistScreen() {
       </View>
 
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" automaticallyAdjustKeyboardInsets>
-        <Text style={type.title} accessibilityRole="header">{country === "DE" ? t.waitlist.title : t.result.ctaOther}</Text>
-        <Text style={[type.lead, styles.lead]}>{t.waitlist.lead}</Text>
+        {done && bar ? (
+          <View style={styles.recap} accessible accessibilityLabel={recapText(done.totals)}>
+            <Text style={styles.recapText}>
+              <Text style={styles.recapVolume}>{formatNumber(done.totals.volumeM3, locale)} m³</Text>
+              {" · "}
+              {fmt(t.app.share.crewLine, { helpers: done.totals.helpers, hours: formatNumber(done.totals.crewHours, locale) })}
+            </Text>
+            <View style={styles.recapBar}>
+              <LaderaumBar model={bar} t={t} locale={locale} size="mini" animate={false} />
+            </View>
+          </View>
+        ) : null}
+        <Text style={type.title} accessibilityRole="header">{country === "DE" ? t.app.waitlist.title : t.result.ctaOther}</Text>
+        <Text style={[type.lead, styles.lead]}>{t.app.waitlist.lead}</Text>
 
         {status === "done" ? (
           <View style={styles.done} accessibilityLiveRegion="polite">
             <Icon name="check" size={22} color={colors.sand} />
-            <Text style={[type.body, styles.flex]}>{t.waitlist.done}</Text>
+            <Text style={[type.body, styles.flex]}>{fmt(t.app.waitlist.done, { email: maskEmail(email) })}</Text>
           </View>
         ) : (
           <View style={styles.form}>
@@ -212,6 +236,10 @@ const styles = StyleSheet.create({
   back: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
   content: { paddingHorizontal: space.xl, paddingTop: space.md, paddingBottom: space.x3 },
   lead: { marginTop: space.md },
+  recap: { marginBottom: space.x3, paddingBottom: space.lg, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: colors.line },
+  recapText: { fontFamily: fonts.sans400, fontSize: 16, lineHeight: 22, color: colors.soft, fontVariant: ["tabular-nums"] },
+  recapVolume: { fontFamily: fonts.display600, fontSize: 20, color: colors.cream },
+  recapBar: { marginTop: space.sm },
   form: { marginTop: space.x3, gap: space.xs },
   cols: { flexDirection: "row", gap: space.md },
   flex: { flex: 1 },
