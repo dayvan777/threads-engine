@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { WebView, type WebViewMessageEvent } from "react-native-webview";
+import { createTurnstileController } from "~/lib/turnstileController";
 import { parseTurnstileMessage, turnstileHtml } from "~/lib/turnstileMessage";
 
 const TIMEOUT_MS = 15_000;
@@ -34,26 +35,33 @@ export function TurnstileToken({
   const onErrorRef = useRef(onError);
   onTokenRef.current = onToken;
   onErrorRef.current = onError;
+  const controller = useRef<ReturnType<typeof createTurnstileController> | null>(null);
 
   useEffect(() => {
-    if (!siteKey) onTokenRef.current("");
+    if (!siteKey) {
+      onTokenRef.current("");
+      return;
+    }
+    const c = createTurnstileController({
+      onToken: (t) => onTokenRef.current(t),
+      onError: (code) => onErrorRef.current(code),
+      timeoutMs: TIMEOUT_MS,
+    });
+    controller.current = c;
+    c.start();
+    return () => {
+      c.dispose();
+      controller.current = null;
+    };
   }, [siteKey]);
-
-  useEffect(() => {
-    if (!siteKey || interactive) return;
-    const t = setTimeout(() => onErrorRef.current("captcha"), TIMEOUT_MS);
-    return () => clearTimeout(t);
-  }, [siteKey, interactive, nonce]);
 
   const onMessage = useCallback((e: WebViewMessageEvent) => {
     const ev = parseTurnstileMessage(e.nativeEvent.data);
     if (!ev) return;
-    if (ev.kind === "token") {
-      setInteractive(false);
-      onTokenRef.current(ev.token);
-    } else if (ev.kind === "interaction") setInteractive(ev.active);
-    else if (ev.kind === "error") onErrorRef.current("captcha");
-    else setNonce((n) => n + 1); // expired: re-request
+    if (ev.kind === "interaction") setInteractive(ev.active);
+    else if (ev.kind === "token") setInteractive(false);
+    else if (ev.kind === "expired") setNonce((n) => n + 1); // re-request
+    controller.current?.handle(ev);
   }, []);
 
   if (!siteKey) return null;
@@ -67,7 +75,7 @@ export function TurnstileToken({
           originWhitelist={["*"]}
           source={{ html: turnstileHtml(siteKey), baseUrl }}
           onMessage={onMessage}
-          onError={() => onErrorRef.current("captcha")}
+          onError={() => controller.current?.handle({ kind: "error" })}
           style={interactive ? styles.web : styles.hiddenWeb}
           scrollEnabled={false}
           javaScriptEnabled
