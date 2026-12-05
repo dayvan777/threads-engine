@@ -13,6 +13,8 @@ export const colors = {
   sand: "#e8bd8c",
   sand600: "#d9a56e",
   sand700: "#a8743c",
+  sand300: "#eecda7",
+  sand200: "#f3dcc0",
   sand100: "#f5e6d3",
   sand50: "#faf4ec",
   danger: "#f87171",
@@ -30,6 +32,12 @@ export const colors = {
   /** Camera chrome over the viewfinder: coal at 60 %. */
   scrim: "rgba(11,10,9,0.6)",
 } as const;
+
+/**
+ * Room segments in the Laderaum bar: one sand family, strongest for the largest room, lighter for smaller ones.
+ * Identity comes from the labels (and the legend), not the colour; rooms past the fifth reuse the lightest tone.
+ */
+export const segmentTones = [colors.sand600, colors.sand, colors.sand300, colors.sand200, colors.sand100] as const;
 
 /** 4/8 pt rhythm. */
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 20, xxl: 24, x3: 32, x4: 40, x5: 48 } as const;

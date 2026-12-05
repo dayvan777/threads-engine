@@ -1,7 +1,8 @@
 import type { Item } from "@/domain/inventory";
 import { sampleInventory } from "@/content/sampleInventory";
 import { computeTotals, loadPercent } from "@/domain/totals";
-import { SEGMENT_TONES, labelFit, laderaum, placeLabels } from "~/lib/laderaum";
+import { labelFit, laderaum, legendRooms, needsLegend, placeLabels, segmentDelays } from "~/lib/laderaum";
+import { colors, segmentTones as SEGMENT_TONES } from "~/theme";
 
 const item = (room: string, qty: number, volumeM3: number, id = `${room}-${volumeM3}-${qty}`): Item => ({
   id, room, name: "x", category: "other", qty, volumeM3, weightKg: 10, fragile: false, needsDisassembly: false,
@@ -109,7 +110,8 @@ test("placeLabels: names for all when they fit, even past a narrow segment; else
     { start: 60, width: 30, name: "Wohnzimmer", value: "3,5 m³" },
     { start: 90, width: 30, name: "Bad", value: "1,0 m³" },
   ];
-  expect(placeLabels(tight, 140).map((p) => p?.fit ?? null)).toEqual(["value", "value", null]);
+  // Values for all would show two labels; a name is added where it costs no other label.
+  expect(placeLabels(tight, 140).map((p) => p?.fit ?? null)).toEqual(["value", "full", null]);
 });
 
 test("placeLabels: a label pushed too far from its segment, or off the bar, is dropped", () => {
@@ -119,8 +121,59 @@ test("placeLabels: a label pushed too far from its segment, or off the bar, is d
     { start: 24, width: 4, name: "Bad", value: "0,1 m³" },
   ];
   const placed = placeLabels(segs, 200);
-  expect(placed[0]).toMatchObject({ x: 0, fit: "value" });
+  // Naming it costs no other label (the others are dropped either way).
+  expect(placed[0]).toMatchObject({ x: 0, fit: "full" });
   expect(placed[1]).toBeNull();
   expect(placed[2]).toBeNull();
   expect(placeLabels([{ start: 180, width: 20, name: "Abstellraum", value: "1,0 m³" }], 200)).toEqual([null]);
+});
+
+test("segment tones are the theme's sand family, strong to light", () => {
+  expect(SEGMENT_TONES[0]).toBe(colors.sand600);
+  expect(SEGMENT_TONES[1]).toBe(colors.sand);
+  expect(SEGMENT_TONES[SEGMENT_TONES.length - 1]).toBe(colors.sand100);
+});
+
+test("segmentDelays: 100 ms apart, but the whole bar never takes longer than 900 ms", () => {
+  expect(segmentDelays(0)).toEqual([]);
+  expect(segmentDelays(1)).toEqual([0]);
+  expect(segmentDelays(4)).toEqual([0, 100, 200, 300]);
+  const ten = segmentDelays(10);
+  expect(ten[1]).toBeCloseTo(600 / 9, 10);
+  expect(ten[9]! + 300).toBeCloseTo(900, 10);
+  const many = segmentDelays(40);
+  expect(many[39]! + 300).toBeLessThanOrEqual(900 + 1e-9);
+});
+
+test("a truck with small rooms: names where they fit, and a legend whenever a room is not named", () => {
+  const items = [item("Arbeitszimmer", 1, 6), item("Schlafzimmer", 1, 4.4), item("Wohnzimmer", 1, 3.5), item("Küche", 1, 2.8), item("Flur", 1, 0.9)];
+  const l = laderaum(items, computeTotals(items));
+  expect(l.vehicle).toBe("truck_7_5t");
+  const W = 350;
+  const placed = placeLabels(l.segments.map((s) => ({ start: s.start * W, width: s.width * W, name: s.room, value: "4,4 m³" })), W);
+  expect(needsLegend(placed)).toBe(true);
+
+  const flat = sampleInventory("de");
+  const lf = laderaum(flat, computeTotals(flat));
+  expect(needsLegend(placeLabels(lf.segments.map((s) => ({ start: s.start * W, width: s.width * W, name: s.room, value: "4,4 m³" })), W))).toBe(false);
+  expect(needsLegend([])).toBe(false);
+});
+
+test("placeLabels prefers naming the larger room when only one name fits", () => {
+  const segs = [
+    { start: 0, width: 80, name: "Schlafzimmer", value: "4,4 m³" },
+    { start: 80, width: 60, name: "Wohnzimmer", value: "3,5 m³" },
+    { start: 140, width: 40, name: "Küche", value: "2,8 m³" },
+  ];
+  // "Küche" is no wider than its m³, so it is named too; "Wohnzimmer" would push Küche off the bar.
+  expect(placeLabels(segs, 200).map((p) => p?.fit ?? null)).toEqual(["full", "value", "full"]);
+  // A name is never bought by dropping another room's label.
+  expect(placeLabels(segs, 190).map((p) => p?.fit ?? null)).toEqual(["value", "value", "full"]);
+});
+
+test("legendRooms: up to six rooms; past that five and a '+n weitere' count", () => {
+  const segs = (n: number) => Array.from({ length: n }, (_, i) => ({ room: `R${i}` }));
+  expect(legendRooms(segs(4))).toEqual({ shown: segs(4), more: 0 });
+  expect(legendRooms(segs(6))).toEqual({ shown: segs(6), more: 0 });
+  expect(legendRooms(segs(9))).toEqual({ shown: segs(5), more: 4 });
 });

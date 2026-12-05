@@ -4,6 +4,7 @@ import type { Totals } from "@/domain/inventory";
 import { fmt, formatNumber, type Dict } from "@/lib/i18n";
 import { Sheet } from "~/components/Sheet";
 import { SheetHeader } from "~/components/edit/SheetHeader";
+import { helpersText } from "~/lib/crew";
 import { vehicleName } from "~/lib/inventoryList";
 import { priceBreakdown } from "~/lib/priceBreakdown";
 import { colors, fonts, space } from "~/theme";
@@ -33,8 +34,9 @@ export function HowSheet({ totals, t, locale, onClose }: { totals: Totals; t: Di
       </View>
       <View style={styles.notes}>
         <Text style={styles.note}>
-          {fmt(h.hours, { per: n(b.personHoursPerM3), heavy: n(b.personHoursPerHeavyUnit, 2), kg: b.heavyItemKg, n: b.helpers })}
+          {fmt(h.hours, { per: n(b.personHoursPerM3), heavy: n(b.personHoursPerHeavyUnit, 2), kg: b.heavyItemKg, helpers: helpersText(t, b.helpers) })}
         </Text>
+        <Text style={styles.note}>{h.rounding}</Text>
         <Text style={styles.note}>{h.excluded}</Text>
       </View>
     </Sheet>

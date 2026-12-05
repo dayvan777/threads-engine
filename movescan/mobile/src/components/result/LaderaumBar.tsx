@@ -5,11 +5,10 @@ import { fmt, formatNumber, type Dict } from "@/lib/i18n";
 import { CountUp } from "~/components/CountUp";
 import { useReduceMotion } from "~/components/useReduceMotion";
 import { vehicleName } from "~/lib/inventoryList";
-import { labelFit, placeLabels, type Laderaum } from "~/lib/laderaum";
+import { labelFit, legendRooms, needsLegend, placeLabels, segmentDelays, type Laderaum } from "~/lib/laderaum";
 import { colors, fonts, space } from "~/theme";
 
 const GAP = 2;
-const STAGGER = 100;
 const GROW = 300;
 
 type Size = "full" | "card" | "mini";
@@ -18,8 +17,9 @@ const HEIGHT: Record<Size, number> = { full: 32, card: 40, mini: 8 };
 /**
  * The Laderaum infographic: one bar as wide as the vehicle's load space, rooms largest first with direct labels
  * under them, the rest drawn as an outline with "x m³ frei". Above it, the vehicle and how full it is.
- * Segments grow left to right after `delay` (100 ms apart, ≤ 900 ms in all) and the load counts up with them;
- * Reduce Motion (or `animate={false}`) shows the final bar. One accessible sentence carries the values.
+ * When a room is too narrow to name under its segment, a swatch legend below names them all.
+ * Segments grow left to right after `delay` (100 ms apart, squeezed so all finish within 900 ms) and the load
+ * counts up with them; Reduce Motion (or `animate={false}`) shows the final bar. One accessible sentence carries the values.
  * `card` (the share image) names the rooms in a swatch legend instead; `mini` is the bar alone (no labels) for
  * the edit footer and the waitlist recap.
  */
@@ -43,8 +43,14 @@ export function LaderaumBar({ model, t, locale, size = "full", animate = true, d
   const a11y = fmt(r.barA11y, { volume: formatNumber(model.volumeM3, locale), vehicle: spoken, p: model.loadPct });
   const big = size === "card";
   const m3 = (v: number) => `${formatNumber(v, locale)} m³`;
-  const steps = Math.max(1, model.segments.length);
-  const total = Math.min(900, (steps - 1) * STAGGER + GROW);
+  const delays = segmentDelays(model.segments.length, 100, GROW, 900);
+  const total = (delays[delays.length - 1] ?? 0) + GROW;
+  const placed = size === "full" && width > 0
+    ? placeLabels(model.segments.map((s) => ({ start: s.start * width, width: s.width * width - GAP, name: s.room, value: m3(s.vol) })), width)
+    : [];
+  const card = legendRooms(model.segments);
+  // With a legend, the labels under the bar are one even row of m³ and the legend carries every name.
+  const legend = needsLegend(placed);
 
   return (
     <View accessible accessibilityRole="image" accessibilityLabel={a11y}>
@@ -74,7 +80,7 @@ export function LaderaumBar({ model, t, locale, size = "full", animate = true, d
                 last={i === model.segments.length - 1 && model.freeWidth < 0.001}
                 radius={size === "mini" ? 4 : 6}
                 still={still}
-                delay={delay + i * STAGGER}
+                delay={delay + delays[i]!}
                 onPress={onRoom ? () => onRoom(s.room) : undefined}
               />
             ))
@@ -100,7 +106,7 @@ export function LaderaumBar({ model, t, locale, size = "full", animate = true, d
         // The share card is read as a still picture: a two-column legend keeps every room named, where direct
         // labels would have to drop names under the narrow segments.
         <View style={styles.legend}>
-          {model.segments.slice(0, 6).map((s) => (
+          {card.shown.map((s) => (
             <View key={s.room} style={styles.legendRow}>
               <View style={[styles.swatch, { backgroundColor: s.tone }]} />
               <View style={styles.legendText}>
@@ -109,20 +115,22 @@ export function LaderaumBar({ model, t, locale, size = "full", animate = true, d
               </View>
             </View>
           ))}
+          {card.more > 0 ? (
+            <View style={styles.legendRow}>
+              <Text style={[styles.value, styles.valueBig, styles.more]}>{fmt(r.moreRooms, { n: card.more })}</Text>
+            </View>
+          ) : null}
         </View>
       ) : null}
 
       {size === "full" && width > 0 ? (
-        <View style={styles.labels}>
-          {placeLabels(
-            model.segments.map((s) => ({ start: s.start * width, width: s.width * width - GAP, name: s.room, value: m3(s.vol) })),
-            width,
-          ).map((p, i) => {
+        <View style={[styles.labels, legend && styles.labelsOneLine]}>
+          {placed.map((p, i) => {
             const s = model.segments[i]!;
             if (!p) return null;
             const body = (
               <>
-                <Text style={styles.room} numberOfLines={1}>{p.fit === "full" ? s.room : " "}</Text>
+                {legend ? null : <Text style={styles.room} numberOfLines={1}>{p.fit === "full" ? s.room : " "}</Text>}
                 <Text style={styles.value} numberOfLines={1}>{m3(s.vol)}</Text>
               </>
             );
@@ -133,6 +141,19 @@ export function LaderaumBar({ model, t, locale, size = "full", animate = true, d
               <View key={s.room} style={[styles.label, at]}>{body}</View>
             );
           })}
+        </View>
+      ) : null}
+
+      {legend ? (
+        // Some rooms are too narrow to name under their segment (a truck with small rooms): name them all here,
+        // matched by swatch, so the bar keeps its identity without a guessing game.
+        <View style={styles.names}>
+          {model.segments.map((s) => (
+            <View key={s.room} style={styles.nameItem}>
+              <View style={[styles.swatch, styles.swatchInline, { backgroundColor: s.tone }]} />
+              <Text style={styles.nameText} numberOfLines={1}>{s.room}</Text>
+            </View>
+          ))}
         </View>
       ) : null}
     </View>
@@ -190,11 +211,17 @@ const styles = StyleSheet.create({
   freeMini: { borderTopRightRadius: 4, borderBottomRightRadius: 4, borderColor: "rgba(255,255,255,0.22)" },
   freeText: { fontFamily: fonts.sans400, fontSize: 13, lineHeight: 17, color: colors.muted, ...tabular },
   freeTextBig: { fontSize: 15, lineHeight: 19 },
+  names: { flexDirection: "row", flexWrap: "wrap", columnGap: 14, rowGap: 6, marginTop: 6 },
+  nameItem: { flexDirection: "row", alignItems: "center", gap: 6 },
+  nameText: { fontFamily: fonts.sans400, fontSize: 13, lineHeight: 18, color: colors.soft },
+  more: { paddingLeft: 18 },
   legend: { flexDirection: "row", flexWrap: "wrap", marginTop: 14, rowGap: 10, columnGap: 16 },
   legendRow: { width: "46%", flexDirection: "row", alignItems: "flex-start", gap: 8 },
   legendText: { flexShrink: 1 },
   swatch: { width: 10, height: 10, borderRadius: 2, marginTop: 5 },
+  swatchInline: { marginTop: 0 },
   labels: { height: 40, marginTop: space.sm, position: "relative" },
+  labelsOneLine: { height: 20 },
   label: { position: "absolute", top: 0 },
   room: { fontFamily: fonts.sans400, fontSize: 13, lineHeight: 18, color: colors.soft },
   roomBig: { fontSize: 14, lineHeight: 19 },

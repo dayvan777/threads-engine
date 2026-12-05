@@ -1,0 +1,19 @@
+import type { Locale } from "@/domain/funFacts";
+import type { Totals } from "@/domain/inventory";
+import { fmt, formatNumber, type Dict } from "@/lib/i18n";
+
+type Crew = Pick<Totals, "helpers" | "crewHours">;
+const pick = (forms: { one: string; other: string }, n: number) => (n === 1 ? forms.one : forms.other);
+
+/** "1 Helfer" / "3 Helfer", "1 helper" / "3 helpers". */
+export const helpersText = (t: Dict, n: number): string => fmt(pick(t.app.result.helpersCount, n), { n });
+
+/** The result's effort line: "3 Helfer · etwa 3,5 Stunden", "1 helper · about 1 hour". */
+export function effortText(t: Dict, c: Crew, locale: Locale): string {
+  const hours = fmt(pick(t.app.result.hoursAbout, c.crewHours), { n: formatNumber(c.crewHours, locale) });
+  return `${helpersText(t, c.helpers)} · ${hours}`;
+}
+
+/** The short crew line for the share card and the waitlist: "3 Helfer · ≈ 3,5 h". */
+export const crewText = (t: Dict, c: Crew, locale: Locale): string =>
+  fmt(t.app.share.crewLine, { helpers: helpersText(t, c.helpers), hours: formatNumber(c.crewHours, locale) });

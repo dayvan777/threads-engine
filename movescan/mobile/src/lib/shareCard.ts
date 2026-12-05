@@ -1,8 +1,7 @@
 import type { PriceGuide, Totals } from "@/domain/inventory";
 import type { Locale } from "@/domain/funFacts";
-import { loadPercent } from "@/domain/totals";
-import { fmt, formatNumber, type Dict } from "@/lib/i18n";
-import { vehicleName } from "~/lib/inventoryList";
+import { formatNumber, type Dict } from "@/lib/i18n";
+import { crewText } from "~/lib/crew";
 
 /** Output sizes in pixels: a feed post (4:5) and a story (9:16). */
 export const CARD_FORMATS = {
@@ -22,20 +21,18 @@ export function siteHost(url: string | undefined = process.env.EXPO_PUBLIC_API_U
   }
 }
 
-export type ShareCard = { volume: string; vehicleLine: string; crewLine: string; priceLine: string | null; host: string | null };
+export type ShareCard = { volume: string; crewLine: string; priceLine: string | null; host: string | null };
 
-/** What the share card says: the m³, the vehicle with its load, the crew, and the price only when asked for. */
+/** What the share card says in text (the bar carries the vehicle and load): the m³, the crew, and the price only when asked for. */
 export function shareCardModel(
   o: { totals: Totals; priceGuide: PriceGuide | undefined; price: boolean; host: string | null },
   t: Dict,
   locale: Locale,
 ): ShareCard {
-  const s = t.app.share;
   const { totals } = o;
   return {
     volume: formatNumber(totals.volumeM3, locale),
-    vehicleLine: fmt(s.vehicleLine, { vehicle: vehicleName(t, totals), p: loadPercent(totals) }),
-    crewLine: fmt(s.crewLine, { helpers: totals.helpers, hours: formatNumber(totals.crewHours, locale) }),
+    crewLine: crewText(t, totals, locale),
     priceLine:
       o.price && o.priceGuide
         ? `${formatNumber(o.priceGuide.lowEur, locale, 0)}–${formatNumber(o.priceGuide.highEur, locale, 0)} €`

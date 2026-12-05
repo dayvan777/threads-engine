@@ -22,6 +22,7 @@ import { VanLadder } from "~/components/result/VanLadder";
 import { laderaum } from "~/lib/laderaum";
 import { vehicleLadder } from "~/lib/ladder";
 import type { Frame } from "~/lib/progress";
+import { effortText } from "~/lib/crew";
 import { biggestItems, flagsSummary, rankedRooms } from "~/lib/resultFacts";
 import { colors, fonts, hit, radius, space } from "~/theme";
 
@@ -61,9 +62,7 @@ export function ResultView({ items, totals, priceGuide, frames, frameCount, t, l
   const n = (v: number, d = 1) => formatNumber(v, locale, d);
 
   const close = <Icon name="x" size={22} />;
-  const effort = totals.crewHours === 1
-    ? fmt(r.effortOneHour, { helpers: totals.helpers })
-    : fmt(r.effort, { helpers: totals.helpers, hours: n(totals.crewHours) });
+  const effort = effortText(t, totals, locale);
   const watch = [
     ...(flags.fragile > 0 ? [fmt(r.fragile, { n: flags.fragile })] : []),
     ...(flags.disassembly > 0 ? [fmt(r.disassembly, { n: flags.disassembly })] : []),

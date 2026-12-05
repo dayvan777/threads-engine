@@ -1,12 +1,7 @@
 import type { Item, Totals, Vehicle } from "@/domain/inventory";
 import { roomTotals } from "@/domain/rooms";
 import { DEFAULT_COEFFICIENTS, loadPercent, vehicleCapacityM3, type TotalsCoefficients } from "@/domain/totals";
-
-/**
- * Segment fills: one sand family, strongest for the largest room, lighter for smaller ones. Identity comes from
- * the labels, not the colour, so rooms past the fifth reuse the lightest tone.
- */
-export const SEGMENT_TONES = ["#d9a56e", "#e8bd8c", "#eecda7", "#f3dcc0", "#f6e8d6"] as const;
+import { segmentTones } from "~/theme";
 
 export type Segment = {
   room: string;
@@ -51,7 +46,7 @@ export function laderaum(items: Item[], totals: Totals, c: TotalsCoefficients = 
   let at = 0;
   const segments = rooms.map((r, rank): Segment => {
     const width = (r.vol * scale) / capacityM3;
-    const s = { room: r.room, vol: r.vol, count: r.count, start: at, width, tone: SEGMENT_TONES[Math.min(rank, SEGMENT_TONES.length - 1)]! };
+    const s = { room: r.room, vol: r.vol, count: r.count, start: at, width, tone: segmentTones[Math.min(rank, segmentTones.length - 1)]! };
     at += width;
     return s;
   });
@@ -91,28 +86,53 @@ const LABEL_GAP_PX = 12;
 /**
  * Direct labels under the bar, left to right: each starts at its segment, or just after the previous label when
  * that one is wider than its segment. Names are tried for every room first (a label may run a little past a
- * narrow segment), so the bar does not name small rooms and leave big ones unnamed. If that does not fit, a
- * segment too narrow for its name gets the m³ only, and a label that would drift past its segment or run off the
- * bar is dropped (the room is still in the Räume list).
+ * narrow segment). If that does not fit, every room gets its m³ and names are added largest room first wherever
+ * one costs no other room its label. A label that would drift past its segment or run off the bar is dropped;
+ * `needsLegend` then tells the bar to name the rooms in a legend below.
  */
-export function placeLabels(segs: { start: number; width: number; name: string; value: string }[], totalPx: number): (PlacedLabel | null)[] {
-  const all = layout(segs, totalPx, () => "full");
+export function placeLabels(segs: LabelSeg[], totalPx: number): (PlacedLabel | null)[] {
+  const all = layout(segs, totalPx, segs.map(() => "full"));
   if (all.every((p) => p !== null)) return all;
-  return layout(segs, totalPx, (s) => (textPx(s.name) <= s.width ? "full" : "value"));
+  const fits: PlacedLabel["fit"][] = segs.map(() => "value");
+  let best = layout(segs, totalPx, fits);
+  const shown = (ps: (PlacedLabel | null)[]) => ps.filter((p) => p !== null).length;
+  // Segments come largest first, so this names the biggest rooms first.
+  for (let i = 0; i < segs.length; i++) {
+    const trial = fits.map((f, j) => (j === i ? "full" : f));
+    const placed = layout(segs, totalPx, trial);
+    if (placed[i] !== null && shown(placed) >= shown(best)) {
+      fits[i] = "full";
+      best = placed;
+    }
+  }
+  return best;
 }
 
-function layout(
-  segs: { start: number; width: number; name: string; value: string }[],
-  totalPx: number,
-  fitOf: (s: { width: number; name: string }) => PlacedLabel["fit"],
-): (PlacedLabel | null)[] {
+/** True when a room under the bar is not named (only its m³, or no label): the bar adds a legend of names. */
+export const needsLegend = (placed: (PlacedLabel | null)[]): boolean => placed.some((p) => p?.fit !== "full");
+
+type LabelSeg = { start: number; width: number; name: string; value: string };
+
+function layout(segs: LabelSeg[], totalPx: number, fits: PlacedLabel["fit"][]): (PlacedLabel | null)[] {
   let end = -Infinity;
-  return segs.map((s) => {
-    const fit = fitOf(s);
+  return segs.map((s, i) => {
+    const fit = fits[i]!;
     const width = fit === "full" ? Math.max(textPx(s.name), textPx(s.value)) : textPx(s.value);
     const x = Math.max(s.start, end + LABEL_GAP_PX);
     if (x > s.start + s.width + MAX_DRIFT_PX || x + width > totalPx) return null;
     end = x + width;
     return { x, width, fit };
   });
+}
+
+/** Grow motion: segments start `stagger` ms apart, squeezed so the last one finishes within `max` ms. */
+export function segmentDelays(n: number, stagger = 100, grow = 300, max = 900): number[] {
+  const step = n > 1 ? Math.min(stagger, (max - grow) / (n - 1)) : 0;
+  return Array.from({ length: n }, (_, i) => i * step);
+}
+
+/** A legend that stays compact: up to `max` rooms, or `max - 1` and a count of the rest. */
+export function legendRooms<T>(segs: T[], max = 6): { shown: T[]; more: number } {
+  if (segs.length <= max) return { shown: segs, more: 0 };
+  return { shown: segs.slice(0, max - 1), more: segs.length - (max - 1) };
 }

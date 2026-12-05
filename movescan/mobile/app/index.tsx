@@ -5,12 +5,12 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { fmt, formatNumber } from "@/lib/i18n";
 import { BrandMark } from "~/components/BrandMark";
 import { Button } from "~/components/Button";
-import { Icon } from "~/components/Icon";
-import { PrivacyLink } from "~/components/PrivacyLink";
-import { Sheet } from "~/components/Sheet";
+import { ConsentSheet } from "~/components/ConsentSheet";
 import { LaderaumBar } from "~/components/result/LaderaumBar";
+import { effortText } from "~/lib/crew";
 import { exampleResult } from "~/lib/example";
 import { laderaum } from "~/lib/laderaum";
+import { vehicleLadder } from "~/lib/ladder";
 import { useScan } from "~/scan/ScanProvider";
 import { colors, fonts, radius, space, type } from "~/theme";
 
@@ -26,6 +26,7 @@ export default function WelcomeScreen() {
   const [consent, setConsent] = useState(false);
   const sample = useMemo(() => exampleResult(locale), [locale]);
   const bar = useMemo(() => laderaum(sample.items, sample.totals), [sample]);
+  const ladder = useMemo(() => vehicleLadder(sample.totals), [sample]);
   const w = t.app.welcome;
 
   // "Eigene Wohnung filmen" on the example comes back here to the consent sheet.
@@ -45,6 +46,9 @@ export default function WelcomeScreen() {
         <Text style={[type.title, styles.title]} accessibilityRole="header">{w.title}</Text>
         <Text style={[type.lead, styles.lead]}>{w.lead}</Text>
 
+        {/* The sample sits just above the buttons; on taller screens the space opens above it, not below. */}
+        <View style={styles.spacer} />
+
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={w.example}
@@ -63,9 +67,10 @@ export default function WelcomeScreen() {
           <View style={styles.bar}>
             <LaderaumBar model={bar} t={t} locale={locale} delay={300} />
           </View>
+          <Text style={styles.sampleSentence}>{fmt(t.app.result.ladder[ladder.sentence], { n: ladder.count })}</Text>
           <View style={styles.sampleFoot}>
             <Text style={styles.sampleCrew}>
-              {fmt(t.app.result.effort, { helpers: sample.totals.helpers, hours: formatNumber(sample.totals.crewHours, locale) })}
+              {effortText(t, sample.totals, locale)}
             </Text>
             <Text style={styles.samplePrice}>
               {formatNumber(sample.priceGuide.lowEur, locale, 0)}–{formatNumber(sample.priceGuide.highEur, locale, 0)} €
@@ -93,45 +98,12 @@ export default function WelcomeScreen() {
   );
 }
 
-/** The three facts before the camera (AI provider and country, the video stays here, what not to film), then consent. */
-function ConsentSheet({ onClose, onContinue }: { onClose: () => void; onContinue: () => void }) {
-  const { t, locale } = useScan();
-  const [checked, setChecked] = useState(false);
-  return (
-    <Sheet onDismiss={onClose} dismissLabel={t.editor.cancel}>
-      <Text style={type.sheetTitle} accessibilityRole="header">{t.scan.consentTitle}</Text>
-      <View style={styles.points}>
-        {t.scan.consentPoints.map((p) => (
-          <View key={p} style={styles.point}>
-            <View style={styles.pointIcon}><Icon name="check" size={18} color={colors.sand} /></View>
-            <Text style={styles.pointText}>{p}</Text>
-          </View>
-        ))}
-      </View>
-      <Pressable
-        accessibilityRole="checkbox"
-        accessibilityState={{ checked }}
-        onPress={() => setChecked((v) => !v)}
-        style={[styles.check, checked && styles.checkOn]}
-      >
-        <View style={[styles.box, checked && styles.boxOn]}>
-          {checked ? <Icon name="check" size={16} color={colors.coal950} strokeWidth={2.5} /> : null}
-        </View>
-        <Text style={styles.checkText}>{t.scan.consentCheck}</Text>
-      </Pressable>
-      <PrivacyLink label={t.app.privacyLink} locale={locale} style={styles.privacy} />
-      <Button label={t.scan.consentCta} disabled={!checked} onPress={onContinue} />
-    </Sheet>
-  );
-}
-
 const tabular = { fontVariant: ["tabular-nums" as const] };
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.coal950 },
   content: { flexGrow: 1, paddingHorizontal: space.xl, paddingBottom: space.xl },
   pressed: { opacity: 0.75 },
   sample: {
-    marginTop: space.x3,
     padding: space.xl,
     paddingBottom: space.md,
     borderRadius: radius.xl,
@@ -140,10 +112,12 @@ const styles = StyleSheet.create({
   },
   sampleHead: { fontFamily: fonts.sans400, fontSize: 14, lineHeight: 19, color: colors.muted },
   sampleTag: { fontFamily: fonts.sans500, color: colors.sand },
-  volume: { marginTop: space.sm, fontFamily: fonts.display600, fontSize: 52, lineHeight: 56, letterSpacing: -2, color: colors.cream, ...tabular },
+  volume: { marginTop: space.sm, fontFamily: fonts.display600, fontSize: 60, lineHeight: 64, letterSpacing: -2.4, color: colors.cream, ...tabular },
   unit: { fontFamily: fonts.display500, fontSize: 24, letterSpacing: 0, color: "rgba(255,255,255,0.5)" },
   bar: { marginTop: space.lg },
   title: { marginTop: space.x4, fontSize: 36, lineHeight: 39 },
+  spacer: { flexGrow: 1, minHeight: space.x3 },
+  sampleSentence: { marginTop: space.xs, marginBottom: space.md, fontFamily: fonts.sans400, fontSize: 15, lineHeight: 21, color: colors.soft },
   sampleFoot: {
     marginTop: space.xs,
     paddingTop: space.md,
@@ -159,23 +133,4 @@ const styles = StyleSheet.create({
   lead: { marginTop: space.md },
   footer: { paddingHorizontal: space.xl, paddingTop: space.md, backgroundColor: colors.coal950 },
   exampleLabel: { color: colors.cream },
-  points: { gap: space.md },
-  point: { flexDirection: "row", gap: space.md },
-  pointIcon: { paddingTop: 2 },
-  pointText: { flex: 1, fontFamily: fonts.sans400, fontSize: 16, lineHeight: 22, color: colors.soft },
-  check: {
-    flexDirection: "row",
-    alignItems: "flex-start",
-    gap: space.md,
-    padding: space.lg,
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: colors.line,
-    backgroundColor: colors.coal800,
-  },
-  checkOn: { borderColor: "rgba(232,189,140,0.6)" },
-  box: { width: 22, height: 22, marginTop: 1, borderRadius: 6, borderWidth: 1.5, borderColor: colors.muted, alignItems: "center", justifyContent: "center" },
-  boxOn: { backgroundColor: colors.sand, borderColor: colors.sand },
-  checkText: { flex: 1, fontFamily: fonts.sans400, fontSize: 16, lineHeight: 22, color: colors.cream },
-  privacy: { marginTop: -space.sm },
 });

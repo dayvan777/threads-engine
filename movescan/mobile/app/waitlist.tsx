@@ -17,6 +17,7 @@ import { LaderaumBar } from "~/components/result/LaderaumBar";
 import { laderaum } from "~/lib/laderaum";
 import { fmt, formatNumber } from "@/lib/i18n";
 import { Cancelled } from "~/lib/scanGuard";
+import { crewText } from "~/lib/crew";
 import { initialCountry, invalidFields, maskEmail, upcomingMonths, waitlistError, type WaitlistDraft } from "~/lib/waitlist";
 import { useScan } from "~/scan/ScanProvider";
 import { colors, fonts, radius, space, type } from "~/theme";
@@ -58,7 +59,7 @@ export default function WaitlistScreen() {
   const blur = (f: string) => () => setTouched((s) => new Set(s).add(f));
 
   function recapText(totals: { volumeM3: number; helpers: number; crewHours: number }) {
-    return fmt(t.app.waitlist.recap, { v: formatNumber(totals.volumeM3, locale), helpers: totals.helpers, hours: formatNumber(totals.crewHours, locale) });
+    return fmt(t.app.waitlist.recap, { v: formatNumber(totals.volumeM3, locale), crew: crewText(t, totals, locale) });
   }
 
   async function submit() {
@@ -96,7 +97,7 @@ export default function WaitlistScreen() {
             <Text style={styles.recapText}>
               <Text style={styles.recapVolume}>{formatNumber(done.totals.volumeM3, locale)} m³</Text>
               {" · "}
-              {fmt(t.app.share.crewLine, { helpers: done.totals.helpers, hours: formatNumber(done.totals.crewHours, locale) })}
+              {crewText(t, done.totals, locale)}
             </Text>
             <View style={styles.recapBar}>
               <LaderaumBar model={bar} t={t} locale={locale} size="mini" animate={false} />

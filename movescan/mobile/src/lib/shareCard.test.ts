@@ -22,10 +22,10 @@ test("formats are the social sizes", () => {
   expect(CARD_FORMATS.story).toEqual({ width: 1080, height: 1920 });
 });
 
-test("the card: one number, the vehicle line, the crew line, no price unless asked", () => {
+test("the card: one number, the crew line, no price unless asked", () => {
   const m = shareCardModel({ totals, priceGuide: guide, price: false, host: "movescan.de" }, t, "de");
   expect(m.volume).toBe("11,6");
-  expect(m.vehicleLine).toBe("Transporter 3,5 t · 73 % voll");
+  expect(m).not.toHaveProperty("vehicleLine");
   expect(m.crewLine).toBe("3 Helfer · ≈ 3,5 h");
   expect(m.priceLine).toBeNull();
   expect(m.host).toBe("movescan.de");
@@ -36,9 +36,7 @@ test("with the price toggled on (and a price guide), the price line shows", () =
   expect(shareCardModel({ totals, priceGuide: undefined, price: true, host: null }, t, "de").priceLine).toBeNull();
 });
 
-test("several trucks are counted on the card", () => {
-  const big = computeTotals(Array.from({ length: 4 }, (_, i) => ({
-    id: `${i}`, room: "r", name: "n", category: "other" as const, qty: 1, volumeM3: 12, weightKg: 10, fragile: false, needsDisassembly: false,
-  })));
-  expect(shareCardModel({ totals: big, priceGuide: undefined, price: false, host: null }, t, "de").vehicleLine).toBe("2 × LKW 7,5 t · 63 % voll");
+test("a one-helper move is singular on the card", () => {
+  const small = computeTotals([{ id: "1", room: "r", name: "n", category: "other" as const, qty: 1, volumeM3: 1, weightKg: 10, fragile: false, needsDisassembly: false }]);
+  expect(shareCardModel({ totals: small, priceGuide: undefined, price: false, host: null }, getDictionary("en"), "en").crewLine).toBe("1 helper · ≈ 1 h");
 });
