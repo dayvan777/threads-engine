@@ -18,7 +18,7 @@ export default async function PrivacyPage({ params }: PageProps<"/[locale]/daten
       <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-10 sm:px-6">
         <h1 className="font-display font-semibold text-5xl leading-[1.02] tracking-[-0.035em]">{c.title}</h1>
         {process.env.LEGAL_REVIEWED !== "true" && (
-          <p className="mt-4 rounded-xl border border-white/10 bg-night-800 px-4 py-3 text-sm font-medium">{c.draft}</p>
+          <p className="mt-4 rounded-xl border border-white/10 bg-coal-800 px-4 py-3 text-sm font-medium">{c.draft}</p>
         )}
         {c.sections.map((s) => (
           <section key={s.h} className="mt-8">

@@ -23,7 +23,7 @@ function fromDraft(d: Draft) {
   return ItemFieldsSchema.safeParse({ ...d, qty: num(d.qty), volumeM3: num(d.volumeM3), weightKg: num(d.weightKg) });
 }
 
-const field = "min-h-11 w-full rounded-xl border bg-night-700 px-3 text-base";
+const field = "min-h-11 w-full rounded-xl border bg-coal-700 px-3 text-base";
 
 export function InventoryEditor({
   t, locale, initial, onCancel, onSave,
@@ -106,7 +106,7 @@ export function InventoryEditor({
 
       <ul className="mt-4 space-y-3">
         {drafts.map((d) => (
-          <li key={d.id} className="rounded-[1.25rem] bg-night-800 p-4">
+          <li key={d.id} className="rounded-[1.25rem] bg-coal-800 p-4">
             <div className="flex items-start gap-2">
               <div className="min-w-0 flex-1">
                 <label htmlFor={`name-${d.id}`} className="text-xs font-medium text-white/55">{t.editor.name}</label>

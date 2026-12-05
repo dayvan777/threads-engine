@@ -26,8 +26,18 @@
   --color-danger: #f87171;
   --color-night: #030303;
   --color-night-900: #0b0b0b;
-  --color-night-800: #141414;
-  --color-night-700: #1c1c1c;
+  /* warm dark surface ladder (Motra / Oura): page → section → card → raised → line */
+  --color-coal-950: #0b0a09;
+  --color-coal-900: #12100e;
+  --color-coal-800: #1a1714;
+  --color-coal-700: #24201c;
+  --color-coal-600: #332d27;
+  /* light "paper" section: ink text on cream */
+  --color-ink: #15120f;
+  --color-paper-50: #fbf9f6;
+  --color-paper-200: #ebe4da;
+  --color-paper-300: #ddd3c5;
+  --color-umber: #6b5f53;
   --font-sans: var(--font-funnel-sans), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-funnel-display), var(--font-funnel-sans), ui-sans-serif, system-ui, sans-serif;
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
@@ -138,7 +148,9 @@ html {
   }
   [data-reveal]:not(.is-in) .ms-ring,
   [data-reveal]:not(.is-in) .ms-bar,
-  [data-reveal]:not(.is-in) .ms-detect {
+  [data-reveal]:not(.is-in) .ms-detect,
+  [data-reveal]:not(.is-in) .ms-play,
+  [data-reveal]:not(.is-in) .ms-play * {
     animation-play-state: paused;
   }
   /* Count-ups stay hidden until they start; shown anyway after 3 s if scripts fail. */
@@ -153,7 +165,7 @@ html {
 .ms-tile {
   position: relative;
   isolation: isolate;
-  background: var(--color-night-800);
+  background: var(--color-coal-800);
   border-radius: 1.75rem;
 }
 .ms-tile::before {
@@ -187,64 +199,131 @@ html {
   from { opacity: 0; filter: blur(10px); transform: translateY(14px); }
 }
 
-/* ───────── Hero demo: one phone, 12 s loop ─────────
- * Base styles are the LAST frame (result visible), so without animation the phone shows the outcome.
- * Timeline: 0–36 % filming + frames appear · 40–60 % analysing · 62–95 % result · 95–100 % fade out.
+/* ───────── Hero demo: one phone, 12 s loop (Brickit-style scan) ─────────
+ * Base styles are the LAST frame (painted room + result sheet), so without animation the phone shows the outcome.
+ * 0–22 % filming (REC, brackets, drift) · 22 % shutter flash · 25–58 % the frame dims, objects are painted and
+ * numbered one by one while the counter climbs, then ✓ · 59–68 % result sheet slides up · 95–100 % fade out.
  */
-@property --ms-p {
-  syntax: "<integer>";
-  inherits: false;
-  initial-value: 100;
-}
+@property --ms-n { syntax: "<integer>"; inherits: false; initial-value: 11; }
+@property --ms-s { syntax: "<integer>"; inherits: false; initial-value: 14; }
+@property --ms-p { syntax: "<integer>"; inherits: false; initial-value: 100; }
 .ms-demo { --loop: 12s; }
-.ms-demo-cam { transform: translateY(-21%); animation: ms-demo-cam var(--loop) var(--ease-out-soft) infinite; }
-.ms-demo-finder, .ms-demo-analyze, .ms-demo-black { opacity: 0; }
-.ms-demo-scan { opacity: 0; animation: ms-demo-scan var(--loop) linear infinite; }
-.ms-demo-finder { animation: ms-demo-finder var(--loop) linear infinite; }
-.ms-demo-analyze { animation: ms-demo-analyze var(--loop) linear infinite; }
-.ms-demo-sheet { animation: ms-demo-sheet var(--loop) var(--ease-out-soft) infinite; }
-.ms-demo-black { animation: ms-demo-black var(--loop) linear infinite; }
-.ms-demo-bar { animation: ms-demo-bar var(--loop) linear infinite; }
-.ms-demo-count { counter-reset: msp var(--ms-p); animation: ms-demo-count var(--loop) linear infinite; }
-.ms-demo-count::after { content: counter(msp) "%"; }
-.ms-demo-d1, .ms-demo-d2, .ms-demo-d3 { transform-box: fill-box; transform-origin: center; }
-.ms-demo-d1 { animation: ms-demo-d1 var(--loop) var(--ease-out-soft) infinite; }
-.ms-demo-d2 { animation: ms-demo-d2 var(--loop) var(--ease-out-soft) infinite; }
-.ms-demo-d3 { animation: ms-demo-d3 var(--loop) var(--ease-out-soft) infinite; }
-.ms-demo-t1 { animation: ms-demo-t1 var(--loop) linear infinite; }
-.ms-demo-t2 { animation: ms-demo-t2 var(--loop) linear infinite; }
-.ms-demo-t3 { animation: ms-demo-t3 var(--loop) linear infinite; }
-.ms-demo-t4 { animation: ms-demo-t4 var(--loop) linear infinite; }
+.ms-demo .ms-h-cam { transform: translateY(-17%); animation: ms-h-cam var(--loop) var(--ease-out-soft) infinite; }
+.ms-demo .ms-h-finder, .ms-demo .ms-h-hud, .ms-demo .ms-h-flash, .ms-demo .ms-h-black { opacity: 0; }
+.ms-demo .ms-h-finder { animation: ms-h-finder var(--loop) linear infinite; }
+.ms-demo .ms-h-brackets { animation: ms-h-brackets var(--loop) var(--ease-out-soft) infinite; }
+.ms-demo .ms-h-flash { animation: ms-h-flash var(--loop) linear infinite; }
+.ms-demo .ms-h-dim { opacity: 0.22; animation: ms-h-dim var(--loop) linear infinite; }
+.ms-demo .ms-h-hud { animation: ms-h-hud var(--loop) var(--ease-out-soft) infinite; }
+.ms-demo .ms-h-ok { animation: ms-h-ok var(--loop) var(--ease-out-soft) infinite; }
+.ms-demo .ms-h-sheet { animation: ms-h-sheet var(--loop) var(--ease-out-soft) infinite; }
+.ms-demo .ms-h-black { animation: ms-h-black var(--loop) linear infinite; }
+.ms-demo .ms-h-time { counter-reset: s var(--ms-s); animation: ms-h-time var(--loop) linear infinite; }
+.ms-demo .ms-h-time::after { content: "00:" counter(s, decimal-leading-zero); }
+.ms-demo .ms-h-count { counter-reset: n var(--ms-n); animation: ms-h-count var(--loop) linear infinite; }
+.ms-demo .ms-h-count::after { content: counter(n); }
 
-@keyframes ms-demo-cam {
-  0% { transform: scale(1.12); }
-  34% { transform: scale(1); }
-  60% { transform: none; }
-  68%, 100% { transform: translateY(-21%); }
+@keyframes ms-h-cam {
+  0% { transform: scale(1.12) translateX(3%); }
+  22% { transform: scale(1.02); }
+  26%, 58% { transform: none; }
+  67%, 100% { transform: translateY(-17%); }
 }
-@keyframes ms-demo-scan { 0%, 34% { opacity: 1; } 38%, 100% { opacity: 0; } }
-@keyframes ms-demo-finder { 0%, 34% { opacity: 1; } 39%, 100% { opacity: 0; } }
-@keyframes ms-demo-analyze { 0%, 37% { opacity: 0; } 41%, 57% { opacity: 1; } 60%, 100% { opacity: 0; } }
-@keyframes ms-demo-count { 0%, 40% { --ms-p: 0; } 55%, 100% { --ms-p: 100; } }
-@keyframes ms-demo-bar { 0%, 40% { transform: scaleX(0); } 55%, 100% { transform: scaleX(1); } }
-@keyframes ms-demo-sheet {
-  0%, 60% { transform: translateY(105%); }
-  69%, 100% { transform: none; }
+@keyframes ms-h-finder { 0%, 21% { opacity: 1; } 24%, 100% { opacity: 0; } }
+@keyframes ms-h-brackets { 0%, 3% { transform: scale(1.12); opacity: 0.4; } 9%, 100% { transform: none; opacity: 1; } }
+@keyframes ms-h-flash { 0%, 22% { opacity: 0; } 22.6% { opacity: 0.7; } 26%, 100% { opacity: 0; } }
+@keyframes ms-h-dim { 0%, 22% { opacity: 0; } 27%, 58% { opacity: 0.5; } 66%, 100% { opacity: 0.22; } }
+@keyframes ms-h-hud { 0%, 25% { opacity: 0; transform: translateY(8%); } 28%, 58% { opacity: 1; transform: none; } 61%, 100% { opacity: 0; transform: none; } }
+@keyframes ms-h-ok { 0%, 52% { opacity: 0; transform: scale(0.5); } 54.5% { opacity: 1; transform: scale(1.08); } 56%, 100% { opacity: 1; transform: none; } }
+@keyframes ms-h-sheet { 0%, 59% { transform: translateY(105%); } 68%, 100% { transform: none; } }
+@keyframes ms-h-black { 0% { opacity: 1; } 4%, 95% { opacity: 0; } 100% { opacity: 1; } }
+@keyframes ms-h-time { 0% { --ms-s: 0; } 22%, 100% { --ms-s: 14; } }
+@keyframes ms-h-count { 0%, 28% { --ms-n: 0; } 31% { --ms-n: 1; } 34.3% { --ms-n: 2; } 37.6% { --ms-n: 3; } 40.9% { --ms-n: 8; } 44.2% { --ms-n: 9; } 47.5% { --ms-n: 10; } 50.8% { --ms-n: 11; } 100% { --ms-n: 11; } }
+.ms-demo .ms-h-o0 { animation: ms-h-o0 var(--loop) var(--ease-out-soft) infinite; }
+.ms-demo .ms-h-b0 { transform-box: fill-box; transform-origin: center; animation: ms-h-b0 var(--loop) var(--ease-out-soft) infinite; }
+@keyframes ms-h-o0 { 0%, 29% { opacity: 0; clip-path: inset(0 0 100% 0); } 31.2%, 100% { opacity: 1; clip-path: inset(0); } }
+@keyframes ms-h-b0 { 0%, 30% { opacity: 0; transform: scale(0.4); } 31.4% { opacity: 1; transform: scale(1.14); } 32.2%, 100% { opacity: 1; transform: none; } }
+.ms-demo .ms-h-o1 { animation: ms-h-o1 var(--loop) var(--ease-out-soft) infinite; }
+.ms-demo .ms-h-b1 { transform-box: fill-box; transform-origin: center; animation: ms-h-b1 var(--loop) var(--ease-out-soft) infinite; }
+@keyframes ms-h-o1 { 0%, 32.3% { opacity: 0; clip-path: inset(0 0 100% 0); } 34.5%, 100% { opacity: 1; clip-path: inset(0); } }
+@keyframes ms-h-b1 { 0%, 33.3% { opacity: 0; transform: scale(0.4); } 34.7% { opacity: 1; transform: scale(1.14); } 35.5%, 100% { opacity: 1; transform: none; } }
+.ms-demo .ms-h-o2 { animation: ms-h-o2 var(--loop) var(--ease-out-soft) infinite; }
+.ms-demo .ms-h-b2 { transform-box: fill-box; transform-origin: center; animation: ms-h-b2 var(--loop) var(--ease-out-soft) infinite; }
+@keyframes ms-h-o2 { 0%, 35.6% { opacity: 0; clip-path: inset(0 0 100% 0); } 37.8%, 100% { opacity: 1; clip-path: inset(0); } }
+@keyframes ms-h-b2 { 0%, 36.6% { opacity: 0; transform: scale(0.4); } 38% { opacity: 1; transform: scale(1.14); } 38.8%, 100% { opacity: 1; transform: none; } }
+.ms-demo .ms-h-o3 { animation: ms-h-o3 var(--loop) var(--ease-out-soft) infinite; }
+.ms-demo .ms-h-b3 { transform-box: fill-box; transform-origin: center; animation: ms-h-b3 var(--loop) var(--ease-out-soft) infinite; }
+@keyframes ms-h-o3 { 0%, 38.9% { opacity: 0; clip-path: inset(0 0 100% 0); } 41.1%, 100% { opacity: 1; clip-path: inset(0); } }
+@keyframes ms-h-b3 { 0%, 39.9% { opacity: 0; transform: scale(0.4); } 41.3% { opacity: 1; transform: scale(1.14); } 42.1%, 100% { opacity: 1; transform: none; } }
+.ms-demo .ms-h-o4 { animation: ms-h-o4 var(--loop) var(--ease-out-soft) infinite; }
+.ms-demo .ms-h-b4 { transform-box: fill-box; transform-origin: center; animation: ms-h-b4 var(--loop) var(--ease-out-soft) infinite; }
+@keyframes ms-h-o4 { 0%, 42.2% { opacity: 0; clip-path: inset(0 0 100% 0); } 44.4%, 100% { opacity: 1; clip-path: inset(0); } }
+@keyframes ms-h-b4 { 0%, 43.2% { opacity: 0; transform: scale(0.4); } 44.6% { opacity: 1; transform: scale(1.14); } 45.4%, 100% { opacity: 1; transform: none; } }
+.ms-demo .ms-h-o5 { animation: ms-h-o5 var(--loop) var(--ease-out-soft) infinite; }
+.ms-demo .ms-h-b5 { transform-box: fill-box; transform-origin: center; animation: ms-h-b5 var(--loop) var(--ease-out-soft) infinite; }
+@keyframes ms-h-o5 { 0%, 45.5% { opacity: 0; clip-path: inset(0 0 100% 0); } 47.7%, 100% { opacity: 1; clip-path: inset(0); } }
+@keyframes ms-h-b5 { 0%, 46.5% { opacity: 0; transform: scale(0.4); } 47.9% { opacity: 1; transform: scale(1.14); } 48.7%, 100% { opacity: 1; transform: none; } }
+.ms-demo .ms-h-o6 { animation: ms-h-o6 var(--loop) var(--ease-out-soft) infinite; }
+.ms-demo .ms-h-b6 { transform-box: fill-box; transform-origin: center; animation: ms-h-b6 var(--loop) var(--ease-out-soft) infinite; }
+@keyframes ms-h-o6 { 0%, 48.8% { opacity: 0; clip-path: inset(0 0 100% 0); } 51%, 100% { opacity: 1; clip-path: inset(0); } }
+@keyframes ms-h-b6 { 0%, 49.8% { opacity: 0; transform: scale(0.4); } 51.2% { opacity: 1; transform: scale(1.14); } 52%, 100% { opacity: 1; transform: none; } }
+
+/* ───────── Painted room on scroll (data-play): objects are painted and numbered one by one ───────── */
+.ms-paint { transition: clip-path 900ms var(--ease-out-soft), opacity 500ms ease; transition-delay: calc(450ms + var(--i) * 230ms); }
+.ms-pop { transform-box: fill-box; transform-origin: center; transition: opacity 400ms ease, transform 600ms cubic-bezier(0.34, 1.4, 0.64, 1); transition-delay: calc(750ms + var(--i) * 230ms); }
+.ms-p-dim { opacity: 0.3; transition: opacity 1s ease 150ms; }
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  [data-play]:not(.is-in) .ms-paint { opacity: 0; clip-path: inset(0 0 100% 0); }
+  [data-play]:not(.is-in) .ms-pop { opacity: 0; transform: scale(0.4); }
+  [data-play]:not(.is-in) .ms-p-dim { opacity: 0; }
+  [data-play]:not(.is-in) .ms-play, [data-play]:not(.is-in) .ms-play * { animation-play-state: paused !important; }
 }
-@keyframes ms-demo-black { 0% { opacity: 1; } 4%, 95% { opacity: 0; } 100% { opacity: 1; } }
-@keyframes ms-demo-d1 { 0%, 11% { opacity: 0; transform: scale(0.94); } 15%, 100% { opacity: 1; transform: none; } }
-@keyframes ms-demo-d2 { 0%, 18% { opacity: 0; transform: scale(0.94); } 22%, 100% { opacity: 1; transform: none; } }
-@keyframes ms-demo-d3 { 0%, 25% { opacity: 0; transform: scale(0.94); } 29%, 100% { opacity: 1; transform: none; } }
-@keyframes ms-demo-t1 { 0%, 44% { opacity: 0; } 45%, 100% { opacity: 1; } }
-@keyframes ms-demo-t2 { 0%, 47% { opacity: 0; } 48%, 100% { opacity: 1; } }
-@keyframes ms-demo-t3 { 0%, 51% { opacity: 0; } 52%, 100% { opacity: 1; } }
-@keyframes ms-demo-t4 { 0%, 54% { opacity: 0; } 55%, 100% { opacity: 1; } }
+
+/* ───────── "How it works" micro-demos (Atlas AI: one live crop per step), loop while visible ───────── */
+/* 1 · filming: brackets lock on, REC timer runs, the view pans */
+@property --ms-t { syntax: "<integer>"; inherits: false; initial-value: 42; }
+.ms-s1-pan { animation: ms-s1-pan 9s ease-in-out infinite alternate; }
+.ms-s1-lock { animation: ms-s1-lock 4.5s var(--ease-out-soft) infinite; }
+.ms-s1-time { counter-reset: t var(--ms-t); animation: ms-s1-time 9s linear infinite; }
+.ms-s1-time::after { content: "00:" counter(t, decimal-leading-zero); }
+@keyframes ms-s1-pan { from { object-position: 30% 50%; } to { object-position: 70% 50%; } }
+@keyframes ms-s1-lock { 0% { transform: scale(1.14); opacity: 0.3; } 16%, 100% { transform: none; opacity: 1; } }
+@keyframes ms-s1-time { from { --ms-t: 0; } to { --ms-t: 42; } }
+/* 2 · the AI counts: cut-outs pop in with numbers, the counter follows */
+@property --ms-k { syntax: "<integer>"; inherits: false; initial-value: 6; }
+.ms-s2-count { counter-reset: k var(--ms-k); animation: ms-s2-count 6s linear infinite; }
+.ms-s2-count::after { content: counter(k); }
+.ms-s2-t0 { animation: ms-s2-t0 6s var(--ease-out-soft) infinite; }
+@keyframes ms-s2-t0 { 0%, 8% { opacity: 0; transform: scale(0.82) translateY(8%); } 13%, 92% { opacity: 1; transform: none; } 100% { opacity: 0; transform: none; } }
+.ms-s2-t1 { animation: ms-s2-t1 6s var(--ease-out-soft) infinite; }
+@keyframes ms-s2-t1 { 0%, 15% { opacity: 0; transform: scale(0.82) translateY(8%); } 20%, 92% { opacity: 1; transform: none; } 100% { opacity: 0; transform: none; } }
+.ms-s2-t2 { animation: ms-s2-t2 6s var(--ease-out-soft) infinite; }
+@keyframes ms-s2-t2 { 0%, 22% { opacity: 0; transform: scale(0.82) translateY(8%); } 27%, 92% { opacity: 1; transform: none; } 100% { opacity: 0; transform: none; } }
+.ms-s2-t3 { animation: ms-s2-t3 6s var(--ease-out-soft) infinite; }
+@keyframes ms-s2-t3 { 0%, 29% { opacity: 0; transform: scale(0.82) translateY(8%); } 34%, 92% { opacity: 1; transform: none; } 100% { opacity: 0; transform: none; } }
+.ms-s2-t4 { animation: ms-s2-t4 6s var(--ease-out-soft) infinite; }
+@keyframes ms-s2-t4 { 0%, 36% { opacity: 0; transform: scale(0.82) translateY(8%); } 41%, 92% { opacity: 1; transform: none; } 100% { opacity: 0; transform: none; } }
+.ms-s2-t5 { animation: ms-s2-t5 6s var(--ease-out-soft) infinite; }
+@keyframes ms-s2-t5 { 0%, 43% { opacity: 0; transform: scale(0.82) translateY(8%); } 48%, 92% { opacity: 1; transform: none; } 100% { opacity: 0; transform: none; } }
+@keyframes ms-s2-count { 0%, 8% { --ms-k: 0; } 12% { --ms-k: 1; } 19% { --ms-k: 2; } 26% { --ms-k: 3; } 33% { --ms-k: 4; } 40% { --ms-k: 5; } 47% { --ms-k: 6; } 92% { --ms-k: 6; } 100% { --ms-k: 0; } }
+/* 3 · check & share: a quantity is corrected, then the link is copied */
+@property --ms-q { syntax: "<integer>"; inherits: false; initial-value: 8; }
+.ms-s3-qty { counter-reset: q var(--ms-q); animation: ms-s3-qty 6s steps(1, end) infinite; }
+.ms-s3-qty::after { content: counter(q); }
+.ms-s3-plus { animation: ms-s3-plus 6s linear infinite; }
+.ms-s3-toast { animation: ms-s3-toast 6s var(--ease-out-soft) infinite; }
+@keyframes ms-s3-qty { 0%, 20% { --ms-q: 5; } 21%, 32% { --ms-q: 6; } 33%, 44% { --ms-q: 7; } 45%, 100% { --ms-q: 8; } }
+@keyframes ms-s3-plus {
+  0%, 18% { background: transparent; } 20% { background: rgb(21 18 15 / 0.14); } 23%, 30% { background: transparent; }
+  32% { background: rgb(21 18 15 / 0.14); } 35%, 42% { background: transparent; } 44% { background: rgb(21 18 15 / 0.14); } 47%, 100% { background: transparent; }
+}
+@keyframes ms-s3-toast { 0%, 60% { opacity: 0; transform: translateY(40%); } 66%, 92% { opacity: 1; transform: none; } 100% { opacity: 0; transform: none; } }
 
 /* Mobile CTA that follows once the hero button has scrolled away. */
 .ms-sticky { transition: transform 400ms var(--ease-out-soft), opacity 300ms ease; }
 
 @media (prefers-reduced-motion: reduce) {
-  .ms-demo * { animation: none !important; }
+  .ms-demo *, .ms-play, .ms-play * { animation: none !important; }
   .ms-scanline, .ms-detect, .ms-rise, .ms-enter, .ms-ring, .ms-bar { animation: none; }
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
   * { scroll-behavior: auto !important; transition-duration: 0ms !important; }

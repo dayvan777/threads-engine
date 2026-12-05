@@ -10,7 +10,7 @@ const money = (x: number, cur: string) => new Intl.NumberFormat("de-DE", { style
 
 function Table({ caption, head, rows }: { caption: string; head: string[]; rows: (string | number)[][] }) {
   return (
-    <section className="rounded-2xl border border-white/10 bg-night-800">
+    <section className="rounded-2xl border border-white/10 bg-coal-800">
       <h2 className="border-b border-white/10 px-4 py-3 font-semibold">{caption}</h2>
       {rows.length === 0 ? (
         <p className="px-4 py-6 text-sm text-white/55">No data in this period yet.</p>
@@ -61,7 +61,7 @@ export default async function AdminPage({ params, searchParams }: PageProps<"/[l
       </div>
       <dl className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
         {kpis.map(([k, v]) => (
-          <div key={k} className="rounded-2xl border border-white/10 bg-night-800 p-4">
+          <div key={k} className="rounded-2xl border border-white/10 bg-coal-800 p-4">
             <dt className="text-sm text-white/55">{k}</dt>
             <dd className="tabular mt-1 text-2xl font-semibold">{v}</dd>
           </div>

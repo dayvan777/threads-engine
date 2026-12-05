@@ -1,5 +1,8 @@
 "use client";
-import { ArrowRight, Pencil, Share2, Sparkles } from "lucide-react";
+import {
+  Archive, Armchair, ArrowRight, BedDouble, Bike, Box, Flower2, Package, Pencil, Refrigerator, Share2, Sofa, Sparkles, Tv, RectangleHorizontal,
+  type LucideIcon,
+} from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { Button, buttonClass } from "@/components/Button";
@@ -20,24 +23,74 @@ export function groupByRoom(items: Item[]) {
   return [...map.entries()];
 }
 
+const CATEGORY_ICON: Record<Item["category"], LucideIcon> = {
+  furniture: Armchair, appliance: Refrigerator, box: Package, bed: BedDouble, table: RectangleHorizontal, seating: Sofa,
+  storage: Archive, electronics: Tv, decor: Flower2, sports: Bike, other: Box,
+};
+/** Room tones on dark: one warm family, cycled when a flat has more rooms. */
+export const ROOM_TONES_DARK = ["#e8bd8c", "#a8743c", "#f3e2cc", "#6b5f53", "#d9a56e", "#c7c7c7"];
+
+/** Rooms with their item count and volume, biggest first in the order they were found. */
+export function roomTotals(items: Item[]) {
+  return groupByRoom(items).map(([room, list]) => ({
+    room,
+    count: list.reduce((s, it) => s + it.qty, 0),
+    vol: list.reduce((s, it) => s + it.qty * it.volumeM3, 0),
+  }));
+}
+
+/** Volume split by room: a segmented bar with a dot legend (Cleaner Kit pattern). */
+export function RoomBar({ items, locale }: { items: Item[]; locale: Locale }) {
+  const rooms = roomTotals(items);
+  const total = rooms.reduce((s, r) => s + r.vol, 0) || 1;
+  if (rooms.length < 2) return null;
+  return (
+    <div>
+      <div className="flex h-2.5 gap-[3px] overflow-hidden rounded-full" aria-hidden="true">
+        {rooms.map((r, i) => (
+          <span key={r.room} className="ms-bar h-full" style={{ width: `${(r.vol / total) * 100}%`, background: ROOM_TONES_DARK[i % ROOM_TONES_DARK.length] }} />
+        ))}
+      </div>
+      <ul className="mt-3 grid grid-cols-2 gap-x-5 gap-y-2 text-sm">
+        {rooms.map((r, i) => (
+          <li key={r.room} className="flex min-w-0 items-center gap-2">
+            <span className="size-2 shrink-0 rounded-full" style={{ background: ROOM_TONES_DARK[i % ROOM_TONES_DARK.length] }} />
+            <span className="min-w-0 flex-1 truncate text-white/75">{r.room}</span>
+            <span className="tabular text-white/45">{formatNumber(r.vol, locale)} m³</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+/** Items grouped by room, subtotal in each header; each row: icon tile, name, sub-line, qty, m³ (Welmi, Lose It). */
 export function InventoryList({ items, locale }: { items: Item[]; locale: Locale }) {
   return (
     <div className="space-y-6">
-      {groupByRoom(items).map(([room, list]) => (
+      {roomTotals(items).map(({ room, count, vol }) => (
         <section key={room}>
-          <h3 className="ms-label">{room}</h3>
-          <ul className="mt-2.5 divide-y divide-white/[0.07] rounded-[1.25rem] bg-night-800">
-            {list.map((it) => (
-              <li key={it.id} className="flex items-baseline justify-between gap-3 px-4 py-3">
-                <span className="min-w-0">
-                  <span className="tabular mr-2 text-white/35">{it.qty}×</span>
-                  {it.name}
-                </span>
-                <span className="tabular shrink-0 text-sm text-white/45">
-                  {formatNumber(it.qty * it.volumeM3, locale)} m³
-                </span>
-              </li>
-            ))}
+          <h3 className="tabular flex items-baseline justify-between gap-3 px-1 text-sm text-white/55">
+            <span className="text-[15px] text-white">{room}</span>
+            <span>{count} · {formatNumber(vol, locale)} m³</span>
+          </h3>
+          <ul className="mt-2.5 divide-y divide-white/[0.06] rounded-[1.25rem] bg-coal-800">
+            {items.filter((it) => it.room === room).map((it) => {
+              const Icon = CATEGORY_ICON[it.category] ?? Box;
+              return (
+                <li key={it.id} className="flex items-center gap-3 px-3 py-2.5">
+                  <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-coal-700">
+                    <Icon className="size-[18px] text-sand" strokeWidth={1.6} aria-hidden="true" />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate">{it.name}</span>
+                    <span className="tabular block text-[13px] text-white/40">{formatNumber(it.qty * it.weightKg, locale, 0)} kg</span>
+                  </span>
+                  <span className="tabular w-8 text-right text-sm text-white/40">{it.qty}×</span>
+                  <span className="tabular w-14 text-right text-sm text-white/70">{formatNumber(it.qty * it.volumeM3, locale)} m³</span>
+                </li>
+              );
+            })}
           </ul>
         </section>
       ))}
@@ -147,6 +200,9 @@ export function Result({
               </div>
               <p className="mt-2 text-sm text-white/40">{t.result.vehicle} · {fmt(t.landing.mock.load, { p: load })}</p>
             </div>
+            <div className="mt-7">
+              <RoomBar items={items} locale={locale} />
+            </div>
           </div>
         </div>
       </header>
@@ -166,25 +222,25 @@ export function Result({
           </div>
         }
       >
-        <dl className="ms-enter grid grid-cols-2 gap-4 border-y border-white/[0.08] py-5" style={{ animationDelay: "120ms" }}>
-          <div>
+        <dl className="ms-enter grid grid-cols-2 gap-3" style={{ animationDelay: "120ms" }}>
+          <div className="rounded-[1.25rem] bg-coal-800 p-4">
             <dt className="ms-label">{t.landing.bento.helpersLabel}</dt>
-            <dd className="tabular mt-1 text-2xl">{totals.helpers}</dd>
+            <dd className="tabular mt-1.5 font-display text-3xl font-semibold tracking-[-0.03em]">{totals.helpers}</dd>
           </div>
-          <div>
+          <div className="rounded-[1.25rem] bg-coal-800 p-4">
             <dt className="ms-label">{t.landing.bento.hoursLabel}</dt>
-            <dd className="tabular mt-1 text-2xl">{formatNumber(totals.crewHours, locale)} h</dd>
+            <dd className="tabular mt-1.5 font-display text-3xl font-semibold tracking-[-0.03em]">{formatNumber(totals.crewHours, locale)} h</dd>
           </div>
         </dl>
 
-        <div className="ms-tile ms-enter mt-5 p-5" style={{ animationDelay: "200ms" }}>
+        <div className="ms-tile ms-enter mt-3 p-5" style={{ animationDelay: "200ms" }}>
           <div className="flex items-center justify-between gap-3">
             <label htmlFor="country" className="ms-label">{t.result.country}</label>
             <select
               id="country"
               value={country}
               onChange={(e) => setCountry(e.target.value)}
-              className="min-h-11 rounded-full border border-white/10 bg-night-700 px-4 text-sm"
+              className="min-h-11 rounded-full border border-white/10 bg-coal-700 px-4 text-sm"
             >
               {COUNTRIES.map((c) => <option key={c} value={c}>{names.of(c)}</option>)}
               {!COUNTRIES.includes(country as (typeof COUNTRIES)[number]) && <option value={country}>{names.of(country) ?? country}</option>}
@@ -193,7 +249,7 @@ export function Result({
           {price && (
             <div className="mt-5 border-t border-white/[0.07] pt-5" data-testid="price">
               <p className="ms-label">{t.result.priceTitle}</p>
-              <p className="tabular mt-2 text-5xl font-display font-medium tracking-[-0.03em]">
+              <p className="tabular mt-2 font-display text-5xl font-semibold tracking-[-0.03em] text-sand">
                 {formatNumber(price.lowEur, locale, 0)}–{formatNumber(price.highEur, locale, 0)} <span className="text-2xl text-white/45">€</span>
               </p>
               <p className="mt-2 text-sm leading-relaxed text-white/45">{t.result.priceNote}</p>
@@ -206,7 +262,7 @@ export function Result({
             <h2 className="font-display font-semibold text-3xl">{t.result.funTitle}</h2>
             <ul className="mt-4 space-y-2">
               {facts.map((f) => (
-                <li key={f} className="flex gap-3 rounded-[1.25rem] bg-night-800 px-4 py-3.5 leading-snug text-white/80">
+                <li key={f} className="flex gap-3 rounded-[1.25rem] bg-coal-800 px-4 py-3.5 leading-snug text-white/80">
                   <span className="mt-2 size-1.5 shrink-0 rounded-full bg-sand" aria-hidden="true" />
                   {f}
                 </li>

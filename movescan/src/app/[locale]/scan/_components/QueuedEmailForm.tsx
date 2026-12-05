@@ -42,7 +42,7 @@ export function QueuedEmailForm({ t, onSubmit }: { t: Dict; onSubmit: (email: st
           <input id="q-email" type="email" autoComplete="email" value={email}
             onChange={(e) => { setEmail(e.target.value); if (state === "error") setState("idle"); }}
             onBlur={() => setTouched(true)} aria-invalid={showErr} aria-describedby="q-email-err"
-            className={`mt-2 min-h-12 w-full rounded-xl border bg-night-800 px-4 text-base ${showErr ? "border-danger" : "border-white/10"}`} />
+            className={`mt-2 min-h-12 w-full rounded-xl border bg-coal-800 px-4 text-base ${showErr ? "border-danger" : "border-white/10"}`} />
           <p id="q-email-err" className="mt-1 min-h-5 text-sm text-danger">
             {showErr ? t.errors.email : state === "error" ? t.errors.generic : ""}
           </p>

@@ -58,7 +58,7 @@ export default async function SharePage({ params }: PageProps<"/s/[slug]">) {
       <main className="mx-auto max-w-lg px-4 pb-32">
         <div className="-mt-10 grid grid-cols-2 gap-3">
           {stats.map(({ icon: Icon, label, value }) => (
-            <div key={label} className="rounded-2xl border border-white/10 bg-night-800 p-4">
+            <div key={label} className="rounded-2xl border border-white/10 bg-coal-800 p-4">
               <div className="flex items-center gap-2 text-sm text-white/55">
                 <Icon className="size-4" aria-hidden="true" />
                 {label}
@@ -69,13 +69,13 @@ export default async function SharePage({ params }: PageProps<"/s/[slug]">) {
         </div>
         {facts.length > 0 && (
           <ul className="mt-6 space-y-2">
-            {facts.map((f) => <li key={f} className="rounded-2xl bg-night-800 px-4 py-3 text-white/80">{f}</li>)}
+            {facts.map((f) => <li key={f} className="rounded-2xl bg-coal-800 px-4 py-3 text-white/80">{f}</li>)}
           </ul>
         )}
         <h2 className="mt-8 text-lg font-semibold">{t.result.listTitle}</h2>
         <div className="mt-3"><InventoryList items={items} locale={locale} /></div>
       </main>
-      <div className="fixed inset-x-0 bottom-0 border-t border-white/10 bg-night-800">
+      <div className="fixed inset-x-0 bottom-0 border-t border-white/10 bg-coal-800">
         <div className="mx-auto max-w-lg px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3">
           <ButtonLink href={`/${locale}`} className="w-full">
             {t.share.cta}

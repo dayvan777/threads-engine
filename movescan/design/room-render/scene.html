@@ -13,9 +13,12 @@ import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 
 const q = new URLSearchParams(location.search);
 const W = +(q.get("w") || 1080), H = +(q.get("h") || 1800);
-const VW = 360, VH = 600; // overlay coordinate space
+const VW = W / 3, VH = H / 3; // overlay coordinate space (360×600 for the phone render)
+const MODE = q.get("mode") || "beauty"; // beauty | mask | item
+const CAM = q.get("cam") || "phone";    // phone | wide
+const ITEM = q.get("item");
 
-const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+const renderer = new THREE.WebGLRenderer({ antialias: MODE !== "mask", alpha: MODE === "item", preserveDrawingBuffer: true });
 renderer.setSize(W, H);
 renderer.setPixelRatio(1);
 renderer.shadowMap.enabled = true;
@@ -31,8 +34,8 @@ scene.environmentIntensity = 0.42;
 scene.background = new THREE.Color("#d9d2c6");
 
 const cam = new THREE.PerspectiveCamera(60, W / H, 0.05, 50);
-cam.position.set(0.0, 1.55, 3.3);
-cam.lookAt(-0.05, 0.62, -1.3);
+if (CAM === "wide") { cam.fov = 46; cam.updateProjectionMatrix(); cam.position.set(0.35, 1.42, 3.9); cam.lookAt(-0.15, 0.78, -1.3); }
+else { cam.position.set(0.0, 1.55, 3.3); cam.lookAt(-0.05, 0.62, -1.3); }
 
 // ---------- helpers ----------
 function canvasTex(w, h, draw, repeat) {
@@ -88,12 +91,14 @@ const printTex = canvasTex(600, 800, (g, w, h) => {
   g.fillStyle = "#6f8a7a"; g.fillRect(w * 0.16, h * 0.6, w * 0.68, h * 0.2);
   g.fillStyle = "#2c3a33"; g.fillRect(w * 0.16, h * 0.8, w * 0.68, h * 0.03);
 });
-mesh(box(0.62, 0.82, 0.03), mat("#2a2622", 0.5), 0.72, 1.62, -2.48);
-mesh(new THREE.PlaneGeometry(0.54, 0.74), mat("#ffffff", 0.9, { map: printTex }), 0.72, 1.62, -2.462).castShadow = false;
-
 // ---------- detected objects ----------
 const groups = {};
 const G = (name) => { const g = new THREE.Group(); g.name = name; scene.add(g); groups[name] = g; return g; };
+{
+  const g = G("print");
+  mesh(box(0.62, 0.82, 0.03), mat("#2a2622", 0.5), 0.72, 1.62, -2.48, g);
+  mesh(new THREE.PlaneGeometry(0.54, 0.74), mat("#ffffff", 0.9, { map: printTex }), 0.72, 1.62, -2.462, g).castShadow = false;
+}
 
 // 4×4 shelf
 {
@@ -154,7 +159,7 @@ const G = (name) => { const g = new THREE.Group(); g.name = name; scene.add(g); 
 }
 
 // rug
-mesh(rbox(2.6, 0.012, 1.8, 0.005), mat("#d8d0c2", 1), 0.5, 0.006, -0.65).castShadow = false;
+mesh(rbox(2.6, 0.012, 1.8, 0.005), mat("#d8d0c2", 1), 0.5, 0.006, -0.65, G("rug")).castShadow = false;
 
 // coffee table
 {
@@ -188,21 +193,23 @@ mesh(rbox(2.6, 0.012, 1.8, 0.005), mat("#d8d0c2", 1), 0.5, 0.006, -0.65).castSha
   B(0.42, 0.3, 0.32, -1.2, 0.34, 0.67, -0.1);
 }
 
-// floor lamp (not detected)
+// floor lamp
 {
+  const g = G("lamp");
   const x = -0.38, z = -2.2;
-  mesh(new THREE.CylinderGeometry(0.16, 0.18, 0.03, 32), mat("#1f1f1f", 0.4), x, 0.015, z);
-  mesh(new THREE.CylinderGeometry(0.012, 0.012, 1.45, 12), mat("#1f1f1f", 0.4), x, 0.74, z);
-  const shade = mesh(new THREE.CylinderGeometry(0.17, 0.24, 0.3, 48, 1, true), mat("#f4ead6", 0.9, { side: THREE.DoubleSide, emissive: "#ffd9a0", emissiveIntensity: 0.35 }), x, 1.55, z);
+  mesh(new THREE.CylinderGeometry(0.16, 0.18, 0.03, 32), mat("#1f1f1f", 0.4), x, 0.015, z, g);
+  mesh(new THREE.CylinderGeometry(0.012, 0.012, 1.45, 12), mat("#1f1f1f", 0.4), x, 0.74, z, g);
+  const shade = mesh(new THREE.CylinderGeometry(0.17, 0.24, 0.3, 48, 1, true), mat("#f4ead6", 0.9, { side: THREE.DoubleSide, emissive: "#ffd9a0", emissiveIntensity: 0.35 }), x, 1.55, z, g);
   shade.castShadow = false;
   const pl = new THREE.PointLight("#ffcf8a", 1.6, 4, 2); pl.position.set(x, 1.5, z); scene.add(pl);
 }
 // big plant right
 {
+  const g = G("plant");
   const x = 1.95, z = -1.75;
-  mesh(new THREE.CylinderGeometry(0.2, 0.16, 0.42, 32), mat("#e9e4da", 0.6), x, 0.21, z);
+  mesh(new THREE.CylinderGeometry(0.2, 0.16, 0.42, 32), mat("#e9e4da", 0.6), x, 0.21, z, g);
   for (let k = 0; k < 26; k++) {
-    const leaf = mesh(new THREE.SphereGeometry(0.11 + rnd() * 0.06, 16, 10), mat(["#3f6b40", "#4d7c4a", "#2f5a35"][k % 3], 0.8), x + (rnd() - 0.5) * 0.5, 0.6 + rnd() * 0.9, z + (rnd() - 0.5) * 0.4);
+    const leaf = mesh(new THREE.SphereGeometry(0.11 + rnd() * 0.06, 16, 10), mat(["#3f6b40", "#4d7c4a", "#2f5a35"][k % 3], 0.8), x + (rnd() - 0.5) * 0.5, 0.6 + rnd() * 0.9, z + (rnd() - 0.5) * 0.4, g);
     leaf.scale.set(1, 0.5, 1.4); leaf.rotation.set(rnd(), rnd() * 3, rnd());
   }
 }
@@ -217,14 +224,45 @@ scene.add(sun);
 const fill = new THREE.DirectionalLight("#dfe8ff", 0.35); fill.position.set(-3, 2, 4); scene.add(fill);
 
 // ---------- render ----------
-const composer = new EffectComposer(renderer);
-composer.addPass(new RenderPass(scene, cam));
-const ao = new GTAOPass(scene, cam, W, H);
-ao.updateGtaoMaterial({ radius: 0.35, distanceExponent: 1.5, thickness: 1.2, scale: 1.1, samples: 16 });
-ao.blendIntensity = 0.9;
-composer.addPass(ao);
-composer.addPass(new OutputPass());
-composer.render();
+const names = Object.keys(groups);
+const inGroup = (o) => { for (let p = o; p; p = p.parent) if (p.name && groups[p.name] === p) return p.name; return null; };
+if (MODE === "mask") {
+  // Flat ID colours: group i → red channel 20·(i+1); everything else black. Occlusion comes from the depth buffer.
+  renderer.toneMapping = THREE.NoToneMapping;
+  renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
+  scene.background = new THREE.Color(0, 0, 0);
+  scene.environment = null;
+  scene.traverse((o) => {
+    if (!o.isMesh) return;
+    const n = inGroup(o);
+    const v = n ? (20 * (names.indexOf(n) + 1)) / 255 : 0;
+    o.material = new THREE.MeshBasicMaterial({ color: new THREE.Color(v, 0, 0), side: THREE.DoubleSide });
+  });
+  renderer.render(scene, cam);
+} else if (MODE === "item") {
+  // One object on a transparent background, framed from slightly above.
+  scene.background = null;
+  scene.traverse((o) => { if (o.isMesh && inGroup(o) !== ITEM) o.visible = false; });
+  const b = new THREE.Box3().setFromObject(groups[ITEM]);
+  const c = b.getCenter(new THREE.Vector3()), sz = b.getSize(new THREE.Vector3());
+  const r = Math.max(sz.x, sz.y, sz.z) * 0.62;
+  cam.fov = 30; cam.aspect = W / H; cam.updateProjectionMatrix();
+  const d = r / Math.sin((cam.fov / 2) * Math.PI / 180);
+  const dir = new THREE.Vector3(0.38, 0.42, 1).normalize();
+  cam.position.copy(c).addScaledVector(dir, d);
+  cam.lookAt(c);
+  renderer.render(scene, cam);
+} else {
+  const composer = new EffectComposer(renderer);
+  composer.addPass(new RenderPass(scene, cam));
+  const ao = new GTAOPass(scene, cam, W, H);
+  ao.updateGtaoMaterial({ radius: 0.35, distanceExponent: 1.5, thickness: 1.2, scale: 1.1, samples: 16 });
+  ao.blendIntensity = 0.9;
+  composer.addPass(ao);
+  composer.addPass(new OutputPass());
+  composer.render();
+}
+window.__names = names;
 
 // project each detected group to the 360×600 overlay space
 const rects = {};
@@ -236,7 +274,7 @@ for (const [name, g] of Object.entries(groups)) {
     const sx = (v.x + 1) / 2 * VW, sy = (1 - v.y) / 2 * VH;
     x0 = Math.min(x0, sx); x1 = Math.max(x1, sx); y0 = Math.min(y0, sy); y1 = Math.max(y1, sy);
   }
-  rects[name] = { x: Math.round(Math.max(4, x0)), y: Math.round(Math.max(4, y0)), w: Math.round(Math.min(VW - 4, x1) - Math.max(4, x0)), h: Math.round(Math.min(VH - 4, y1) - Math.max(4, y0)) };
+  rects[name] = { i: names.indexOf(name), x: Math.round(Math.max(4, x0)), y: Math.round(Math.max(4, y0)), w: Math.round(Math.min(VW - 4, x1) - Math.max(4, x0)), h: Math.round(Math.min(VH - 4, y1) - Math.max(4, y0)) };
 }
 window.__rects = rects;
 window.__done = true;

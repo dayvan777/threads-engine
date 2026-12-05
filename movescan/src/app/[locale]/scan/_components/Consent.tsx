@@ -26,7 +26,7 @@ export function Consent({ t, onAccept }: { t: Dict; onAccept: () => void }) {
           </li>
         ))}
       </ul>
-      <label className="mt-auto flex cursor-pointer items-start gap-3 rounded-2xl border border-white/10 bg-night-800 p-4 transition-colors has-[:checked]:border-sand/60">
+      <label className="mt-auto flex cursor-pointer items-start gap-3 rounded-2xl border border-white/10 bg-coal-800 p-4 transition-colors has-[:checked]:border-sand/60">
         <input
           type="checkbox"
           className="mt-0.5 size-5 shrink-0 accent-sand"

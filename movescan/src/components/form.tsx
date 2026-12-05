@@ -17,7 +17,7 @@ export function Field({
 
 export function inputClass(invalid?: boolean) {
   return clsx(
-    "min-h-12 w-full rounded-xl border bg-night-800 px-4 text-base outline-none transition-colors focus:border-sand/60",
+    "min-h-12 w-full rounded-xl border bg-coal-800 px-4 text-base outline-none transition-colors focus:border-sand/60",
     invalid ? "border-danger" : "border-white/10",
   );
 }

@@ -69,7 +69,7 @@ export function Capture({
       </div>
 
       {error ? (
-        <div role="alert" className="mt-6 rounded-2xl bg-night-800 p-4">
+        <div role="alert" className="mt-6 rounded-2xl bg-coal-800 p-4">
           <p className="font-semibold">{error.title}</p>
           {error.hint && <p className="mt-1 text-white/55">{error.hint}</p>}
           {error.toPhotos && (

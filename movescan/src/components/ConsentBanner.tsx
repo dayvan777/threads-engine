@@ -36,7 +36,7 @@ export function ConsentBanner({ t, locale }: { t: Dict; locale: string }) {
   };
 
   return (
-    <div role="dialog" aria-label={t.consent.more} className="fixed inset-x-0 bottom-0 z-50 border-t border-white/10 bg-night-800 p-4 shadow-[0_-8px_24px_-12px_rgba(16,28,45,0.25)]">
+    <div role="dialog" aria-label={t.consent.more} className="fixed inset-x-0 bottom-0 z-50 border-t border-white/10 bg-coal-800 p-4 shadow-[0_-8px_24px_-12px_rgba(16,28,45,0.25)]">
       <div className="mx-auto flex max-w-lg flex-col gap-3">
         <p className="text-sm leading-relaxed text-text">
           {t.consent.text}{" "}
