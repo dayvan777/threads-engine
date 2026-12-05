@@ -4,11 +4,10 @@ import { useCallback, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/Button";
 import { Turnstile } from "@/components/Turnstile";
 import { Checkbox, Field, Input, Select } from "@/components/form";
-import { WaitlistSchema } from "@/domain/forms";
+import { COUNTRIES, WaitlistSchema } from "@/domain/forms";
 import type { Locale } from "@/domain/funFacts";
 import type { Dict } from "@/lib/i18n";
 import { useForm } from "./useForm";
-import { COUNTRIES } from "@/app/[locale]/scan/_components/Result";
 
 export function WaitlistForm({ t, locale, scanId, country: initialCountry }: { t: Dict; locale: Locale; scanId?: string; country: string }) {
   const [email, setEmail] = useState("");

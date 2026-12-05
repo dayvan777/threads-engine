@@ -1,27 +1,121 @@
-import { useRouter } from "expo-router";
-import { StyleSheet, Text, View } from "react-native";
-import { Button } from "~/components/Button";
+import { Redirect, useRouter } from "expo-router";
+import { useEffect, useRef, useState } from "react";
+import { Animated, Easing, ScrollView, StyleSheet, Text, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { fmt } from "@/lib/i18n";
+import { FailedView } from "~/components/progress/FailedView";
+import { FrameStage } from "~/components/progress/FrameStage";
+import { QueuedView } from "~/components/progress/QueuedView";
+import { StepList } from "~/components/progress/StepList";
+import { TopBar } from "~/components/TopBar";
+import { useReduceMotion } from "~/components/useReduceMotion";
+import { progressView } from "~/lib/progress";
+import type { State } from "~/lib/scanMachine";
+import { goHome } from "~/scan/navigation";
 import { useScan } from "~/scan/ScanProvider";
-import { colors, space, type } from "~/theme";
+import { colors, fonts, radius, space, type } from "~/theme";
 
-// Placeholder so navigation from capture works; Task 6b replaces it with the real progress screen.
+type Working = Extract<State, { k: "capture" | "preparing" | "uploading" | "analyzing" }>;
+
+/** From "Scan starten" until the result: preparing, uploading, analysing; also the queued and failed ends. */
 export default function ProgressScreen() {
   const router = useRouter();
-  const { t, state, reset } = useScan();
+  const { t, state, retry, reset, notifyEmail } = useScan();
+  const newScan = () => {
+    void reset();
+    goHome(router);
+  };
+
+  switch (state.k) {
+    case "consent": return <Redirect href="/" />;
+    case "done": return <Redirect href="/scan/result" />;
+    case "queued": return <QueuedView t={t} onSubmit={notifyEmail} onNewScan={newScan} />;
+    case "failed": return <FailedView t={t} code={state.code} onRetry={retry} onNewScan={newScan} />;
+    default: return <WorkingView state={state} />;
+  }
+}
+
+function WorkingView({ state }: { state: Working }) {
+  const { t, previews } = useScan();
+  const insets = useSafeAreaInsets();
+  const reduce = useReduceMotion();
+  const analyzing = state.k === "analyzing";
+
+  // Seconds since analysis began (drives the eased value and the steps); resets if analysis restarts.
+  const [since, setSince] = useState<number | null>(null);
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (!analyzing) return setSince(null);
+    const start = Date.now();
+    setSince(start);
+    setNow(start);
+    const id = setInterval(() => setNow(Date.now()), 250);
+    return () => clearInterval(id);
+  }, [analyzing]);
+
+  const steps = t.scan.analyzingSteps;
+  const { phase, value, step } = progressView(state, since === null ? 0 : (now - since) / 1000, steps.length);
+  const pct = Math.round(value * 100);
+  const label =
+    phase === "preparing" ? t.scan.preparing
+      : phase === "uploading" && state.k === "uploading" ? fmt(t.scan.uploading, { done: state.done, total: state.total })
+        : steps[Math.max(0, step)]!;
+
+  const fill = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    const to = Math.max(3, pct) / 100;
+    if (reduce) return fill.setValue(to);
+    Animated.timing(fill, { toValue: to, duration: 700, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
+  }, [pct, reduce, fill]);
+
   return (
     <View style={styles.screen}>
-      <Text style={type.heading}>{state.k}</Text>
-      <Button
-        label={t.scan.newScan}
-        onPress={() => {
-          void reset();
-          router.replace("/");
-        }}
-      />
+      <TopBar brand={t.brand} />
+      <ScrollView contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + space.xxl }]}>
+        <FrameStage frames={previews} scanning={analyzing} t={t} />
+
+        <View style={styles.center} accessible accessibilityLiveRegion="polite" accessibilityLabel={`${pct} %, ${label}`}>
+          <Text style={styles.pct}>
+            {pct}
+            <Text style={styles.pctSign}>%</Text>
+          </Text>
+          <Text style={[type.heading, styles.title]} accessibilityRole="header">{t.scan.analyzingTitle}</Text>
+          <View style={styles.track}>
+            <Animated.View style={[styles.fill, { transform: [{ scaleX: fill }] }]} />
+          </View>
+          <Text style={styles.label}>{label}</Text>
+        </View>
+
+        <StepList steps={steps} step={analyzing ? step : -1} />
+        {analyzing ? <Text style={styles.note}>{t.app.progress.note}</Text> : null}
+      </ScrollView>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.coal950, alignItems: "center", justifyContent: "center", gap: space.xxl },
+  screen: { flex: 1, backgroundColor: colors.coal950 },
+  content: { flexGrow: 1, justifyContent: "center", paddingHorizontal: space.xl, paddingTop: space.lg, gap: space.xxl },
+  center: { alignItems: "center" },
+  pct: {
+    fontFamily: fonts.display600,
+    fontSize: 72,
+    lineHeight: 76,
+    letterSpacing: -3.2,
+    color: colors.text,
+    fontVariant: ["tabular-nums"],
+  },
+  pctSign: { fontSize: 40, letterSpacing: -1, color: "rgba(255,255,255,0.4)" },
+  title: { marginTop: space.sm, textAlign: "center" },
+  track: {
+    marginTop: space.lg,
+    alignSelf: "stretch",
+    height: 6,
+    borderRadius: radius.pill,
+    overflow: "hidden",
+    backgroundColor: "rgba(255,255,255,0.08)",
+  },
+  fill: { flex: 1, borderRadius: radius.pill, backgroundColor: colors.sand, transformOrigin: "left center" },
+  label: { ...type.bodyMuted, marginTop: space.md, minHeight: 21, textAlign: "center" },
+  note: { ...type.bodyMuted, color: "rgba(255,255,255,0.45)", textAlign: "center", marginTop: -space.sm },
 });

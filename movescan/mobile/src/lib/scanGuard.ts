@@ -30,6 +30,11 @@ function guardApi(api: Api, check: () => void): Api {
   return out as Api;
 }
 
+/** For one-off calls on a scan (save the list, notify, share): refused once the scan is abandoned. */
+export function guardApiCalls(api: Api, isCurrent: IsCurrent): Api {
+  return guardApi(api, checker(isCurrent));
+}
+
 function guardScan<D extends ScanDeps>(deps: D, isCurrent: IsCurrent): D {
   const check = checker(isCurrent);
   return {

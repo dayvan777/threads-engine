@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import type { Api } from "~/lib/api";
-import { Cancelled, guardResumeDeps, guardRunDeps } from "~/lib/scanGuard";
+import { Cancelled, guardApiCalls, guardResumeDeps, guardRunDeps } from "~/lib/scanGuard";
 import { runScan, type Event, type RunDeps, type Session } from "~/lib/scanMachine";
 
 const scan: Session = { scanId: "s1", editToken: "tok", shareSlug: "slug" };
@@ -119,5 +119,26 @@ describe("guardResumeDeps", () => {
     current = false;
     await expect(guarded.sleep(3000)).rejects.toBeInstanceOf(Cancelled);
     await expect(guarded.api.get("s1", "tok")).rejects.toBeInstanceOf(Cancelled);
+  });
+});
+
+describe("guardApiCalls", () => {
+  it("passes calls through while current and refuses them afterwards", async () => {
+    let current = true;
+    const saveItems = vi.fn(async () => ({ items: [], totals: {} as never }));
+    const api = guardApiCalls({ saveItems } as unknown as Api, () => current);
+    await api.saveItems("s1", "tok", []);
+    expect(saveItems).toHaveBeenCalledTimes(1);
+    current = false;
+    await expect(api.saveItems("s1", "tok", [])).rejects.toBeInstanceOf(Cancelled);
+    expect(saveItems).toHaveBeenCalledTimes(1);
+  });
+
+  it("drops a result that arrives after the scan was abandoned", async () => {
+    let current = true;
+    const share = vi.fn(async () => {
+      current = false;
+    });
+    await expect(guardApiCalls({ share } as unknown as Api, () => current).share("s1")).rejects.toBeInstanceOf(Cancelled);
   });
 });

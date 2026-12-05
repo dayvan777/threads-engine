@@ -48,3 +48,23 @@ test("absolute URLs", async () => {
   await make(f as unknown as typeof fetch).api.create({ turnstileToken: "t", locale: "de", frameCount: 1 });
   expect((f.mock.calls[0] as unknown as [string])[0]).toBe("https://api.test/api/scans");
 });
+
+test("notifyEmail PATCHes the scan with the email and bearer token", async () => {
+  const f = vi.fn(async () => json(200, { ok: true }));
+  await make(f as unknown as typeof fetch).api.notifyEmail("scan1", "tok", "a@b.de");
+  const [url, init] = f.mock.calls[0] as unknown as [string, RequestInit];
+  expect(url).toBe("https://api.test/api/scans/scan1");
+  expect(init.method).toBe("PATCH");
+  expect((init.headers as Record<string, string>).authorization).toBe("Bearer tok");
+  expect(JSON.parse(init.body as string)).toEqual({ notifyEmail: "a@b.de" });
+});
+
+test("waitlist posts the form with its Turnstile token", async () => {
+  const f = vi.fn(async () => json(200, { ok: true }));
+  await make(f as unknown as typeof fetch).api.waitlist({
+    email: "a@b.de", country: "DE", plz: "10115", locale: "de", consent: true, turnstileToken: "tt",
+  });
+  const [url, init] = f.mock.calls[0] as unknown as [string, RequestInit];
+  expect(url).toBe("https://api.test/api/waitlist");
+  expect(JSON.parse(init.body as string)).toMatchObject({ email: "a@b.de", turnstileToken: "tt" });
+});

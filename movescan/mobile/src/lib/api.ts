@@ -83,10 +83,15 @@ export function createApi(o: {
       call<{ items: Item[]; totals: Totals; priceGuide?: PriceGuide }>(`/api/scans/${id}`, {
         method: "PATCH", token, body: { items },
       }),
+    /** Where to send the result of a queued scan. */
+    async notifyEmail(id: string, token: string, email: string): Promise<void> {
+      await call(`/api/scans/${id}`, { method: "PATCH", token, body: { notifyEmail: email } });
+    },
     async share(id: string): Promise<void> {
       await call(`/api/scans/${id}/share`, { method: "POST" });
     },
-    async waitlist(b: WaitlistInput): Promise<void> {
+    /** The server checks Turnstile on every form post. */
+    async waitlist(b: WaitlistInput & { turnstileToken: string }): Promise<void> {
       await call("/api/waitlist", { method: "POST", body: b });
     },
   };

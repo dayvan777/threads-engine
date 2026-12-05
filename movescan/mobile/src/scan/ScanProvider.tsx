@@ -1,8 +1,13 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from "react";
+import { Linking } from "react-native";
+import type { WaitlistInput } from "@/domain/forms";
 import type { Locale } from "@/domain/funFacts";
+import type { Item } from "@/domain/inventory";
+import { computeTotals, priceGuideDE } from "@/domain/totals";
 import { getDictionary, type Dict } from "@/lib/i18n";
 import { ApiError, createApi, type Api } from "~/lib/api";
-import { Cancelled, guardResumeDeps, guardRunDeps } from "~/lib/scanGuard";
+import { previewFrames } from "~/lib/progress";
+import { Cancelled, guardApiCalls, guardResumeDeps, guardRunDeps } from "~/lib/scanGuard";
 import { reduce, resume, runScan, type RetryContext, type ScanDeps, type Session, type State } from "~/lib/scanMachine";
 import { createSessionStore } from "~/lib/session";
 import { deleteCacheFiles, sweepAppCache, uploadFrame } from "~/native/files";
@@ -23,7 +28,20 @@ type ScanStore = {
   retry(): void;
   /** Forgets the current scan (session, retry context, temporary files) and returns to consent. */
   reset(): Promise<void>;
+  /** Up to 12 of this scan's frames for the progress screen; empty after a relaunch. */
+  previews: string[];
+  /** Saves an edited inventory; the result then shows the server's totals. */
+  saveItems(items: Item[]): Promise<void>;
+  /** Where to send the result of a queued scan. */
+  notifyEmail(email: string): Promise<void>;
+  /** Counts a share of the current result (fire and forget). */
+  share(): void;
+  joinWaitlist(values: WaitlistInput): Promise<void>;
 };
+
+/** Web demo build only (EXPO_PUBLIC_DEMO=1): screens open on sample data, nothing reaches the server. */
+const DEMO = process.env.EXPO_PUBLIC_DEMO === "1";
+const pause = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
 type TokenRequest = { resolve(token: string): void; reject(e: unknown): void };
 
@@ -41,7 +59,11 @@ export function ScanProvider({ locale, children }: { locale: Locale; children: R
   const [state, dispatch] = useReducer(reduce, { k: "consent" } as State);
   const [ready, setReady] = useState(false);
   const [tokenPending, setTokenPending] = useState(false);
+  const [tokenKey, setTokenKey] = useState(0);
+  const [previews, setPreviews] = useState<string[]>([]);
   const sessions = useMemo(() => createSessionStore(secureStore), []);
+  const stateRef = useRef(state);
+  stateRef.current = state;
 
   const gen = useRef(0);
   const busyGen = useRef(-1);
@@ -50,6 +72,8 @@ export function ScanProvider({ locale, children }: { locale: Locale; children: R
   const frames = useRef(new Set<string>());
   const token = useRef<TokenRequest | null>(null);
   const api = useRef<Promise<Api> | null>(null);
+  /** Frames kept after upload for the progress screen (a subset of `frames`). */
+  const kept = useRef(new Set<string>());
 
   const getApi = useCallback(() => {
     api.current ??= getNativeDeviceId()
@@ -72,6 +96,31 @@ export function ScanProvider({ locale, children }: { locale: Locale; children: R
     setTokenPending(false);
     if (r) settle(r);
   }, []);
+
+  /** One Turnstile token at a time; the widget is mounted only while a request is open. */
+  const requestToken = useCallback(
+    () =>
+      new Promise<string>((resolve, reject) => {
+        if (token.current) return reject(new ApiError("captcha", 0));
+        token.current = { resolve, reject };
+        setTokenKey((k) => k + 1);
+        setTokenPending(true);
+      }),
+    [],
+  );
+
+  const forgetPreviews = useCallback(() => {
+    kept.current = new Set();
+    setPreviews([]);
+  }, []);
+
+  /** The progress screen is done with the previews: delete them. */
+  const dropPreviews = useCallback(() => {
+    const uris = [...kept.current];
+    if (!uris.length) return;
+    forgetPreviews();
+    void deleteFrames(uris);
+  }, [deleteFrames, forgetPreviews]);
 
   const baseDeps = useCallback(
     (api: Api): ScanDeps => ({
@@ -112,8 +161,8 @@ export function ScanProvider({ locale, children }: { locale: Locale; children: R
           ...base,
           async upload(urls, uris, onProgress) {
             await base.upload(urls, uris, onProgress);
-            // Once uploaded, a retry only re-analyses: frames and the clip are not needed any more.
-            void deleteFrames(uris);
+            // Once uploaded, a retry only re-analyses: frames (but the progress previews) and the clip can go.
+            void deleteFrames(uris.filter((u) => !kept.current.has(u)));
             void deleteCacheFiles(sourceFiles(src));
             if (source.current === src) source.current = undefined;
           },
@@ -126,13 +175,14 @@ export function ScanProvider({ locale, children }: { locale: Locale; children: R
                 const uris = await prepare(src!);
                 made.push(...uris);
                 for (const u of uris) frames.current.add(u);
+                if (isCurrent()) {
+                  const shown = previewFrames(uris);
+                  kept.current = new Set(shown);
+                  setPreviews(shown);
+                }
                 return uris;
               },
-              token: () =>
-                new Promise<string>((resolve, reject) => {
-                  token.current = { resolve, reject };
-                  setTokenPending(true);
-                }),
+              token: requestToken,
             },
             isCurrent,
             deleteFrames,
@@ -142,9 +192,12 @@ export function ScanProvider({ locale, children }: { locale: Locale; children: R
         if (!isCurrent()) return void deleteFrames(made);
         retryCtx.current = ctx;
         // No scan was created: the frames are useless (a retry prepares new ones).
-        if (!ctx) await deleteFrames(made);
+        if (!ctx) {
+          forgetPreviews();
+          await deleteFrames(made);
+        }
       }, prior?.session),
-    [baseDeps, getApi, guarded, deleteFrames],
+    [baseDeps, getApi, guarded, deleteFrames, forgetPreviews, requestToken],
   );
 
   const runResume = useCallback(
@@ -157,6 +210,20 @@ export function ScanProvider({ locale, children }: { locale: Locale; children: R
 
   useEffect(() => {
     let alive = true;
+    if (DEMO) {
+      // Constant-folded away unless EXPO_PUBLIC_DEMO=1, so the demo data is not in the app bundle.
+      const demo = require("~/lib/demo") as typeof import("~/lib/demo");
+      void Linking.getInitialURL().then((url) => {
+        if (!alive) return;
+        const kind = demo.demoKind(url ?? null);
+        if (kind) dispatch(demo.demoEvent(kind, locale));
+        if (kind === "progress") setPreviews((require("~/demo/frames") as typeof import("~/demo/frames")).demoFrames());
+        setReady(true);
+      });
+      return () => {
+        alive = false;
+      };
+    }
     // Nothing runs yet, so leftovers from a launch that was killed mid-scan can go; a resume needs no local files.
     void Promise.all([sessions.load(), sweepAppCache().catch(() => {})]).then(([saved]) => {
       if (!alive) return;
@@ -169,7 +236,12 @@ export function ScanProvider({ locale, children }: { locale: Locale; children: R
     return () => {
       alive = false;
     };
-  }, [sessions, runResume]);
+  }, [sessions, runResume, locale]);
+
+  // Previews are kept through a failure (an upload retry needs those frames); a result or the queue ends them.
+  useEffect(() => {
+    if (state.k === "done" || state.k === "queued") dropPreviews();
+  }, [state.k, dropPreviews]);
 
   const start = useCallback(
     (next: ScanSource) => {
@@ -178,11 +250,12 @@ export function ScanProvider({ locale, children }: { locale: Locale; children: R
       source.current = next;
       retryCtx.current = undefined;
       const keep = new Set(sourceFiles(next));
+      forgetPreviews();
       void deleteFrames([...frames.current]);
       void deleteCacheFiles(sourceFiles(old).filter((u) => !keep.has(u)));
       void run();
     },
-    [run, deleteFrames],
+    [run, deleteFrames, forgetPreviews],
   );
 
   const retry = useCallback(() => {
@@ -197,17 +270,70 @@ export function ScanProvider({ locale, children }: { locale: Locale; children: R
     settleToken((r) => r.reject(new Cancelled()));
     const files = [...frames.current, ...sourceFiles(source.current)];
     frames.current.clear();
+    forgetPreviews();
     source.current = undefined;
     retryCtx.current = undefined;
     dispatch({ t: "reset" });
     await Promise.all([sessions.clearSession().catch(() => {}), deleteCacheFiles(files)]);
-  }, [sessions, settleToken]);
+  }, [sessions, settleToken, forgetPreviews]);
 
   const accept = useCallback(() => dispatch({ t: "accept" }), []);
 
+  /** One call on the current scan; refused with `Cancelled` once the user has started over. */
+  const onScan = useCallback(
+    async <T,>(call: (api: Api, scan: Session) => Promise<T>): Promise<T> => {
+      const s = stateRef.current;
+      if (!("scan" in s) || !s.scan) throw new ApiError("not_found", 0);
+      const g = gen.current;
+      return call(guardApiCalls(await getApi(), () => gen.current === g), s.scan);
+    },
+    [getApi],
+  );
+
+  const saveItems = useCallback(
+    async (items: Item[]) => {
+      const s = stateRef.current;
+      if (s.k !== "done") return;
+      if (DEMO) {
+        await pause(400);
+        const totals = computeTotals(items);
+        const priceGuide = s.result.priceGuide ? priceGuideDE(totals) : undefined;
+        return dispatch({ t: "done", scan: s.scan, result: { status: "done", items, totals, ...(priceGuide ? { priceGuide } : {}) } });
+      }
+      const r = await onScan((api, scan) => api.saveItems(scan.scanId, scan.editToken, items));
+      dispatch({ t: "done", scan: s.scan, result: { status: "done", ...r } });
+    },
+    [onScan],
+  );
+
+  const notifyEmail = useCallback(
+    async (email: string) => {
+      if (DEMO) return pause(400);
+      await onScan((api, scan) => api.notifyEmail(scan.scanId, scan.editToken, email));
+    },
+    [onScan],
+  );
+
+  const share = useCallback(() => {
+    if (DEMO) return;
+    onScan((api, scan) => api.share(scan.scanId)).catch(() => {});
+  }, [onScan]);
+
+  const joinWaitlist = useCallback(
+    async (values: WaitlistInput) => {
+      if (DEMO) return pause(400);
+      const turnstileToken = await requestToken();
+      await (await getApi()).waitlist({ ...values, turnstileToken });
+    },
+    [getApi, requestToken],
+  );
+
   const value = useMemo<ScanStore>(
-    () => ({ state, locale, t: getDictionary(locale), ready, accept, start, retry, reset }),
-    [state, locale, ready, accept, start, retry, reset],
+    () => ({
+      state, locale, t: getDictionary(locale), ready, accept, start, retry, reset,
+      previews, saveItems, notifyEmail, share, joinWaitlist,
+    }),
+    [state, locale, ready, accept, start, retry, reset, previews, saveItems, notifyEmail, share, joinWaitlist],
   );
 
   return (
@@ -215,6 +341,7 @@ export function ScanProvider({ locale, children }: { locale: Locale; children: R
       {children}
       {tokenPending ? (
         <TurnstileToken
+          key={tokenKey}
           locale={locale}
           onToken={(t) => settleToken((r) => r.resolve(t))}
           onError={(code) => settleToken((r) => r.reject(new ApiError(code, 0)))}

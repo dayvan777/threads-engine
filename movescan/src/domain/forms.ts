@@ -1,5 +1,8 @@
 import { z } from "zod";
 
+/** Countries offered in the waitlist and result country pickers. */
+export const COUNTRIES = ["DE", "AT", "CH", "NL", "BE", "PL", "FR", "GB", "US"] as const;
+
 export const PLZ = /^\d{5}$/;
 export const PHONE = /^\+?[0-9 ]{7,20}$/;
 const email = z.string().trim().toLowerCase().pipe(z.email().max(254));

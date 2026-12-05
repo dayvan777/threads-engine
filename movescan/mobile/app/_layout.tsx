@@ -57,7 +57,11 @@ function Screens({ fontsReady }: { fontsReady: boolean }) {
           contentStyle: { backgroundColor: colors.coal950 },
           animation: reduceMotion ? "none" : "default",
         }}
-      />
+      >
+        {/* A running or finished scan has nothing to swipe back to. */}
+        <Stack.Screen name="scan/progress" options={{ gestureEnabled: false }} />
+        <Stack.Screen name="scan/result" options={{ gestureEnabled: false }} />
+      </Stack>
     </>
   );
 }

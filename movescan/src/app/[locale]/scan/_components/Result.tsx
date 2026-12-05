@@ -10,34 +10,17 @@ import { Logo } from "@/components/Logo";
 import type { Item, Totals } from "@/domain/inventory";
 import { loadPercent, priceGuideDE } from "@/domain/totals";
 import { funFacts, type Locale } from "@/domain/funFacts";
+import { COUNTRIES } from "@/domain/forms";
+import { roomTone, roomTotals } from "@/domain/rooms";
 import { fmt, formatNumber, type Dict } from "@/lib/i18n";
 import { track } from "@/lib/analytics";
 import { CountUp } from "@/components/motion/CountUp";
 import { Shell } from "./Shell";
 
-export const COUNTRIES = ["DE", "AT", "CH", "NL", "BE", "PL", "FR", "GB", "US"] as const;
-
-export function groupByRoom(items: Item[]) {
-  const map = new Map<string, Item[]>();
-  for (const it of items) map.set(it.room, [...(map.get(it.room) ?? []), it]);
-  return [...map.entries()];
-}
-
 const CATEGORY_ICON: Record<Item["category"], LucideIcon> = {
   furniture: Armchair, appliance: Refrigerator, box: Package, bed: BedDouble, table: RectangleHorizontal, seating: Sofa,
   storage: Archive, electronics: Tv, decor: Flower2, sports: Bike, other: Box,
 };
-/** Room tones on dark: one warm family, cycled when a flat has more rooms. */
-export const ROOM_TONES_DARK = ["#e8bd8c", "#a8743c", "#f3e2cc", "#6b5f53", "#d9a56e", "#c7c7c7"];
-
-/** Rooms with their item count and volume, biggest first in the order they were found. */
-export function roomTotals(items: Item[]) {
-  return groupByRoom(items).map(([room, list]) => ({
-    room,
-    count: list.reduce((s, it) => s + it.qty, 0),
-    vol: list.reduce((s, it) => s + it.qty * it.volumeM3, 0),
-  }));
-}
 
 /** Volume split by room: a segmented bar with a dot legend (Cleaner Kit pattern). */
 export function RoomBar({ items, locale }: { items: Item[]; locale: Locale }) {
@@ -48,13 +31,13 @@ export function RoomBar({ items, locale }: { items: Item[]; locale: Locale }) {
     <div>
       <div className="flex h-2.5 gap-[3px] overflow-hidden rounded-full" aria-hidden="true">
         {rooms.map((r, i) => (
-          <span key={r.room} className="ms-bar h-full" style={{ width: `${(r.vol / total) * 100}%`, background: ROOM_TONES_DARK[i % ROOM_TONES_DARK.length] }} />
+          <span key={r.room} className="ms-bar h-full" style={{ width: `${(r.vol / total) * 100}%`, background: roomTone(i) }} />
         ))}
       </div>
       <ul className="mt-3 grid grid-cols-2 gap-x-5 gap-y-2 text-sm">
         {rooms.map((r, i) => (
           <li key={r.room} className="flex min-w-0 items-center gap-2">
-            <span className="size-2 shrink-0 rounded-full" style={{ background: ROOM_TONES_DARK[i % ROOM_TONES_DARK.length] }} />
+            <span className="size-2 shrink-0 rounded-full" style={{ background: roomTone(i) }} />
             <span className="min-w-0 flex-1 truncate text-white/75">{r.room}</span>
             <span className="tabular text-white/45">{formatNumber(r.vol, locale)} m³</span>
           </li>
