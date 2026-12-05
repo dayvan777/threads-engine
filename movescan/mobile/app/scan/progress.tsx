@@ -1,39 +1,56 @@
+import { launchImageLibraryAsync } from "expo-image-picker";
 import { Redirect, useFocusEffect, useRouter } from "expo-router";
-import { useCallback, useEffect, useRef, useState } from "react";
-import { Animated, Easing, ScrollView, StyleSheet, Text, View } from "react-native";
+import { useCallback, useEffect, useState } from "react";
+import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { fmt, type Dict } from "@/lib/i18n";
-import { BrandMark } from "~/components/BrandMark";
 import { Button } from "~/components/Button";
-import { TopBar } from "~/components/capture/TopBar";
 import { FailedView } from "~/components/progress/FailedView";
-import { FrameStage } from "~/components/progress/FrameStage";
+import { Filmstrip } from "~/components/progress/Filmstrip";
 import { QueuedView } from "~/components/progress/QueuedView";
-import { StepList } from "~/components/progress/StepList";
 import { Sheet } from "~/components/Sheet";
-import { useReduceMotion } from "~/components/useReduceMotion";
-import { progressView } from "~/lib/progress";
+import { formatElapsed } from "~/lib/capture";
+import type { FailAction } from "~/lib/failure";
+import { MAX_PHOTOS } from "~/lib/frames";
+import { filledTiles, progressView } from "~/lib/progress";
 import type { State } from "~/lib/scanMachine";
 import { goHome } from "~/scan/navigation";
 import { useScan } from "~/scan/ScanProvider";
-import { colors, fonts, radius, space, type } from "~/theme";
+import { colors, fonts, space, type } from "~/theme";
 
 type Working = Extract<State, { k: "capture" | "preparing" | "uploading" | "analyzing" }>;
 
 /** From "Scan starten" until the result: preparing, uploading, analysing; also the queued and failed ends. */
 export default function ProgressScreen() {
   const router = useRouter();
-  const { t, state, retry, reset, notifyEmail } = useScan();
+  const { t, state, previews, retry, reset, accept, start, notifyEmail } = useScan();
   const newScan = () => {
     void reset();
     goHome(router);
+  };
+
+  const onFailedAction = async (a: FailAction) => {
+    switch (a) {
+      case "retry": return retry();
+      case "home": return newScan();
+      case "refilm":
+        // Consent was given for this scan; the next take goes straight back to the camera.
+        void reset();
+        accept();
+        return router.replace("/scan/capture");
+      case "photos": {
+        const res = await launchImageLibraryAsync({ mediaTypes: ["images"], allowsMultipleSelection: true, selectionLimit: MAX_PHOTOS, orderedSelection: true });
+        if (res.canceled || res.assets.length === 0) return;
+        return start({ kind: "photos", uris: res.assets.slice(0, MAX_PHOTOS).map((x) => x.uri) });
+      }
+    }
   };
 
   switch (state.k) {
     case "consent": return <BackHome />;
     case "done": return <Redirect href="/scan/result" />;
     case "queued": return <QueuedView t={t} onSubmit={notifyEmail} onNewScan={newScan} />;
-    case "failed": return <FailedView t={t} code={state.code} onRetry={retry} onNewScan={newScan} />;
+    case "failed": return <FailedView t={t} code={state.code} frames={previews} onAction={(a) => void onFailedAction(a)} />;
     default: return <WorkingView state={state} onCancel={newScan} />;
   }
 }
@@ -48,65 +65,63 @@ function BackHome() {
   return null;
 }
 
+/** Seconds since `running` became true, ticking once a second; 0 while it is false. */
+function useElapsed(running: boolean): number {
+  const [sec, setSec] = useState(0);
+  useEffect(() => {
+    setSec(0);
+    if (!running) return;
+    const start = Date.now();
+    const id = setInterval(() => setSec(Math.floor((Date.now() - start) / 1000)), 1000);
+    return () => clearInterval(id);
+  }, [running]);
+  return sec;
+}
+
+/**
+ * Honest waiting: while uploading, the real count of frames up and the filmstrip lighting up tile by tile;
+ * while analysing (one request, no progress to report), the frames, the time so far and what to expect.
+ * The headline changes only when the stage does.
+ */
 function WorkingView({ state, onCancel }: { state: Working; onCancel: () => void }) {
-  const { t, previews } = useScan();
+  const { t, previews, frameCount } = useScan();
   const insets = useSafeAreaInsets();
   const [confirm, setConfirm] = useState(false);
-  const c = t.app.progress.cancel;
-  const reduce = useReduceMotion();
-  const analyzing = state.k === "analyzing";
-
-  // Seconds since analysis began (drives the eased value and the steps); resets if analysis restarts.
-  const [since, setSince] = useState<number | null>(null);
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    if (!analyzing) return setSince(null);
-    const start = Date.now();
-    setSince(start);
-    setNow(start);
-    const id = setInterval(() => setNow(Date.now()), 250);
-    return () => clearInterval(id);
-  }, [analyzing]);
-
-  const steps = t.scan.analyzingSteps;
-  const { phase, value, step } = progressView(state, since === null ? 0 : (now - since) / 1000, steps.length);
-  const pct = Math.round(value * 100);
-  const label =
-    phase === "preparing" ? t.scan.preparing
-      : phase === "uploading" && state.k === "uploading" ? fmt(t.scan.uploading, { done: state.done, total: state.total })
-        : steps[Math.max(0, step)]!;
-
-  const fill = useRef(new Animated.Value(0)).current;
-  useEffect(() => {
-    const to = Math.max(3, pct) / 100;
-    if (reduce) return fill.setValue(to);
-    Animated.timing(fill, { toValue: to, duration: 700, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
-  }, [pct, reduce, fill]);
+  const p = t.app.progress;
+  const view = progressView(state);
+  const elapsed = useElapsed(view.phase === "analyzing");
+  const title = view.phase === "preparing" ? p.preparing : view.phase === "uploading" ? p.uploading : p.analyzing;
+  const big = view.phase === "uploading" ? fmt(p.uploadCount, { done: view.done, total: view.total }) : view.phase === "analyzing" ? formatElapsed(elapsed) : null;
+  const spoken = view.phase === "uploading" ? big : view.phase === "analyzing" ? fmt(p.elapsedA11y, { s: elapsed }) : null;
 
   return (
     <View style={styles.screen}>
-      <View style={{ paddingTop: insets.top + space.sm }}>
-        <TopBar closeLabel={c.confirm} onClose={() => setConfirm(true)} center={<BrandMark label={t.brand} />} />
-      </View>
-      <ScrollView contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + space.xxl }]}>
-        <FrameStage frames={previews} scanning={analyzing} t={t} />
-
-        <View style={styles.center} accessible accessibilityLiveRegion="polite" accessibilityLabel={`${pct} %, ${label}`}>
-          <Text style={styles.pct}>
-            {pct}
-            <Text style={styles.pctSign}>%</Text>
-          </Text>
-          <Text style={[type.heading, styles.title]} accessibilityRole="header">{t.scan.analyzingTitle}</Text>
-          <View style={styles.track}>
-            <Animated.View style={[styles.fill, { transform: [{ scaleX: fill }] }]} />
-          </View>
-          <Text style={styles.label}>{label}</Text>
+      <ScrollView contentContainerStyle={[styles.content, { paddingTop: insets.top + space.x5 }]}>
+        <View accessible accessibilityLiveRegion="polite" accessibilityLabel={spoken ? `${title}, ${spoken}` : title}>
+          <Text style={styles.title} accessibilityRole="header">{title}</Text>
+          {big ? <Text style={styles.big}>{big}</Text> : null}
         </View>
 
-        <StepList steps={steps} step={analyzing ? step : -1} />
-        {analyzing ? <Text style={styles.note}>{t.app.progress.note}</Text> : null}
+        {previews.length > 0 ? (
+          <View style={styles.strip}>
+            <Filmstrip frames={previews} filled={filledTiles(view, previews.length || frameCount)} />
+          </View>
+        ) : null}
+
+        <View style={styles.notes}>
+          {view.phase === "uploading" ? <Text style={styles.note}>{p.uploadNote}</Text> : null}
+          {view.phase === "analyzing" ? (
+            <>
+              <Text style={styles.note}>{p.expect}</Text>
+              <Text style={styles.note}>{p.leave}</Text>
+            </>
+          ) : null}
+        </View>
       </ScrollView>
-      {confirm ? <CancelSheet c={c} onKeep={() => setConfirm(false)} onCancel={onCancel} /> : null}
+      <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, space.lg) }]}>
+        <Button variant="text" label={p.cancel.confirm} onPress={() => setConfirm(true)} />
+      </View>
+      {confirm ? <CancelSheet c={p.cancel} onKeep={() => setConfirm(false)} onCancel={onCancel} /> : null}
     </View>
   );
 }
@@ -133,30 +148,22 @@ function CancelSheet({ c, onKeep, onCancel }: {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.coal950 },
-  content: { flexGrow: 1, justifyContent: "center", paddingHorizontal: space.xl, paddingTop: space.lg, gap: space.xxl },
-  center: { alignItems: "center" },
-  pct: {
+  content: { flexGrow: 1, paddingHorizontal: space.xl, paddingBottom: space.xxl },
+  title: { fontFamily: fonts.display600, fontSize: 28, lineHeight: 32, letterSpacing: -0.7, color: colors.cream },
+  big: {
+    marginTop: space.md,
     fontFamily: fonts.display600,
-    fontSize: 72,
-    lineHeight: 76,
-    letterSpacing: -3.2,
-    color: colors.text,
+    fontSize: 56,
+    lineHeight: 60,
+    letterSpacing: -2,
+    color: colors.cream,
     fontVariant: ["tabular-nums"],
   },
-  pctSign: { fontSize: 40, letterSpacing: -1, color: "rgba(255,255,255,0.4)" },
-  title: { marginTop: space.sm, textAlign: "center" },
-  track: {
-    marginTop: space.lg,
-    alignSelf: "stretch",
-    height: 6,
-    borderRadius: radius.pill,
-    overflow: "hidden",
-    backgroundColor: "rgba(255,255,255,0.08)",
-  },
-  fill: { flex: 1, borderRadius: radius.pill, backgroundColor: colors.sand, transformOrigin: "left center" },
-  label: { ...type.bodyMuted, marginTop: space.md, minHeight: 21, textAlign: "center" },
+  strip: { marginTop: space.x3 },
+  notes: { marginTop: space.xxl, gap: space.sm },
+  note: { fontFamily: fonts.sans400, fontSize: 16, lineHeight: 22, color: colors.soft },
+  footer: { paddingHorizontal: space.xl, alignItems: "center" },
   sheetCopy: { gap: space.sm },
   sheetText: { color: colors.soft },
   sheetSecondary: { marginTop: space.xs },
-  note: { ...type.bodyMuted, color: "rgba(255,255,255,0.45)", textAlign: "center", marginTop: -space.sm },
 });

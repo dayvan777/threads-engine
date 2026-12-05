@@ -1,4 +1,3 @@
-import Clock from "lucide-react-native/icons/clock";
 import { useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import type { Dict } from "@/lib/i18n";
@@ -31,7 +30,11 @@ export function QueuedView({ t, onSubmit, onNewScan }: { t: Dict; onSubmit: (ema
   }
 
   return (
-    <StatusScreen brand={t.brand} icon={Clock} title={t.scan.queuedTitle} body={t.scan.queuedText}>
+    <StatusScreen
+      title={t.scan.queuedTitle}
+      body={t.scan.queuedText}
+      footer={<Button variant="text" label={t.scan.newScan} labelStyle={styles.secondary} onPress={onNewScan} />}
+    >
       {state === "done" ? (
         <View style={styles.saved} accessibilityLiveRegion="polite">
           <Icon name="check" size={22} color={colors.sand} />
@@ -40,7 +43,7 @@ export function QueuedView({ t, onSubmit, onNewScan }: { t: Dict; onSubmit: (ema
       ) : (
         <View style={styles.form}>
           <TextField
-            label={t.scan.emailLabel}
+            label={t.app.queued.emailLabel}
             value={email}
             onChangeText={(v) => {
               setEmail(v);
@@ -59,14 +62,15 @@ export function QueuedView({ t, onSubmit, onNewScan }: { t: Dict; onSubmit: (ema
           <Button label={t.scan.emailCta} onPress={() => void submit()} busy={state === "sending"} />
         </View>
       )}
-      <Button variant="text" label={t.scan.newScan} onPress={onNewScan} />
     </StatusScreen>
   );
 }
 
 const styles = StyleSheet.create({
-  form: { gap: space.xs },
+  form: { marginTop: space.x3, gap: space.xs },
+  secondary: { color: colors.cream },
   saved: {
+    marginTop: space.x3,
     flexDirection: "row",
     gap: space.md,
     padding: space.lg,
