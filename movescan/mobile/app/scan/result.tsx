@@ -16,7 +16,7 @@ import { InventoryList } from "~/components/result/InventoryList";
 import { ResultPhoto } from "~/components/result/ResultPhoto";
 import { RoomBar } from "~/components/result/RoomBar";
 import { TopBar } from "~/components/TopBar";
-import { apiBaseUrl } from "~/lib/config";
+import { sharePayload } from "~/lib/share";
 import { goHome } from "~/scan/navigation";
 import { useScan } from "~/scan/ScanProvider";
 import { colors, fonts, radius, space, type } from "~/theme";
@@ -43,9 +43,10 @@ function Result({ scan, result }: { scan: Done["scan"]; result: Done["result"] }
 
   async function onShare() {
     share();
-    const message = fmt(t.result.shareText, { volume: vol, items: totals.itemCount });
+    // Built before the sheet opens: a missing API URL drops the link, not the whole share.
+    const payload = sharePayload(fmt(t.result.shareText, { volume: vol, items: totals.itemCount }), scan.shareSlug);
     try {
-      await Share.share({ message, url: `${apiBaseUrl()}/s/${scan.shareSlug}` });
+      await Share.share(payload);
     } catch {
       // The share sheet failed to open; nothing to undo.
     }

@@ -1,4 +1,6 @@
-import { initialCountry, invalidFields, upcomingMonths } from "~/lib/waitlist";
+import { getDictionary } from "@/lib/i18n";
+import { ConfigError } from "~/lib/config";
+import { initialCountry, invalidFields, upcomingMonths, waitlistError } from "~/lib/waitlist";
 
 const ok = { email: "a@b.de", country: "DE", plz: "10115", locale: "de" as const, consent: true };
 
@@ -21,4 +23,11 @@ test("initialCountry: Germany when the server priced the move, else the device r
   expect(initialCountry(false, "at")).toBe("AT");
   expect(initialCountry(false, "JP")).toBe("DE");
   expect(initialCountry(false, null)).toBe("DE");
+});
+
+test("waitlistError: a missing API URL gets the readable config text, anything else the generic one", () => {
+  const t = getDictionary("de");
+  expect(waitlistError(new ConfigError("EXPO_PUBLIC_API_URL is not set"), t)).toBe(t.app.failed.config);
+  expect(waitlistError(new Error("network"), t)).toBe(t.errors.generic);
+  expect(waitlistError(undefined, t)).toBe(t.errors.generic);
 });

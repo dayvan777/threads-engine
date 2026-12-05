@@ -1,4 +1,6 @@
 import { COUNTRIES, WaitlistSchema, type WaitlistInput } from "@/domain/forms";
+import type { Dict } from "@/lib/i18n";
+import { ConfigError } from "~/lib/config";
 
 /** The form's values: consent is a checkbox, so it can be false until the schema accepts it. */
 export type WaitlistDraft = Omit<WaitlistInput, "consent"> & { consent: boolean };
@@ -23,4 +25,9 @@ export function initialCountry(priced: boolean, region: string | null | undefine
   if (priced) return "DE";
   const r = region?.toUpperCase();
   return r && (COUNTRIES as readonly string[]).includes(r) ? r : "DE";
+}
+
+/** The line under the form when sending fails: a build without an API URL says so, anything else is generic. */
+export function waitlistError(e: unknown, t: Dict): string {
+  return e instanceof ConfigError ? t.app.failed.config : t.errors.generic;
 }

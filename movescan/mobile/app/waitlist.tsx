@@ -12,7 +12,7 @@ import { Icon } from "~/components/Icon";
 import { Sheet } from "~/components/Sheet";
 import { TextField } from "~/components/TextField";
 import { SheetHeader } from "~/components/edit/SheetHeader";
-import { initialCountry, invalidFields, upcomingMonths, type WaitlistDraft } from "~/lib/waitlist";
+import { initialCountry, invalidFields, upcomingMonths, waitlistError, type WaitlistDraft } from "~/lib/waitlist";
 import { useScan } from "~/scan/ScanProvider";
 import { colors, fonts, radius, space, type } from "~/theme";
 
@@ -35,6 +35,7 @@ export default function WaitlistScreen() {
   const [touched, setTouched] = useState<Set<string>>(new Set());
   const [submitted, setSubmitted] = useState(false);
   const [status, setStatus] = useState<"idle" | "sending" | "done" | "error">("idle");
+  const [sendError, setSendError] = useState("");
   const [picking, setPicking] = useState(false);
   const months = useMemo(() => upcomingMonths(new Date()), []);
 
@@ -53,7 +54,8 @@ export default function WaitlistScreen() {
     try {
       await joinWaitlist({ ...values, consent: true });
       setStatus("done");
-    } catch {
+    } catch (e) {
+      setSendError(waitlistError(e, t));
       setStatus("error");
     }
   }
@@ -159,7 +161,7 @@ export default function WaitlistScreen() {
               <Text style={[type.body, styles.flex]}>{t.waitlist.consent}</Text>
             </Pressable>
             <Text style={styles.error} accessibilityLiveRegion="polite">
-              {show("consent") ? t.errors.consent : status === "error" ? t.errors.generic : ""}
+              {show("consent") ? t.errors.consent : status === "error" ? sendError : ""}
             </Text>
           </View>
         )}

@@ -367,8 +367,10 @@ export function ScanProvider({ locale, children }: { locale: Locale; children: R
   const joinWaitlist = useCallback(
     async (values: WaitlistInput) => {
       if (DEMO) return pause(400);
+      // The API first: a build without an API URL fails here (ConfigError) before asking for a captcha.
+      const client = await getApi();
       const turnstileToken = await requestToken();
-      await (await getApi()).waitlist({ ...values, turnstileToken });
+      await client.waitlist({ ...values, turnstileToken });
     },
     [getApi, requestToken],
   );
