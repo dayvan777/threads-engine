@@ -5,12 +5,13 @@ import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { fmt, type Dict } from "@/lib/i18n";
 import { Button } from "~/components/Button";
+import { ConsentSheet } from "~/components/ConsentSheet";
 import { FailedView } from "~/components/progress/FailedView";
 import { Filmstrip } from "~/components/progress/Filmstrip";
 import { QueuedView } from "~/components/progress/QueuedView";
 import { Sheet } from "~/components/Sheet";
 import { formatElapsed } from "~/lib/capture";
-import type { FailAction } from "~/lib/failure";
+import { needsConsent, type FailAction } from "~/lib/failure";
 import { MAX_PHOTOS } from "~/lib/frames";
 import { filledTiles, progressView } from "~/lib/progress";
 import type { State } from "~/lib/scanMachine";
@@ -29,12 +30,15 @@ export default function ProgressScreen() {
     goHome(router);
   };
 
-  const onFailedAction = async (a: FailAction) => {
+  // A new take or new photos uploads new material: the same consent sheet as on the welcome screen comes first.
+  const [askConsent, setAskConsent] = useState<FailAction | null>(null);
+
+  const onFailedAction = async (a: FailAction, consented = false) => {
+    if (needsConsent(a) && !consented) return setAskConsent(a);
     switch (a) {
       case "retry": return retry();
       case "home": return newScan();
       case "refilm":
-        // Consent was given for this scan; the next take goes straight back to the camera.
         void reset();
         accept();
         return router.replace("/scan/capture");
@@ -50,7 +54,22 @@ export default function ProgressScreen() {
     case "consent": return <BackHome />;
     case "done": return <Redirect href="/scan/result" />;
     case "queued": return <QueuedView t={t} onSubmit={notifyEmail} onNewScan={newScan} />;
-    case "failed": return <FailedView t={t} code={state.code} frames={previews} onAction={(a) => void onFailedAction(a)} />;
+    case "failed":
+      return (
+        <>
+          <FailedView t={t} code={state.code} frames={previews} onAction={(a) => void onFailedAction(a)} />
+          {askConsent ? (
+            <ConsentSheet
+              onClose={() => setAskConsent(null)}
+              onContinue={() => {
+                const a = askConsent;
+                setAskConsent(null);
+                void onFailedAction(a, true);
+              }}
+            />
+          ) : null}
+        </>
+      );
     default: return <WorkingView state={state} onCancel={newScan} />;
   }
 }

@@ -1,45 +1,50 @@
 import { getDictionary } from "@/lib/i18n";
-import { failureActions, failureView } from "~/lib/failure";
+import { failureActions, failureText, needsConsent } from "~/lib/failure";
 
 const t = getDictionary("de");
 
-test("server fail reasons use the web's copy; only the transient ones offer a retry", () => {
-  expect(failureView("no_items", t)).toEqual({ text: t.scan.failedReasons.no_items, canRetry: true });
-  expect(failureView("ai_error", t).canRetry).toBe(true);
-  expect(failureView("frames_expired", t)).toEqual({ text: t.scan.failedReasons.frames_expired, canRetry: false });
-  expect(failureView("frames_missing", t).canRetry).toBe(false);
+test("server fail reasons use the web's copy", () => {
+  expect(failureText("no_items", t)).toBe(t.scan.failedReasons.no_items);
+  expect(failureText("frames_expired", t)).toBe(t.scan.failedReasons.frames_expired);
 });
 
-test("limits cannot be retried today", () => {
-  expect(failureView("device_limit", t)).toEqual({ text: t.scan.limitDevice, canRetry: false });
-  expect(failureView("ip_limit", t)).toEqual({ text: t.scan.limitIp, canRetry: false });
+test("limits, connection problems and timeouts have their own text", () => {
+  expect(failureText("device_limit", t)).toBe(t.scan.limitDevice);
+  expect(failureText("ip_limit", t)).toBe(t.scan.limitIp);
+  expect(failureText("network", t)).toBe(t.scan.networkError);
+  expect(failureText("upload", t)).toBe(t.scan.networkError);
+  expect(failureText("timeout", t)).toBe(t.app.failed.timeout);
+  expect(failureText("captcha", t)).toBe(t.app.failed.captcha);
 });
 
-test("connection problems and timeouts can be retried", () => {
-  expect(failureView("network", t)).toEqual({ text: t.scan.networkError, canRetry: true });
-  expect(failureView("upload", t)).toEqual({ text: t.scan.networkError, canRetry: true });
-  expect(failureView("timeout", t)).toEqual({ text: t.app.failed.timeout, canRetry: true });
-  expect(failureView("captcha", t)).toEqual({ text: t.app.failed.captcha, canRetry: true });
+test("a lost scan, unreadable input and missing config say so", () => {
+  expect(failureText("not_found", t)).toBe(t.app.failed.lost);
+  expect(failureText("unauthorized", t)).toBe(t.app.failed.lost);
+  expect(failureText("frames", t)).toBe(t.scan.videoError);
+  expect(failureText("too_many_photos", t)).toBe(t.scan.tooManyPhotos);
+  expect(failureText("config", t)).toBe(t.app.failed.config);
 });
 
-test("a lost scan or unreadable input needs a new scan", () => {
-  expect(failureView("not_found", t)).toEqual({ text: t.app.failed.lost, canRetry: false });
-  expect(failureView("unauthorized", t).text).toBe(t.app.failed.lost);
-  expect(failureView("frames", t)).toEqual({ text: t.scan.videoError, canRetry: false });
-  expect(failureView("too_many_photos", t)).toEqual({ text: t.scan.tooManyPhotos, canRetry: false });
+test("anything else (and refused upload URLs) gets the generic text", () => {
+  expect(failureText("server", t)).toBe(t.errors.generic);
+  expect(failureText("something_new", t)).toBe(t.errors.generic);
+  expect(failureText("upload_expired", t)).toBe(t.errors.generic);
 });
 
-test("anything else gets the generic text and a retry", () => {
-  expect(failureView("server", t)).toEqual({ text: t.errors.generic, canRetry: true });
-  expect(failureView("something_new", t)).toEqual({ text: t.errors.generic, canRetry: true });
+test("one retry policy: only failureActions decides, and transient codes retry first", () => {
+  for (const code of ["network", "upload", "upload_expired", "captcha", "timeout", "invalid_output", "ai_error", "server"]) {
+    expect(failureActions(code).actions[0]).toBe("retry");
+  }
+  for (const code of ["no_items", "refused", "frames", "too_many_photos", "frames_expired", "not_found", "device_limit", "config"]) {
+    expect(failureActions(code).actions).not.toContain("retry");
+  }
 });
 
-test("refused upload URLs are retried as a new scan with the generic text", () => {
-  expect(failureView("upload_expired", t)).toEqual({ text: t.errors.generic, canRetry: true });
-});
-
-test("a missing API configuration says so and offers no retry", () => {
-  expect(failureView("config", t)).toEqual({ text: t.app.failed.config, canRetry: false });
+test("a new take or new photos is a new upload: it asks for consent first", () => {
+  expect(needsConsent("refilm")).toBe(true);
+  expect(needsConsent("photos")).toBe(true);
+  expect(needsConsent("retry")).toBe(false);
+  expect(needsConsent("home")).toBe(false);
 });
 
 test("failureActions: content failures get filming tips and a new take; transient ones retry first", () => {

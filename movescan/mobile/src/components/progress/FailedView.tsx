@@ -4,7 +4,7 @@ import { fmt, type Dict } from "@/lib/i18n";
 import { Button } from "~/components/Button";
 import { Filmstrip } from "~/components/progress/Filmstrip";
 import { StatusScreen } from "~/components/progress/StatusScreen";
-import { failureActions, failureView, type FailAction } from "~/lib/failure";
+import { failureActions, failureText, type FailAction } from "~/lib/failure";
 import { pickKeyframes, type Frame } from "~/lib/progress";
 import { colors, fonts, space } from "~/theme";
 
@@ -16,7 +16,7 @@ const SHOWN = 12;
  * can help (see failureActions).
  */
 export function FailedView({ t, code, frames, onAction }: { t: Dict; code: string; frames: Frame[]; onAction: (a: FailAction) => void }) {
-  const { text } = failureView(code, t);
+  const text = failureText(code, t);
   const { actions, tips } = failureActions(code);
   const f = t.app.failed;
   const label: Record<FailAction, string> = { retry: t.scan.retry, refilm: f.refilm, photos: f.photos, home: f.home };

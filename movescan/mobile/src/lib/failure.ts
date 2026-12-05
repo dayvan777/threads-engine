@@ -2,29 +2,25 @@ import type { Dict } from "@/lib/i18n";
 
 type FailReason = keyof Dict["scan"]["failedReasons"];
 
-/** Server reasons where analysing the same frames again can work. */
-const RETRYABLE_REASONS: readonly string[] = ["refused", "no_items", "invalid_output", "ai_error"];
-
-/** What the failed screen says for a failure code, and whether "retry" can help. */
-export function failureView(code: string, t: Dict): { text: string; canRetry: boolean } {
-  if (code in t.scan.failedReasons) {
-    return { text: t.scan.failedReasons[code as FailReason], canRetry: RETRYABLE_REASONS.includes(code) };
-  }
+/**
+ * What the failed screen says for a failure code. Which buttons it offers is decided by `failureActions` alone.
+ */
+export function failureText(code: string, t: Dict): string {
+  if (code in t.scan.failedReasons) return t.scan.failedReasons[code as FailReason];
   switch (code) {
-    case "device_limit": return { text: t.scan.limitDevice, canRetry: false };
-    case "ip_limit": return { text: t.scan.limitIp, canRetry: false };
+    case "device_limit": return t.scan.limitDevice;
+    case "ip_limit": return t.scan.limitIp;
     case "network":
-    case "upload": return { text: t.scan.networkError, canRetry: true };
-    // The signed upload URLs were refused: a retry creates a new scan (see runScan).
-    case "upload_expired": return { text: t.errors.generic, canRetry: true };
-    case "captcha": return { text: t.app.failed.captcha, canRetry: true };
-    case "timeout": return { text: t.app.failed.timeout, canRetry: true };
+    case "upload": return t.scan.networkError;
+    case "captcha": return t.app.failed.captcha;
+    case "timeout": return t.app.failed.timeout;
     case "not_found":
-    case "unauthorized": return { text: t.app.failed.lost, canRetry: false };
-    case "config": return { text: t.app.failed.config, canRetry: false };
-    case "frames": return { text: t.scan.videoError, canRetry: false };
-    case "too_many_photos": return { text: t.scan.tooManyPhotos, canRetry: false };
-    default: return { text: t.errors.generic, canRetry: true };
+    case "unauthorized": return t.app.failed.lost;
+    case "config": return t.app.failed.config;
+    case "frames": return t.scan.videoError;
+    case "too_many_photos": return t.scan.tooManyPhotos;
+    // Includes "upload_expired": the signed upload URLs were refused, and a retry creates a new scan (see runScan).
+    default: return t.errors.generic;
   }
 }
 
@@ -50,3 +46,6 @@ export function failureActions(code: string): { actions: FailAction[]; tips: boo
   if (LOST_CODES.includes(code)) return { actions: ["refilm", "photos"], tips: false };
   return { actions: ["retry", "refilm"], tips: false };
 }
+
+/** A new take or new photos uploads new material, so it goes through the consent sheet first (retry does not). */
+export const needsConsent = (a: FailAction): boolean => a === "refilm" || a === "photos";
