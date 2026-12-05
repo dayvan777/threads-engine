@@ -11,7 +11,7 @@ export function supabaseFrameStorage(db: SupabaseClient): FrameStorage {
     async createUploadUrls(scanId, count) {
       return Promise.all(
         Array.from({ length: count }, async (_, i) => {
-          const { data, error } = await bucket().createSignedUploadUrl(path(scanId, i));
+          const { data, error } = await bucket().createSignedUploadUrl(path(scanId, i), { upsert: true });
           if (error || !data) throw error ?? new Error("signed upload url failed");
           return data.signedUrl;
         }),

@@ -133,6 +133,67 @@ describe("runScan", () => {
   });
 });
 
+describe("robustness", () => {
+  it("retry after a partial upload re-uploads all frames to the same urls", async () => {
+    const seen: string[][] = [];
+    let call = 0;
+    const upload = vi.fn(async (u: string[], f: string[], p: (n: number) => void) => {
+      seen.push(u);
+      p(1);
+      if (call++ === 0) throw new ApiError("upload", 500);
+      p(f.length);
+    });
+    const { deps, events, api } = setup({ upload });
+    const ctx = await runScan(deps);
+    await runScan(deps, ctx);
+    expect(upload).toHaveBeenCalledTimes(2);
+    expect(seen).toEqual([["u1", "u2"], ["u1", "u2"]]);
+    expect(upload).toHaveBeenLastCalledWith(["u1", "u2"], ["f1", "f2"], expect.any(Function));
+    expect(api.create).toHaveBeenCalledTimes(1);
+    expect(events.at(-1)?.t).toBe("done");
+  });
+
+  it("a failing save does not lose the scan or cause a second create", async () => {
+    const upload = vi.fn()
+      .mockRejectedValueOnce(new ApiError("network", 0))
+      .mockResolvedValue(undefined);
+    const { deps, events, api } = setup({ upload });
+    deps.save = vi.fn(async () => { throw new Error("keychain"); });
+    const ctx = await runScan(deps);
+    expect(ctx?.session).toEqual(scan);
+    expect(events.at(-1)).toEqual({ t: "failed", code: "network", scan });
+    await runScan(deps, ctx);
+    expect(api.create).toHaveBeenCalledTimes(1);
+    expect(events.at(-1)?.t).toBe("done");
+  });
+
+  it("tolerates a 5xx while polling", async () => {
+    const get = vi.fn()
+      .mockRejectedValueOnce(new ApiError("server", 500))
+      .mockResolvedValueOnce({ ...done, shareSlug: "slug" });
+    const { deps, events } = setup({ analyze: vi.fn(async () => ({ status: "analyzing" })), get });
+    await runScan(deps);
+    expect(get).toHaveBeenCalledTimes(2);
+    expect(events.at(-1)?.t).toBe("done");
+  });
+
+  it("times out when polling only ever hits network errors", async () => {
+    const get = vi.fn(async () => { throw new ApiError("network", 0); });
+    const { deps, events } = setup({ analyze: vi.fn(async () => ({ status: "analyzing" })), get });
+    await runScan(deps);
+    expect(get).toHaveBeenCalledTimes(200);
+    expect(events.at(-1)).toEqual({ t: "failed", code: "timeout", scan });
+  });
+
+  it.each(["unauthorized", "not_found"])("fails the scan on %s while polling", async (code) => {
+    const get = vi.fn(async () => { throw new ApiError(code, 401); });
+    const { deps, events } = setup({ analyze: vi.fn(async () => ({ status: "analyzing" })), get });
+    await runScan(deps);
+    expect(get).toHaveBeenCalledTimes(1);
+    expect(events.at(-1)).toEqual({ t: "failed", code, scan });
+  });
+});
+
 describe("resume", () => {
   it("a done scan goes straight to done", async () => {
     const { deps, events } = setup();
@@ -142,13 +203,23 @@ describe("resume", () => {
     expect(deps.sleep).not.toHaveBeenCalled();
   });
 
-  it("polls while analyzing until done", async () => {
+  it("polls every 3 s while analyzing, ending in queued", async () => {
     const get = vi.fn()
       .mockResolvedValueOnce({ status: "analyzing", shareSlug: "slug" })
       .mockResolvedValueOnce({ status: "queued", shareSlug: "slug" });
     const { deps, events } = setup({ get });
     await resume(deps, scan);
     expect(kinds(events)).toEqual(["analyzing", "queued"]);
+    expect(deps.sleep).toHaveBeenCalledWith(3000);
+  });
+
+  it("calls analyze once for a created scan", async () => {
+    const get = vi.fn(async () => ({ status: "created", shareSlug: "slug" }));
+    const { deps, events, api } = setup({ get });
+    await resume(deps, scan);
+    expect(api.analyze).toHaveBeenCalledTimes(1);
+    expect(api.analyze).toHaveBeenCalledWith("s1", "tok");
+    expect(kinds(events)).toEqual(["analyzing", "done"]);
   });
 
   it("reports lookup errors as failed", async () => {

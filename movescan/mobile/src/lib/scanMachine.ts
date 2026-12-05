@@ -58,14 +58,14 @@ function codeOf(e: unknown): string {
   return e instanceof ApiError ? e.code : "unknown";
 }
 
-/** Applies a terminal-or-waiting outcome; returns false when the scan is still analysing. */
+/** Applies a terminal-or-waiting outcome; returns false when the scan is still pending. */
 function applyOutcome(o: Outcome, scan: Session, emit: (e: Event) => void): boolean {
   switch (o.status) {
     case "done": emit({ t: "done", scan, result: o }); return true;
     case "queued": emit({ t: "queued", scan }); return true;
     case "failed": emit({ t: "failed", code: o.reason, scan }); return true;
-    case "analyzing": return false;
-    case "created": emit({ t: "reset" }); return true;
+    case "analyzing":
+    case "created": return false;
   }
 }
 
@@ -76,8 +76,9 @@ async function poll(deps: ScanDeps, scan: Session): Promise<void> {
     try {
       if (applyOutcome(await deps.api.get(scan.scanId, scan.editToken), scan, deps.emit)) return;
     } catch (e) {
-      // A dropped connection mid-poll is transient (like the web flow); anything else is final.
-      if (codeOf(e) !== "network") return deps.emit({ t: "failed", code: codeOf(e), scan });
+      // Like the web flow, poll errors are transient; only a lost scan or lost access is final.
+      const code = codeOf(e);
+      if (code === "unauthorized" || code === "not_found") return deps.emit({ t: "failed", code, scan });
     }
   }
   deps.emit({ t: "failed", code: "timeout", scan });
@@ -118,12 +119,16 @@ export async function runScan(deps: RunDeps, prior?: RetryContext): Promise<Retr
         frameCount: fileUris.length,
       });
       const session = { scanId: created.scanId, editToken: created.editToken, shareSlug: created.shareSlug };
-      await deps.save(session);
       ctx = { session, uploadUrls: created.uploadUrls, fileUris, uploaded: false };
     } catch (e) {
       emit({ t: "failed", code: codeOf(e) });
       return undefined;
     }
+  }
+
+  if (!prior) {
+    // Persisting is best effort: a keychain error must not lose the scan we just created.
+    await deps.save(ctx.session).catch(() => {});
   }
 
   if (!ctx.uploaded) {
@@ -145,7 +150,10 @@ export async function runScan(deps: RunDeps, prior?: RetryContext): Promise<Retr
 /** Re-attaches to a saved scan after the app was killed: reads its state, polling while it analyses. */
 export async function resume(deps: ResumeDeps, saved: Session): Promise<void> {
   try {
-    if (applyOutcome(await deps.api.get(saved.scanId, saved.editToken), saved, deps.emit)) return;
+    const o = await deps.api.get(saved.scanId, saved.editToken);
+    // Created but never analysed: ask the server to analyse (it fails safely with frames_missing if uploads were incomplete).
+    if (o.status === "created") return await analyse(deps, saved);
+    if (applyOutcome(o, saved, deps.emit)) return;
   } catch (e) {
     return deps.emit({ t: "failed", code: codeOf(e), scan: saved });
   }
