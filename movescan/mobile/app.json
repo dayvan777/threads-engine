@@ -6,7 +6,7 @@
     "orientation": "portrait",
     "scheme": "movescan",
     "userInterfaceStyle": "automatic",
-    "ios": { "supportsTablet": false, "bundleIdentifier": "app.movescan.ios" },
+    "ios": { "supportsTablet": false, "bundleIdentifier": "de.movescan.app" },
     "plugins": ["expo-router"]
   }
 }
