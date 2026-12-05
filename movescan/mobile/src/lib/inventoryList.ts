@@ -50,11 +50,23 @@ export function rowNotes(row: Pick<ListRow, "fragile" | "disassembly">, t: Dict)
   return [...(row.fragile ? [p.fragile] : []), ...(row.disassembly ? [p.disassembly] : [])];
 }
 
+export type PdfFont = { family: string; weight: number; base64: string };
+
+/**
+ * @font-face rules with the font files inlined as data URIs. The PDF never loads anything from the network (no
+ * web-font CDN, which would send the user's IP to a third party); without fonts it falls back to the system sans.
+ */
+export function pdfFontCss(fonts: PdfFont[]): string {
+  return fonts
+    .map((f) => `@font-face { font-family: "${f.family}"; font-weight: ${f.weight}; src: url(data:font/ttf;base64,${f.base64}) format("truetype"); }`)
+    .join("\n");
+}
+
 /**
  * A4 HTML for expo-print: light, printable, totals above the rows (what a removal firm reads first), then one
  * table per room with its subtotal. Every name and room is escaped; nothing from the scan becomes markup.
  */
-export function inventoryPdfHtml(m: InventoryListModel, t: Dict, locale: Locale, opts: { host: string | null; date: Date }): string {
+export function inventoryPdfHtml(m: InventoryListModel, t: Dict, locale: Locale, opts: { host: string | null; date: Date; fontCss?: string }): string {
   const p = t.app.share.pdf;
   const m3 = (n: number, d = 2) => formatNumber(n, locale, d);
   const kg = (n: number) => formatNumber(n, locale, 0);
@@ -72,8 +84,8 @@ export function inventoryPdfHtml(m: InventoryListModel, t: Dict, locale: Locale,
   const summary = fmt(p.summary, { v: formatNumber(m.total.volumeM3, locale), kg: kg(m.total.weightKg), n: m.total.count });
   const footer = [escapeHtml(fmt(p.made, { date })), ...(opts.host ? [escapeHtml(opts.host)] : [])].join(" · ");
   return `<!doctype html><html lang="${locale}"><head><meta charset="utf-8">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@600&family=Funnel+Sans:wght@400;500&display=swap" rel="stylesheet">
 <style>
+${opts.fontCss ?? ""}
 @page { size: A4; margin: 16mm 14mm; }
 body { font-family: "Funnel Sans", -apple-system, "Helvetica Neue", Arial, sans-serif; color: #15120f; font-size: 10.5pt; margin: 0; }
 h1 { font-family: "Funnel Display", -apple-system, sans-serif; font-weight: 600; font-size: 22pt; margin: 0; letter-spacing: -0.02em; }

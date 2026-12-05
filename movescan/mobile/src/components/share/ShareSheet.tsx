@@ -11,7 +11,7 @@ import { PAGE, PdfPreview } from "~/components/share/PdfPreview";
 import { inventoryListModel, inventoryPdfHtml } from "~/lib/inventoryList";
 import { sharePayload } from "~/lib/share";
 import { CARD_FORMATS, siteHost, type CardFormat } from "~/lib/shareCard";
-import { sharePdf, shareCardImage } from "~/native/shareFiles";
+import { loadPdfFontCss, sharePdf, shareCardImage } from "~/native/shareFiles";
 import { colors, fonts, radius, space } from "~/theme";
 
 type Format = CardFormat | "pdf";
@@ -51,7 +51,7 @@ export function ShareSheet({ items, totals, priceGuide, shareSlug, t, locale, on
     onShare();
     try {
       if (format === "pdf") {
-        await sharePdf(inventoryPdfHtml(list, t, locale, { host, date: new Date() }), s.pdf.title);
+        await sharePdf(inventoryPdfHtml(list, t, locale, { host, date: new Date(), fontCss: await loadPdfFontCss() }), s.pdf.title);
       } else {
         const { message, url } = sharePayload(fmt(t.result.shareText, { volume: formatNumber(totals.volumeM3, locale), items: totals.itemCount }), shareSlug);
         await shareCardImage(card, CARD_FORMATS[format], url ? `${message} ${url}` : message);

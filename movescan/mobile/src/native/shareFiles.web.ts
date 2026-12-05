@@ -9,3 +9,7 @@ export async function shareCardImage(_view: RefObject<ComponentRef<typeof View> 
 }
 
 export async function sharePdf(_html: string, _title: string): Promise<void> {}
+
+export async function loadPdfFontCss(): Promise<string> {
+  return "";
+}

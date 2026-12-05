@@ -1,8 +1,14 @@
+import { FunnelDisplay_600SemiBold } from "@expo-google-fonts/funnel-display/600SemiBold";
+import { FunnelSans_400Regular } from "@expo-google-fonts/funnel-sans/400Regular";
+import { FunnelSans_500Medium } from "@expo-google-fonts/funnel-sans/500Medium";
+import { Asset } from "expo-asset";
+import { EncodingType, readAsStringAsync } from "expo-file-system/legacy";
 import { printToFileAsync } from "expo-print";
 import { shareAsync } from "expo-sharing";
 import type { ComponentRef, RefObject } from "react";
 import { Share, type View } from "react-native";
 import { captureRef, releaseCapture } from "react-native-view-shot";
+import { pdfFontCss, type PdfFont } from "~/lib/inventoryList";
 import { deleteCacheFiles } from "~/native/files";
 
 /**
@@ -26,4 +32,29 @@ export async function sharePdf(html: string, title: string): Promise<void> {
   } finally {
     void deleteCacheFiles([uri]);
   }
+}
+
+const PDF_FONTS = [
+  { family: "Funnel Sans", weight: 400, module: FunnelSans_400Regular },
+  { family: "Funnel Sans", weight: 500, module: FunnelSans_500Medium },
+  { family: "Funnel Display", weight: 600, module: FunnelDisplay_600SemiBold },
+] as const;
+let fontCss: Promise<string> | null = null;
+
+/**
+ * The app's own font files (bundled with the app), read once and inlined into the PDF as data URIs: the print
+ * view never fetches a font. If reading fails the PDF uses the system sans instead.
+ */
+export function loadPdfFontCss(): Promise<string> {
+  fontCss ??= Promise.all(
+    PDF_FONTS.map(async (f): Promise<PdfFont> => {
+      const [asset] = await Asset.loadAsync(f.module);
+      const base64 = await readAsStringAsync(asset!.localUri ?? asset!.uri, { encoding: EncodingType.Base64 });
+      return { family: f.family, weight: f.weight, base64 };
+    }),
+  ).then(pdfFontCss, () => {
+    fontCss = null;
+    return "";
+  });
+  return fontCss;
 }

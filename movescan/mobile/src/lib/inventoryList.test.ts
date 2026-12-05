@@ -2,7 +2,7 @@ import type { Item } from "@/domain/inventory";
 import { sampleInventory } from "@/content/sampleInventory";
 import { computeTotals } from "@/domain/totals";
 import { getDictionary } from "@/lib/i18n";
-import { escapeHtml, inventoryListModel, inventoryPdfHtml } from "~/lib/inventoryList";
+import { escapeHtml, inventoryListModel, inventoryPdfHtml, pdfFontCss } from "~/lib/inventoryList";
 
 const t = getDictionary("de");
 const items = sampleInventory("de");
@@ -53,4 +53,24 @@ test("the PDF HTML has one section per room and the grand total", () => {
   expect(html).toContain(t.app.share.pdf.title);
   expect(html).not.toContain("null");
   expect(html).not.toContain("undefined");
+});
+
+test("the PDF makes no network requests: no web font links, no URLs at all", () => {
+  const html = inventoryPdfHtml(inventoryListModel(items, totals), t, "de", { host: "movescan.de", date: new Date(2026, 11, 5) });
+  expect(html).not.toMatch(/https?:/);
+  expect(html).not.toContain("<link");
+  expect(html).not.toContain("@import");
+});
+
+test("embedded fonts become data-URI @font-face rules inside the HTML", () => {
+  const css = pdfFontCss([
+    { family: "Funnel Sans", weight: 400, base64: "AAEC" },
+    { family: "Funnel Display", weight: 600, base64: "AQID" },
+  ]);
+  expect(css).toContain('@font-face { font-family: "Funnel Sans"; font-weight: 400; src: url(data:font/ttf;base64,AAEC) format("truetype"); }');
+  expect(css).toContain('font-family: "Funnel Display"; font-weight: 600;');
+  expect(pdfFontCss([])).toBe("");
+  const html = inventoryPdfHtml(inventoryListModel(items, totals), t, "de", { host: null, date: new Date(2026, 11, 5), fontCss: css });
+  expect(html).toContain("data:font/ttf;base64,AAEC");
+  expect(html).not.toMatch(/https?:/);
 });
