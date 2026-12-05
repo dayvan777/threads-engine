@@ -31,3 +31,11 @@ export function initialCountry(priced: boolean, region: string | null | undefine
 export function waitlistError(e: unknown, t: Dict): string {
   return e instanceof ConfigError ? t.app.failed.config : t.errors.generic;
 }
+
+/** "anna@example.de" → "a…@example.de": enough to recognise the address (and a typo in the domain) on screen. */
+export function maskEmail(email: string): string {
+  const e = email.trim();
+  const at = e.lastIndexOf("@");
+  if (at < 1) return e;
+  return `${e[0]}…${e.slice(at)}`;
+}

@@ -1,9 +1,9 @@
 /**
  * Cache sub-folders our native modules write temporary media to, as named in their iOS sources:
  * expo-camera (recordings, photos), expo-image-picker (picked photos), expo-image-manipulator
- * (frames), expo-video-thumbnails (video stills).
+ * (frames), expo-video-thumbnails (video stills), expo-print (shared PDFs).
  */
-export const APP_CACHE_FOLDERS = ["Camera", "ImagePicker", "ImageManipulator", "VideoThumbnails"] as const;
+export const APP_CACHE_FOLDERS = ["Camera", "ImagePicker", "ImageManipulator", "VideoThumbnails", "Print"] as const;
 
 /**
  * expo-image-picker builds its folder as `caches + (hasSuffix("/") ? "" : "/ImagePicker")`, so with a

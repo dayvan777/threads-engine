@@ -13,7 +13,7 @@ describe("isCacheFile", () => {
 
 describe("APP_CACHE_FOLDERS", () => {
   it("names the cache folders the native modules write to (from their iOS sources)", () => {
-    expect(APP_CACHE_FOLDERS).toEqual(["Camera", "ImagePicker", "ImageManipulator", "VideoThumbnails"]);
+    expect(APP_CACHE_FOLDERS).toEqual(["Camera", "ImagePicker", "ImageManipulator", "VideoThumbnails", "Print"]);
   });
 });
 

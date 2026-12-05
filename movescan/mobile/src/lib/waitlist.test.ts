@@ -1,6 +1,6 @@
 import { getDictionary } from "@/lib/i18n";
 import { ConfigError } from "~/lib/config";
-import { initialCountry, invalidFields, upcomingMonths, waitlistError } from "~/lib/waitlist";
+import { initialCountry, invalidFields, maskEmail, upcomingMonths, waitlistError } from "~/lib/waitlist";
 
 const ok = { email: "a@b.de", country: "DE", plz: "10115", locale: "de" as const, consent: true };
 
@@ -30,4 +30,11 @@ test("waitlistError: a missing API URL gets the readable config text, anything e
   expect(waitlistError(new ConfigError("EXPO_PUBLIC_API_URL is not set"), t)).toBe(t.app.failed.config);
   expect(waitlistError(new Error("network"), t)).toBe(t.errors.generic);
   expect(waitlistError(undefined, t)).toBe(t.errors.generic);
+});
+
+test("maskEmail keeps the first letter and the domain, so a typo in the domain is still visible", () => {
+  expect(maskEmail("anna@example.de")).toBe("a…@example.de");
+  expect(maskEmail(" Bo@mail.com ")).toBe("B…@mail.com");
+  expect(maskEmail("x@y.de")).toBe("x…@y.de");
+  expect(maskEmail("nope")).toBe("nope");
 });

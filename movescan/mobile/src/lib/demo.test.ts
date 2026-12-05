@@ -30,3 +30,16 @@ test("the demo scan id is a UUID, as the waitlist form requires", () => {
   const s = demoEvent("result", "de");
   expect(s.t === "done" && s.scan.scanId).toMatch(/^[0-9a-f-]{36}$/);
 });
+
+test("uploading seeds a running upload; big seeds a flat that needs a truck", () => {
+  expect(demoEvent("uploading", "de")).toEqual({ t: "uploading", done: 9, total: 24 });
+  expect(demoKind("http://x/scan/result?demo=big")).toBe("big");
+  const big = demoEvent("big", "de");
+  expect(big.t).toBe("done");
+  if (big.t !== "done") return;
+  expect(big.result.totals.volumeM3).toBeGreaterThan(16);
+  expect(big.result.totals.vehicle).toBe("truck_7_5t");
+  expect(big.result.totals).toEqual(computeTotals(big.result.items));
+  expect(big.result.priceGuide).toEqual(priceGuideDE(big.result.totals));
+  expect(new Set(big.result.items.map((i) => i.id)).size).toBe(big.result.items.length);
+});

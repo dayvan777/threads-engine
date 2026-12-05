@@ -1,5 +1,5 @@
 import { getDictionary } from "@/lib/i18n";
-import { failureView } from "~/lib/failure";
+import { failureActions, failureView } from "~/lib/failure";
 
 const t = getDictionary("de");
 
@@ -40,4 +40,22 @@ test("refused upload URLs are retried as a new scan with the generic text", () =
 
 test("a missing API configuration says so and offers no retry", () => {
   expect(failureView("config", t)).toEqual({ text: t.app.failed.config, canRetry: false });
+});
+
+test("failureActions: content failures get filming tips and a new take; transient ones retry first", () => {
+  expect(failureActions("no_items")).toEqual({ actions: ["refilm", "photos"], tips: true });
+  expect(failureActions("refused")).toEqual({ actions: ["refilm", "photos"], tips: true });
+  expect(failureActions("network")).toEqual({ actions: ["retry", "refilm"], tips: false });
+  expect(failureActions("ai_error")).toEqual({ actions: ["retry", "refilm"], tips: false });
+  expect(failureActions("something_new")).toEqual({ actions: ["retry", "refilm"], tips: false });
+});
+
+test("failureActions: unreadable video goes to photos, lost frames to a new take, limits only home", () => {
+  expect(failureActions("frames")).toEqual({ actions: ["photos", "refilm"], tips: false });
+  expect(failureActions("too_many_photos")).toEqual({ actions: ["photos", "refilm"], tips: false });
+  expect(failureActions("frames_expired")).toEqual({ actions: ["refilm", "photos"], tips: false });
+  expect(failureActions("not_found")).toEqual({ actions: ["refilm", "photos"], tips: false });
+  expect(failureActions("device_limit")).toEqual({ actions: ["home"], tips: false });
+  expect(failureActions("ip_limit")).toEqual({ actions: ["home"], tips: false });
+  expect(failureActions("config")).toEqual({ actions: ["home"], tips: false });
 });

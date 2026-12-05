@@ -27,3 +27,26 @@ export function failureView(code: string, t: Dict): { text: string; canRetry: bo
     default: return { text: t.errors.generic, canRetry: true };
   }
 }
+
+export type FailAction = "retry" | "refilm" | "photos" | "home";
+
+/** Codes where the frames themselves were the problem: a new take helps, with tips. */
+const CONTENT_REASONS: readonly string[] = ["no_items", "refused"];
+/** Codes where the input could not be read: photos are the way forward. */
+const INPUT_CODES: readonly string[] = ["frames", "too_many_photos"];
+/** Codes where nothing the user does today changes the outcome. */
+const FINAL_CODES: readonly string[] = ["device_limit", "ip_limit", "config"];
+/** The scan or its frames are gone: only a new take helps. */
+const LOST_CODES: readonly string[] = ["frames_expired", "frames_missing", "not_found", "unauthorized"];
+
+/**
+ * The failed screen's buttons, first is primary. A transient failure retries the same scan first (no new
+ * quota, no re-upload); a content failure shows filming tips and offers a new take.
+ */
+export function failureActions(code: string): { actions: FailAction[]; tips: boolean } {
+  if (CONTENT_REASONS.includes(code)) return { actions: ["refilm", "photos"], tips: true };
+  if (INPUT_CODES.includes(code)) return { actions: ["photos", "refilm"], tips: false };
+  if (FINAL_CODES.includes(code)) return { actions: ["home"], tips: false };
+  if (LOST_CODES.includes(code)) return { actions: ["refilm", "photos"], tips: false };
+  return { actions: ["retry", "refilm"], tips: false };
+}

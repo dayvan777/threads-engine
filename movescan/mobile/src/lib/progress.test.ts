@@ -1,34 +1,41 @@
-import { previewFrames, progressView } from "~/lib/progress";
+import { filledTiles, pickKeyframes, previewFrames, progressView } from "~/lib/progress";
 
 const scan = { scanId: "s", editToken: "t", shareSlug: "x" };
 
-test("preparing (and the brief capture state before it) shows a small start value", () => {
-  expect(progressView({ k: "preparing" }, 0, 4)).toEqual({ phase: "preparing", value: 0.04, step: -1 });
-  expect(progressView({ k: "capture" }, 0, 4)).toEqual({ phase: "preparing", value: 0.04, step: -1 });
+test("preparing (and the brief capture state before it) has nothing to count yet", () => {
+  expect(progressView({ k: "preparing" })).toEqual({ phase: "preparing", done: 0, total: 0 });
+  expect(progressView({ k: "capture" })).toEqual({ phase: "preparing", done: 0, total: 0 });
 });
 
-test("uploading follows the uploaded frames", () => {
-  expect(progressView({ k: "uploading", done: 6, total: 24 }, 0, 4)).toEqual({ phase: "uploading", value: 0.25, step: -1 });
-  expect(progressView({ k: "uploading", done: 0, total: 0 }, 0, 4).value).toBe(0);
+test("uploading counts the uploaded frames; analysing has no count, only the phase", () => {
+  expect(progressView({ k: "uploading", done: 9, total: 24 })).toEqual({ phase: "uploading", done: 9, total: 24 });
+  expect(progressView({ k: "analyzing", scan })).toEqual({ phase: "analyzing", done: 0, total: 0 });
 });
 
-test("analysing eases toward 92 % and ticks a step every 8 s", () => {
-  const at0 = progressView({ k: "analyzing", scan }, 0, 4);
-  expect(at0).toEqual({ phase: "analyzing", value: 0, step: 0 });
-  const at20 = progressView({ k: "analyzing", scan }, 20, 4);
-  expect(at20.value).toBeCloseTo(0.92 * (1 - Math.exp(-20 / 18)), 5);
-  expect(at20.step).toBe(2);
-  const late = progressView({ k: "analyzing", scan }, 600, 4);
-  expect(late.value).toBeLessThanOrEqual(0.92);
-  expect(late.step).toBe(3);
+test("filledTiles: none while preparing, the uploaded ones while uploading, all while analysing", () => {
+  expect(filledTiles(progressView({ k: "preparing" }), 24)).toBe(0);
+  expect(filledTiles(progressView({ k: "uploading", done: 9, total: 24 }), 24)).toBe(9);
+  expect(filledTiles(progressView({ k: "uploading", done: 30, total: 24 }), 24)).toBe(24);
+  expect(filledTiles(progressView({ k: "analyzing", scan }), 24)).toBe(24);
 });
 
-test("previewFrames keeps up to 12 frames spread over the clip", () => {
+test("previewFrames keeps every frame of the scan (at most 30), each with its number", () => {
   const uris = Array.from({ length: 24 }, (_, i) => `f${i}`);
-  const picked = previewFrames(uris);
-  expect(picked).toHaveLength(12);
-  expect(picked[0]).toBe("f0");
-  expect(picked[1]).toBe("f2");
-  expect(previewFrames(["a", "b"])).toEqual(["a", "b"]);
+  const kept = previewFrames(uris);
+  expect(kept).toHaveLength(24);
+  expect(kept[0]).toEqual({ uri: "f0", n: 1 });
+  expect(kept[23]).toEqual({ uri: "f23", n: 24 });
+  expect(previewFrames(Array.from({ length: 40 }, (_, i) => `p${i}`))).toHaveLength(30);
   expect(previewFrames([])).toEqual([]);
+});
+
+test("pickKeyframes: up to 6 evenly spaced, from the middle of each stretch (the first frame often still moves)", () => {
+  expect(pickKeyframes(24)).toEqual([2, 6, 10, 14, 18, 22]);
+  expect(pickKeyframes(12)).toEqual([1, 3, 5, 7, 9, 11]);
+  expect(pickKeyframes(30)).toEqual([2, 7, 12, 17, 22, 27]);
+  expect(pickKeyframes(4)).toEqual([0, 1, 2, 3]);
+  expect(pickKeyframes(0)).toEqual([]);
+  const picked = pickKeyframes(25);
+  expect(new Set(picked).size).toBe(6);
+  expect(Math.max(...picked)).toBeLessThan(25);
 });

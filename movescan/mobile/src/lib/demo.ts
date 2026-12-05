@@ -1,10 +1,11 @@
-import { sampleInventory } from "@/content/sampleInventory";
+import type { Item } from "@/domain/inventory";
 import type { Locale } from "@/domain/funFacts";
 import { computeTotals, priceGuideDE } from "@/domain/totals";
+import { exampleResult } from "~/lib/example";
 import type { Event } from "~/lib/scanMachine";
 
 /** Screens the web demo build can open with sample data (`?demo=…`, only with EXPO_PUBLIC_DEMO=1). */
-export const DEMO_KINDS = ["progress", "result", "edit", "queued", "failed"] as const;
+export const DEMO_KINDS = ["progress", "uploading", "result", "big", "edit", "queued", "failed"] as const;
 export type DemoKind = (typeof DEMO_KINDS)[number];
 
 export function demoKind(url: string | null): DemoKind | null {
@@ -14,15 +15,34 @@ export function demoKind(url: string | null): DemoKind | null {
 
 const scan = { scanId: "00000000-0000-4000-8000-000000000001", editToken: "demo", shareSlug: "demo" };
 
+/** A study added to the sample flat, so the "big" demo needs more than a van. */
+type Row = [nameDe: string, nameEn: string, cat: Item["category"], qty: number, v: number, w: number, dis?: boolean];
+const STUDY: Row[] = [
+  ["Schreibtisch", "Desk", "table", 1, 1, 40, true],
+  ["Bücherregal", "Bookcase", "storage", 2, 0.9, 45, true],
+  ["Schrank 2-türig", "Cupboard 2-door", "storage", 1, 2, 80, true],
+  ["Umzugskarton (Bücher)", "Moving box (books)", "box", 20, 0.06, 12],
+];
+
+function bigFlat(locale: Locale): Item[] {
+  const room = locale === "de" ? "Arbeitszimmer" : "Study";
+  const study = STUDY.map(([nd, ne, category, qty, volumeM3, weightKg, dis = false], i): Item => ({
+    id: `demo-study-${i}`, room, name: locale === "de" ? nd : ne, category, qty, volumeM3, weightKg, fragile: false, needsDisassembly: dis,
+  }));
+  return [...exampleResult(locale).items, ...study];
+}
+
 /** The event that puts the store where a demo screen starts: the web's sample flat with real totals. */
 export function demoEvent(kind: DemoKind, locale: Locale): Event {
   switch (kind) {
     case "progress": return { t: "analyzing", scan };
+    case "uploading": return { t: "uploading", done: 9, total: 24 };
     case "queued": return { t: "queued", scan };
     case "failed": return { t: "failed", code: "no_items", scan };
     case "result":
-    case "edit": {
-      const items = sampleInventory(locale);
+    case "edit": return { t: "done", scan, result: { status: "done", ...exampleResult(locale) } };
+    case "big": {
+      const items = bigFlat(locale);
       const totals = computeTotals(items);
       return { t: "done", scan, result: { status: "done", items, totals, priceGuide: priceGuideDE(totals) } };
     }

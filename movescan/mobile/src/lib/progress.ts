@@ -1,42 +1,45 @@
+import { MAX_PHOTOS } from "~/lib/frames";
 import type { State } from "~/lib/scanMachine";
 
 export type ProgressPhase = "preparing" | "uploading" | "analyzing";
-
-/** Seconds per analysing step, and the asymptote of the eased analysing value (never claims done). */
-const STEP_SEC = 8;
-const ANALYSE_CAP = 0.92;
-const ANALYSE_TAU_SEC = 18;
+export type ProgressView = { phase: ProgressPhase; done: number; total: number };
 
 /**
- * The progress screen's numbers, as on the web: preparing shows a small start value, uploading follows
- * the uploaded frames, analysing has no real signal and eases toward 92 % while the steps tick every 8 s.
- * `step` is -1 before analysis. `capture` can show briefly while the scan starts; it reads as preparing.
+ * What the analysing screen can honestly show: the phase, and while uploading the real count of frames up.
+ * Analysis is one request without progress, so it has no count (the screen shows elapsed time instead).
+ * `capture` can show briefly while the scan starts; it reads as preparing.
  */
-export function progressView(
-  state: Extract<State, { k: "capture" | "preparing" | "uploading" | "analyzing" }>,
-  elapsedSec: number,
-  stepCount: number,
-): { phase: ProgressPhase; value: number; step: number } {
+export function progressView(state: Extract<State, { k: "capture" | "preparing" | "uploading" | "analyzing" }>): ProgressView {
   switch (state.k) {
     case "capture":
-    case "preparing":
-      return { phase: "preparing", value: 0.04, step: -1 };
-    case "uploading":
-      return { phase: "uploading", value: state.total ? state.done / state.total : 0, step: -1 };
-    case "analyzing":
-      return {
-        phase: "analyzing",
-        value: ANALYSE_CAP * (1 - Math.exp(-elapsedSec / ANALYSE_TAU_SEC)),
-        step: Math.min(stepCount - 1, Math.floor(elapsedSec / STEP_SEC)),
-      };
+    case "preparing": return { phase: "preparing", done: 0, total: 0 };
+    case "uploading": return { phase: "uploading", done: state.done, total: state.total };
+    case "analyzing": return { phase: "analyzing", done: 0, total: 0 };
   }
 }
 
-export const MAX_PREVIEWS = 12;
+/** How many filmstrip tiles show their frame: the uploaded ones while uploading, all once analysis runs. */
+export function filledTiles(view: ProgressView, frameCount: number): number {
+  if (view.phase === "analyzing") return frameCount;
+  if (view.phase === "uploading") return Math.min(frameCount, view.done);
+  return 0;
+}
 
-/** Up to 12 frames spread evenly over the clip, kept for the progress screen while the scan is analysed. */
-export function previewFrames(uris: readonly string[]): string[] {
-  if (uris.length <= MAX_PREVIEWS) return [...uris];
-  const step = uris.length / MAX_PREVIEWS;
-  return Array.from({ length: MAX_PREVIEWS }, (_, i) => uris[Math.floor(i * step)]!);
+/** A frame of this scan and its 1-based number among all the scan's frames ("Bild 3 von 24"). */
+export type Frame = { uri: string; n: number };
+
+/** Every frame of the scan (at most 30), kept for the filmstrip while the scan runs. */
+export function previewFrames(uris: readonly string[]): Frame[] {
+  return uris.slice(0, MAX_PHOTOS).map((uri, i) => ({ uri, n: i + 1 }));
+}
+
+export const MAX_KEYFRAMES = 6;
+
+/**
+ * Indices of up to 6 frames spread evenly over `count`, each from the middle of its stretch (the first frame of a
+ * clip is often still moving). These are the frames the result keeps for its pager.
+ */
+export function pickKeyframes(count: number, max = MAX_KEYFRAMES): number[] {
+  if (count <= max) return Array.from({ length: count }, (_, i) => i);
+  return Array.from({ length: max }, (_, i) => Math.floor(((i + 0.5) * count) / max));
 }
