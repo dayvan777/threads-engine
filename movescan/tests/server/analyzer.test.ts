@@ -60,6 +60,24 @@ describe("claudeAnalyzer", () => {
   });
 });
 
+describe("uncertain and room hints", () => {
+  it("parses uncertain true and omits it otherwise", async () => {
+    const { client } = stub(text({ items: [{ ...rawItem, uncertain: true }, rawItem, { ...rawItem, uncertain: false }] }));
+    const r = await claudeAnalyzer(client, "claude-opus-5-5").analyze(frames, "de");
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.items[0]!.uncertain).toBe(true);
+    expect(r.items[1]).not.toHaveProperty("uncertain");
+    expect(r.items[2]).not.toHaveProperty("uncertain");
+  });
+  it("passes room hints into the user text", async () => {
+    const { client, create } = stub(text({ items: [rawItem] }));
+    await claudeAnalyzer(client, "claude-opus-5-5").analyze(frames, "de", [null, "Küche", null]);
+    const p = create.mock.calls[0]![0] as { messages: { content: { type: string; text?: string }[] }[] };
+    expect(p.messages[0]!.content.at(-1)!.text).toContain("Image 2 was filmed in: Küche (user-tagged).");
+  });
+});
+
 describe("fakeAnalyzer", () => {
   it("returns the given result", async () => {
     const res = { ok: false as const, reason: "no_items" as const, model: "m", costMicroUsd: 1 };

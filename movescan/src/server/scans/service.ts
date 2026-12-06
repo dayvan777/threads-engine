@@ -6,6 +6,7 @@ import type { Locale } from "@/domain/funFacts";
 import type { ScanModel } from "@/lib/config";
 import type { Analyzer, FrameInput } from "@/server/ai/analyzer";
 import { reserveBudget, settleBudget } from "@/server/guards/budget";
+import { frameRoomsFor, FrameRoomsSchema, MAX_FRAMES } from "./frameRooms";
 import { checkScanQuota } from "@/server/guards/quota";
 import type { FailReason, ScanRow, Store } from "@/server/store/types";
 
@@ -40,7 +41,7 @@ export type ScanDeps = {
   };
 };
 
-export const MAX_FRAMES = 30;
+export { MAX_FRAMES } from "./frameRooms";
 
 const sha256 = (s: string) => createHash("sha256").update(s).digest("hex");
 const token = (bytes: number) => randomBytes(bytes).toString("base64url");
@@ -72,11 +73,14 @@ export async function createScan(
     locale: Locale;
     country: string | null;
     frameCount: number;
+    frameRooms?: (string | null)[];
   },
 ) {
   if (!Number.isInteger(input.frameCount) || input.frameCount < 1 || input.frameCount > MAX_FRAMES) {
     throw new ServiceError("invalid");
   }
+  const rooms = input.frameRooms === undefined ? undefined : FrameRoomsSchema.safeParse(input.frameRooms);
+  if (rooms && (!rooms.success || rooms.data.length !== input.frameCount)) throw new ServiceError("invalid");
   if (!(await deps.verifyCaptcha(input.turnstileToken))) throw new ServiceError("captcha");
 
   const quota = await checkScanQuota(
@@ -96,6 +100,7 @@ export async function createScan(
     locale: input.locale,
     country: input.country,
     frameCount: input.frameCount,
+    frameRooms: rooms?.success ? rooms.data : null,
   });
   const uploadUrls = await deps.storage.createUploadUrls(row.id, input.frameCount);
   return { scanId: row.id, shareSlug: row.shareSlug, editToken, uploadUrls };
@@ -165,7 +170,7 @@ export async function analyzeScan(
 
   let result;
   try {
-    result = await deps.analyzer.analyze(frames, row.locale);
+    result = await deps.analyzer.analyze(frames, row.locale, frameRoomsFor(row.frameRooms, row.frameCount));
   } catch {
     await settleBudget(deps.store, budget.day, budget.reservedMicroUsd, 0);
     return fail("ai_error");

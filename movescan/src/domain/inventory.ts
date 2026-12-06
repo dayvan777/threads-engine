@@ -17,10 +17,19 @@ export const ItemFieldsSchema = z.object({
   weightKg: z.number().min(0.1).max(500),
   fragile: z.boolean(),
   needsDisassembly: z.boolean(),
+  /** the AI was genuinely unsure about this line; absent = false */
+  uncertain: z.boolean().optional(),
 });
 
 export const ItemSchema = ItemFieldsSchema.extend({ id: z.string().min(1).max(64) });
 export type Item = z.infer<typeof ItemSchema>;
+
+/** Saving an item through an editor means the user has checked it, so the flag is dropped. */
+export function clearUncertain<T extends { uncertain?: boolean }>(item: T): Omit<T, "uncertain"> {
+  const rest: Partial<T> = { ...item };
+  delete rest.uncertain;
+  return rest as Omit<T, "uncertain">;
+}
 
 export const MAX_ITEMS = 300;
 export const InventorySchema = z.array(ItemSchema).max(MAX_ITEMS);

@@ -3,6 +3,14 @@ import { MemoryStore } from "@/server/store/memory";
 import { newScan } from "../fixtures";
 
 describe("MemoryStore contract", () => {
+  it("round-trips frame rooms and defaults to null", async () => {
+    const s = new MemoryStore();
+    const a = await s.insertScan(newScan({ frameRooms: ["Küche", null, "Flur"] }));
+    const b = await s.insertScan(newScan());
+    expect((await s.getScanById(a.id))!.frameRooms).toEqual(["Küche", null, "Flur"]);
+    expect((await s.getScanById(b.id))!.frameRooms).toBeNull();
+  });
+
   it("claims a scan exactly once", async () => {
     const s = new MemoryStore();
     const row = await s.insertScan(newScan());

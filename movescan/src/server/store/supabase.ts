@@ -5,7 +5,7 @@ import type { AdminSnapshot, NewScan, ProviderInterest, ScanPatch, ScanRow, Stor
 type DbScan = {
   id: string; share_slug: string; edit_token_hash: string; device_id: string; ip_hash: string;
   locale: ScanRow["locale"]; country: string | null; status: ScanRow["status"]; fail_reason: ScanRow["failReason"];
-  frame_count: number; items: ScanRow["items"]; totals: ScanRow["totals"]; model: string | null;
+  frame_count: number; frame_rooms: (string | null)[] | null; items: ScanRow["items"]; totals: ScanRow["totals"]; model: string | null;
   cost_usd: string | number; notify_email: string | null; share_count: number; created_at: string;
   frames_deleted_at: string | null;
 };
@@ -17,7 +17,7 @@ function fromDb(r: DbScan): ScanRow {
   return {
     id: r.id, shareSlug: r.share_slug, editTokenHash: r.edit_token_hash, deviceId: r.device_id,
     ipHash: r.ip_hash, locale: r.locale, country: r.country, status: r.status, failReason: r.fail_reason,
-    frameCount: r.frame_count, items: r.items, totals: r.totals, model: r.model,
+    frameCount: r.frame_count, frameRooms: r.frame_rooms ?? null, items: r.items, totals: r.totals, model: r.model,
     costMicroUsd: toMicro(r.cost_usd), notifyEmail: r.notify_email, shareCount: r.share_count,
     createdAt: new Date(r.created_at), framesDeletedAt: r.frames_deleted_at ? new Date(r.frames_deleted_at) : null,
   };
@@ -56,6 +56,7 @@ export class SupabaseStore implements Store {
     const row = check(await this.db.from("scans").insert({
       share_slug: s.shareSlug, edit_token_hash: s.editTokenHash, device_id: s.deviceId, ip_hash: s.ipHash,
       locale: s.locale, country: s.country, frame_count: s.frameCount,
+      frame_rooms: s.frameRooms ?? null,
     }).select().single());
     return fromDb(row as DbScan);
   }

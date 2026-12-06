@@ -12,6 +12,7 @@ export class MemoryStore implements Store {
   async insertScan(s: NewScan): Promise<ScanRow> {
     const row: ScanRow = {
       ...s,
+      frameRooms: s.frameRooms ?? null,
       id: crypto.randomUUID(),
       status: "created",
       failReason: null,

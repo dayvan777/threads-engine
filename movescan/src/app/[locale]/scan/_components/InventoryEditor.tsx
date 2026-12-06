@@ -3,7 +3,7 @@ import { Minus, Plus, Trash2 } from "lucide-react";
 import { useMemo, useState } from "react";
 import clsx from "clsx";
 import { Button } from "@/components/Button";
-import { ITEM_CATEGORIES, ItemFieldsSchema, MAX_ITEMS, type Item } from "@/domain/inventory";
+import { clearUncertain, ITEM_CATEGORIES, ItemFieldsSchema, MAX_ITEMS, type Item } from "@/domain/inventory";
 import { computeTotals } from "@/domain/totals";
 import type { Locale } from "@/domain/funFacts";
 import { fmt, formatNumber, type Dict } from "@/lib/i18n";
@@ -61,7 +61,7 @@ export function InventoryEditor({
     }
     setState("saving");
     try {
-      await onSave(valid);
+      await onSave(valid.map(clearUncertain));
     } catch {
       setState("error");
     }

@@ -36,7 +36,7 @@ async function call<T>(url: string, init: RequestInit & { token?: string } = {})
 export type Created = { scanId: string; shareSlug: string; editToken: string; uploadUrls: string[] };
 
 export const api = {
-  create: (b: { turnstileToken: string; locale: Locale; frameCount: number }) =>
+  create: (b: { turnstileToken: string; locale: Locale; frameCount: number; frameRooms?: (string | null)[] }) =>
     call<Created>("/api/scans", { method: "POST", body: JSON.stringify(b) }),
 
   async upload(urls: string[], blobs: Blob[], onProgress: (done: number) => void) {

@@ -1,16 +1,11 @@
 import { after } from "next/server";
-import { z } from "zod";
 import { appDeps } from "@/server/deps";
-import { createScan, MAX_FRAMES } from "@/server/scans/service";
+import { createScan } from "@/server/scans/service";
+import { CreateScanBodySchema as Body } from "@/server/scans/frameRooms";
 import { cleanupFrames } from "@/server/scans/jobs";
 import { clientIp, country, deviceId, errorResponse, parseBody } from "@/server/http";
 import { hashIp } from "@/server/scans/service";
 
-const Body = z.object({
-  turnstileToken: z.string().max(4096),
-  locale: z.enum(["de", "en"]),
-  frameCount: z.number().int().min(1).max(MAX_FRAMES),
-});
 
 export async function POST(req: Request) {
   try {
@@ -26,6 +21,7 @@ export async function POST(req: Request) {
         locale: body.locale,
         country: (await country()) ?? (process.env.DEFAULT_COUNTRY || null),
         frameCount: body.frameCount,
+        ...(body.frameRooms ? { frameRooms: body.frameRooms } : {}),
       },
     );
     // The free Vercel plan runs crons once a day; sweeping expired frames on every new scan keeps

@@ -16,6 +16,8 @@ export type ScanRow = {
   status: ScanStatus;
   failReason: FailReason | null;
   frameCount: number;
+  /** optional user room tag per frame (same length as frameCount), null = no hint */
+  frameRooms: (string | null)[] | null;
   items: Item[] | null;
   totals: Totals | null;
   model: string | null;
@@ -30,7 +32,7 @@ export type ScanRow = {
 export type NewScan = Pick<
   ScanRow,
   "shareSlug" | "editTokenHash" | "deviceId" | "ipHash" | "locale" | "country" | "frameCount"
->;
+> & { frameRooms?: (string | null)[] | null };
 
 export type ScanPatch = Partial<
   Pick<ScanRow, "status" | "failReason" | "items" | "totals" | "model" | "costMicroUsd" | "notifyEmail" | "country" | "framesDeletedAt">

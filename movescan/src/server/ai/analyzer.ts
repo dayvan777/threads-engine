@@ -15,7 +15,7 @@ export type AnalyzeResult =
   | { ok: false; reason: "refused" | "no_items" | "invalid_output"; model: string; costMicroUsd: number };
 
 export interface Analyzer {
-  analyze(frames: FrameInput[], locale: Locale): Promise<AnalyzeResult>;
+  analyze(frames: FrameInput[], locale: Locale, frameRooms?: (string | null)[]): Promise<AnalyzeResult>;
 }
 
 /** The slice of the SDK client the analyzer uses (keeps tests free of network stubs). */
@@ -34,6 +34,7 @@ const RawItem = z.object({
   weightKg: z.number(),
   fragile: z.boolean(),
   needsDisassembly: z.boolean(),
+  uncertain: z.boolean().optional(),
 });
 const ScanOutputSchema = z.object({ items: z.array(RawItem) });
 type RawItem = z.infer<typeof RawItem>;
@@ -52,6 +53,7 @@ function toItem(r: RawItem): Item {
     weightKg: Math.round(clamp(r.weightKg, 0.1, 500) * 10) / 10,
     fragile: r.fragile,
     needsDisassembly: r.needsDisassembly,
+    ...(r.uncertain ? { uncertain: true } : {}),
   };
 }
 
@@ -80,13 +82,13 @@ export function claudeAnalyzer(client: ScanClient, model: ScanModel): Analyzer {
     : { betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" as const };
 
   return {
-    async analyze(frames, locale) {
+    async analyze(frames, locale, frameRooms) {
       const content: Anthropic.Beta.BetaContentBlockParam[] = [
         ...frames.map((f) => ({
           type: "image" as const,
           source: { type: "base64" as const, media_type: f.mediaType, data: f.base64 },
         })),
-        { type: "text" as const, text: scanUserText(locale, frames.length) },
+        { type: "text" as const, text: scanUserText(locale, frames.length, frameRooms) },
       ];
 
       // `create` (not `parse`) so a schema mismatch still leaves us the usage to bill.

@@ -5,6 +5,7 @@ import {
   analyzeScan, createScan, getPublicScan, recordShare, setNotifyEmail, updateInventory,
   ServiceError, type FrameStorage, type ScanDeps,
 } from "@/server/scans/service";
+import { CreateScanBodySchema } from "@/server/scans/frameRooms";
 import { computeTotals } from "@/domain/totals";
 import { FIXTURE } from "../fixtures";
 
@@ -42,6 +43,46 @@ const input = { turnstileToken: "t", deviceId: "dev-a", ipHash: "ip-x", locale: 
 async function created(d: ScanDeps) {
   return createScan(d, input);
 }
+
+describe("createScan frameRooms", () => {
+  it("stores trimmed hints on the scan", async () => {
+    const d = deps();
+    const c = await createScan(d, { ...input, frameRooms: [" Küche ", null, "  "] });
+    expect((await d.store.getScanById(c.scanId))!.frameRooms).toEqual(["Küche", null, null]);
+  });
+  it("rejects a length mismatch or an overlong label", async () => {
+    await expect(createScan(deps(), { ...input, frameRooms: ["A"] })).rejects.toMatchObject({ code: "invalid" });
+    await expect(createScan(deps(), { ...input, frameRooms: ["x".repeat(41), null, null] })).rejects.toMatchObject({ code: "invalid" });
+  });
+  it("passes the stored hints to the analyzer", async () => {
+    const seen: unknown[] = [];
+    const d = deps({ analyzer: { analyze: async (_f, _l, rooms) => (seen.push(rooms), ok) } });
+    const c = await createScan(d, { ...input, frameRooms: ["Küche", null, "Flur"] });
+    await analyzeScan(d, { scanId: c.scanId, editToken: c.editToken });
+    expect(seen).toEqual([["Küche", null, "Flur"]]);
+  });
+});
+
+describe("updateInventory keeps uncertain", () => {
+  it("preserves the flag on items it receives", async () => {
+    const d = deps();
+    const c = await createScan(d, input);
+    await analyzeScan(d, { scanId: c.scanId, editToken: c.editToken });
+    const r = await updateInventory(d, { scanId: c.scanId, editToken: c.editToken, items: [{ ...FIXTURE[0]!, uncertain: true }] });
+    expect(r.items[0]!.uncertain).toBe(true);
+  });
+});
+
+describe("CreateScanBodySchema", () => {
+  const b = { turnstileToken: "t", locale: "de", frameCount: 2 };
+  it("accepts a body without frameRooms (old clients)", () => {
+    expect(CreateScanBodySchema.safeParse(b).success).toBe(true);
+  });
+  it("accepts matching frameRooms and rejects a mismatch", () => {
+    expect(CreateScanBodySchema.safeParse({ ...b, frameRooms: ["A", null] }).success).toBe(true);
+    expect(CreateScanBodySchema.safeParse({ ...b, frameRooms: ["A"] }).success).toBe(false);
+  });
+});
 
 describe("createScan", () => {
   it("returns ids, a 10-char slug, a token and one upload url per frame", async () => {
