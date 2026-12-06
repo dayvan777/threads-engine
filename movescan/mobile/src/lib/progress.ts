@@ -33,13 +33,13 @@ export function previewFrames(uris: readonly string[]): Frame[] {
   return uris.slice(0, MAX_PHOTOS).map((uri, i) => ({ uri, n: i + 1 }));
 }
 
-export const MAX_KEYFRAMES = 6;
-
 /**
- * Indices of up to 6 frames spread evenly over `count`, each from the middle of its stretch (the first frame of a
- * clip is often still moving). These are the frames the result keeps for its pager.
+ * Which frames the analysing grid shows: all when they fit in `slots` tiles, else `slots - 1` frames and a "+N"
+ * tile. The window pages along so the frame being uploaded (`current`) stays in view.
  */
-export function pickKeyframes(count: number, max = MAX_KEYFRAMES): number[] {
-  if (count <= max) return Array.from({ length: count }, (_, i) => i);
-  return Array.from({ length: max }, (_, i) => Math.floor(((i + 0.5) * count) / max));
+export function gridWindow(total: number, current: number | null, slots = 8): { start: number; shown: number; more: number } {
+  if (total <= slots) return { start: 0, shown: total, more: 0 };
+  const shown = slots - 1;
+  const start = Math.min(Math.floor((current ?? 0) / shown) * shown, total - shown);
+  return { start, shown, more: total - start - shown };
 }

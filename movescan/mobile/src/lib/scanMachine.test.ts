@@ -43,6 +43,21 @@ describe("runScan", () => {
     expect(deps.save).toHaveBeenCalledWith(scan);
   });
 
+  it("sends the room of each frame with the new scan when the user tagged rooms", async () => {
+    const { deps, api } = setup();
+    await runScan({ ...deps, rooms: (n) => Array.from({ length: n }, (_, i) => (i === 0 ? "Flur" : null)) });
+    expect(api.create).toHaveBeenCalledWith({ turnstileToken: "cap", locale: "de", frameCount: 2, frameRooms: ["Flur", null] });
+  });
+
+  it("leaves frameRooms out when nothing was tagged or the count does not match the frames", async () => {
+    const untagged = setup();
+    await runScan({ ...untagged.deps, rooms: (n) => Array.from({ length: n }, () => null) });
+    expect(untagged.api.create).toHaveBeenCalledWith({ turnstileToken: "cap", locale: "de", frameCount: 2 });
+    const off = setup();
+    await runScan({ ...off.deps, rooms: () => ["Flur"] });
+    expect(off.api.create).toHaveBeenCalledWith({ turnstileToken: "cap", locale: "de", frameCount: 2 });
+  });
+
   it("polls get every 3 s while analyzing, then done", async () => {
     const get = vi.fn()
       .mockResolvedValueOnce({ status: "analyzing", shareSlug: "slug" })

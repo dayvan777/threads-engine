@@ -48,7 +48,8 @@ export function createApi(o: {
   }
 
   return {
-    create: (b: { turnstileToken: string; locale: Locale; frameCount: number }) =>
+    /** `frameRooms`: the room tagged for each frame (null where none), sent only when the user tagged rooms. */
+    create: (b: { turnstileToken: string; locale: Locale; frameCount: number; frameRooms?: (string | null)[] }) =>
       call<Created>("/api/scans", { method: "POST", body: b }),
 
     async upload(urls: string[], fileUris: string[], onProgress: (done: number) => void): Promise<void> {

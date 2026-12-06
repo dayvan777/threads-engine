@@ -1,6 +1,7 @@
 import type { Api, Outcome } from "~/lib/api";
 import { ApiError } from "~/lib/api";
 import type { Locale } from "@/domain/funFacts";
+import { roomsPayload } from "~/lib/frameRooms";
 
 export type Session = { scanId: string; editToken: string; shareSlug: string };
 export type Done = Extract<Outcome, { status: "done" }>;
@@ -70,7 +71,12 @@ export type ScanDeps = {
   emit(e: Event): void;
   sleep(ms: number): Promise<void>;
 };
-export type RunDeps = ScanDeps & { frames: () => Promise<string[]>; token: () => Promise<string> };
+export type RunDeps = ScanDeps & {
+  frames: () => Promise<string[]>;
+  token: () => Promise<string>;
+  /** The room tagged for each of `count` frames (capture room chips); null where none was. */
+  rooms?: (count: number) => (string | null)[] | undefined;
+};
 export type ResumeDeps = ScanDeps;
 
 function codeOf(e: unknown): string {
@@ -133,10 +139,13 @@ export async function runScan(deps: RunDeps, prior?: RetryContext): Promise<Retr
       return undefined;
     }
     try {
+      const rooms = deps.rooms?.(fileUris.length);
+      const frameRooms = rooms?.length === fileUris.length ? roomsPayload(rooms) : undefined;
       const created = await api.create({
         turnstileToken: await deps.token(),
         locale: deps.locale,
         frameCount: fileUris.length,
+        ...(frameRooms ? { frameRooms } : {}),
       });
       const session = { scanId: created.scanId, editToken: created.editToken, shareSlug: created.shareSlug };
       ctx = { session, uploadUrls: created.uploadUrls, fileUris, uploaded: false };

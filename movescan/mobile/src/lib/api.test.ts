@@ -62,6 +62,13 @@ test("absolute URLs", async () => {
   expect((f.mock.calls[0] as unknown as [string])[0]).toBe("https://api.test/api/scans");
 });
 
+test("create sends the frame rooms with the scan", async () => {
+  const f = vi.fn(async () => json(200, { scanId: "a", shareSlug: "b", editToken: "c", uploadUrls: [] }));
+  await make(f as unknown as typeof fetch).api.create({ turnstileToken: "t", locale: "de", frameCount: 2, frameRooms: ["Flur", null] });
+  const [, init] = f.mock.calls[0] as unknown as [string, RequestInit];
+  expect(JSON.parse(init.body as string)).toEqual({ turnstileToken: "t", locale: "de", frameCount: 2, frameRooms: ["Flur", null] });
+});
+
 test("notifyEmail PATCHes the scan with the email and bearer token", async () => {
   const f = vi.fn(async () => json(200, { ok: true }));
   await make(f as unknown as typeof fetch).api.notifyEmail("scan1", "tok", "a@b.de");

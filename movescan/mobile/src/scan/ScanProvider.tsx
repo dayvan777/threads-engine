@@ -7,7 +7,8 @@ import { computeTotals, priceGuideDE } from "@/domain/totals";
 import { getDictionary, type Dict } from "@/lib/i18n";
 import { ApiError, createApi, type Api } from "~/lib/api";
 import { ConfigError, apiBaseUrl } from "~/lib/config";
-import { pickKeyframes, previewFrames, type Frame } from "~/lib/progress";
+import { frameRoomsForVideo, type RoomMark } from "~/lib/frameRooms";
+import { previewFrames, type Frame } from "~/lib/progress";
 import { Cancelled, guardApiCalls, guardResumeDeps, guardRunDeps } from "~/lib/scanGuard";
 import { reduce, resume, retryContextFor, runScan, type RetryContext, type ScanDeps, type Session, type State } from "~/lib/scanMachine";
 import { createSessionStore } from "~/lib/session";
@@ -16,7 +17,13 @@ import { photosToFrames, videoToFrames } from "~/native/prepareFrames";
 import { getNativeDeviceId, secureStore } from "~/native/secureStore";
 import { TurnstileToken } from "~/native/Turnstile";
 
-export type ScanSource = { kind: "video"; uri: string; durationSec: number } | { kind: "photos"; uris: string[] };
+/**
+ * What the user captured. `rooms`: the room chips tapped while filming (a timeline over the clip), or for photos
+ * the room picked for each photo (null where none).
+ */
+export type ScanSource =
+  | { kind: "video"; uri: string; durationSec: number; rooms?: RoomMark[] }
+  | { kind: "photos"; uris: string[]; rooms?: (string | null)[] };
 
 type ScanStore = {
   state: State;
@@ -29,13 +36,12 @@ type ScanStore = {
   retry(): void;
   /** Forgets the current scan (session, retry context, temporary files) and returns to consent. */
   reset(): Promise<void>;
-  /**
-   * This scan's frames (at most 30, each with its number) for the progress filmstrip; once the result is in,
-   * up to 6 evenly spaced keyframes for the result's pager. Empty after a relaunch.
-   */
+  /** This scan's frames (at most 30, each with its number) for the analysing screen. Empty after a relaunch and once the result is in. */
   previews: Frame[];
-  /** How many frames this scan analysed (0 when unknown, e.g. after a relaunch). */
+  /** How many frames this scan analyses (0 when unknown, e.g. after a relaunch). */
   frameCount: number;
+  /** The room tagged for each frame (null where none); empty when unknown. */
+  frameRooms: (string | null)[];
   /** Saves an edited inventory; the result then shows the server's totals. */
   saveItems(items: Item[]): Promise<void>;
   /** Where to send the result of a queued scan. */
@@ -66,6 +72,11 @@ const Ctx = createContext<ScanStore | null>(null);
 
 const sourceFiles = (s: ScanSource | undefined) => (!s ? [] : s.kind === "video" ? [s.uri] : s.uris);
 const prepare = (s: ScanSource) => (s.kind === "video" ? videoToFrames(s.uri, s.durationSec) : photosToFrames(s.uris));
+/** One room (or null) per frame the source gives: the timeline at each frame's timestamp, or each photo's pick. */
+const roomsOf = (s: ScanSource, count: number): (string | null)[] => {
+  const rooms = s.kind === "video" ? (s.rooms ? frameRoomsForVideo(s.rooms, s.durationSec) : []) : (s.rooms ?? []);
+  return Array.from({ length: count }, (_, i) => rooms[i] ?? null);
+};
 
 /**
  * Holds the scan state and drives `runScan` / `resume` with native dependencies.
@@ -79,6 +90,7 @@ export function ScanProvider({ locale, children }: { locale: Locale; children: R
   const [tokenKey, setTokenKey] = useState(0);
   const [previews, setPreviews] = useState<Frame[]>([]);
   const [frameCount, setFrameCount] = useState(0);
+  const [frameRooms, setFrameRooms] = useState<(string | null)[]>([]);
   const sessions = useMemo(() => createSessionStore(secureStore), []);
   const stateRef = useRef(state);
   stateRef.current = state;
@@ -141,6 +153,7 @@ export function ScanProvider({ locale, children }: { locale: Locale; children: R
   const forgetPreviews = useCallback(() => {
     showFrames([]);
     setFrameCount(0);
+    setFrameRooms([]);
   }, [showFrames]);
 
   /** The progress screen is done with the previews: delete them. */
@@ -150,15 +163,6 @@ export function ScanProvider({ locale, children }: { locale: Locale; children: R
     forgetPreviews();
     void deleteFrames(uris);
   }, [deleteFrames, forgetPreviews]);
-
-  /** The result's pager: keep up to 6 evenly spaced frames, delete the rest. */
-  const keepKeyframes = useCallback(() => {
-    const all = shown.current;
-    const keep = pickKeyframes(all.length).map((i) => all[i]!);
-    if (keep.length === all.length) return;
-    showFrames(keep);
-    void deleteFrames(all.map((f) => f.uri).filter((u) => !kept.current.has(u)));
-  }, [deleteFrames, showFrames]);
 
   const baseDeps = useCallback(
     (api: Api): ScanDeps => ({
@@ -217,9 +221,11 @@ export function ScanProvider({ locale, children }: { locale: Locale; children: R
                 if (isCurrent()) {
                   showFrames(previewFrames(uris));
                   setFrameCount(uris.length);
+                  setFrameRooms(roomsOf(src!, uris.length));
                 }
                 return uris;
               },
+              rooms: (count) => roomsOf(src!, count),
               token: () => requestToken("scan"),
             },
             isCurrent,
@@ -257,11 +263,11 @@ export function ScanProvider({ locale, children }: { locale: Locale; children: R
       void Linking.getInitialURL().then((url) => {
         if (!alive) return;
         const kind = demo.demoKind(url ?? null);
-        // Frames first, so a result keeps its keyframes from them as a real scan does.
-        if (kind && kind !== "queued") {
+        if (kind && kind !== "queued" && kind !== "capture") {
           const stills = demoFrames();
           showFrames(Array.from({ length: DEMO_FRAME_COUNT }, (_, i) => ({ uri: stills[i % stills.length]!, n: i + 1 })));
           setFrameCount(DEMO_FRAME_COUNT);
+          setFrameRooms(demo.demoFrameRooms(locale, DEMO_FRAME_COUNT));
         }
         if (kind) dispatch(demo.demoEvent(kind, locale));
         setReady(true);
@@ -290,11 +296,11 @@ export function ScanProvider({ locale, children }: { locale: Locale; children: R
   }, [sessions, runResume]);
 
   // Previews are kept through a failure (an upload retry needs those frames, the failed screen shows them);
-  // the queue ends them, a result keeps its keyframes.
+  // a queued scan or a result ends them (the result shows objects, not frames).
   useEffect(() => {
-    if (state.k === "queued") dropPreviews();
-    if (state.k === "done") keepKeyframes();
-  }, [state.k, dropPreviews, keepKeyframes]);
+    if (DEMO) return;
+    if (state.k === "queued" || state.k === "done") dropPreviews();
+  }, [state.k, dropPreviews]);
 
   const start = useCallback(
     (next: ScanSource) => {
@@ -391,9 +397,9 @@ export function ScanProvider({ locale, children }: { locale: Locale; children: R
   const value = useMemo<ScanStore>(
     () => ({
       state, locale, t: getDictionary(locale), ready, accept, start, retry, reset,
-      previews, frameCount, saveItems, notifyEmail, share, joinWaitlist,
+      previews, frameCount, frameRooms, saveItems, notifyEmail, share, joinWaitlist,
     }),
-    [state, locale, ready, accept, start, retry, reset, previews, frameCount, saveItems, notifyEmail, share, joinWaitlist],
+    [state, locale, ready, accept, start, retry, reset, previews, frameCount, frameRooms, saveItems, notifyEmail, share, joinWaitlist],
   );
 
   return (

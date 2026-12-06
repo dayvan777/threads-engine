@@ -1,4 +1,4 @@
-import { filledTiles, pickKeyframes, previewFrames, progressView } from "~/lib/progress";
+import { filledTiles, gridWindow, previewFrames, progressView } from "~/lib/progress";
 
 const scan = { scanId: "s", editToken: "t", shareSlug: "x" };
 
@@ -29,13 +29,19 @@ test("previewFrames keeps every frame of the scan (at most 30), each with its nu
   expect(previewFrames([])).toEqual([]);
 });
 
-test("pickKeyframes: up to 6 evenly spaced, from the middle of each stretch (the first frame often still moves)", () => {
-  expect(pickKeyframes(24)).toEqual([2, 6, 10, 14, 18, 22]);
-  expect(pickKeyframes(12)).toEqual([1, 3, 5, 7, 9, 11]);
-  expect(pickKeyframes(30)).toEqual([2, 7, 12, 17, 22, 27]);
-  expect(pickKeyframes(4)).toEqual([0, 1, 2, 3]);
-  expect(pickKeyframes(0)).toEqual([]);
-  const picked = pickKeyframes(25);
-  expect(new Set(picked).size).toBe(6);
-  expect(Math.max(...picked)).toBeLessThan(25);
+describe("gridWindow", () => {
+  it("shows every frame when they fit", () => {
+    expect(gridWindow(6, 2)).toEqual({ start: 0, shown: 6, more: 0 });
+    expect(gridWindow(8, 7)).toEqual({ start: 0, shown: 8, more: 0 });
+  });
+
+  it("keeps the frame being uploaded in view and counts the rest on the last tile", () => {
+    expect(gridWindow(24, 5)).toEqual({ start: 0, shown: 7, more: 17 });
+    expect(gridWindow(24, 12)).toEqual({ start: 7, shown: 7, more: 10 });
+    expect(gridWindow(24, 23)).toEqual({ start: 17, shown: 7, more: 0 });
+  });
+
+  it("starts at the beginning when nothing is current (preparing, analysing, failed)", () => {
+    expect(gridWindow(24, null)).toEqual({ start: 0, shown: 7, more: 17 });
+  });
 });

@@ -5,7 +5,7 @@ import { exampleResult } from "~/lib/example";
 import type { Event } from "~/lib/scanMachine";
 
 /** Screens the web demo build can open with sample data (`?demo=…`, only with EXPO_PUBLIC_DEMO=1). */
-export const DEMO_KINDS = ["progress", "uploading", "result", "big", "edit", "queued", "failed"] as const;
+export const DEMO_KINDS = ["capture", "progress", "uploading", "result", "big", "edit", "queued", "failed"] as const;
 export type DemoKind = (typeof DEMO_KINDS)[number];
 
 export function demoKind(url: string | null): DemoKind | null {
@@ -35,6 +35,7 @@ function bigFlat(locale: Locale): Item[] {
 /** The event that puts the store where a demo screen starts: the web's sample flat with real totals. */
 export function demoEvent(kind: DemoKind, locale: Locale): Event {
   switch (kind) {
+    case "capture": return { t: "accept" };
     case "progress": return { t: "analyzing", scan };
     case "uploading": return { t: "uploading", done: 9, total: 24 };
     case "queued": return { t: "queued", scan };
@@ -47,4 +48,14 @@ export function demoEvent(kind: DemoKind, locale: Locale): Event {
       return { t: "done", scan, result: { status: "done", items, totals, priceGuide: priceGuideDE(totals) } };
     }
   }
+}
+
+const ROOMS = { de: ["Flur", "Wohnzimmer", "Küche", "Schlafzimmer"], en: ["Hallway", "Living room", "Kitchen", "Bedroom"] } as const;
+
+/** Which room each of the nine demo stills (src/demo/stills/f1–f9) shows. */
+const STILL_ROOM = [0, 0, 1, 1, 1, 2, 2, 3, 3] as const;
+
+/** The room each demo frame was "tagged" with: the room of its still (the stills cycle). */
+export function demoFrameRooms(locale: Locale, count: number): string[] {
+  return Array.from({ length: count }, (_, i) => ROOMS[locale][STILL_ROOM[i % STILL_ROOM.length]!]);
 }
