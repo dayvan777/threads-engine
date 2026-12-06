@@ -71,16 +71,17 @@ changes.
 
 | # | Datei | Text | Bild |
 |---|---|---|---|
-| 1 | 01-ergebnis | Wohnung filmen. Kubikmeter sehen. | Ergebnis oben: 11,6 m³, beladener Transporter, 73 % |
-| 2 | 02-transporter | Passt das in einen Transporter? · Mit Auslastung der Ladefläche | Ausschnitt: Transporter, „Passt in den Transporter 3,5 t“, Räume |
-| 3 | 03-filmen | Einmal filmen. Wir zählen. | Analyse mit den Einzelbildern |
-| 4 | 04-raeume | Jeder Raum einzeln gerechnet | Raumkarten, Preis, größte Stücke |
-| 5 | 05-aufwand | Helfer, Stunden, Preisrahmen | „So rechnen wir“ |
-| 6 | 06-anpassen | Liste prüfen und anpassen | Inventar bearbeiten, +0,1 m³ in der Leiste |
-| 7 | 07-teilen | Liste teilen oder als PDF | Teilen: Bild, Story, PDF |
+| 1 | 01-umzug | Film deine Wohnung. Wir rechnen den Rest. | Mein Umzug: 11,6 m³, beladener Transporter, 73 %, Preisrahmen |
+| 2 | 02-filmen | Raum antippen, weiterfilmen · „Beispielbilder“ | Kamera bei 0:42 mit Raum-Chips (Beispielzimmer) |
+| 3 | 03-zaehlen | Einmal filmen. Wir zählen. · „Beispielbilder“ | Analyse: die Einzelbilder, Zeit, getaggte Räume |
+| 4 | 04-inventar | Jedes Teil prüfen und anpassen | Inventar mit Filtern, Steppern und Summenleiste |
+| 5 | 05-preis | Helfer, Stunden, Preisrahmen | „So rechnen wir“ über Mein Umzug |
+| 6 | 06-plan | Alles bis zum Umzugstag | „Bis zum Umzug“: gescannt, prüfen, Helfer, Umzugstag |
+| 7 | 07-teilen | Als Bild teilen oder als PDF | Teilen: Bild, Story, PDF-Liste |
 
-Shot 3 shows the analysing screen, not the camera: the camera cannot run in the web build the generator uses, and the
-listing shows only real screens. Replace it with a simulator capture of the camera if one is made.
+Shots 2 and 3 show rendered example rooms, not a real flat, and say so on the frame („Beispielbilder“ / "Sample
+images"). The camera in shot 2 is the web demo's stand-in (a still of the example living room); replace it with a
+simulator or device capture once one exists.
 
 ## en-GB
 
@@ -137,13 +138,13 @@ The video stays on your phone. Only single frames are sent to an AI provider for
 
 | # | File | Caption |
 |---|---|---|
-| 1 | 01-ergebnis | Film your flat. See the volume. |
-| 2 | 02-transporter | Will it fit in a van? · With how full the load space is |
-| 3 | 03-filmen | Film once. We count. |
-| 4 | 04-raeume | Every room counted |
-| 5 | 05-aufwand | Helpers, hours, price range |
-| 6 | 06-anpassen | Check and adjust the list |
-| 7 | 07-teilen | Share it or send a PDF |
+| 1 | 01-umzug | Film your flat. We work out the rest. |
+| 2 | 02-filmen | Tap the room, keep filming · "Sample images" |
+| 3 | 03-zaehlen | Film once. We count. · "Sample images" |
+| 4 | 04-inventar | Check and adjust every item |
+| 5 | 05-preis | Helpers, hours, price range |
+| 6 | 06-plan | Everything until moving day |
+| 7 | 07-teilen | Share an image or a PDF |
 
 ## Before upload
 

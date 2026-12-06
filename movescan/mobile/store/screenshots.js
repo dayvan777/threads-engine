@@ -6,8 +6,8 @@
  * 2. Run:                         node store/screenshots.js /tmp/movescan-web [outDir] [de,en]
  *
  * Every frame shows real screens of the demo build (the sample flat: 11,6 m³, 73 %, 3 Helfer, 3,5 h, 430–700 €),
- * captured at 390 × 844 and set on a colour block with a short caption. The phone is a plain CSS outline, not an
- * Apple device image. Output: <outDir>/<lang>/01-….png (default outDir: ../shots/store, git-ignored).
+ * captured at 390 × 844 and set on warm white or light kraft with a Funnel Display caption. Frames that show the
+ * rendered example rooms say "Beispielbilder". The phone is a plain CSS outline, not an Apple device image. Output: <outDir>/<lang>/01-….png (default outDir: ../shots/store, git-ignored).
  * Playwright comes from the web app's node_modules (movescan/node_modules).
  */
 const fs = require("node:fs");
@@ -30,57 +30,50 @@ const H = 2868;
 /** The app is laid out at 390 pt and captured at 3×, like an iPhone. */
 const VIEW = { width: 390, height: 844 };
 const DPR = 3;
-/** Room colours and the hero yellow from src/theme.ts. */
-const C = { ink: "#111114", yellow: "#FFD23F", violet: "#8B6CFF", coral: "#FF6A4D", green: "#2FCB7A", sky: "#4FB2FF", pink: "#FF7EB9" };
+/** V4 colours from src/theme.ts: warm white, ink, and kraft (the one accent) in its light tone for every other frame. */
+const C = { ink: "#151413", ink2: "#5E5953", bg: "#F2F1EE", kraft: "#E7CBA8" };
 
 /** Labels the shots tap, per app language (from src/lib/i18n). */
 const L = {
-  de: { how: "So rechnen wir", share: /^(Ergebnis teilen)$/, room: /^Schlafzimmer,/, more: "Mehr: Umzugskarton (Bücher)" },
-  en: { how: "How we calculate", share: /^(Share result)$/, room: /^Bedroom,/, more: "More: Moving box (books)" },
+  de: { price: /^Preisrahmen,/, share: "Teilen" },
+  en: { price: /^Price range,/, share: "Share" },
 };
 
-/** The storyboard (research patterns §9). `screen` names a capture below, `kind` the layout. */
+/**
+ * The storyboard. `screen` names a capture below. `sample: true` marks frames that show the rendered example rooms
+ * (not a real flat): they carry a visible "Beispielbilder" line.
+ */
 const FRAMES = [
-  { file: "01-ergebnis", bg: C.yellow, screen: "result", kind: "phone",
-    de: "Wohnung filmen. Kubikmeter sehen.", en: "Film your flat. See the volume." },
-  { file: "02-transporter", bg: C.violet, screen: "result", kind: "callout",
-    de: "Passt das in einen Transporter?", en: "Will it fit in a van?",
-    subDe: "Mit Auslastung der Ladefläche", subEn: "With how full the load space is" },
-  { file: "03-filmen", bg: C.sky, screen: "analysing", kind: "phone",
+  { file: "01-umzug", bg: C.bg, screen: "mein",
+    de: "Film deine Wohnung. Wir rechnen den Rest.", en: "Film your flat. We work out the rest." },
+  { file: "02-filmen", bg: C.kraft, screen: "capture", sample: true,
+    de: "Raum antippen, weiterfilmen", en: "Tap the room, keep filming" },
+  { file: "03-zaehlen", bg: C.bg, screen: "analysing", sample: true,
     de: "Einmal filmen. Wir zählen.", en: "Film once. We count." },
-  { file: "04-raeume", bg: C.coral, screen: "rooms", kind: "phone",
-    de: "Jeder Raum einzeln gerechnet", en: "Every room counted" },
-  { file: "05-aufwand", bg: C.green, screen: "how", kind: "phone",
+  { file: "04-inventar", bg: C.kraft, screen: "inventar",
+    de: "Jedes Teil prüfen und anpassen", en: "Check and adjust every item" },
+  { file: "05-preis", bg: C.bg, screen: "how",
     de: "Helfer, Stunden, Preisrahmen", en: "Helpers, hours, price range" },
-  { file: "06-anpassen", bg: C.pink, screen: "edit", kind: "phone",
-    de: "Liste prüfen und anpassen", en: "Check and adjust the list" },
-  { file: "07-teilen", bg: C.yellow, screen: "share", kind: "phone",
-    de: "Liste teilen oder als PDF", en: "Share it or send a PDF" },
+  { file: "06-plan", bg: C.kraft, screen: "plan",
+    de: "Alles bis zum Umzugstag", en: "Everything until moving day" },
+  { file: "07-teilen", bg: C.bg, screen: "share",
+    de: "Als Bild teilen oder als PDF", en: "Share an image or a PDF" },
 ];
+
+const SAMPLE = { de: "Beispielbilder", en: "Sample images" };
 
 /** How each app screen is reached in the demo build. */
 const SCREENS = {
-  result: { url: "/scan/result?demo=result", wait: 3200 },
-  analysing: { url: "/scan/progress?demo=progress", wait: 3600 },
-  rooms: {
-    url: "/scan/result?demo=result", wait: 3000,
-    act: async (p, l) => {
-      // Scroll the result so the room cards sit at the top.
-      const box = await p.getByRole("button", { name: l.room }).boundingBox();
-      await p.mouse.move(195, 600);
-      await p.mouse.wheel(0, Math.max(0, box.y - 14));
-      await p.waitForTimeout(700);
-    },
+  mein: { url: "/?demo=result", wait: 3200 },
+  capture: { url: "/scan/capture?demo=capture", wait: 2600 },
+  analysing: { url: "/scan/progress?demo=progress", wait: 4200 },
+  inventar: { url: "/inventar?demo=result", wait: 2600 },
+  how: { url: "/?demo=result", wait: 2600, act: async (p, l) => { await p.getByRole("button", { name: l.price }).click(); await p.waitForTimeout(900); } },
+  plan: {
+    url: "/?demo=result", wait: 2600,
+    act: async (p) => { await p.mouse.move(195, 500); await p.mouse.wheel(0, 470); await p.waitForTimeout(700); },
   },
-  how: { url: "/scan/result?demo=result", wait: 2600, act: async (p, l) => { await p.getByText(l.how, { exact: true }).dispatchEvent("click"); await p.waitForTimeout(700); } },
-  edit: {
-    url: "/scan/edit?demo=edit", wait: 1600,
-    act: async (p, l) => {
-      const more = p.getByRole("button", { name: l.more });
-      if (await more.count()) { await more.first().click(); await p.waitForTimeout(500); }
-    },
-  },
-  share: { url: "/scan/result?demo=result", wait: 2600, act: async (p, l) => { await p.getByRole("button", { name: l.share }).click(); await p.waitForTimeout(800); } },
+  share: { url: "/?demo=result", wait: 2600, act: async (p, l) => { await p.getByRole("button", { name: l.share, exact: true }).click(); await p.waitForTimeout(1200); } },
 };
 
 /** Serves the export as a single-page app (unknown paths get index.html). */
@@ -101,48 +94,36 @@ function font(family, file) {
   const b64 = fs.readFileSync(path.join(MOBILE, "node_modules/@expo-google-fonts", file)).toString("base64");
   return `@font-face{font-family:"${family}";src:url(data:font/ttf;base64,${b64}) format("truetype");}`;
 }
-const FONTS = font("Display", "funnel-display/800ExtraBold/FunnelDisplay_800ExtraBold.ttf")
-  + font("Sans", "funnel-sans/600SemiBold/FunnelSans_600SemiBold.ttf");
+const FONTS = font("Display", "funnel-display/700Bold/FunnelDisplay_700Bold.ttf")
+  + font("Sans", "funnel-sans/500Medium/FunnelSans_500Medium.ttf");
 
 /** The phone: a plain ink outline with the app screen inside; it runs off the bottom edge. */
 const PHONE = { width: 1092, bezel: 26, radius: 150, top: 742, safe: 52 };
 
 function html(frame, lang, shot) {
   const caption = frame[lang];
-  const sub = frame[lang === "de" ? "subDe" : "subEn"];
   const img = `data:image/png;base64,${shot.png.toString("base64")}`;
   const inner = PHONE.width - 2 * PHONE.bezel;
   const k = inner / VIEW.width;
-  let body;
-  if (frame.kind === "phone") {
-    body = `
-      <div class="phone" style="top:${PHONE.top}px;left:${(W - PHONE.width) / 2}px;width:${PHONE.width}px;border-radius:${PHONE.radius}px;padding:${PHONE.bezel}px">
-        <div class="screen" style="border-radius:${PHONE.radius - PHONE.bezel}px">
-          <div class="island" style="width:${122 * k}px;height:${35 * k}px;top:${12 * k}px"></div>
-          <img src="${img}" style="display:block;width:${inner}px;margin-top:${PHONE.safe * k}px" />
-        </div>
-      </div>`;
-  } else {
-    // A cropped piece of the result, larger than the phone shots: the loaded van, the fit pill and the rooms.
-    // It starts where the phones start and runs off the bottom edge like them; the sub-caption sits under the caption.
-    const cropY = 160;
-    const s = (W - 2 * 56) / VIEW.width;
-    body = `
-      <div class="callout" style="top:${PHONE.top}px;left:56px;width:${VIEW.width * s}px;height:${H - PHONE.top + 40}px">
-        <img src="${img}" style="display:block;width:${VIEW.width * s}px;margin-top:${-cropY * s}px" />
-      </div>`;
-  }
   return `<!doctype html><html><head><meta charset="utf-8"><style>
     ${FONTS}
     *{margin:0;padding:0;box-sizing:border-box}
     html,body{width:${W}px;height:${H}px;overflow:hidden;background:${frame.bg}}
-    .cap{position:absolute;left:96px;right:96px;top:176px;font-family:"Display";font-size:132px;line-height:1.0;letter-spacing:-4.5px;color:${C.ink};text-wrap:balance}
+    .cap{position:absolute;left:96px;right:96px;top:176px;font-family:"Display";font-size:128px;line-height:1.02;letter-spacing:-4px;color:${C.ink};text-wrap:balance}
+    .sample{position:absolute;left:96px;top:${PHONE.top - 96}px;font-family:"Sans";font-size:44px;line-height:1.2;color:${C.ink2}}
     .phone{position:absolute;background:${C.ink}}
     .screen{position:relative;overflow:hidden;height:${H}px}
     .island{position:absolute;left:50%;transform:translateX(-50%);background:${C.ink};border-radius:999px;z-index:2}
-    .callout{position:absolute;overflow:hidden;border-radius:${PHONE.radius}px;background:#fff;border:10px solid ${C.ink}}
-    .sub{margin-top:40px;font-family:"Sans";font-size:64px;line-height:1.2;letter-spacing:0;color:${C.ink}}
-  </style></head><body><div class="cap">${caption}${sub && frame.kind === "callout" ? `<div class="sub">${sub}</div>` : ""}</div>${body}</body></html>`;
+  </style></head><body>
+    <div class="cap">${caption}</div>
+    ${frame.sample ? `<div class="sample">${SAMPLE[lang]}</div>` : ""}
+    <div class="phone" style="top:${PHONE.top}px;left:${(W - PHONE.width) / 2}px;width:${PHONE.width}px;border-radius:${PHONE.radius}px;padding:${PHONE.bezel}px">
+      <div class="screen" style="border-radius:${PHONE.radius - PHONE.bezel}px">
+        <div class="island" style="width:${122 * k}px;height:${35 * k}px;top:${12 * k}px"></div>
+        <img src="${img}" style="display:block;width:${inner}px;margin-top:${PHONE.safe * k}px" />
+      </div>
+    </div>
+  </body></html>`;
 }
 
 async function capture(browser, base, name, lang) {
