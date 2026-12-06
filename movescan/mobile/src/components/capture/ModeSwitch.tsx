@@ -1,8 +1,8 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import type { CaptureMode } from "~/lib/capture";
-import { camera, fonts, space } from "~/theme";
+import { camera, fonts } from "~/theme";
 
-/** Text-only "Video | Fotos" switch; the selected mode is yellow. */
+/** "Video  Fotos" as the camera app shows it: text only, the selected mode in white. */
 export function ModeSwitch({ mode, labels, onChange }: {
   mode: CaptureMode;
   labels: Record<CaptureMode, string>;
@@ -21,8 +21,8 @@ export function ModeSwitch({ mode, labels, onChange }: {
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: "row", justifyContent: "center", gap: space.lg },
-  item: { minHeight: 44, minWidth: 64, alignItems: "center", justifyContent: "center", paddingHorizontal: space.sm },
-  text: { fontFamily: fonts.sans600, fontSize: 15, color: camera.muted },
-  selected: { color: camera.accent },
+  row: { flexDirection: "row", justifyContent: "center", gap: 8 },
+  item: { minHeight: 36, minWidth: 64, alignItems: "center", justifyContent: "center", paddingHorizontal: 8 },
+  text: { fontFamily: fonts.sans500, fontSize: 15, color: camera.muted },
+  selected: { fontFamily: fonts.sans600, color: camera.text },
 });

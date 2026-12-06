@@ -2,7 +2,6 @@ import type { Item } from "@/domain/inventory";
 import { sampleInventory } from "@/content/sampleInventory";
 import { computeTotals, loadPercent } from "@/domain/totals";
 import { laderaum, legendRooms, segmentDelays } from "~/lib/laderaum";
-import { roomColorMap } from "~/lib/roomColors";
 import { roomPalette } from "~/theme";
 
 const item = (room: string, qty: number, volumeM3: number, id = `${room}-${volumeM3}-${qty}`): Item => ({
@@ -44,7 +43,7 @@ test("rooms are coloured by size rank from the room palette, the same order as t
 
 test("a colour map overrides the rank, so an edited list keeps each room's colour", () => {
   const items = [item("Küche", 1, 1), item("Flur", 1, 3)];
-  const colors = roomColorMap(["Küche", "Flur"]);
+  const colors = new Map([["Küche", "#111111"], ["Flur", "#222222"]]);
   const l = laderaum(items, computeTotals(items), colors);
   expect(l.segments.map((s) => [s.room, s.color])).toEqual([["Flur", colors.get("Flur")], ["Küche", colors.get("Küche")]]);
 });

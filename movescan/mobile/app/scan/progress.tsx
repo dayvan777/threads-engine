@@ -1,85 +1,82 @@
 import { launchImageLibraryAsync } from "expo-image-picker";
-import { Redirect, useFocusEffect, useRouter } from "expo-router";
-import { useCallback, useEffect, useState } from "react";
-import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { fmt, type Dict } from "@/lib/i18n";
-import { Button } from "~/components/Button";
-import { ConsentSheet } from "~/components/ConsentSheet";
+import { fmt } from "@/lib/i18n";
 import { FailedView } from "~/components/progress/FailedView";
-import { Filmstrip } from "~/components/progress/Filmstrip";
+import { FrameGrid, type TileState } from "~/components/progress/FrameGrid";
 import { QueuedView } from "~/components/progress/QueuedView";
-import { Sheet } from "~/components/Sheet";
-import { VanHero } from "~/components/VanHero";
-import { computeTotals } from "@/domain/totals";
-import { laderaum } from "~/lib/laderaum";
 import { formatElapsed } from "~/lib/capture";
+import { plural } from "~/lib/crew";
 import { needsConsent, type FailAction } from "~/lib/failure";
+import { taggedRooms } from "~/lib/frameRooms";
 import { MAX_PHOTOS } from "~/lib/frames";
-import { filledTiles, progressView } from "~/lib/progress";
+import { objectForRoom } from "~/lib/objects";
+import { progressView } from "~/lib/progress";
 import type { State } from "~/lib/scanMachine";
 import { goHome } from "~/scan/navigation";
 import { useScan } from "~/scan/ScanProvider";
-import { colors, fonts, radius, space, type } from "~/theme";
+import { colors, fonts, space, tabular, type } from "~/theme";
+import { Button } from "~/ui/Button";
+import { confirmAction } from "~/ui/dialogs";
+import { ObjectImage } from "~/ui/ObjectImage";
 
 type Working = Extract<State, { k: "capture" | "preparing" | "uploading" | "analyzing" }>;
 
 /** From "Scan starten" until the result: preparing, uploading, analysing; also the queued and failed ends. */
 export default function ProgressScreen() {
   const router = useRouter();
-  const { t, state, previews, retry, reset, accept, start, notifyEmail } = useScan();
-  const newScan = () => {
+  const params = useLocalSearchParams<{ consented?: string }>();
+  const { t, state, previews, retry, reset, start, notifyEmail } = useScan();
+  const newScan = useCallback(() => {
     void reset();
     goHome(router);
-  };
+  }, [reset, router]);
 
-  // A new take or new photos uploads new material: the same consent sheet as on the welcome screen comes first.
-  const [askConsent, setAskConsent] = useState<FailAction | null>(null);
+  const pickPhotos = useCallback(async () => {
+    const res = await launchImageLibraryAsync({ mediaTypes: ["images"], allowsMultipleSelection: true, selectionLimit: MAX_PHOTOS, orderedSelection: true });
+    if (res.canceled || res.assets.length === 0) return;
+    start({ kind: "photos", uris: res.assets.slice(0, MAX_PHOTOS).map((x) => x.uri) });
+  }, [start]);
 
-  const onFailedAction = async (a: FailAction, consented = false) => {
-    if (needsConsent(a) && !consented) return setAskConsent(a);
+  // Back from the consent sheet for new photos: open the library once.
+  const handled = useRef<string | undefined>(undefined);
+  useEffect(() => {
+    if (params.consented !== "photos" || handled.current === params.consented) return;
+    handled.current = params.consented;
+    router.setParams({ consented: undefined });
+    void pickPhotos();
+  }, [params.consented, pickPhotos, router]);
+
+  // A new take or new photos uploads new material: the consent sheet comes first.
+  const onFailedAction = (a: FailAction) => {
     switch (a) {
       case "retry": return retry();
       case "home": return newScan();
       case "refilm":
-        void reset();
-        accept();
-        return router.replace("/scan/capture");
-      case "photos": {
-        const res = await launchImageLibraryAsync({ mediaTypes: ["images"], allowsMultipleSelection: true, selectionLimit: MAX_PHOTOS, orderedSelection: true });
-        if (res.canceled || res.assets.length === 0) return;
-        return start({ kind: "photos", uris: res.assets.slice(0, MAX_PHOTOS).map((x) => x.uri) });
-      }
+        // Consent over the tabs, then the camera (the consent sheet resets the failed scan).
+        if (router.canDismiss()) router.dismissAll();
+        return router.push({ pathname: "/consent", params: { next: "capture" } });
+      case "photos":
+        if (needsConsent(a)) return router.push({ pathname: "/consent", params: { next: "photos" } });
+        return void pickPhotos();
     }
   };
 
   switch (state.k) {
-    case "consent": return <BackHome />;
-    case "done": return <Redirect href="/scan/result" />;
+    case "consent":
+    case "done":
+      return <BackHome />;
     case "queued": return <QueuedView t={t} onSubmit={notifyEmail} onNewScan={newScan} />;
-    case "failed":
-      return (
-        <>
-          <FailedView t={t} code={state.code} frames={previews} onAction={(a) => void onFailedAction(a)} />
-          {askConsent ? (
-            <ConsentSheet
-              onClose={() => setAskConsent(null)}
-              onContinue={() => {
-                const a = askConsent;
-                setAskConsent(null);
-                void onFailedAction(a, true);
-              }}
-            />
-          ) : null}
-        </>
-      );
+    case "failed": return <FailedView t={t} code={state.code} frames={previews} onAction={onFailedAction} />;
     default: return <WorkingView state={state} onCancel={newScan} />;
   }
 }
 
 /**
- * The scan was abandoned (cancelled Turnstile check, or opened with no scan): back to the welcome screen
- * without leaving this screen on the stack. Only while focused, so it does nothing after `newScan` already left.
+ * The scan is done (Mein Umzug shows it) or was abandoned: back to the tabs without leaving this screen on the
+ * stack. Only while focused, so it does nothing after `newScan` already left.
  */
 function BackHome() {
   const router = useRouter();
@@ -100,95 +97,119 @@ function useElapsed(running: boolean): number {
   return sec;
 }
 
-/** The empty van on the analysing screen: the load space the result will fill (nothing in it yet). */
-const EMPTY = laderaum([], { ...computeTotals([]), vehicle: "van_3_5t" });
-
 /**
- * Honest waiting: while uploading, the real count of frames up and the filmstrip lighting up tile by tile;
- * while analysing (one request, no progress to report), the frames, the time so far and what to expect.
- * The headline changes only when the stage does.
+ * Honest waiting. Uploading: the user's frames with the ones up ticked and the one going up outlined, the real
+ * "Bild n von N" and a bar of the frames up. Analysing (one request, no progress to report): all frames ticked,
+ * the time so far and that the app may be closed. Below, the rooms the user tagged with their frame counts;
+ * nothing is shown as "found" before the result exists.
  */
 function WorkingView({ state, onCancel }: { state: Working; onCancel: () => void }) {
-  const { t, locale, previews, frameCount } = useScan();
+  const { t, previews, frameCount, frameRooms } = useScan();
   const insets = useSafeAreaInsets();
-  const { width } = useWindowDimensions();
-  const [confirm, setConfirm] = useState(false);
   const p = t.app.progress;
+  const c = t.app.capture;
   const view = progressView(state);
   const elapsed = useElapsed(view.phase === "analyzing");
+  const total = view.phase === "uploading" ? view.total : frameCount || previews.length;
+  const current = view.phase === "uploading" ? Math.min(view.done, total - 1) : null;
   const title = view.phase === "preparing" ? p.preparing : view.phase === "uploading" ? p.uploading : p.analyzing;
-  const big = view.phase === "uploading" ? fmt(p.uploadCount, { done: view.done, total: view.total }) : view.phase === "analyzing" ? formatElapsed(elapsed) : null;
-  const spoken = view.phase === "uploading" ? big : view.phase === "analyzing" ? fmt(p.elapsedA11y, { s: elapsed }) : null;
+  const lead = view.phase === "analyzing" ? p.analyzingLead : view.phase === "uploading" ? p.uploadLead : null;
+  const rooms = taggedRooms(frameRooms);
+  const untagged = rooms.length > 0 ? frameRooms.filter((r) => !r).length : 0;
+
+  const stateOf = (i: number): TileState => {
+    if (view.phase === "analyzing") return "done";
+    if (view.phase === "uploading") return i < view.done ? "done" : i === view.done ? "current" : "pending";
+    return "pending";
+  };
+
+  const cancel = () =>
+    confirmAction({ title: p.cancel.title, message: p.cancel.text, ok: p.cancel.confirm, cancel: p.cancel.keep, destructive: true, onOk: onCancel });
+
+  const spoken =
+    view.phase === "uploading"
+      ? fmt(p.frameOf, { n: Math.min(view.done + 1, view.total), total: view.total })
+      : view.phase === "analyzing"
+        ? fmt(p.elapsed, { t: fmt(p.elapsedA11y, { s: elapsed }) })
+        : null;
 
   return (
     <View style={styles.screen}>
-      <ScrollView contentContainerStyle={styles.content}>
-        <View style={[styles.block, { paddingTop: insets.top + space.xl }]}>
-          <View accessible accessibilityLiveRegion="polite" accessibilityLabel={spoken ? `${title}, ${spoken}` : title} style={styles.head}>
-            <Text style={styles.title} accessibilityRole="header">{title}</Text>
-            {big ? <Text style={styles.big}>{big}</Text> : null}
-          </View>
-          <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
-            <VanHero model={EMPTY} t={t} locale={locale} width={width} maxHeight={220} pad={18} animate={false} free={false} />
-          </View>
+      <ScrollView contentContainerStyle={[styles.content, { paddingTop: insets.top + 26 }]}>
+        <View accessible accessibilityLiveRegion="polite" accessibilityLabel={[title, spoken].filter(Boolean).join(", ")}>
+          <Text style={type.title2} accessibilityRole="header">{title}</Text>
+          {lead ? <Text style={[styles.lead]}>{lead}</Text> : null}
         </View>
 
-        {previews.length > 0 ? (
-          <View style={styles.strip}>
-            <Filmstrip frames={previews} filled={filledTiles(view, previews.length || frameCount)} />
+        {total > 0 ? (
+          <View style={styles.grid}>
+            <FrameGrid frames={previews} total={total} stateOf={stateOf} current={current} />
           </View>
         ) : null}
 
-        <View style={styles.notes}>
-          {view.phase === "uploading" ? <Text style={styles.note}>{p.uploadNote}</Text> : null}
-          {view.phase === "analyzing" ? (
-            <>
-              <Text style={styles.note}>{p.expect}</Text>
-              <Text style={styles.note}>{p.leave}</Text>
-            </>
-          ) : null}
-        </View>
+        {view.phase === "uploading" ? (
+          <>
+            <View style={styles.count} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
+              <View style={styles.countLeft}>
+                <Text style={styles.big}>{view.done}</Text>
+                <Text style={styles.small}>{p.uploaded}</Text>
+              </View>
+              <Text style={type.sub}>{fmt(p.frameOf, { n: Math.min(view.done + 1, view.total), total: view.total })}</Text>
+            </View>
+            <View style={styles.track}>
+              <View style={[styles.fill, { width: `${view.total ? (view.done / view.total) * 100 : 0}%` }]} />
+            </View>
+          </>
+        ) : view.phase === "analyzing" ? (
+          <View style={styles.count} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
+            <View style={styles.countLeft}>
+              <Text style={styles.big}>{total}</Text>
+              <Text style={styles.small}>{plural(p.analyzingFrames, total)}</Text>
+            </View>
+            <Text style={type.sub}>{fmt(p.elapsed, { t: formatElapsed(elapsed) })}</Text>
+          </View>
+        ) : null}
+
+        {rooms.length > 0 ? (
+          <View style={styles.rooms}>
+            <Text style={styles.roomsTitle} accessibilityRole="header">{p.roomsTitle}</Text>
+            {rooms.map((r, i) => (
+              <View key={r.room} style={styles.room} accessible accessibilityLabel={`${r.room}, ${fmt(plural(c.roomFrames, r.frames), { n: r.frames })}`}>
+                {i > 0 ? <View style={styles.sep} /> : null}
+                <ObjectImage name={objectForRoom(r.room, [])} width={48} height={48} />
+                <Text style={[type.bodyMedium, styles.flex]}>{r.room}</Text>
+                <Text style={type.sub}>{fmt(plural(c.roomFrames, r.frames), { n: r.frames })}</Text>
+              </View>
+            ))}
+            {untagged > 0 ? (
+              <Text style={[type.rowSub, styles.untagged]}>{`${fmt(plural(c.roomFrames, untagged), { n: untagged })} ${p.untagged}`}</Text>
+            ) : null}
+          </View>
+        ) : null}
       </ScrollView>
       <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, space.lg) }]}>
-        <Button variant="secondary" label={p.cancel.confirm} onPress={() => setConfirm(true)} />
+        <Button variant="plain" label={p.cancel.confirm} onPress={cancel} />
       </View>
-      {confirm ? <CancelSheet c={p.cancel} onKeep={() => setConfirm(false)} onCancel={onCancel} /> : null}
     </View>
   );
 }
 
-/** Asked before a running scan is abandoned; the scan keeps running meanwhile. */
-function CancelSheet({ c, onKeep, onCancel }: {
-  c: Dict["app"]["progress"]["cancel"];
-  onKeep: () => void;
-  onCancel: () => void;
-}) {
-  return (
-    <Sheet onDismiss={onKeep} dismissLabel={c.keep}>
-      <View style={styles.sheetCopy}>
-        <Text style={type.sheetTitle} accessibilityRole="header">{c.title}</Text>
-        <Text style={[type.body, styles.sheetText]}>{c.text}</Text>
-      </View>
-      <View>
-        <Button label={c.keep} onPress={onKeep} />
-        <Button variant="secondary" label={c.confirm} onPress={onCancel} style={styles.sheetSecondary} />
-      </View>
-    </Sheet>
-  );
-}
-
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.paper },
-  content: { flexGrow: 1, paddingBottom: space.xxl },
-  block: { backgroundColor: colors.yellow, borderBottomLeftRadius: radius.block, borderBottomRightRadius: radius.block, paddingBottom: space.md },
-  head: { paddingHorizontal: space.xl },
-  title: { fontFamily: fonts.display800, fontSize: 30, lineHeight: 33, letterSpacing: -0.9, color: colors.ink },
-  big: { marginTop: space.sm, fontFamily: fonts.display800, fontSize: 72, lineHeight: 74, letterSpacing: -3, color: colors.ink, fontVariant: ["tabular-nums"] },
-  strip: { marginTop: space.xxl, paddingHorizontal: space.xl },
-  notes: { marginTop: space.xl, gap: space.sm, paddingHorizontal: space.xl },
-  note: { fontFamily: fonts.sans500, fontSize: 16, lineHeight: 22, color: colors.inkSoft },
-  footer: { paddingHorizontal: space.xl, paddingTop: space.sm, backgroundColor: colors.paper },
-  sheetCopy: { gap: space.sm },
-  sheetText: { color: colors.inkSoft },
-  sheetSecondary: { marginTop: space.sm },
+  screen: { flex: 1, backgroundColor: colors.card },
+  content: { flexGrow: 1, paddingHorizontal: space.xl, paddingBottom: space.xxl },
+  lead: { marginTop: 6, fontFamily: fonts.sans400, fontSize: 16, lineHeight: 21, color: colors.ink2 },
+  grid: { marginTop: space.xl },
+  count: { marginTop: 22, flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", gap: space.md },
+  countLeft: { flexDirection: "row", alignItems: "baseline", gap: 8, flexShrink: 1 },
+  big: { fontFamily: fonts.display700, fontSize: 56, lineHeight: 60, letterSpacing: -1.7, color: colors.ink, fontVariant: tabular },
+  small: { fontFamily: fonts.sans600, fontSize: 17, color: colors.ink, flexShrink: 1 },
+  track: { marginTop: 12, height: 6, borderRadius: 3, backgroundColor: colors.fill, overflow: "hidden" },
+  fill: { height: 6, borderRadius: 3, backgroundColor: colors.ink },
+  rooms: { marginTop: 26 },
+  roomsTitle: { fontFamily: fonts.sans600, fontSize: 15, color: colors.ink2, marginBottom: 4 },
+  room: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 60 },
+  sep: { position: "absolute", top: 0, left: 60, right: 0, height: StyleSheet.hairlineWidth, backgroundColor: colors.sep },
+  flex: { flex: 1 },
+  untagged: { marginTop: 8, marginLeft: 60 },
+  footer: { paddingHorizontal: space.xl, paddingTop: space.sm, backgroundColor: colors.card },
 });

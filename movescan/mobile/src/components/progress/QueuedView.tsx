@@ -1,11 +1,11 @@
 import { useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import type { Dict } from "@/lib/i18n";
-import { Button } from "~/components/Button";
-import { Icon } from "~/components/Icon";
 import { TextField } from "~/components/TextField";
 import { StatusScreen } from "~/components/progress/StatusScreen";
-import { colors, radius, space, type } from "~/theme";
+import { colors, space, type } from "~/theme";
+import { Button } from "~/ui/Button";
+import { SFIcon } from "~/ui/SFIcon";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -33,11 +33,11 @@ export function QueuedView({ t, onSubmit, onNewScan }: { t: Dict; onSubmit: (ema
     <StatusScreen
       title={t.scan.queuedTitle}
       body={t.scan.queuedText}
-      footer={<Button variant="secondary" label={t.scan.newScan} onPress={onNewScan} />}
+      footer={<Button variant="plain" label={t.scan.newScan} onPress={onNewScan} />}
     >
       {state === "done" ? (
         <View style={styles.saved} accessibilityLiveRegion="polite">
-          <Icon name="check" size={22} strokeWidth={2.6} />
+          <View style={styles.check}><SFIcon name="checkmark" size={13} color={colors.white} weight="bold" /></View>
           <Text style={[type.body, styles.flex]}>{t.scan.emailSaved}</Text>
         </View>
       ) : (
@@ -72,9 +72,11 @@ const styles = StyleSheet.create({
     marginTop: space.x3,
     flexDirection: "row",
     gap: space.md,
+    alignItems: "center",
     padding: space.lg,
-    borderRadius: radius.lg,
-    backgroundColor: colors.yellow,
+    borderRadius: 26,
+    backgroundColor: colors.bg,
   },
+  check: { width: 24, height: 24, borderRadius: 12, backgroundColor: colors.ink, alignItems: "center", justifyContent: "center" },
   flex: { flex: 1 },
 });

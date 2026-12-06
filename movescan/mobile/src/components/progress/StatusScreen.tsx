@@ -19,12 +19,12 @@ export function StatusScreen({ title, body, bodyRole, children, footer }: {
   return (
     <View style={styles.screen}>
       <ScrollView
-        contentContainerStyle={[styles.content, { paddingTop: insets.top + space.x5 }]}
+        contentContainerStyle={[styles.content, { paddingTop: insets.top + space.x4 }]}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="interactive"
         automaticallyAdjustKeyboardInsets
       >
-        <Text style={type.title} accessibilityRole="header">{title}</Text>
+        <Text style={type.title2} accessibilityRole="header">{title}</Text>
         <Text style={[type.lead, styles.lead]} accessibilityRole={bodyRole}>{body}</Text>
         {children}
       </ScrollView>
@@ -34,8 +34,8 @@ export function StatusScreen({ title, body, bodyRole, children, footer }: {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.paper },
+  screen: { flex: 1, backgroundColor: colors.card },
   content: { flexGrow: 1, paddingHorizontal: space.xl, paddingBottom: space.xxl },
-  lead: { marginTop: space.md },
-  footer: { paddingHorizontal: space.xl, paddingTop: space.md, gap: space.sm, backgroundColor: colors.paper },
+  lead: { marginTop: space.sm },
+  footer: { paddingHorizontal: space.xl, paddingTop: space.md, gap: space.xs, backgroundColor: colors.card },
 });

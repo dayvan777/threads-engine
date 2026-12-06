@@ -1,15 +1,14 @@
-import type { ComponentRef, RefObject } from "react";
+import { useMemo, type ComponentRef, type RefObject } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import type { Locale } from "@/domain/funFacts";
 import type { Item, PriceGuide, Totals } from "@/domain/inventory";
-import { fmt, formatNumber, type Dict } from "@/lib/i18n";
-import { BrandMark } from "~/components/BrandMark";
-import { FitPill } from "~/components/result/FitPill";
-import { VanHero } from "~/components/VanHero";
-import { itemsText } from "~/lib/crew";
+import { roomTotals } from "@/domain/rooms";
+import { formatNumber, type Dict } from "@/lib/i18n";
 import { laderaum, legendRooms } from "~/lib/laderaum";
 import { shareCardModel, type CardFormat } from "~/lib/shareCard";
-import { colors, fonts } from "~/theme";
+import { colors, fonts, tabular } from "~/theme";
+import { LoadBar } from "~/ui/LoadBar";
+import { ObjectImage } from "~/ui/ObjectImage";
 
 /** Logical size the card is laid out at; the capture scales it to 1080 px wide. */
 export const CARD_LAYOUT: Record<CardFormat, { width: number; height: number }> = {
@@ -17,11 +16,10 @@ export const CARD_LAYOUT: Record<CardFormat, { width: number; height: number }> 
   story: { width: 360, height: 640 },
 };
 
-const PAD = 24;
-
 /**
- * The shared image is the result's yellow block: the m³, the loaded van with its free space, the black "fits"
- * pill, the crew (and the price only when switched on), the brand and site. The story adds the rooms by colour.
+ * The shared picture: a white card with "Unser Umzug", the m³, the vehicle it fits, the loaded van, the load bar
+ * in kraft tones, load · helpers · boxes, and the items, rooms and site. The price only when switched on. The
+ * story adds the rooms with their m³.
  */
 export function ShareCard({ cardRef, format, items, totals, priceGuide, price, host, t, locale }: {
   /** The view the share captures. */
@@ -35,78 +33,81 @@ export function ShareCard({ cardRef, format, items, totals, priceGuide, price, h
   t: Dict;
   locale: Locale;
 }) {
-  const m = shareCardModel({ totals, priceGuide, price, host }, t, locale);
-  const load = laderaum(items, totals);
+  const rooms = useMemo(() => roomTotals(items).length, [items]);
+  const m = shareCardModel({ totals, priceGuide, price, host, rooms }, t, locale);
+  const load = useMemo(() => laderaum(items, totals), [items, totals]);
   const story = format === "story";
-  const legend = legendRooms(load.segments);
-  const { width } = CARD_LAYOUT[format];
+  const s = story ? big : small;
+  const legend = legendRooms(load.segments, 5);
   return (
-    <View ref={cardRef} collapsable={false} style={[styles.card, CARD_LAYOUT[format], story && styles.story]}>
-      <View>
-        <View style={styles.header}>
-          <BrandMark label={t.brand} size={story ? 19 : 16} />
-          {m.host ? <Text style={styles.host}>{m.host}</Text> : null}
-        </View>
-        {story ? <Text style={styles.titleStory}>{`${t.app.share.cardTitle} · ${itemsText(t, totals.itemCount)}`}</Text> : null}
-        <View style={[styles.volumeRow, story && styles.volumeRowStory]}>
-          <Text style={[styles.volume, story && styles.volumeStory]}>{m.volume}</Text>
-          <Text style={[styles.unit, story && styles.unitStory]}>m³</Text>
-          {story ? null : <Text style={styles.title}>{`${t.app.share.cardTitle}\n${itemsText(t, totals.itemCount)}`}</Text>}
-        </View>
+    <View ref={cardRef} collapsable={false} style={[styles.card, CARD_LAYOUT[format], s.card]}>
+      <View style={styles.top}>
+        <Text style={s.title}>{t.app.share.cardTitle}</Text>
+        {m.priceLine ? <Text style={s.price}>{m.priceLine}</Text> : null}
       </View>
-      <View style={styles.van}>
-        <VanHero model={load} t={t} locale={locale} width={width} maxHeight={story ? 250 : 215} pad={14} animate={false} />
+      <View style={styles.numberRow}>
+        <Text style={s.number}>{m.volume}</Text>
+        <Text style={s.unit}>m³</Text>
       </View>
-      <View style={styles.bottom}>
-        <FitPill model={load} totals={totals} t={t} size="card" style={styles.fit} />
-        {story ? (
-          <View style={styles.legend}>
-            {legend.shown.map((s) => (
-              <View key={s.room} style={[styles.room, { backgroundColor: s.color }]}>
-                <Text style={styles.roomText} numberOfLines={1}>{`${s.room} ${formatNumber(s.vol, locale)} m³`}</Text>
-              </View>
-            ))}
-            {legend.more > 0 ? (
-              <View style={[styles.room, styles.more]}>
-                <Text style={styles.roomText}>{fmt(t.app.result.moreRooms, { n: legend.more })}</Text>
-              </View>
-            ) : null}
-          </View>
-        ) : null}
-        {/* Crew and price share one line, so switching the price on never moves or crowds the card. */}
-        <View style={styles.crewRow}>
-          <Text style={[styles.crew, story && styles.crewStory]}>{m.crewLine}</Text>
-          {m.priceLine ? <Text style={[styles.price, story && styles.priceStory]}>{m.priceLine}</Text> : null}
+      <Text style={s.fit}>{m.fitLine}</Text>
+      <ObjectImage name="van" width={story ? 300 : 236} style={s.van} />
+      <LoadBar model={load} height={story ? 16 : 13} />
+      <Text style={s.facts}>{m.factsLine}</Text>
+      {story ? (
+        <View style={styles.rooms}>
+          {legend.shown.map((r) => (
+            <View key={r.room} style={styles.room}>
+              <View style={[styles.swatch, { backgroundColor: r.color }]} />
+              <Text style={styles.roomName} numberOfLines={1}>{r.room}</Text>
+              <Text style={styles.roomVol}>{`${formatNumber(r.vol, locale)} m³`}</Text>
+            </View>
+          ))}
         </View>
+      ) : null}
+      <View style={[styles.footer, s.footer]}>
+        <Text style={s.foot}>{m.footer}</Text>
+        {m.host ? <Text style={s.foot}>{m.host}</Text> : null}
       </View>
     </View>
   );
 }
 
-const tabular = { fontVariant: ["tabular-nums" as const] };
 const styles = StyleSheet.create({
-  card: { backgroundColor: colors.yellow, paddingTop: 20, paddingBottom: 20, justifyContent: "space-between" },
-  story: { paddingTop: 56, paddingBottom: 48 },
-  header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: PAD },
-  title: { flex: 1, textAlign: "right", marginBottom: 6, fontFamily: fonts.sans700, fontSize: 15, lineHeight: 20, color: colors.ink, ...tabular },
-  titleStory: { marginTop: 28, paddingHorizontal: PAD, fontFamily: fonts.sans700, fontSize: 20, lineHeight: 26, color: colors.ink, ...tabular },
-  volumeRow: { flexDirection: "row", alignItems: "flex-end", paddingHorizontal: PAD, marginTop: 14 },
-  volume: { fontFamily: fonts.display800, fontSize: 78, lineHeight: 74, letterSpacing: -3.2, color: colors.ink, ...tabular },
-  volumeStory: { fontSize: 112, lineHeight: 104, letterSpacing: -4.6 },
-  unit: { marginLeft: 4, marginBottom: 4, fontFamily: fonts.display800, fontSize: 30, lineHeight: 32, color: colors.ink },
-  unitStory: { fontSize: 42, lineHeight: 44 },
-  volumeRowStory: { marginTop: 2 },
-  van: { marginTop: -6, alignItems: "center" },
-  bottom: { paddingHorizontal: PAD - 6, gap: 12 },
-  fit: { minHeight: 44 },
-  legend: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
-  room: { borderRadius: 14, paddingHorizontal: 10, paddingVertical: 5 },
-  more: { backgroundColor: colors.onColor },
-  roomText: { fontFamily: fonts.sans700, fontSize: 14, lineHeight: 18, color: colors.ink, ...tabular },
-  crewRow: { flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", gap: 12, paddingHorizontal: 6 },
-  crew: { fontFamily: fonts.sans600, fontSize: 16, lineHeight: 21, color: colors.ink, ...tabular },
-  crewStory: { fontSize: 19, lineHeight: 25 },
-  price: { fontFamily: fonts.display800, fontSize: 20, lineHeight: 24, color: colors.ink, ...tabular },
-  priceStory: { fontSize: 24, lineHeight: 28 },
-  host: { fontFamily: fonts.sans600, fontSize: 15, lineHeight: 20, color: colors.ink },
+  card: { backgroundColor: colors.card },
+  top: { flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", gap: 12 },
+  numberRow: { flexDirection: "row", alignItems: "flex-start" },
+  rooms: { marginTop: 18, gap: 10 },
+  room: { flexDirection: "row", alignItems: "center", gap: 10 },
+  swatch: { width: 12, height: 12, borderRadius: 4 },
+  roomName: { flex: 1, fontFamily: fonts.sans500, fontSize: 18, lineHeight: 23, color: colors.ink },
+  roomVol: { fontFamily: fonts.sans600, fontSize: 18, lineHeight: 23, color: colors.ink, fontVariant: tabular },
+  footer: { position: "absolute", flexDirection: "row", justifyContent: "space-between" },
+});
+
+/** The feed image (4:5), laid out at 360 × 450. */
+const small = StyleSheet.create({
+  card: { paddingTop: 30, paddingHorizontal: 27 },
+  title: { fontFamily: fonts.sans600, fontSize: 20, lineHeight: 25, color: colors.ink },
+  price: { fontFamily: fonts.sans600, fontSize: 18, lineHeight: 23, color: colors.ink, fontVariant: tabular },
+  number: { marginTop: 6, fontFamily: fonts.display700, fontSize: 64, lineHeight: 66, letterSpacing: -2.2, color: colors.ink, fontVariant: tabular },
+  unit: { marginTop: 24, marginLeft: 3, fontFamily: fonts.display700, fontSize: 30, lineHeight: 34, color: colors.ink },
+  fit: { marginTop: 8, fontFamily: fonts.sans400, fontSize: 19, lineHeight: 24, color: colors.ink2 },
+  van: { alignSelf: "center", marginTop: 2, marginBottom: 6 },
+  facts: { marginTop: 12, fontFamily: fonts.sans500, fontSize: 18, lineHeight: 23, color: colors.ink, fontVariant: tabular },
+  footer: { left: 27, right: 27, bottom: 20 },
+  foot: { fontFamily: fonts.sans400, fontSize: 16, lineHeight: 21, color: colors.ink3, fontVariant: tabular },
+});
+
+/** The story (9:16), laid out at 360 × 640: more room, so bigger and with the rooms listed. */
+const big = StyleSheet.create({
+  card: { paddingTop: 56, paddingHorizontal: 28 },
+  title: { fontFamily: fonts.sans600, fontSize: 22, lineHeight: 28, color: colors.ink },
+  price: { fontFamily: fonts.sans600, fontSize: 20, lineHeight: 25, color: colors.ink, fontVariant: tabular },
+  number: { marginTop: 8, fontFamily: fonts.display700, fontSize: 84, lineHeight: 86, letterSpacing: -3, color: colors.ink, fontVariant: tabular },
+  unit: { marginTop: 32, marginLeft: 4, fontFamily: fonts.display700, fontSize: 38, lineHeight: 42, color: colors.ink },
+  fit: { marginTop: 8, fontFamily: fonts.sans400, fontSize: 21, lineHeight: 27, color: colors.ink2 },
+  van: { alignSelf: "center", marginTop: 10, marginBottom: 12 },
+  facts: { marginTop: 14, fontFamily: fonts.sans500, fontSize: 20, lineHeight: 26, color: colors.ink, fontVariant: tabular },
+  footer: { left: 28, right: 28, bottom: 36 },
+  foot: { fontFamily: fonts.sans400, fontSize: 17, lineHeight: 22, color: colors.ink3, fontVariant: tabular },
 });

@@ -49,17 +49,17 @@ export function PdfPreview({ model, t, locale }: { model: InventoryListModel; t:
 }
 
 const ink = colors.ink;
-const muted = colors.inkMuted;
+const muted = colors.ink2;
 const tabular = { fontVariant: ["tabular-nums" as const] };
 const styles = StyleSheet.create({
-  page: { ...PAGE, backgroundColor: colors.paper, paddingHorizontal: 40, paddingTop: 44, overflow: "hidden" },
-  h1: { fontFamily: fonts.display800, fontSize: 29, lineHeight: 34, letterSpacing: -0.6, color: ink },
+  page: { ...PAGE, backgroundColor: colors.card, paddingHorizontal: 40, paddingTop: 44, overflow: "hidden" },
+  h1: { fontFamily: fonts.display700, fontSize: 29, lineHeight: 34, letterSpacing: -0.6, color: ink },
   summary: { marginTop: 8, fontFamily: fonts.sans500, fontSize: 17, lineHeight: 22, color: ink, ...tabular },
   muted: { marginTop: 2, fontFamily: fonts.sans400, fontSize: 14, lineHeight: 19, color: muted },
   section: { marginTop: 20 },
   h2: { fontFamily: fonts.display700, fontSize: 17, lineHeight: 22, color: ink, marginBottom: 4 },
-  tr: { flexDirection: "row", borderBottomWidth: 1, borderColor: colors.line, paddingVertical: 4 },
-  th: { borderColor: colors.mistDeep },
+  tr: { flexDirection: "row", borderBottomWidth: 1, borderColor: colors.sep, paddingVertical: 4 },
+  th: { borderColor: "rgba(40,30,20,0.28)" },
   sub: { borderBottomWidth: 0 },
   cell: { fontFamily: fonts.sans400, fontSize: 13, lineHeight: 17, color: ink, ...tabular },
   head: { fontFamily: fonts.sans500, color: muted },

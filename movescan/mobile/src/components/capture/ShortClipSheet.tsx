@@ -1,8 +1,8 @@
 import { StyleSheet, Text, View } from "react-native";
-import { Button } from "~/components/Button";
-import { Sheet } from "~/components/Sheet";
 import type { Dict } from "@/lib/i18n";
-import { colors, space, type } from "~/theme";
+import { Sheet } from "~/components/Sheet";
+import { space, type } from "~/theme";
+import { Button } from "~/ui/Button";
 
 /** Asked only when a recording is stopped before 15 s; the camera keeps recording meanwhile. */
 export function ShortClipSheet({ c, onKeep, onFinish }: {
@@ -13,8 +13,8 @@ export function ShortClipSheet({ c, onKeep, onFinish }: {
   return (
     <Sheet dim={false}>
       <View style={styles.copy}>
-        <Text style={type.sheetTitle} accessibilityRole="header">{c.short.title}</Text>
-        <Text style={[type.body, styles.text]}>{c.short.text}</Text>
+        <Text style={type.section} accessibilityRole="header">{c.short.title}</Text>
+        <Text style={type.lead}>{c.short.text}</Text>
       </View>
       <View>
         <Button label={c.short.keep} onPress={onKeep} />
@@ -26,6 +26,5 @@ export function ShortClipSheet({ c, onKeep, onFinish }: {
 
 const styles = StyleSheet.create({
   copy: { gap: space.sm },
-  text: { color: colors.inkSoft },
   secondary: { marginTop: space.sm },
 });
