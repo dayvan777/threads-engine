@@ -555,7 +555,7 @@ export const de = {
       frameOf: "Bild {n} von {total}",
       analyzing: "Wir zählen deine Möbel",
       analyzingLead: "Meist 20–60 Sekunden. Du kannst die App solange schließen – dein Scan läuft weiter.",
-      analyzingFrames: { one: "Bild in der Auswertung", other: "Bilder in der Auswertung" },
+      analyzingFrames: { one: "Bild", other: "Bilder" },
       elapsed: "läuft seit {t}",
       elapsedA11y: "{s} Sekunden",
       roomsTitle: "Deine Räume",

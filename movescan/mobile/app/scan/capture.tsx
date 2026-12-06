@@ -492,7 +492,7 @@ const styles = StyleSheet.create({
   scrimTop: { position: "absolute", top: 0, left: 0, right: 0, height: 150 },
   scrimBottom: { position: "absolute", bottom: 0, left: 0, right: 0, height: 330 },
   bottom: { position: "absolute", left: 0, right: 0, bottom: 0 },
-  guidance: { marginBottom: 72, paddingHorizontal: 16 },
+  guidance: { marginBottom: 96, paddingHorizontal: 16 },
   controls: { marginTop: 30, flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 34 },
   side: { width: 56, alignItems: "center" },
   lineSlot: { marginTop: 12, minHeight: 36, justifyContent: "center", alignItems: "center", paddingHorizontal: 16 },

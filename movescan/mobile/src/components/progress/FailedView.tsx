@@ -58,7 +58,7 @@ export function FailedView({ t, code, frames, onAction }: { t: Dict; code: strin
 const styles = StyleSheet.create({
   block: { marginTop: space.x3 },
   caption: { marginBottom: space.sm },
-  tips: { borderRadius: 26, backgroundColor: colors.bg, padding: space.xl, gap: space.md },
+  tips: { borderRadius: 26, backgroundColor: colors.card, padding: space.xl, gap: space.md },
   tip: { flexDirection: "row", gap: space.md, alignItems: "flex-start" },
   tipIcon: { width: 22, height: 22, borderRadius: 11, marginTop: 1, backgroundColor: colors.ink, alignItems: "center", justifyContent: "center" },
   flex: { flex: 1 },

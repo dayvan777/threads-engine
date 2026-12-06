@@ -3,7 +3,7 @@ import { StyleSheet, Text, View } from "react-native";
 import type { Locale } from "@/domain/funFacts";
 import type { Item, PriceGuide, Totals } from "@/domain/inventory";
 import { roomTotals } from "@/domain/rooms";
-import { formatNumber, type Dict } from "@/lib/i18n";
+import { fmt, formatNumber, type Dict } from "@/lib/i18n";
 import { laderaum, legendRooms } from "~/lib/laderaum";
 import { shareCardModel, type CardFormat } from "~/lib/shareCard";
 import { colors, fonts, tabular } from "~/theme";
@@ -38,7 +38,7 @@ export function ShareCard({ cardRef, format, items, totals, priceGuide, price, h
   const load = useMemo(() => laderaum(items, totals), [items, totals]);
   const story = format === "story";
   const s = story ? big : small;
-  const legend = legendRooms(load.segments, 5);
+  const legend = legendRooms(load.segments, 3);
   return (
     <View ref={cardRef} collapsable={false} style={[styles.card, CARD_LAYOUT[format], s.card]}>
       <View style={styles.top}>
@@ -50,7 +50,7 @@ export function ShareCard({ cardRef, format, items, totals, priceGuide, price, h
         <Text style={s.unit}>m³</Text>
       </View>
       <Text style={s.fit}>{m.fitLine}</Text>
-      <ObjectImage name="van" width={story ? 300 : 236} style={s.van} />
+      <ObjectImage name="van" width={story ? 220 : 236} style={s.van} />
       <LoadBar model={load} height={story ? 16 : 13} />
       <Text style={s.facts}>{m.factsLine}</Text>
       {story ? (
@@ -62,6 +62,12 @@ export function ShareCard({ cardRef, format, items, totals, priceGuide, price, h
               <Text style={styles.roomVol}>{`${formatNumber(r.vol, locale)} m³`}</Text>
             </View>
           ))}
+          {legend.more > 0 ? (
+            <View style={styles.room}>
+              <View style={[styles.swatch, styles.moreSwatch]} />
+              <Text style={styles.roomName}>{fmt(t.app.result.moreRooms, { n: legend.more })}</Text>
+            </View>
+          ) : null}
         </View>
       ) : null}
       <View style={[styles.footer, s.footer]}>
@@ -76,11 +82,12 @@ const styles = StyleSheet.create({
   card: { backgroundColor: colors.card },
   top: { flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", gap: 12 },
   numberRow: { flexDirection: "row", alignItems: "flex-start" },
-  rooms: { marginTop: 18, gap: 10 },
+  rooms: { marginTop: 14, gap: 6 },
   room: { flexDirection: "row", alignItems: "center", gap: 10 },
   swatch: { width: 12, height: 12, borderRadius: 4 },
-  roomName: { flex: 1, fontFamily: fonts.sans500, fontSize: 18, lineHeight: 23, color: colors.ink },
-  roomVol: { fontFamily: fonts.sans600, fontSize: 18, lineHeight: 23, color: colors.ink, fontVariant: tabular },
+  moreSwatch: { backgroundColor: colors.tile },
+  roomName: { flex: 1, fontFamily: fonts.sans500, fontSize: 17, lineHeight: 21, color: colors.ink },
+  roomVol: { fontFamily: fonts.sans600, fontSize: 17, lineHeight: 21, color: colors.ink, fontVariant: tabular },
   footer: { position: "absolute", flexDirection: "row", justifyContent: "space-between" },
 });
 
@@ -100,13 +107,13 @@ const small = StyleSheet.create({
 
 /** The story (9:16), laid out at 360 × 640: more room, so bigger and with the rooms listed. */
 const big = StyleSheet.create({
-  card: { paddingTop: 56, paddingHorizontal: 28 },
+  card: { paddingTop: 44, paddingHorizontal: 28 },
   title: { fontFamily: fonts.sans600, fontSize: 22, lineHeight: 28, color: colors.ink },
   price: { fontFamily: fonts.sans600, fontSize: 20, lineHeight: 25, color: colors.ink, fontVariant: tabular },
-  number: { marginTop: 8, fontFamily: fonts.display700, fontSize: 84, lineHeight: 86, letterSpacing: -3, color: colors.ink, fontVariant: tabular },
-  unit: { marginTop: 32, marginLeft: 4, fontFamily: fonts.display700, fontSize: 38, lineHeight: 42, color: colors.ink },
+  number: { marginTop: 6, fontFamily: fonts.display700, fontSize: 80, lineHeight: 82, letterSpacing: -2.8, color: colors.ink, fontVariant: tabular },
+  unit: { marginTop: 30, marginLeft: 4, fontFamily: fonts.display700, fontSize: 38, lineHeight: 42, color: colors.ink },
   fit: { marginTop: 8, fontFamily: fonts.sans400, fontSize: 21, lineHeight: 27, color: colors.ink2 },
-  van: { alignSelf: "center", marginTop: 10, marginBottom: 12 },
+  van: { alignSelf: "center", marginTop: 8, marginBottom: 10 },
   facts: { marginTop: 14, fontFamily: fonts.sans500, fontSize: 20, lineHeight: 26, color: colors.ink, fontVariant: tabular },
   footer: { left: 28, right: 28, bottom: 36 },
   foot: { fontFamily: fonts.sans400, fontSize: 17, lineHeight: 22, color: colors.ink3, fontVariant: tabular },

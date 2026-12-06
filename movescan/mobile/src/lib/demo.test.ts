@@ -34,7 +34,7 @@ test("the demo scan id is a UUID, as the waitlist form requires", () => {
 });
 
 test("uploading seeds a running upload; big seeds a flat that needs a truck", () => {
-  expect(demoEvent("uploading", "de")).toEqual({ t: "uploading", done: 9, total: 24 });
+  expect(demoEvent("uploading", "de")).toEqual({ t: "uploading", done: 5, total: 24 });
   expect(demoKind("http://x/scan/result?demo=big")).toBe("big");
   const big = demoEvent("big", "de");
   expect(big.t).toBe("done");

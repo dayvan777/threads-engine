@@ -34,8 +34,8 @@ export function StatusScreen({ title, body, bodyRole, children, footer }: {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.card },
+  screen: { flex: 1, backgroundColor: colors.bg },
   content: { flexGrow: 1, paddingHorizontal: space.xl, paddingBottom: space.xxl },
   lead: { marginTop: space.sm },
-  footer: { paddingHorizontal: space.xl, paddingTop: space.md, gap: space.xs, backgroundColor: colors.card },
+  footer: { paddingHorizontal: space.xl, paddingTop: space.md, gap: space.xs, backgroundColor: colors.bg },
 });

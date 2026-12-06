@@ -37,7 +37,7 @@ export function demoEvent(kind: DemoKind, locale: Locale): Event {
   switch (kind) {
     case "capture": return { t: "accept" };
     case "progress": return { t: "analyzing", scan };
-    case "uploading": return { t: "uploading", done: 9, total: 24 };
+    case "uploading": return { t: "uploading", done: 5, total: 24 };
     case "queued": return { t: "queued", scan };
     case "failed": return { t: "failed", code: "no_items", scan };
     case "result":

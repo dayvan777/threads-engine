@@ -557,7 +557,7 @@ export const en: Dict = {
       frameOf: "Frame {n} of {total}",
       analyzing: "We're counting your furniture",
       analyzingLead: "Usually 20–60 seconds. You can close the app meanwhile – your scan keeps running.",
-      analyzingFrames: { one: "frame being analysed", other: "frames being analysed" },
+      analyzingFrames: { one: "frame", other: "frames" },
       elapsed: "running for {t}",
       elapsedA11y: "{s} seconds",
       roomsTitle: "Your rooms",

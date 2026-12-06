@@ -5,7 +5,10 @@ import type { ObjectKey } from "~/lib/objects";
 
 type Key = ObjectKey | "van-empty";
 
-/** Metro picks @2x/@3x by screen density; the files are cut with an alpha taken against white (no halo). */
+/**
+ * The base file is cut at 2× (what the web build and 2× screens load), @3x for 3× iPhones; both have an alpha taken
+ * against white, so no halo.
+ */
 const SOURCES: Record<Key, number> = {
   van: require("../../assets/objects/van.webp"),
   "van-empty": require("../../assets/objects/van-empty.webp"),

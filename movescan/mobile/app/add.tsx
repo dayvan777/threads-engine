@@ -1,7 +1,7 @@
 import { randomUUID } from "expo-crypto";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useMemo, useState } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type TextStyle } from "react-native";
 import { MAX_ITEMS } from "@/domain/inventory";
 import { roomTotals } from "@/domain/rooms";
 import { fmt, formatNumber } from "@/lib/i18n";
@@ -146,7 +146,8 @@ const styles = StyleSheet.create({
   chipText: { fontFamily: fonts.sans500, fontSize: 15, color: colors.ink },
   chipTextOn: { color: colors.white },
   search: { flexDirection: "row", alignItems: "center", gap: 8, height: 44, paddingHorizontal: 12, borderRadius: 22, backgroundColor: colors.fill },
-  input: { flex: 1, height: 44, fontFamily: fonts.sans400, fontSize: 17, color: colors.ink },
+  // The pill is the field; no second focus ring inside it on the web.
+  input: { flex: 1, height: 44, fontFamily: fonts.sans400, fontSize: 17, color: colors.ink, ...Platform.select({ web: { outlineStyle: "none" } as unknown as TextStyle }) },
   results: { borderRadius: 26, backgroundColor: colors.card, overflow: "hidden" },
   result: { flexDirection: "row", alignItems: "center", gap: 10, minHeight: 52, paddingHorizontal: 16 },
   sep: { borderTopWidth: StyleSheet.hairlineWidth, borderColor: colors.sep },

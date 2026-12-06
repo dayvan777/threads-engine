@@ -75,7 +75,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     padding: space.lg,
     borderRadius: 26,
-    backgroundColor: colors.bg,
+    backgroundColor: colors.card,
   },
   check: { width: 24, height: 24, borderRadius: 12, backgroundColor: colors.ink, alignItems: "center", justifyContent: "center" },
   flex: { flex: 1 },

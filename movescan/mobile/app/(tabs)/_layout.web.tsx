@@ -32,13 +32,13 @@ export default function TabsLayout() {
         <Glass style={styles.group}>
           <TabList style={styles.list}>
             <TabTrigger name="(umzug)" href="/" asChild>
-              <TabButton icon="shippingbox" label={t.app.tabs.umzug} />
+              <TabButton icon="shippingbox" label={t.app.tabs.umzug} on={!path.startsWith("/inventar") && !path.startsWith("/helfer")} />
             </TabTrigger>
             <TabTrigger name="inventar" href="/inventar" asChild>
-              <TabButton icon="list.bullet" label={t.app.tabs.inventar} />
+              <TabButton icon="list.bullet" label={t.app.tabs.inventar} on={path.startsWith("/inventar")} />
             </TabTrigger>
             <TabTrigger name="helfer" href="/helfer" asChild>
-              <TabButton icon="person.2" label={t.app.tabs.helfer} />
+              <TabButton icon="person.2" label={t.app.tabs.helfer} on={path.startsWith("/helfer")} />
             </TabTrigger>
           </TabList>
         </Glass>
@@ -52,7 +52,9 @@ export default function TabsLayout() {
   );
 }
 
-const TabButton = forwardRef<ComponentRef<typeof View>, TabTriggerSlotProps & { icon: SymbolName; label: string }>(function TabButton({ icon, label, isFocused, ...props }, ref) {
+const TabButton = forwardRef<ComponentRef<typeof View>, TabTriggerSlotProps & { icon: SymbolName; label: string; on: boolean }>(function TabButton({ icon, label, on, isFocused: _focused, ...props }, ref) {
+  // Focus comes from the path: the trigger's own isFocused does not follow nested stacks on the web.
+  const isFocused = on;
   return (
     <Pressable ref={ref} {...props} accessibilityRole="tab" accessibilityState={{ selected: !!isFocused }} style={[styles.tab, isFocused && styles.tabOn]}>
       <SFIcon name={icon} size={25} color={isFocused ? colors.kraft : "#3d3a37"} />
