@@ -3,7 +3,9 @@ import type { Totals } from "@/domain/inventory";
 import { fmt, formatNumber, type Dict } from "@/lib/i18n";
 
 type Crew = Pick<Totals, "helpers" | "crewHours">;
-const pick = (forms: { one: string; other: string }, n: number) => (n === 1 ? forms.one : forms.other);
+/** The singular or plural form for `n`. */
+export const plural = (forms: { one: string; other: string }, n: number) => (n === 1 ? forms.one : forms.other);
+const pick = plural;
 
 /** "1 Helfer" / "3 Helfer", "1 helper" / "3 helpers". */
 export const helpersText = (t: Dict, n: number): string => fmt(pick(t.app.result.helpersCount, n), { n });

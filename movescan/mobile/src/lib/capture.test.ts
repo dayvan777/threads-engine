@@ -15,11 +15,11 @@ describe("guidanceFor", () => {
   });
 
   it("rotates the recording lines by time, not randomly", () => {
-    expect(line(5, "video", true)).toBe("Schwenke ruhig von links nach rechts.");
-    expect(line(12.9, "video", true)).toBe("Schwenke ruhig von links nach rechts.");
+    expect(line(5, "video", true)).toBe("Langsam weiter – die ganze Wand ins Bild.");
+    expect(line(12.9, "video", true)).toBe("Langsam weiter – die ganze Wand ins Bild.");
     expect(line(13, "video", true)).toBe("Zeig auch Schränke geöffnet.");
     expect(line(21, "video", true)).toBe("Weiter zum nächsten Raum.");
-    expect(line(29, "video", true)).toBe("Schwenke ruhig von links nach rechts.");
+    expect(line(29, "video", true)).toBe("Langsam weiter – die ganze Wand ins Bild.");
   });
 
   it("has one line for photo mode", () => {

@@ -1,7 +1,7 @@
 import { sampleInventory } from "@/content/sampleInventory";
 import { computeTotals, priceGuideDE } from "@/domain/totals";
 import { getDictionary } from "@/lib/i18n";
-import { CARD_FORMATS, shareCardModel, siteHost } from "~/lib/shareCard";
+import { CARD_FORMATS, shareCardModel, shareMessage, siteHost } from "~/lib/shareCard";
 
 const t = getDictionary("de");
 const items = sampleInventory("de");
@@ -39,4 +39,22 @@ test("with the price toggled on (and a price guide), the price line shows", () =
 test("a one-helper move is singular on the card", () => {
   const small = computeTotals([{ id: "1", room: "r", name: "n", category: "other" as const, qty: 1, volumeM3: 1, weightKg: 10, fragile: false, needsDisassembly: false }]);
   expect(shareCardModel({ totals: small, priceGuide: undefined, price: false, host: null }, getDictionary("en"), "en").crewLine).toBe("1 helper · ≈ 1 h");
+});
+
+test("the card's lines: the vehicle sentence, load · crew · boxes, and pieces · rooms", () => {
+  const m = shareCardModel({ totals, priceGuide: guide, price: false, host: null, rooms: 4 }, t, "de");
+  expect(m.fitLine).toBe("passt in einen Transporter 3,5 t");
+  expect(m.factsLine).toBe("73 % voll · 3 Helfer · 21 Kartons");
+  expect(m.footer).toBe("40 Teile, 4 Räume");
+  const en = shareCardModel({ totals, priceGuide: guide, price: false, host: null, rooms: 1 }, getDictionary("en"), "en");
+  expect(en.fitLine).toBe("fits in a 3.5 t van");
+  expect(en.footer).toBe("40 items, 1 room");
+});
+
+test("shareMessage: the result line with the link, then the room list only when asked", () => {
+  const rooms = [{ room: "Schlafzimmer", vol: 4.44, count: 14 }, { room: "Flur", vol: 0.9, count: 2 }];
+  const plain = shareMessage({ totals, rooms, attachRooms: false, url: "https://movescan.de/s/x" }, t, "de");
+  expect(plain).toBe("Mein Umzug laut KI: 11,6 m³, 40 Teile. Scann deine Wohnung: https://movescan.de/s/x");
+  const withRooms = shareMessage({ totals, rooms, attachRooms: true, url: "https://movescan.de/s/x" }, t, "de");
+  expect(withRooms).toBe("Mein Umzug laut KI: 11,6 m³, 40 Teile. Scann deine Wohnung: https://movescan.de/s/x\n\nSchlafzimmer: 4,4 m³ · 14 Teile\nFlur: 0,9 m³ · 2 Teile");
 });

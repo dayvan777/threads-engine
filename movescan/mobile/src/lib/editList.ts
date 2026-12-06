@@ -1,6 +1,7 @@
 import { InventorySchema, MAX_ITEMS, type Item } from "@/domain/inventory";
 import type { Locale } from "@/domain/funFacts";
 import { SIZES, type CatalogueEntry, type Size } from "~/lib/catalogue";
+import { confirmItem } from "~/lib/inventoryFilter";
 
 /** Same limits as the web InventoryEditor (ItemFieldsSchema). */
 export const MAX_QTY = 500;
@@ -25,7 +26,11 @@ export type EditAction =
   | { t: "forgetUndo" }
   | { t: "add"; id: string; room: string; fields: NewItemFields }
   | { t: "rename"; id: string; name: string }
-  | { t: "move"; id: string; room: string };
+  | { t: "move"; id: string; room: string }
+  /** "Stimmt so": the user has looked at an uncertain item. */
+  | { t: "confirm"; id: string }
+  /** A new saved list (after saving, or a new scan): start over from it. */
+  | { t: "reset"; items: Item[] };
 
 export const initEdit = (items: Item[]): EditState => ({ items, removed: null });
 
@@ -80,6 +85,8 @@ export function editReducer(s: EditState, a: EditAction): EditState {
       if (!item || !room || room.length > MAX_ROOM || room === item.room) return s;
       return { ...s, items: insertInRoom(s.items.filter((it) => it.id !== a.id), { ...item, room }) };
     }
+    case "confirm": return patch(s, a.id, confirmItem);
+    case "reset": return initEdit(a.items);
   }
 }
 
