@@ -1,16 +1,10 @@
-import type { Item } from "@/domain/inventory";
+import { clearUncertain, type Item } from "@/domain/inventory";
 import { roomTotals } from "@/domain/rooms";
-
-/**
- * Items may carry `uncertain?: boolean` (the analysis was unsure: partly visible, size or count guessed, maybe a
- * duplicate). The field is additive on the shared schema; absent means sure. Local helpers until the shared one lands.
- */
-export type CheckedItem = Item & { uncertain?: boolean };
 
 export const FILTERS = ["all", "check", "fragile", "disassembly"] as const;
 export type Filter = (typeof FILTERS)[number];
 
-export const isUncertain = (it: Item): boolean => (it as CheckedItem).uncertain === true;
+export const isUncertain = (it: Item): boolean => it.uncertain === true;
 
 const matches: Record<Filter, (it: Item) => boolean> = {
   all: () => true,
@@ -42,13 +36,6 @@ export function filteredSections(items: Item[], filter: Filter, query: string): 
     .filter((r) => r.list.length > 0);
 }
 
-/** "Stimmt so": the user has looked at the item. */
-export function confirmItem<T extends Item>(it: T): T {
-  if (!("uncertain" in it)) return it;
-  const { uncertain: _drop, ...rest } = it as T & { uncertain?: boolean };
-  return rest as T;
-}
-
 const same = (a: Item, b: Item) =>
   a.qty === b.qty && a.name === b.name && a.room === b.room && a.volumeM3 === b.volumeM3 && a.weightKg === b.weightKg && a.category === b.category;
 
@@ -57,6 +44,6 @@ export function checkedOnSave(saved: readonly Item[], edited: readonly Item[]): 
   const before = new Map(saved.map((it) => [it.id, it]));
   return edited.map((it) => {
     const was = before.get(it.id);
-    return was && same(was, it) ? it : confirmItem(it);
+    return was && same(was, it) ? it : clearUncertain(it);
   });
 }

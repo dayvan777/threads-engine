@@ -1,6 +1,7 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
 import { LayoutAnimation, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { Item } from "@/domain/inventory";
 import { MAX_ITEMS } from "@/domain/inventory";
 import { roomTotals } from "@/domain/rooms";
@@ -31,7 +32,8 @@ const UNDO_MS = 5000;
 export default function InventarScreen() {
   const router = useRouter();
   const reduce = useReduceMotion();
-  const params = useLocalSearchParams<{ filter?: string }>();
+  const params = useLocalSearchParams<{ filter?: string; n?: string }>();
+  const insets = useSafeAreaInsets();
   const { t, locale, state } = useScan();
   const { items, totals, act: dispatch, removed, status } = useDraft();
   const [filter, setFilter] = useState<Filter>("all");
@@ -41,7 +43,7 @@ export default function InventarScreen() {
   // "Prüfen" on Mein Umzug opens the list on the items to check.
   useEffect(() => {
     if (params.filter && (FILTERS as readonly string[]).includes(params.filter)) setFilter(params.filter as Filter);
-  }, [params.filter]);
+  }, [params.filter, params.n]);
 
   useEffect(() => {
     if (!removed) return;
@@ -153,13 +155,14 @@ export default function InventarScreen() {
         ))}
       </ScrollView>
       {removed ? (
-        <Toast message={fmt(t.app.edit.removed, { name: removed.item.name })} action={t.app.edit.undo} onAction={() => act({ t: "undo" })} bottom={undoBottom} />
+        <Toast message={fmt(t.app.edit.removed, { name: removed.item.name })} action={t.app.edit.undo} onAction={() => act({ t: "undo" })} bottom={insets.bottom + UNDO_LIFT} />
       ) : null}
     </View>
   );
 }
 
-const undoBottom = tabBarSpace + 70;
+/** Above the tab bar and the live-sum accessory: the safe-area bottom (which includes the bar) plus the accessory. */
+const UNDO_LIFT = 70;
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },

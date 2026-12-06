@@ -1,7 +1,7 @@
-import type { Item } from "@/domain/inventory";
-import { checkedOnSave, confirmItem, filterCounts, filteredSections, isUncertain, uncertainCount } from "./inventoryFilter";
+import { clearUncertain, type Item } from "@/domain/inventory";
+import { checkedOnSave, filterCounts, filteredSections, isUncertain, uncertainCount } from "./inventoryFilter";
 
-const it_ = (id: string, room: string, o: Partial<Item & { uncertain: boolean }> = {}): Item & { uncertain?: boolean } => ({
+const it_ = (id: string, room: string, o: Partial<Item> = {}): Item => ({
   id, room, name: id, category: "other", qty: 1, volumeM3: 0.5, weightKg: 10, fragile: false, needsDisassembly: false, ...o,
 });
 
@@ -49,11 +49,11 @@ describe("filteredSections", () => {
   });
 });
 
-describe("isUncertain / confirmItem", () => {
+describe("isUncertain / clearUncertain", () => {
   it("reads the optional flag (absent = sure) and drops it when the user confirms", () => {
     expect(isUncertain(items[1]!)).toBe(true);
     expect(isUncertain(items[0]!)).toBe(false);
-    const c = confirmItem(items[1]!);
+    const c = clearUncertain(items[1]!);
     expect(isUncertain(c)).toBe(false);
     expect("uncertain" in c).toBe(false);
   });

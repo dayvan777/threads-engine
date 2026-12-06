@@ -106,7 +106,7 @@ describe("confirm and reset", () => {
   test("'Stimmt so' drops the uncertain flag of that item only", () => {
     const s0 = initEdit([{ ...it_("a", "Küche", "Stuhl"), uncertain: true } as Item, { ...it_("b", "Flur", "Rad"), uncertain: true } as Item]);
     const s = editReducer(s0, { t: "confirm", id: "a" });
-    expect(s.items.map((i) => (i as Item & { uncertain?: boolean }).uncertain)).toEqual([undefined, true]);
+    expect(s.items.map((i) => i.uncertain)).toEqual([undefined, true]);
   });
 
   test("reset starts over from a new saved list and forgets the undo", () => {

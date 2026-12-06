@@ -79,7 +79,7 @@ function MeinUmzug() {
           locale={locale}
           now={now}
           on={{
-            check: () => router.navigate({ pathname: "/inventar", params: uncertain > 0 ? { filter: "check" } : {} }),
+            check: () => router.navigate({ pathname: "/inventar", params: uncertain > 0 ? { filter: "check", n: String(Date.now()) } : {} }),
             helpers: () => router.navigate("/helfer"),
             day: () => router.push("/day"),
           }}

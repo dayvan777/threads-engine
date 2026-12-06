@@ -7,6 +7,7 @@ import { computeTotals, priceGuideDE } from "@/domain/totals";
 import { getDictionary, type Dict } from "@/lib/i18n";
 import { ApiError, createApi, type Api } from "~/lib/api";
 import { ConfigError, apiBaseUrl } from "~/lib/config";
+import { createConsentGrants, type ConsentKind } from "~/lib/consentGrant";
 import { frameRoomsForVideo, type RoomMark } from "~/lib/frameRooms";
 import { previewFrames, type Frame } from "~/lib/progress";
 import { Cancelled, guardApiCalls, guardResumeDeps, guardRunDeps } from "~/lib/scanGuard";
@@ -34,6 +35,10 @@ type ScanStore = {
   accept(): void;
   start(source: ScanSource): void;
   retry(): void;
+  /** Called by the consent sheet once the user agreed to upload `kind`. */
+  grantConsent(kind: ConsentKind): void;
+  /** True once per grant: the screen that uploads takes it. A URL alone never grants. */
+  takeConsent(kind: ConsentKind): boolean;
   /** Forgets the current scan (session, retry context, temporary files) and returns to consent. */
   reset(): Promise<void>;
   /** This scan's frames (at most 30, each with its number) for the analysing screen. Empty after a relaunch and once the result is in. */
@@ -92,6 +97,7 @@ export function ScanProvider({ locale, children }: { locale: Locale; children: R
   const [frameCount, setFrameCount] = useState(0);
   const [frameRooms, setFrameRooms] = useState<(string | null)[]>([]);
   const sessions = useMemo(() => createSessionStore(secureStore), []);
+  const consents = useRef(createConsentGrants()).current;
   const stateRef = useRef(state);
   stateRef.current = state;
 
@@ -325,6 +331,7 @@ export function ScanProvider({ locale, children }: { locale: Locale; children: R
 
   const reset = useCallback(async () => {
     gen.current++;
+    consents.clear();
     settleToken((r) => r.reject(new Cancelled()));
     const files = [...frames.current, ...sourceFiles(source.current)];
     frames.current.clear();
@@ -333,7 +340,7 @@ export function ScanProvider({ locale, children }: { locale: Locale; children: R
     retryCtx.current = undefined;
     dispatch({ t: "reset" });
     await Promise.all([sessions.clearSession().catch(() => {}), deleteCacheFiles(files)]);
-  }, [sessions, settleToken, forgetPreviews]);
+  }, [sessions, settleToken, forgetPreviews, consents]);
 
   /** The user closed the interactive Turnstile check: a scan is abandoned (back to the start), a form just stops. */
   const cancelToken = useCallback(() => {
@@ -396,10 +403,10 @@ export function ScanProvider({ locale, children }: { locale: Locale; children: R
 
   const value = useMemo<ScanStore>(
     () => ({
-      state, locale, t: getDictionary(locale), ready, accept, start, retry, reset,
+      state, locale, t: getDictionary(locale), ready, accept, start, retry, reset, grantConsent: consents.grant, takeConsent: consents.take,
       previews, frameCount, frameRooms, saveItems, notifyEmail, share, joinWaitlist,
     }),
-    [state, locale, ready, accept, start, retry, reset, previews, frameCount, frameRooms, saveItems, notifyEmail, share, joinWaitlist],
+    [state, locale, ready, accept, start, retry, reset, consents, previews, frameCount, frameRooms, saveItems, notifyEmail, share, joinWaitlist],
   );
 
   return (

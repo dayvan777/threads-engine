@@ -28,7 +28,7 @@ type Working = Extract<State, { k: "capture" | "preparing" | "uploading" | "anal
 export default function ProgressScreen() {
   const router = useRouter();
   const params = useLocalSearchParams<{ consented?: string }>();
-  const { t, state, previews, retry, reset, start, notifyEmail } = useScan();
+  const { t, state, previews, retry, reset, start, notifyEmail, takeConsent } = useScan();
   const newScan = useCallback(() => {
     void reset();
     goHome(router);
@@ -40,14 +40,16 @@ export default function ProgressScreen() {
     start({ kind: "photos", uris: res.assets.slice(0, MAX_PHOTOS).map((x) => x.uri) });
   }, [start]);
 
-  // Back from the consent sheet for new photos: open the library once.
+  // Back from the consent sheet for new photos: open the library once. Only for a failed scan and only with the
+  // grant the consent sheet just gave (one-shot, in memory): a deep link with the param alone starts nothing.
   const handled = useRef<string | undefined>(undefined);
   useEffect(() => {
-    if (params.consented !== "photos" || handled.current === params.consented) return;
+    if (params.consented !== "photos") return void (handled.current = undefined);
+    if (handled.current === params.consented) return;
     handled.current = params.consented;
     router.setParams({ consented: undefined });
-    void pickPhotos();
-  }, [params.consented, pickPhotos, router]);
+    if (takeConsent("photos") && state.k === "failed") void pickPhotos();
+  }, [params.consented, pickPhotos, router, takeConsent, state.k]);
 
   // A new take or new photos uploads new material: the consent sheet comes first.
   const onFailedAction = (a: FailAction) => {

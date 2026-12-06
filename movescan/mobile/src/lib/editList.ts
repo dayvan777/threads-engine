@@ -1,7 +1,6 @@
-import { InventorySchema, MAX_ITEMS, type Item } from "@/domain/inventory";
+import { InventorySchema, MAX_ITEMS, clearUncertain, type Item } from "@/domain/inventory";
 import type { Locale } from "@/domain/funFacts";
 import { SIZES, type CatalogueEntry, type Size } from "~/lib/catalogue";
-import { confirmItem } from "~/lib/inventoryFilter";
 
 /** Same limits as the web InventoryEditor (ItemFieldsSchema). */
 export const MAX_QTY = 500;
@@ -85,7 +84,7 @@ export function editReducer(s: EditState, a: EditAction): EditState {
       if (!item || !room || room.length > MAX_ROOM || room === item.room) return s;
       return { ...s, items: insertInRoom(s.items.filter((it) => it.id !== a.id), { ...item, room }) };
     }
-    case "confirm": return patch(s, a.id, confirmItem);
+    case "confirm": return patch(s, a.id, clearUncertain);
     case "reset": return initEdit(a.items);
   }
 }

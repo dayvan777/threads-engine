@@ -1,4 +1,4 @@
-import type { SFSymbol } from "sf-symbols-typescript";
+import type { SFSymbol } from "expo-symbols";
 
 /** The SF Symbols the app uses (expo-symbols on iOS; the web build draws matching outlines, see SFIcon.web.tsx). */
 export const SYMBOLS = [

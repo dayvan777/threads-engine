@@ -67,6 +67,8 @@ const config: ExpoConfig = {
     "expo-video",
     ["expo-splash-screen", { backgroundColor: coal, image: "./assets/splash-icon.png", imageWidth: 160 }],
     ["expo-camera", { cameraPermission: camera, microphonePermission: microphone, recordAudioAndroid: false }],
+    // The tab bar accessory and the search-role scan button need iOS 26.
+    ["expo-build-properties", { ios: { deploymentTarget: "26.0" } }],
     ["expo-image-picker", { photosPermission: photos, cameraPermission: camera, microphonePermission: microphone }],
   ],
   extra: projectId ? { eas: { projectId } } : {},

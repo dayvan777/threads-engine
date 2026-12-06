@@ -20,12 +20,15 @@ export default function ConsentScreen() {
   const router = useRouter();
   const params = useLocalSearchParams<{ next?: string }>();
   const next: Next = params.next === "photos" ? "photos" : "capture";
-  const { t, locale, state, reset, accept } = useScan();
+  const { t, locale, state, reset, accept, grantConsent } = useScan();
   const [checked, setChecked] = useState(false);
   const close = () => (router.canGoBack() ? router.back() : router.replace("/"));
 
   async function onContinue() {
-    if (next === "photos") return router.dismissTo({ pathname: "/scan/progress", params: { consented: "photos" } });
+    if (next === "photos") {
+      grantConsent("photos");
+      return router.dismissTo({ pathname: "/scan/progress", params: { consented: "photos" } });
+    }
     if (state.k !== "consent") await reset();
     accept();
     router.replace("/scan/capture");
