@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
-import { Button } from "~/components/Button";
+import { Button } from "~/ui/Button";
 import { WebView, type WebViewMessageEvent } from "react-native-webview";
 import { createTurnstileController } from "~/lib/turnstileController";
 import { parseTurnstileMessage, turnstileHtml } from "~/lib/turnstileMessage";
@@ -91,7 +91,7 @@ export function TurnstileToken({
           javaScriptEnabled
         />
         {interactive ? (
-          <Button variant="text" label={COPY[locale].cancel} onPress={() => controller.current?.cancel()} />
+          <Button variant="clear" label={COPY[locale].cancel} onPress={() => controller.current?.cancel()} />
         ) : null}
       </View>
     </View>

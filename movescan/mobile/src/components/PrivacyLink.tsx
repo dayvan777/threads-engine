@@ -1,7 +1,7 @@
 import { Linking, Pressable, StyleSheet, Text, type StyleProp, type ViewStyle } from "react-native";
 import type { Locale } from "@/domain/funFacts";
 import { privacyUrl } from "~/lib/config";
-import { colors, hit, type } from "~/theme";
+import { colors, fonts, hit } from "~/theme";
 
 /** Opens the web privacy policy in the browser; hidden when the build has no API URL. */
 export function PrivacyLink({ label, locale, style }: { label: string; locale: Locale; style?: StyleProp<ViewStyle> }) {
@@ -23,5 +23,5 @@ export function PrivacyLink({ label, locale, style }: { label: string; locale: L
 const styles = StyleSheet.create({
   link: { minHeight: hit, justifyContent: "center", alignSelf: "flex-start" },
   pressed: { opacity: 0.6 },
-  text: { ...type.ui, color: colors.ink, textDecorationLine: "underline" },
+  text: { fontFamily: fonts.sans500, fontSize: 15, color: colors.ink, textDecorationLine: "underline" },
 });

@@ -2,10 +2,10 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Animated, Easing, Keyboard, Pressable, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useReduceMotion } from "~/components/useReduceMotion";
-import { colors, motion, space } from "~/theme";
+import { colors, motion, radius, space } from "~/theme";
 
 /**
- * Bottom sheet drawn inside the screen (not a Modal), so the screen's close button stays reachable above it.
+ * Bottom sheet drawn inside the camera screen (not a Modal), so the screen's close button stays reachable above it.
  * Slides up 250 ms; appears instantly with Reduce Motion. With `onDismiss`, a tap on the dimmed backdrop closes it.
  * It rises above the keyboard, so sheets with a text field stay usable.
  */
@@ -61,11 +61,11 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    backgroundColor: colors.paper,
-    borderTopLeftRadius: 28,
-    borderTopRightRadius: 28,
-    paddingHorizontal: space.xxl,
-    paddingTop: space.xxl,
+    backgroundColor: colors.bg,
+    borderTopLeftRadius: radius.sheet,
+    borderTopRightRadius: radius.sheet,
+    paddingHorizontal: space.xl,
+    paddingTop: space.x3,
     gap: space.lg,
   },
 });
