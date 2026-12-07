@@ -25,7 +25,7 @@ async function run(name, ctxOpts, lang) {
   await page.waitForSelector('#call:not([hidden]) .msg.them');
   for (const line of ['Guten Tag Herr Brenner, ich habe einen Käufer für sechs CNC-Maschinen.', 'Wie ist Ihre Auslastung im zweiten Quartal?']) {
     await page.fill('#say-input', line);
-    await page.click('#say button[type=submit]');
+    await page.press('#say-input', 'Enter');
     await page.waitForFunction((n) => document.querySelectorAll('.msg.them:not(.typing)').length >= n, 1 + (line.length > 60 ? 1 : 2));
   }
   const trust = await page.textContent('#trust-v');
