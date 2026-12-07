@@ -3,7 +3,8 @@ import type { StyleProp } from "react-native";
 import type { ImageStyle } from "expo-image";
 import type { ObjectKey } from "~/lib/objects";
 
-type Key = ObjectKey | "van-empty";
+/** The family plus objects that only the Festpreis flow uses. */
+type Key = ObjectKey | "van-empty" | "dolly" | "contract" | "contract-lg" | "parking" | "blankets";
 
 /**
  * The base file is cut at 2× (what the web build and 2× screens load), @3x for 3× iPhones; both have an alpha taken
@@ -20,12 +21,18 @@ const SOURCES: Record<Key, number> = {
   tools: require("../../assets/objects/tools.webp"),
   gloves: require("../../assets/objects/gloves.webp"),
   flat: require("../../assets/objects/flat.webp"),
+  dolly: require("../../assets/objects/dolly.webp"),
+  contract: require("../../assets/objects/contract.webp"),
+  "contract-lg": require("../../assets/objects/contract-lg.webp"),
+  parking: require("../../assets/objects/parking.webp"),
+  blankets: require("../../assets/objects/blankets.webp"),
 };
 
 /** Width ÷ height of each object as cut. */
 export const OBJECT_RATIO: Record<Key, number> = {
   van: 540 / 441, "van-empty": 144 / 114, boxes: 144 / 145, sofa: 144 / 97, wardrobe: 144 / 188, kitchen: 144 / 135,
   fragile: 144 / 140, tools: 144 / 119, gloves: 144 / 129, flat: 975 / 922,
+  dolly: 144 / 227, contract: 144 / 137, "contract-lg": 540 / 515, parking: 144 / 323, blankets: 144 / 129,
 };
 
 /** One object of the rendered family. Decorative: the text next to it carries the meaning. */

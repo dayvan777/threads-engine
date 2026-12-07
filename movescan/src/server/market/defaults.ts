@@ -16,7 +16,8 @@ export const DEFAULT_TARIFF: Tariff = {
 
 export const DEMO_FIRM_USER_ID = "demo-firm";
 
-const DEMO_FIRMS: NewFirm[] = [
+/** The three seeded demo firms (also the app's offline demo build). */
+export const DEMO_FIRMS: NewFirm[] = [
   {
     slug: "umzuege-nord", name: "Umzüge Nord", legalName: "Umzüge Nord GmbH", city: "Berlin", depotPlz: "13187", serviceRadiusKm: 40,
     tariff: DEFAULT_TARIFF, ownerUserId: DEMO_FIRM_USER_ID,

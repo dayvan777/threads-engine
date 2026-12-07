@@ -15,6 +15,7 @@ import { roomTone, roomTotals } from "@/domain/rooms";
 import { fmt, formatNumber, type Dict } from "@/lib/i18n";
 import { track } from "@/lib/analytics";
 import { CountUp } from "@/components/motion/CountUp";
+import { Festpreis } from "./Festpreis";
 import { Shell } from "./Shell";
 
 const CATEGORY_ICON: Record<Item["category"], LucideIcon> = {
@@ -82,13 +83,15 @@ export function InventoryList({ items, locale }: { items: Item[]; locale: Locale
 }
 
 export function Result({
-  t, locale, items, totals, scanId, shareSlug, defaultCountry, photos = [], onEdit, onNewScan,
+  t, locale, items, totals, scanId, editToken, shareSlug, defaultCountry, photos = [], onEdit, onNewScan,
 }: {
   t: Dict;
   locale: Locale;
   items: Item[];
   totals: Totals;
   scanId: string;
+  /** For the Festpreis requests of this scan. */
+  editToken: string;
   shareSlug: string;
   defaultCountry: string;
   /** Frames from this scan (object URLs). Empty after a reload — then the header has no photo. */
@@ -239,6 +242,8 @@ export function Result({
             </div>
           )}
         </div>
+
+        {country === "DE" && <Festpreis locale={locale} scanId={scanId} editToken={editToken} items={items} totals={totals} />}
 
         {facts.length > 0 && (
           <section className="mt-8">

@@ -113,6 +113,14 @@ const PATHS: Record<SymbolName, (stroke: number) => ReactNode> = {
     </>
   ),
   "arrow.counterclockwise": () => <Path d="M5 12a7 7 0 1 0 2.1-5M5 4v4h4" />,
+  "chevron.left": () => <Path d="M15 5l-7 7 7 7" />,
+  shield: () => <Path d="M12 3.2l7 2.6v5.6c0 4.4-2.9 7.8-7 9.4-4.1-1.6-7-5-7-9.4V5.8z" />,
+  mappin: () => (
+    <>
+      <Path d="M12 21s-6.5-6.1-6.5-11a6.5 6.5 0 0 1 13 0c0 4.9-6.5 11-6.5 11z" />
+      <Circle cx={12} cy={10} r={2.3} />
+    </>
+  ),
 };
 
 const STROKE: Record<Weight, number> = { regular: 1.7, medium: 1.95, semibold: 2.2, bold: 2.5 };

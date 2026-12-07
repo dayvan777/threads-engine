@@ -16,6 +16,7 @@ import { useReduceMotion } from "~/components/useReduceMotion";
 import { hasApiBaseUrl } from "~/lib/config";
 import { pickLocale } from "~/lib/locale";
 import { DraftProvider } from "~/scan/DraftProvider";
+import { FestpreisProvider } from "~/scan/FestpreisProvider";
 import { PlanProvider } from "~/scan/PlanProvider";
 import { ScanProvider, useScan } from "~/scan/ScanProvider";
 import { colors, fonts } from "~/theme";
@@ -37,8 +38,10 @@ export default function RootLayout() {
     <ScanProvider locale={locale}>
       <PlanProvider>
         <DraftProvider>
-          {/* A font that fails to load falls back to the system face rather than blocking the app. */}
-          <Screens fontsReady={fontsLoaded || fontError !== null} />
+          <FestpreisProvider>
+            {/* A font that fails to load falls back to the system face rather than blocking the app. */}
+            <Screens fontsReady={fontsLoaded || fontError !== null} />
+          </FestpreisProvider>
         </DraftProvider>
       </PlanProvider>
     </ScanProvider>
@@ -88,6 +91,9 @@ function Screens({ fontsReady }: { fontsReady: boolean }) {
         <Stack.Screen name="day" options={sheet("fitToContents")} />
         <Stack.Screen name="add" options={sheet([0.6, 1])} />
         <Stack.Screen name="share" options={sheet([1])} />
+        <Stack.Screen name="festpreis/anfragen" options={sheet([1])} />
+        <Stack.Screen name="festpreis/angebote" />
+        <Stack.Screen name="festpreis/buchen" options={sheet([1])} />
         <Stack.Screen name="example" options={{ presentation: Platform.OS === "web" ? "card" : "modal" }} />
         <Stack.Screen name="scan/capture" options={{ presentation: "fullScreenModal", contentStyle: { backgroundColor: "#000" } }} />
         {/* A running scan has nothing to swipe back to. */}
