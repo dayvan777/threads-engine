@@ -26,7 +26,7 @@ VERCEL_ENV=production npm run build             # fails until the LEGAL_* fields
 
 | Variable | Required | What |
 |---|---|---|
-| `NEXT_PUBLIC_APP_URL` | yes | Public base URL, e.g. `https://movescan.de` |
+| `NEXT_PUBLIC_APP_URL` | yes | Public base URL, e.g. `https://movescan.de`. Required for Production: the sitemap and the firms' customer links (`/f/{slug}`) are built from it, and the production build fails without it |
 | `NEXT_PUBLIC_SUPABASE_URL` | yes | Supabase project URL |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | yes | Supabase anon key (admin magic-link login only) |
 | `SUPABASE_SERVICE_ROLE_KEY` | yes | Server-only. All data access goes through it |
@@ -49,10 +49,12 @@ VERCEL_ENV=production npm run build             # fails until the LEGAL_* fields
 ## Supabase
 
 1. Create a project in an **EU region** (Frankfurt).
-2. SQL editor → run `supabase/migrations/0001_stage1.sql`. It creates the tables (RLS on, no policies: only the service role reaches data), the atomic functions and the private `scan-frames` bucket.
+2. SQL editor → run the migrations in order: `supabase/migrations/0001_stage1.sql`, `0002_frame_rooms.sql`, `0003_marketplace.sql`. 0001 creates the tables (RLS on, no policies: only the service role reaches data), the atomic functions and the private `scan-frames` bucket; 0002 adds the frame rooms; 0003 adds the marketplace (firms, quote requests, offers, bookings, the `book_offer` and `redact_quote_request` functions).
 3. Check RLS: `supabase/tests/rls.sql` must return zero rows.
-4. Auth → URL configuration: add `https://<your-domain>/api/auth/callback`.
-5. Make yourself admin (there is deliberately no UI for this). Sign in once at `/de/admin/login` with a user you created in Auth → Users, then:
+4. Auth → URL configuration: add `https://<your-domain>/api/auth/callback` to the redirect allow-list, including the firm and admin targets `https://<your-domain>/api/auth/callback?next=/de/firma`, `…?next=/en/firma`, `…?next=/de/admin` and `…?next=/en/admin` (or a wildcard such as `https://<your-domain>/api/auth/callback**`).
+5. Auth → Providers → Email: keep **sign-ups enabled**. Firms sign in with a magic link that creates their account on first use (`shouldCreateUser: true`); with sign-ups off, firm login fails. Admin login never creates users.
+6. Auth → SMTP: Supabase's built-in mail sender is heavily rate-limited (a few emails per hour per project) and meant for testing. Set up your own SMTP before firms sign up, or magic links will be throttled.
+7. Make yourself admin (there is deliberately no UI for this). Sign in once at `/de/admin/login` with a user you created in Auth → Users, then:
 
 ```sql
 insert into admins (user_id) select id from auth.users where email = 'you@example.com';
@@ -63,6 +65,13 @@ insert into admins (user_id) select id from auth.users where email = 'you@exampl
 Cloudflare dashboard → Turnstile → add the site (managed mode) → put the keys into `NEXT_PUBLIC_TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY`.
 
 ## Deploy (Vercel)
+
+Checklist before promoting a deployment of the marketplace:
+
+- [ ] Migrations 0002 and 0003 have run in the Supabase SQL editor **before** the new code goes live. The code writes `firm_id` on every scan; without 0003, every scan fails, not only the marketplace.
+- [ ] Supabase Auth: sign-ups enabled, the callback URLs with `?next=/{de,en}/firma` on the redirect allow-list, own SMTP configured (see Supabase above).
+- [ ] `NEXT_PUBLIC_APP_URL` set for Production.
+- [ ] New firms are approved by an admin on `/de/admin` ("Firms waiting for approval") before they receive requests or their customer link works.
 
 1. Import the repo, framework Next.js, set the env vars above for Production and Preview.
 2. `vercel.json` schedules `/api/cron/cleanup` hourly at :17 (deletes frames after 24 h) and `/api/cron/process-queue` daily at 00:23 UTC (analyses queued scans once the new day's budget is free). Set `CRON_SECRET`.
