@@ -1,0 +1,104 @@
+import { describe, expect, it } from "vitest";
+import { computeQuote, MoveDetailsSchema, TariffSchema } from "@/domain/quote";
+import type { MoveDetails, Tariff } from "@/domain/quote";
+import type { Totals } from "@/domain/inventory";
+import { item } from "../fixtures";
+
+const totals = (o: Partial<Totals> = {}): Totals => ({
+  itemCount: 10, volumeM3: 10, weightKg: 500, boxes: 0,
+  vehicle: "van_3_5t", vehicleCount: 1, helpers: 2, crewHours: 3, ...o,
+});
+const addr = { floor: 0, elevator: false, parkingPermit: false };
+const details = (o: Partial<MoveDetails> = {}): MoveDetails => ({
+  from: addr, to: addr, distanceKm: 10, wantsBoxes: false, ...o,
+});
+const tariff = (o: Record<string, unknown> = {}): Tariff => TariffSchema.parse({ pricePerM3Eur: 50, ...o });
+const items = [item({ name: "Schrank", category: "storage", qty: 1, volumeM3: 1, weightKg: 50 })];
+const keys = (q: ReturnType<typeof computeQuote>) => q.lines.map((l) => l.key);
+const run = (d: Partial<MoveDetails>, t: Record<string, unknown>, tot: Partial<Totals> = {}, its = items) =>
+  computeQuote({ items: its, totals: totals(tot), details: details(d), tariff: tariff(t) });
+
+describe("TariffSchema / MoveDetailsSchema", () => {
+  it("applies defaults", () => {
+    expect(TariffSchema.parse({ pricePerM3Eur: 40 })).toEqual({
+      pricePerM3Eur: 40, includedKm: 30, pricePerKmEur: 0, floorSurchargeEur: 0,
+      disassemblyPerItemEur: 0, parkingPermitEur: 0, boxPriceEur: 0, minimumPriceEur: 0,
+    });
+    expect(MoveDetailsSchema.parse({ from: addr, to: addr, distanceKm: 5 }).wantsBoxes).toBe(false);
+  });
+  it("rejects negatives, zero base price, non-finite and bad floors", () => {
+    expect(TariffSchema.safeParse({ pricePerM3Eur: 0 }).success).toBe(false);
+    expect(TariffSchema.safeParse({ pricePerM3Eur: -1 }).success).toBe(false);
+    expect(TariffSchema.safeParse({ pricePerM3Eur: 10, pricePerKmEur: -1 }).success).toBe(false);
+    expect(TariffSchema.safeParse({ pricePerM3Eur: 10, includedKm: -1 }).success).toBe(false);
+    expect(TariffSchema.safeParse({ pricePerM3Eur: Infinity }).success).toBe(false);
+    expect(MoveDetailsSchema.safeParse({ from: addr, to: addr, distanceKm: -1 }).success).toBe(false);
+    expect(MoveDetailsSchema.safeParse({ from: { ...addr, floor: 31 }, to: addr, distanceKm: 1 }).success).toBe(false);
+  });
+});
+
+describe("computeQuote", () => {
+  it("prices base volume only", () => {
+    const q = run({}, {});
+    expect(q.lines).toEqual([{ key: "volume", qty: 10, unitEur: 50, totalEur: 500 }]);
+    expect(q).toMatchObject({ subtotalEur: 500, minimumApplied: false, totalEur: 500 });
+  });
+  it("distance: none within included km, charged beyond, rounded up", () => {
+    expect(keys(run({ distanceKm: 30 }, { pricePerKmEur: 2 }))).toEqual(["volume"]);
+    const q = run({ distanceKm: 40.2 }, { pricePerKmEur: 2 });
+    expect(q.lines[1]).toEqual({ key: "distance", qty: 11, unitEur: 2, totalEur: 22 });
+    expect(keys(run({ distanceKm: 100 }, { pricePerKmEur: 0 }))).toEqual(["volume"]);
+  });
+  it("floors: only without elevator, per address", () => {
+    const q = run({ from: { ...addr, floor: 3 }, to: { ...addr, floor: 2 } }, { floorSurchargeEur: 10 });
+    expect(q.lines[1]).toEqual({ key: "floors", qty: 5, unitEur: 10, totalEur: 50 });
+    const e = run({ from: { ...addr, floor: 3, elevator: true }, to: { ...addr, floor: 2 } }, { floorSurchargeEur: 10 });
+    expect(e.lines[1]).toMatchObject({ key: "floors", qty: 2 });
+    const none = run({ from: { ...addr, floor: 3, elevator: true }, to: { ...addr, floor: 2, elevator: true } }, { floorSurchargeEur: 10 });
+    expect(keys(none)).toEqual(["volume"]);
+  });
+  it("disassembly: sums qty of flagged items", () => {
+    const its = [
+      item({ name: "Bett", category: "bed", qty: 2, volumeM3: 1, weightKg: 40, needsDisassembly: true }),
+      item({ name: "Schrank", category: "storage", qty: 3, volumeM3: 1, weightKg: 40, needsDisassembly: true }),
+      item({ name: "Stuhl", category: "seating", qty: 4, volumeM3: 1, weightKg: 5, needsDisassembly: false }),
+    ];
+    const q = run({}, { disassemblyPerItemEur: 15 }, {}, its);
+    expect(q.lines[1]).toEqual({ key: "disassembly", qty: 5, unitEur: 15, totalEur: 75 });
+    expect(keys(run({}, { disassemblyPerItemEur: 15 }))).toEqual(["volume"]);
+    expect(keys(run({}, {}, {}, its))).toEqual(["volume"]);
+  });
+  it("parking: per requesting address", () => {
+    const one = run({ to: { ...addr, parkingPermit: true } }, { parkingPermitEur: 80 });
+    expect(one.lines[1]).toEqual({ key: "parking", qty: 1, unitEur: 80, totalEur: 80 });
+    const two = run({ from: { ...addr, parkingPermit: true }, to: { ...addr, parkingPermit: true } }, { parkingPermitEur: 80 });
+    expect(two.lines[1]).toMatchObject({ qty: 2, totalEur: 160 });
+    expect(keys(run({}, { parkingPermitEur: 80 }))).toEqual(["volume"]);
+  });
+  it("boxes: only when wanted and present", () => {
+    const q = run({ wantsBoxes: true }, { boxPriceEur: 3 }, { boxes: 20 });
+    expect(q.lines[1]).toEqual({ key: "boxes", qty: 20, unitEur: 3, totalEur: 60 });
+    expect(keys(run({ wantsBoxes: false }, { boxPriceEur: 3 }, { boxes: 20 }))).toEqual(["volume"]);
+    expect(keys(run({ wantsBoxes: true }, { boxPriceEur: 3 }, { boxes: 0 }))).toEqual(["volume"]);
+  });
+  it("rounds line totals to cents and sums them", () => {
+    const q = run({}, { pricePerM3Eur: 33.333 }, { volumeM3: 1.5 });
+    expect(q.lines[0]?.totalEur).toBe(50);
+    expect(q.subtotalEur).toBe(50);
+  });
+  it("rounds the total up to the next full 5 EUR", () => {
+    expect(run({}, { pricePerM3Eur: 71.201 }).totalEur).toBe(715); // 712.01
+    expect(run({}, { pricePerM3Eur: 71.5 }).totalEur).toBe(715);
+    expect(run({}, { pricePerM3Eur: 71.2 }).subtotalEur).toBe(712);
+  });
+  it("applies the minimum", () => {
+    const q = run({}, { pricePerM3Eur: 10, minimumPriceEur: 250 });
+    expect(q).toMatchObject({ subtotalEur: 100, minimumApplied: true, totalEur: 250 });
+    const r = run({}, { minimumPriceEur: 250 });
+    expect(r.minimumApplied).toBe(false);
+    expect(run({}, { pricePerM3Eur: 10, minimumPriceEur: 251 }).totalEur).toBe(255);
+  });
+  it("is deterministic", () => {
+    expect(run({ distanceKm: 99 }, { pricePerKmEur: 1.1 })).toEqual(run({ distanceKm: 99 }, { pricePerKmEur: 1.1 }));
+  });
+});
