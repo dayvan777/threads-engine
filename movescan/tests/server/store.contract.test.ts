@@ -42,6 +42,18 @@ describe("MemoryStore contract", () => {
     expect(await s.countScansSince({ ipHash: "ip-x" }, new Date("2026-11-30T00:00:00Z"))).toBe(2);
   });
 
+  it("counts scans started from a firm's customer link", async () => {
+    let now = new Date("2026-11-30T12:00:00Z");
+    const s = new MemoryStore(() => now);
+    await s.insertScan(newScan({ firmId: "f1" }));
+    now = new Date("2026-12-02T12:00:00Z");
+    await s.insertScan(newScan({ firmId: "f1" }));
+    await s.insertScan(newScan({ firmId: "f2" }));
+    await s.insertScan(newScan());
+    expect(await s.countScansSince({ firmId: "f1" }, new Date("2026-12-01T00:00:00Z"))).toBe(1);
+    expect(await s.countScansSince({ firmId: "f1" }, new Date("2026-11-01T00:00:00Z"))).toBe(2);
+  });
+
   it("upserts duplicate waitlist entries", async () => {
     const s = new MemoryStore();
     const w = { email: "a@b.de", country: "DE", plz: "76829", moveMonth: null, locale: "de" as const, scanId: null };

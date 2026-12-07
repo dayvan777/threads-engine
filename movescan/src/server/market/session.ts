@@ -6,6 +6,7 @@ import { SupabaseStore } from "@/server/store/supabase";
 import { DEMO_FIRM_USER_ID, ensureDemoFirms } from "./defaults";
 import { requireFirm } from "./firms";
 import type { MarketDeps } from "./types";
+import { demoFrameUrls, ensureDemoRequests } from "./demoSeed";
 
 /** Signed-in user of the firm area (Supabase Auth, same session reader as the admin pages). Demo mode: the seeded demo firm. */
 export async function currentFirmUserId(): Promise<string | null> {
@@ -14,8 +15,12 @@ export async function currentFirmUserId(): Promise<string | null> {
 
 export async function marketDeps(): Promise<MarketDeps> {
   const d = appDeps();
-  if (isDemoMode()) await ensureDemoFirms(d.store);
   const store = d.store;
+  if (isDemoMode()) {
+    await ensureDemoFirms(store);
+    await ensureDemoRequests(store, d.now());
+    return { store, now: d.now, frameUrls: (id: string) => demoFrameUrls(store, id) };
+  }
   return {
     store,
     now: d.now,

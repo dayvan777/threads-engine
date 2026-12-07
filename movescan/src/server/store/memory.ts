@@ -1,6 +1,6 @@
 import type {
   AdminSnapshot, BookingRow, FirmPatch, FirmRow, NewBooking, NewFirm, NewOffer, NewQuoteRequest, NewScan, OfferPatch, OfferRow, OfferStatus,
-  ProviderInterest, QuoteRequestPatch, QuoteRequestRow, RequestStatus, ScanPatch, ScanRow, Store, WaitlistEntry,
+  ProviderInterest, QuoteRequestPatch, QuoteRequestRow, RequestStatus, ScanCountKey, ScanPatch, ScanRow, Store, WaitlistEntry,
 } from "./types";
 
 /** Clone of a patch without `undefined` keys: like Supabase, an omitted field stays untouched. */
@@ -62,11 +62,11 @@ export class MemoryStore implements Store {
     const r = this.scans.get(id);
     if (r) r.shareCount += 1;
   }
-  async countScansSince(by: { deviceId: string } | { ipHash: string }, since: Date) {
+  async countScansSince(by: ScanCountKey, since: Date) {
     let n = 0;
     for (const r of this.scans.values()) {
       if (r.createdAt < since) continue;
-      if ("deviceId" in by ? r.deviceId === by.deviceId : r.ipHash === by.ipHash) n++;
+      if ("deviceId" in by ? r.deviceId === by.deviceId : "ipHash" in by ? r.ipHash === by.ipHash : r.firmId === by.firmId) n++;
     }
     return n;
   }

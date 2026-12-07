@@ -30,7 +30,7 @@ type State =
 
 const RETRYABLE: FailReason[] = ["refused", "no_items", "invalid_output", "ai_error"];
 
-export function ScanFlow({ t, locale, defaultCountry }: { t: Dict; locale: Locale; defaultCountry: string }) {
+export function ScanFlow({ t, locale, defaultCountry, firmSlug }: { t: Dict; locale: Locale; defaultCountry: string; firmSlug?: string }) {
   const [state, setRaw] = useState<State>({ k: "loading" });
   const kind = useRef<State["k"]>("loading");
   // Moving to another step cross-fades through a View Transition; updates within a step stay instant.
@@ -141,7 +141,7 @@ export function ScanFlow({ t, locale, defaultCountry }: { t: Dict; locale: Local
 
     let s: Session;
     try {
-      const c = await api.create({ turnstileToken: captcha.current, locale, frameCount: blobs.length });
+      const c = await api.create({ turnstileToken: captcha.current, locale, frameCount: blobs.length, ...(firmSlug ? { firmSlug } : {}) });
       s = { scanId: c.scanId, editToken: c.editToken, shareSlug: c.shareSlug };
       setSession(s);
       setState({ k: "progress", phase: "uploading", uploaded: 0, total: blobs.length });

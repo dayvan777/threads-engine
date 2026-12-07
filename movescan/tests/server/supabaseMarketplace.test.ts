@@ -15,7 +15,7 @@ function fakeDb(results: Record<string, ({ data: unknown; error: { message: stri
       calls.push(call);
       const q: Record<string, unknown> = {};
       const result = () => results[table]?.shift() ?? { data: null, error: null };
-      for (const m of ["select", "insert", "update", "upsert", "eq", "or", "in", "order", "limit"]) {
+      for (const m of ["select", "insert", "update", "upsert", "eq", "gte", "or", "in", "order", "limit"]) {
         q[m] = (...args: unknown[]) => { call.ops.push([m, args]); return q; };
       }
       q.single = () => Promise.resolve(result());
@@ -185,5 +185,13 @@ describe("SupabaseStore marketplace mapping", () => {
     const s = await new SupabaseStore(db).insertScan(newScan({ firmId: "f1" }));
     expect(op(calls[0], "insert")![0]).toMatchObject({ firm_id: "f1" });
     expect(s.firmId).toBe("f1");
+  });
+
+  it("counts link scans by firm_id since a date", async () => {
+    const { SupabaseStore } = await import("@/server/store/supabase");
+    const { db, calls } = fakeDb({ scans: [{ data: null, error: null, count: 9 } as never] });
+    expect(await new SupabaseStore(db).countScansSince({ firmId: "f1" }, new Date("2026-12-01T00:00:00Z"))).toBe(9);
+    expect(op(calls[0], "eq")).toEqual(["firm_id", "f1"]);
+    expect(op(calls[0], "gte")).toEqual(["created_at", "2026-12-01T00:00:00.000Z"]);
   });
 });

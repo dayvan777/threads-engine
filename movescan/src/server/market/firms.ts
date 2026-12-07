@@ -3,7 +3,7 @@ import { TariffSchema, type Tariff } from "@/domain/quote";
 import { ServiceError } from "@/server/scans/service";
 import type { FirmRow } from "@/server/store/types";
 import { DEFAULT_TARIFF } from "./defaults";
-import { knownPlz, parseOrInvalid } from "./common";
+import { knownPlz, parseOrInvalid, todayIso } from "./common";
 import type { MarketDeps } from "./types";
 
 type StoreDeps = Pick<MarketDeps, "store">;
@@ -73,4 +73,18 @@ export async function updateFirmSettings(deps: StoreDeps, firm: FirmRow, input: 
     ...(s.serviceRadiusKm !== undefined ? { serviceRadiusKm: s.serviceRadiusKm } : {}),
   });
   return { autoSend: s.autoSend ?? firm.autoSend, serviceRadiusKm: s.serviceRadiusKm ?? firm.serviceRadiusKm };
+}
+
+/** UTC instant of 00:00 in Berlin on the given calendar date (YYYY-MM-DD). */
+export function berlinMidnight(isoDate: string): Date {
+  const utc = new Date(`${isoDate}T00:00:00Z`);
+  const wall = new Date(utc.toLocaleString("en-US", { timeZone: "Europe/Berlin" }));
+  const asUtc = new Date(utc.toLocaleString("en-US", { timeZone: "UTC" }));
+  return new Date(+utc - (+wall - +asUtc));
+}
+
+/** Scans started from the firm's customer link in the current calendar month (Berlin). */
+export async function linkScansThisMonth(deps: Pick<MarketDeps, "store" | "now">, firm: FirmRow): Promise<number> {
+  const today = todayIso(deps.now());
+  return deps.store.countScansSince({ firmId: firm.id }, berlinMidnight(`${today.slice(0, 7)}-01`));
 }

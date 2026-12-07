@@ -38,6 +38,17 @@
   --color-paper-200: #ebe4da;
   --color-paper-300: #ddd3c5;
   --color-umber: #6b5f53;
+  /* light marketplace screens (firm dashboard, firm link): the approved iOS 26 grouped look, one kraft accent */
+  --color-mk-bg: #f2f1ee;
+  --color-mk-ink: #151413;
+  --color-mk-ink2: #5e5953;
+  --color-mk-ink3: #8c867f;
+  --color-mk-sep: rgb(40 30 20 / 0.11);
+  --color-mk-fill: rgb(118 112 104 / 0.12);
+  --color-mk-soft: #f4f2ee;
+  --color-mk-kraft: #9c6230;
+  --color-mk-green: #34c759;
+  --color-mk-booked: #1d7a37;
   --font-sans: var(--font-funnel-sans), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-funnel-display), var(--font-funnel-sans), ui-sans-serif, system-ui, sans-serif;
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
@@ -63,6 +74,21 @@ body {
 html {
   scroll-behavior: smooth;
   scroll-padding-top: 5rem;
+}
+
+/* Light marketplace area: everything inside .mk uses the light tokens. */
+.mk {
+  color-scheme: light;
+  background: var(--color-mk-bg);
+  color: var(--color-mk-ink);
+  font-feature-settings: "tnum" 1;
+}
+.mk :focus-visible {
+  outline-color: var(--color-mk-kraft);
+}
+/* inputs whose wrapper already draws the focus ring */
+.mk .mk-bare:focus-visible {
+  outline: none;
 }
 
 .tabular {

@@ -1,5 +1,6 @@
 import type { Item, PriceGuide, Totals } from "@/domain/inventory";
 import type { Locale } from "@/domain/funFacts";
+import type { Tariff } from "@/domain/quote";
 import type { FailReason } from "@/server/store/types";
 import type { BookingResult, FirmPublic, OffersResponse, QuoteRequestCreated, QuoteRequestInput } from "./marketTypes";
 
@@ -83,6 +84,16 @@ export const api = {
   book: (offerId: string, token: string, moveDate: string) =>
     call<BookingResult>(`/api/offers/${offerId}/book`, { method: "POST", token, body: JSON.stringify({ moveDate }) }),
   firm: (slug: string) => call<FirmPublic>(`/api/firms/${encodeURIComponent(slug)}`),
+};
+
+/** Firm dashboard calls; the session cookie authenticates them. */
+export const firmApi = {
+  onboard: (b: { name: string; legalName: string; city: string; depotPlz: string; serviceRadiusKm: number }) =>
+    call<{ slug: string }>("/api/firm/onboard", { method: "POST", body: JSON.stringify(b) }),
+  saveTariff: (tariff: Tariff) => call<{ tariff: Tariff }>("/api/firm/tariff", { method: "PUT", body: JSON.stringify(tariff) }),
+  sendOffer: (requestId: string, b: { totalEur?: number; earliestDate: string }) =>
+    call<{ id: string; status: "sent"; totalEur: number }>(`/api/firm/requests/${requestId}/offer`, { method: "POST", body: JSON.stringify(b) }),
+  decline: (requestId: string) => call<{ ok: true }>(`/api/firm/requests/${requestId}/decline`, { method: "POST" }),
 };
 
 export type Session = { scanId: string; editToken: string; shareSlug: string };

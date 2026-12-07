@@ -2,7 +2,7 @@ import "server-only";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import type {
   AdminSnapshot, BookingRow, FirmPatch, FirmRow, NewBooking, NewFirm, NewOffer, NewQuoteRequest, NewScan, OfferPatch, OfferRow, OfferStatus,
-  ProviderInterest, QuoteRequestPatch, QuoteRequestRow, RequestStatus, ScanPatch, ScanRow, Store, WaitlistEntry,
+  ProviderInterest, QuoteRequestPatch, QuoteRequestRow, RequestStatus, ScanCountKey, ScanPatch, ScanRow, Store, WaitlistEntry,
 } from "./types";
 
 type DbScan = {
@@ -145,9 +145,10 @@ export class SupabaseStore implements Store {
   async incrementShare(id: string) {
     check(await this.db.rpc("increment_share", { p_id: id }));
   }
-  async countScansSince(by: { deviceId: string } | { ipHash: string }, since: Date) {
+  async countScansSince(by: ScanCountKey, since: Date) {
     const q = this.db.from("scans").select("id", { count: "exact", head: true }).gte("created_at", since.toISOString());
-    const res = "deviceId" in by ? await q.eq("device_id", by.deviceId) : await q.eq("ip_hash", by.ipHash);
+    const res =
+      "deviceId" in by ? await q.eq("device_id", by.deviceId) : "ipHash" in by ? await q.eq("ip_hash", by.ipHash) : await q.eq("firm_id", by.firmId);
     if (res.error) throw new Error(`supabase: ${res.error.message}`);
     return res.count ?? 0;
   }

@@ -41,6 +41,8 @@ export type ScanPatch = Partial<
   Pick<ScanRow, "status" | "failReason" | "items" | "totals" | "model" | "costMicroUsd" | "notifyEmail" | "country" | "framesDeletedAt">
 >;
 
+export type ScanCountKey = { deviceId: string } | { ipHash: string } | { firmId: string };
+
 export type WaitlistEntry = {
   email: string;
   country: string;
@@ -153,7 +155,8 @@ export interface Store {
   claimScanForAnalysis(id: string): Promise<boolean>;
   updateScan(id: string, patch: ScanPatch): Promise<void>;
   incrementShare(id: string): Promise<void>;
-  countScansSince(by: { deviceId: string } | { ipHash: string }, since: Date): Promise<number>;
+  /** Scans since a date by device, IP hash, or the firm whose customer link started them. */
+  countScansSince(by: ScanCountKey, since: Date): Promise<number>;
   /** Atomic: true if spent+reserved+amount <= cap. Amounts in micro-USD. */
   reserveBudget(day: string, microUsd: number, capMicroUsd: number): Promise<boolean>;
   settleBudget(day: string, reservedMicroUsd: number, actualMicroUsd: number): Promise<void>;

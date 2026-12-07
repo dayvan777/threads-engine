@@ -6,6 +6,7 @@ import { ServiceError } from "@/server/scans/service";
 import {
   CONSENT_TEXT_DE, CONSENT_TEXT_EN, bookOffer, createQuoteRequest, declineRequest, firmInbox, firmRequestDetail, listOffers,
   onboardFirm, requireFirm, sendOffer, updateFirmSettings, updateTariff, ensureDemoFirms, DEFAULT_TARIFF, type MarketDeps,
+  firmBookings, tariffExample, linkScansThisMonth, berlinMidnight,
 } from "@/server/market";
 import { FIXTURE, newScan } from "../fixtures";
 import { TARIFF, newFirm } from "../fixtures";
@@ -603,5 +604,60 @@ describe("fix round 1", () => {
     expect((await store.listQuoteRequestsForScan(scan.id)).map((r) => r.id)).toEqual([requestId]);
     await store.updateQuoteRequest(requestId, { status: "closed" });
     expect(await code(createQuoteRequest(deps, { scanId: scan.id, editToken: TOKEN, input: baseInput() }))).toBe("ok");
+  });
+});
+
+describe("firm dashboard data (MK-5)", () => {
+  it("detail says when frames were deleted and carries the booking once accepted", async () => {
+    const { store, deps, f1, requestId, scan } = await setup();
+    const before = await full(firmRequestDetail(deps, f1, requestId));
+    expect(before.framesDeleted).toBe(false);
+    expect(before.booking).toBeNull();
+    await store.updateScan(scan.id, { framesDeletedAt: NOW });
+    const sent = (await store.listOffersForRequest(requestId)).find((o) => o.firmId === f1.id)!;
+    await bookOffer(deps, { offerId: sent.id, editToken: TOKEN, moveDate: "2026-12-22" });
+    const after = await full(firmRequestDetail(deps, f1, requestId));
+    expect(after.framesDeleted).toBe(true);
+    expect(after.booking).toEqual({ moveDate: "2026-12-22", status: "requested" });
+  });
+
+  it("lists only the firm's own bookings with contact and full addresses", async () => {
+    const { store, deps, f1, f2, requestId } = await setup();
+    expect(await firmBookings(deps, f1)).toEqual([]);
+    const sent = (await store.listOffersForRequest(requestId)).find((o) => o.firmId === f1.id)!;
+    await bookOffer(deps, { offerId: sent.id, editToken: TOKEN, moveDate: "2026-12-22" });
+    const rows = await firmBookings(deps, f1);
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({
+      requestId, moveDate: "2026-12-22", status: "requested", origin: "market", totalEur: sent.totalCents / 100,
+      contact: { name: "Anna Beispiel" }, from: { street: "Kaiserstraße 12", plz: "76131" },
+    });
+    expect(rows[0]!.itemCount).toBe(computeTotals(FIXTURE).itemCount);
+    expect(await firmBookings(deps, f2)).toEqual([]);
+  });
+
+  it("tariff example: newest visible request with the firm's own depot legs; none when all are redacted", async () => {
+    const { deps, f1, requestId } = await setup();
+    const ex = await tariffExample(deps, f1);
+    expect(ex).not.toBeNull();
+    expect(ex!.items).toHaveLength(FIXTURE.length);
+    expect(ex!.details.depotToFromKm).toBe(2); // depot 76131 = from PLZ
+    expect(ex!.details.toToDepotKm).toBeGreaterThan(0);
+    expect(JSON.stringify(ex)).not.toContain("Kaiserstraße");
+    await declineRequest(deps, f1, requestId);
+    expect(await tariffExample(deps, f1)).toBeNull();
+  });
+
+  it("counts link scans from the first of the month in Berlin", async () => {
+    let now = new Date("2026-11-30T23:30:00Z"); // already 1 Dec in Berlin
+    const store = new MemoryStore(() => now);
+    const firm = await store.insertFirm(newFirm());
+    await store.insertScan(newScan({ firmId: firm.id }));
+    now = new Date("2026-11-30T22:30:00Z"); // still November in Berlin
+    await store.insertScan(newScan({ firmId: firm.id }));
+    await store.insertScan(newScan());
+    expect(await linkScansThisMonth({ store, now: () => new Date("2026-12-07T10:00:00Z") }, firm)).toBe(1);
+    expect(berlinMidnight("2026-12-01").toISOString()).toBe("2026-11-30T23:00:00.000Z");
+    expect(berlinMidnight("2026-07-01").toISOString()).toBe("2026-06-30T22:00:00.000Z");
   });
 });

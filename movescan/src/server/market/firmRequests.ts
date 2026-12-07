@@ -1,7 +1,9 @@
 import { z } from "zod";
 import type { Item, Totals } from "@/domain/inventory";
 import { ServiceError } from "@/server/scans/service";
-import type { FirmRow, OfferRow, QuoteRequestRow, RequestStatus, ScanRow } from "@/server/store/types";
+import type { BookingRow, FirmRow, OfferRow, QuoteRequestRow, RequestDetails, RequestStatus, ScanRow } from "@/server/store/types";
+import type { MoveDetails } from "@/domain/quote";
+import { roadKm } from "@/domain/geo";
 import { OFFER_VALID_MS, firmQuote, isIsoDate, parseOrInvalid, toCents, todayIso, type OfferQuote } from "./common";
 import type { MarketDeps } from "./types";
 
@@ -94,6 +96,7 @@ export async function firmRequestDetail(deps: MarketDeps, firm: FirmRow, request
   if (deps.frameUrls && !scan.framesDeletedAt) frames = await deps.frameUrls(scan.id, scan.frameCount).catch(() => []);
   const autoQuote = firmQuote(firm, content, request.details);
   if (!autoQuote) throw new ServiceError("conflict");
+  const booking = offer?.status === "accepted" ? await deps.store.getBookingByOffer(offer.id) : null;
   return {
     redacted: false as const,
     id: request.id,
@@ -106,7 +109,10 @@ export async function firmRequestDetail(deps: MarketDeps, firm: FirmRow, request
     items: content.items,
     totals: content.totals,
     frames,
+    /** true once the 24 h cleanup removed the frames; an empty `frames` alone may also mean "none available" */
+    framesDeleted: scan.framesDeletedAt !== null,
     autoQuote,
+    booking: booking && { moveDate: booking.moveDate, status: booking.status },
     offer: offer && {
       id: offer.id, status: offer.status, totalEur: offer.totalCents / 100, earliestDate: offer.earliestDate,
       validUntil: offer.validUntil?.toISOString() ?? null, sentAt: offer.sentAt?.toISOString() ?? null, quote: offer.quote as OfferQuote,
@@ -161,4 +167,68 @@ export async function declineRequest(deps: MarketDeps, firm: FirmRow, requestId:
   if (!quote) throw new ServiceError("conflict");
   await deps.store.upsertOffer({ requestId: request.id, firmId: firm.id, quote, totalCents: toCents(quote.totalEur), status: "declined" });
   return { ok: true };
+}
+
+export type FirmBooking = {
+  requestId: string;
+  bookedAt: string;
+  moveDate: string;
+  status: BookingRow["status"];
+  origin: "link" | "market";
+  from: RequestDetails["from"];
+  to: RequestDetails["to"];
+  fromToKm: number;
+  volumeM3: number;
+  itemCount: number;
+  totalEur: number;
+  contact: QuoteRequestRow["contact"];
+};
+
+/** Accepted offers of this firm with their booking, soonest move first. The firm won these, so it sees addresses and contact. */
+export async function firmBookings(deps: MarketDeps, firm: FirmRow): Promise<FirmBooking[]> {
+  const out: FirmBooking[] = [];
+  for (const r of await deps.store.listQuoteRequestsForFirm(firm.id)) {
+    const offer = offerOf(await deps.store.listOffersForRequest(r.id), firm.id);
+    if (offer?.status !== "accepted") continue;
+    const booking = await deps.store.getBookingByOffer(offer.id);
+    if (!booking) continue;
+    const scan = await deps.store.getScanById(r.scanId);
+    out.push({
+      requestId: r.id, bookedAt: booking.createdAt.toISOString(), moveDate: booking.moveDate, status: booking.status, origin: originOf(r, firm),
+      from: r.details.from, to: r.details.to, fromToKm: r.details.fromToKm,
+      volumeM3: scan?.totals?.volumeM3 ?? 0, itemCount: scan?.totals?.itemCount ?? 0,
+      totalEur: offer.totalCents / 100, contact: r.contact,
+    });
+  }
+  return out.sort((a, b) => a.moveDate.localeCompare(b.moveDate) || a.requestId.localeCompare(b.requestId));
+}
+
+export type TariffExample = { createdAt: string; items: Item[]; totals: Totals; details: MoveDetails };
+
+/**
+ * The input for the live "Beispiel" next to the tariff editor: the newest request this firm may still see in full,
+ * with the firm's own depot legs filled in, so the client can re-run computeQuote while the tariff is edited.
+ */
+export async function tariffExample(deps: MarketDeps, firm: FirmRow): Promise<TariffExample | null> {
+  for (const r of await deps.store.listQuoteRequestsForFirm(firm.id)) {
+    const offer = offerOf(await deps.store.listOffersForRequest(r.id), firm.id);
+    if (loseAccess(r, offer)) continue;
+    const scan = await deps.store.getScanById(r.scanId);
+    if (!scan?.items || !scan.totals) continue;
+    const depotToFromKm = roadKm(firm.depotPlz, r.details.from.plz);
+    const toToDepotKm = roadKm(r.details.to.plz, firm.depotPlz);
+    if (depotToFromKm === null || toToDepotKm === null) continue;
+    const { from, to, fromToKm, wantsBoxes } = r.details;
+    return {
+      createdAt: r.createdAt.toISOString(),
+      items: scan.items,
+      totals: scan.totals,
+      details: {
+        from: { floor: from.floor, elevator: from.elevator, parkingPermit: from.parkingPermit },
+        to: { floor: to.floor, elevator: to.elevator, parkingPermit: to.parkingPermit },
+        depotToFromKm, fromToKm, toToDepotKm, wantsBoxes,
+      },
+    };
+  }
+  return null;
 }
