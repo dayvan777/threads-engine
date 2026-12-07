@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
-import { firmInbox, firmRequestDetail, linkScansThisMonth, tariffExample } from "@/server/market";
-import { firmPage } from "@/server/market/firmPage";
+import { firmRequestDetail, linkScansThisMonth, tariffExample } from "@/server/market";
+import { firmPage, firmPageInbox } from "@/server/market/firmPage";
+import { ServiceError } from "@/server/scans/service";
 import { appDeps } from "@/server/deps";
 import { getDictionary, isLocale } from "@/lib/i18n";
 import { monthName } from "@/client/firm/format";
@@ -18,12 +19,18 @@ export default async function FirmDashboard({ params, searchParams }: PageProps<
   const t = getDictionary(locale);
   const r = (await searchParams).r;
   const [{ requests }, example, scans] = await Promise.all([
-    firmInbox(deps, firm, {}),
+    firmPageInbox(locale),
     tariffExample(deps, firm),
     linkScansThisMonth(deps, firm),
   ]);
   const selectedId = (typeof r === "string" && requests.some((x) => x.id === r) ? r : requests[0]?.id) ?? null;
-  const detail = selectedId ? await firmRequestDetail(deps, firm, selectedId).catch(() => null) : null;
+  // a request that vanished or is no longer ours shows the empty detail; anything else is a real error
+  const detail = selectedId
+    ? await firmRequestDetail(deps, firm, selectedId).catch((e) => {
+        if (e instanceof ServiceError && (e.code === "not_found" || e.code === "forbidden")) return null;
+        throw e;
+      })
+    : null;
   const nowIso = now.toISOString();
   const url = `${appDeps().appUrl.replace(/\/$/, "")}/f/${firm.slug}`;
 

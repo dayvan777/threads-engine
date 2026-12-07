@@ -636,6 +636,7 @@ export const de = {
   firma: {
     forFirms: "für Firmen",
     area: "Firmenbereich",
+    signOut: "Abmelden",
     tabs: { requests: "Anfragen", orders: "Aufträge", tariffs: "Tarife" },
     months: ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"],
     monthsShort: ["Jan.", "Feb.", "März", "Apr.", "Mai", "Juni", "Juli", "Aug.", "Sept.", "Okt.", "Nov.", "Dez."],
@@ -677,7 +678,9 @@ export const de = {
       minimum: "Mindestpreis",
       eur: "€",
       boxes: "Kartons leihweise",
-      boxesOn: "{n} Stück inklusive",
+      /** around the editable count: "[40] Stück inklusive" */
+      boxesIncludedBefore: "",
+      boxesIncludedAfter: "Stück inklusive",
       boxesOff: "nicht im Preis",
       boxesCount: "Anzahl inklusive",
       pieces: "Stück",
@@ -756,6 +759,8 @@ export const de = {
       conflict: "Die Anfrage hat sich inzwischen geändert. Wir haben sie neu geladen.",
       error: "Das hat nicht geklappt. Bitte versuch es noch einmal.",
       invalidPrice: "Bitte einen Betrag in Euro eingeben",
+      priceTooHigh: "Höchstens 1.000.000 €",
+      windowPassed: "Der Umzugszeitraum des Kunden ist vorbei. Ein Angebot ist nicht mehr möglich.",
       redactedLost: "Anfrage anderweitig vergeben",
       redactedDeclined: "Von dir abgelehnt",
       redactedLead: "Adressen, Kontakt, Bilder und Inventar sind für dich nicht mehr sichtbar.",

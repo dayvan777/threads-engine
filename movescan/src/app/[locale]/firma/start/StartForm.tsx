@@ -30,10 +30,10 @@ export function StartForm({ locale, t }: { locale: string; t: T }) {
         onBlur={() => setTouched((s) => new Set(s).add(f))}
         aria-invalid={!!show(f)}
         aria-describedby={`start-${f}-err`}
-        className="mt-1.5 h-12 w-full rounded-xl bg-mk-soft px-4 text-base outline-none transition-shadow focus:bg-white focus:shadow-[0_0_0_2px_var(--color-mk-kraft)] aria-[invalid=true]:shadow-[0_0_0_1.5px_#b3261e]"
+        className="mt-1.5 h-12 w-full rounded-xl bg-mk-soft px-4 text-base outline-none transition-shadow focus:bg-white focus:shadow-[0_0_0_2px_var(--color-mk-kraft)] aria-[invalid=true]:shadow-[0_0_0_1.5px_var(--color-mk-error)]"
         {...extra}
       />
-      <p id={`start-${f}-err`} className="mt-1 min-h-5 text-sm text-[#b3261e]">{show(f) ?? ""}</p>
+      <p id={`start-${f}-err`} className="mt-1 min-h-5 text-sm text-mk-error">{show(f) ?? ""}</p>
     </div>
   );
 
@@ -66,7 +66,7 @@ export function StartForm({ locale, t }: { locale: string; t: T }) {
         {field("depotPlz", t.plz, undefined, { inputMode: "numeric", autoComplete: "postal-code", maxLength: 5 })}
       </div>
       {field("serviceRadiusKm", t.radius, t.radiusHint, { inputMode: "numeric" })}
-      {error && <p role="alert" className="mb-3 text-sm text-[#b3261e]">{error}</p>}
+      {error && <p role="alert" className="mb-3 text-sm text-mk-error">{error}</p>}
       <button type="submit" className={pillClass("primary", "lg") + " w-full"} disabled={busy}>
         {busy ? t.submitting : t.submit}
       </button>

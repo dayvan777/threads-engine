@@ -8,7 +8,7 @@ import type { Locale } from "@/domain/funFacts";
 import { groupByRoom } from "@/domain/rooms";
 import { ApiError, firmApi } from "@/client/api";
 import type { FirmRequestDetail, FirmRequestFull } from "@/client/marketTypes";
-import { berlinToday, dateTime, eur, floorText, longDate, m3, windowLabel } from "@/client/firm/format";
+import { MAX_OFFER_EUR, dateTime, eur, floorText, longDate, m3, offerEarliestDate, windowLabel } from "@/client/firm/format";
 import { rowStatus, streetName } from "@/client/firm/inbox";
 import { parseDecimal } from "@/client/firm/tariffForm";
 import { fmt, type Dict } from "@/lib/i18n";
@@ -106,14 +106,17 @@ function OfferBox({ d, t, locale, now }: { d: FirmRequestFull; t: T; locale: Loc
     let totalEur: number | undefined;
     if (mode === "adjust") {
       const n = parseDecimal(price);
-      if (n === null || n <= 0) {
-        setMsg({ kind: "invalid", text: D.invalidPrice });
+      if (n === null || n <= 0 || n > MAX_OFFER_EUR) {
+        setMsg({ kind: "invalid", text: n !== null && n > MAX_OFFER_EUR ? D.priceTooHigh : D.invalidPrice });
         return;
       }
       totalEur = n;
     }
-    const today = berlinToday(now);
-    const earliestDate = d.moveWindow.earliest > today ? d.moveWindow.earliest : today;
+    const earliestDate = offerEarliestDate(d.moveWindow, now);
+    if (!earliestDate) {
+      setMsg({ kind: "error", text: D.windowPassed });
+      return;
+    }
     setBusy(true);
     setMsg(null);
     try {
@@ -213,7 +216,7 @@ function OfferBox({ d, t, locale, now }: { d: FirmRequestFull; t: T; locale: Loc
         )}
       </div>
       {msg && (
-        <p role={msg.kind === "invalid" ? "alert" : "status"} className={clsx("mt-2 text-[13px]", msg.kind === "conflict" ? "text-mk-ink2" : "text-[#b3261e]")}>
+        <p role={msg.kind === "invalid" ? "alert" : "status"} className={clsx("mt-2 text-[13px]", msg.kind === "conflict" ? "text-mk-ink2" : "text-mk-error")}>
           {msg.text}
         </p>
       )}

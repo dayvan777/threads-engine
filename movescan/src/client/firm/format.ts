@@ -100,3 +100,17 @@ export const m3 = (n: number, locale: Locale, digits = 1) => nf(locale, 0, digit
 const BERLIN_DAY = new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" });
 /** Today's calendar date in Berlin (YYYY-MM-DD), the earliest date an offer may name. */
 export const berlinToday = (nowIso: string) => BERLIN_DAY.format(new Date(nowIso));
+
+/** Highest total a firm can type when adjusting an offer (the API rejects more). */
+export const MAX_OFFER_EUR = 1_000_000;
+
+/**
+ * The earliest move date an offer names: the start of the customer's window, or today once that has passed,
+ * never after the window's end. null when the whole window lies in the past (nothing sensible to offer).
+ */
+export function offerEarliestDate(window: { earliest: string; latest: string }, nowIso: string): string | null {
+  const today = berlinToday(nowIso);
+  if (window.latest < today) return null;
+  const d = window.earliest > today ? window.earliest : today;
+  return d > window.latest ? window.latest : d;
+}

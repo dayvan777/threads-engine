@@ -39,7 +39,7 @@ export function FirmLoginForm({ locale, t }: { locale: string; t: Dict["firma"][
         aria-describedby="firm-email-err"
         className="mt-1.5 h-12 w-full rounded-xl bg-mk-soft px-4 text-base outline-none transition-shadow focus:bg-white focus:shadow-[0_0_0_2px_var(--color-mk-kraft)]"
       />
-      <p id="firm-email-err" className="mt-1 min-h-5 text-sm text-[#b3261e]">{state === "error" ? t.error : ""}</p>
+      <p id="firm-email-err" className="mt-1 min-h-5 text-sm text-mk-error">{state === "error" ? t.error : ""}</p>
       <button type="submit" className={pillClass("primary", "lg") + " mt-1 w-full"} disabled={state === "sending"}>
         {state === "sending" ? t.sending : t.send}
       </button>

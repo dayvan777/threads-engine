@@ -45,13 +45,13 @@ function Rate({
       <label htmlFor={id} className="min-w-0 font-medium leading-[18px]">
         {label}
         {sub && <span className="block text-[12.5px] font-normal text-mk-ink2">{sub}</span>}
-        {error && <span id={`${id}-err`} className="block text-[12.5px] font-normal text-[#b3261e]">{error}</span>}
+        {error && <span id={`${id}-err`} className="block text-[12.5px] font-normal text-mk-error">{error}</span>}
       </label>
       <span
         className={clsx(
           "flex h-[34px] min-w-[94px] shrink-0 cursor-text items-center justify-end gap-1 rounded-[10px] px-2.5 font-semibold transition-[background-color,box-shadow]",
           "bg-mk-soft focus-within:bg-white focus-within:shadow-[0_0_0_2px_var(--color-mk-kraft)]",
-          error && "shadow-[0_0_0_1.5px_#b3261e]",
+          error && "shadow-[0_0_0_1.5px_var(--color-mk-error)]",
         )}
         onClick={(e) => (e.currentTarget.querySelector("input") as HTMLInputElement | null)?.focus()}
       >
@@ -143,6 +143,7 @@ export function TariffPanel({ t, locale, tariff: saved0, example, now, variant =
               {form.boxesOn ? (
                 <span className="block text-[12.5px] font-normal text-mk-ink2">
                   {/* the included count is edited right in the sub-line, so the row stays one row */}
+                  {T.boxesIncludedBefore && <>{T.boxesIncludedBefore} </>}
                   <input
                     aria-label={T.boxesCount}
                     inputMode="numeric"
@@ -150,14 +151,14 @@ export function TariffPanel({ t, locale, tariff: saved0, example, now, variant =
                     onChange={(e) => set("boxes")(e.target.value)}
                     size={Math.max(2, form.boxes.length)}
                     aria-invalid={!!errors.boxes}
-                    className="-ml-1 mr-1 h-5 min-w-[2ch] rounded-md bg-mk-soft px-1 text-right font-semibold text-mk-ink mk-bare outline-none [field-sizing:content] focus:bg-white focus:shadow-[0_0_0_1.5px_var(--color-mk-kraft)] aria-[invalid=true]:shadow-[0_0_0_1.5px_#b3261e]"
+                    className="-ml-1 mr-1 h-5 min-w-[2ch] rounded-md bg-mk-soft px-1 text-right font-semibold text-mk-ink mk-bare outline-none [field-sizing:content] focus:bg-white focus:shadow-[0_0_0_1.5px_var(--color-mk-kraft)] aria-[invalid=true]:shadow-[0_0_0_1.5px_var(--color-mk-error)]"
                   />
-                  {fmt(T.boxesOn, { n: "" }).trim()}
+                  {T.boxesIncludedAfter}
                 </span>
               ) : (
                 <span className="block text-[12.5px] font-normal text-mk-ink2">{T.boxesOff}</span>
               )}
-              {errors.boxes && <span className="block text-[12.5px] font-normal text-[#b3261e]">{msg(errors.boxes)}</span>}
+              {errors.boxes && <span className="block text-[12.5px] font-normal text-mk-error">{msg(errors.boxes)}</span>}
             </div>
             <Switch checked={form.boxesOn} onChange={set("boxesOn")} label={T.boxes} />
           </div>
@@ -189,7 +190,7 @@ export function TariffPanel({ t, locale, tariff: saved0, example, now, variant =
       <div className="mt-4 shrink-0">
         {dirty || state === "saving" || state === "error" ? (
           <div className="flex flex-col gap-2">
-            {state === "error" && <p role="alert" className="text-[12.5px] text-[#b3261e]">{T.saveError}</p>}
+            {state === "error" && <p role="alert" className="text-[12.5px] text-mk-error">{T.saveError}</p>}
             <div className="flex gap-2">
               <button type="button" className={pillClass("secondary")} onClick={() => { setForm(tariffToForm(saved)); setState("idle"); }}>
                 {T.discard}

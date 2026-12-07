@@ -638,6 +638,7 @@ export const en: Dict = {
   firma: {
     forFirms: "for firms",
     area: "Firm area",
+    signOut: "Sign out",
     tabs: { requests: "Requests", orders: "Jobs", tariffs: "Rates" },
     months: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
     monthsShort: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
@@ -679,7 +680,9 @@ export const en: Dict = {
       minimum: "Minimum price",
       eur: "€",
       boxes: "Boxes on loan",
-      boxesOn: "{n} included",
+      /** around the editable count: "[40] Stück inklusive" */
+      boxesIncludedBefore: "",
+      boxesIncludedAfter: "included",
       boxesOff: "not included",
       boxesCount: "Number included",
       pieces: "pcs",
@@ -758,6 +761,8 @@ export const en: Dict = {
       conflict: "This request changed in the meantime. We reloaded it.",
       error: "That didn't work. Please try again.",
       invalidPrice: "Please enter an amount in euros",
+      priceTooHigh: "At most €1,000,000",
+      windowPassed: "The customer's moving window has passed. An offer is no longer possible.",
       redactedLost: "Booked with another firm",
       redactedDeclined: "Declined by you",
       redactedLead: "Addresses, contact, images and inventory are no longer visible to you.",

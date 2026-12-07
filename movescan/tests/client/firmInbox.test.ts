@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { FirmInboxRow } from "@/client/marketTypes";
 import { filterCounts, matchesFilter, rowStatus } from "@/client/firm/inbox";
-import { floorText, inlineReceived, receivedLabel, windowLabel, eur } from "@/client/firm/format";
+import { floorText, inlineReceived, offerEarliestDate, receivedLabel, windowLabel, eur } from "@/client/firm/format";
 import { getDictionary } from "@/lib/i18n";
 
 const row = (o: Partial<FirmInboxRow> = {}): FirmInboxRow => ({
@@ -59,5 +59,21 @@ describe("dashboard formatting (Berlin time)", () => {
     expect(floorText(5, true, de)).toBe("5. OG mit Aufzug");
     expect(eur(1890, "de")).toBe("1.890 €");
     expect(eur(62.4, "de")).toBe("62,40 €");
+  });
+});
+
+describe("offerEarliestDate", () => {
+  const w = { earliest: "2026-12-15", latest: "2026-12-20" };
+  it("uses the window's start while it lies ahead", () => {
+    expect(offerEarliestDate(w, "2026-12-07T08:00:00Z")).toBe("2026-12-15");
+  });
+  it("uses today (Berlin) once the window has started", () => {
+    expect(offerEarliestDate(w, "2026-12-17T10:00:00Z")).toBe("2026-12-17");
+    // 23:30 UTC on the 16th is already the 17th in Berlin
+    expect(offerEarliestDate(w, "2026-12-16T23:30:00Z")).toBe("2026-12-17");
+  });
+  it("is the last day on the window's last day, and null after it", () => {
+    expect(offerEarliestDate(w, "2026-12-20T12:00:00Z")).toBe("2026-12-20");
+    expect(offerEarliestDate(w, "2026-12-21T12:00:00Z")).toBeNull();
   });
 });

@@ -1,15 +1,49 @@
 "use client";
+import { createBrowserClient } from "@supabase/ssr";
 import clsx from "clsx";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useState } from "react";
 import type { Dict } from "@/lib/i18n";
+import { pillClass } from "@/components/mk/ui";
 
-type Props = { locale: string; t: Dict["firma"]; brand: string; newCount: number; firm: { legalName: string; name: string; city: string } };
+type Props = {
+  locale: string;
+  t: Dict["firma"];
+  brand: string;
+  newCount: number;
+  firm: { legalName: string; name: string; city: string };
+  /** false in demo mode, where there is no session to end */
+  canSignOut: boolean;
+};
+
+/** Ends the Supabase session, then a full navigation so no cached firm page survives. */
+function SignOut({ locale, label }: { locale: string; label: string }) {
+  const [busy, setBusy] = useState(false);
+  return (
+    <button
+      type="button"
+      disabled={busy}
+      className={pillClass("quiet") + " h-9 text-[14px] font-medium"}
+      onClick={async () => {
+        setBusy(true);
+        try {
+          const sb = createBrowserClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!);
+          await sb.auth.signOut();
+        } finally {
+          location.assign(`/${locale}/firma/login`);
+        }
+      }}
+    >
+      {label}
+    </button>
+  );
+}
 
 const initials = (name: string) =>
   name.split(/[\s&-]+/).filter((w) => /^\p{L}/u.test(w)).slice(0, 2).map((w) => w[0]!.toUpperCase()).join("") || "?";
 
-export function TopBar({ locale, t, brand, newCount, firm }: Props) {
+export function TopBar({ locale, t, brand, newCount, firm, canSignOut }: Props) {
   const path = usePathname();
   const base = `/${locale}/firma`;
   const tabs = [
@@ -38,6 +72,7 @@ export function TopBar({ locale, t, brand, newCount, firm }: Props) {
           >
             {initials(firm.name)}
           </span>
+          {canSignOut && <SignOut locale={locale} label={t.signOut} />}
         </div>
         <nav aria-label={t.area} className="-mx-1 flex w-full gap-1 overflow-x-auto px-1 pb-1 min-[900px]:w-auto min-[900px]:pb-0">
           {tabs.map((tab) => (
