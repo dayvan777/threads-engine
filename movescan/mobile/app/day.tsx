@@ -1,10 +1,12 @@
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import { StyleSheet, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
+import { fmt } from "@/lib/i18n";
 import { isoDay } from "~/lib/plan";
+import { useFestpreis } from "~/scan/FestpreisProvider";
 import { usePlan } from "~/scan/PlanProvider";
 import { useScan } from "~/scan/ScanProvider";
-import { colors } from "~/theme";
+import { colors, type } from "~/theme";
 import { Button } from "~/ui/Button";
 import { DayPicker } from "~/ui/DayPicker";
 import { SheetScreen } from "~/ui/SheetScreen";
@@ -14,6 +16,7 @@ export default function DayScreen() {
   const router = useRouter();
   const { t } = useScan();
   const { notes, update } = usePlan();
+  const { ft, booked } = useFestpreis();
   const [day, setDay] = useState(() => {
     if (!notes.movingDay) return new Date();
     const [y, m, d] = notes.movingDay.split("-").map(Number) as [number, number, number];
@@ -26,10 +29,15 @@ export default function DayScreen() {
       closeLabel={c.close}
       onClose={() => router.back()}
       footer={
-        <View style={styles.actions}>
-          <Button label={c.save} onPress={() => { update({ movingDay: isoDay(day) }); router.back(); }} />
-          {notes.movingDay ? <Button variant="plain" label={c.clear} onPress={() => { update({ movingDay: null }); router.back(); }} /> : null}
-        </View>
+        // Booked with a firm: the day is the booking's and cannot be changed or cleared here.
+        booked ? (
+          <Text style={[type.sub, styles.booked]}>{fmt(ft.booked.planDay, { firm: booked.firm })}</Text>
+        ) : (
+          <View style={styles.actions}>
+            <Button label={c.save} onPress={() => { update({ movingDay: isoDay(day) }); router.back(); }} />
+            {notes.movingDay ? <Button variant="plain" label={c.clear} onPress={() => { update({ movingDay: null }); router.back(); }} /> : null}
+          </View>
+        )
       }
     >
       <View style={styles.card}>
@@ -42,4 +50,5 @@ export default function DayScreen() {
 const styles = StyleSheet.create({
   card: { borderRadius: 26, backgroundColor: colors.card, padding: 8 },
   actions: { gap: 4 },
+  booked: { textAlign: "center", paddingVertical: 12 },
 });

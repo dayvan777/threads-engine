@@ -6,7 +6,12 @@ import { useScan } from "~/scan/ScanProvider";
 
 const PLAN_KEY = "movescan.plan";
 
-type PlanStore = { notes: PlanNotes; update(patch: Partial<PlanNotes>): void };
+type PlanStore = {
+  notes: PlanNotes;
+  /** The notes of the current scan are loaded (an update before that could overwrite the saved ones). */
+  ready: boolean;
+  update(patch: Partial<PlanNotes>): void;
+};
 const Ctx = createContext<PlanStore | null>(null);
 
 /**
@@ -17,26 +22,32 @@ export function PlanProvider({ children }: { children: ReactNode }) {
   const { state } = useScan();
   const scanId = state.k === "done" ? state.scan.scanId : null;
   const [notes, setNotes] = useState<PlanNotes>(EMPTY_NOTES);
+  const [loadedFor, setLoadedFor] = useState<string | null>(null);
 
   useEffect(() => {
+    setLoadedFor(null);
     if (!scanId) return setNotes(EMPTY_NOTES);
+    const loaded = (n: PlanNotes) => {
+      setNotes(n);
+      setLoadedFor(scanId);
+    };
     // Web demo build: a scan from this afternoon, nothing else done yet.
     if (Platform.OS === "web" && process.env.EXPO_PUBLIC_DEMO === "1") {
       const d = new Date();
       d.setHours(14, 32, 0, 0);
-      return setNotes({ ...EMPTY_NOTES, scannedAt: d.getTime() });
+      return loaded({ ...EMPTY_NOTES, scannedAt: d.getTime() });
     }
     let alive = true;
     void secureStore.get(PLAN_KEY).then(
       (raw) => {
         if (!alive) return;
         const saved = parse(raw);
-        if (saved?.scanId === scanId) return setNotes(saved.notes);
+        if (saved?.scanId === scanId) return loaded(saved.notes);
         const fresh = { ...EMPTY_NOTES, scannedAt: Date.now() };
-        setNotes(fresh);
+        loaded(fresh);
         void secureStore.set(PLAN_KEY, JSON.stringify({ scanId, notes: fresh })).catch(() => {});
       },
-      () => alive && setNotes({ ...EMPTY_NOTES, scannedAt: Date.now() }),
+      () => alive && loaded({ ...EMPTY_NOTES, scannedAt: Date.now() }),
     );
     return () => {
       alive = false;
@@ -56,7 +67,8 @@ export function PlanProvider({ children }: { children: ReactNode }) {
     [scanId],
   );
 
-  const value = useMemo(() => ({ notes, update }), [notes, update]);
+  const ready = !!scanId && loadedFor === scanId;
+  const value = useMemo(() => ({ notes, ready, update }), [notes, ready, update]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 

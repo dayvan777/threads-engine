@@ -1,7 +1,7 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { eur, formatDay, formatValidUntil, offerChips, withAllEur } from "@/client/festpreis";
+import { eur, formatDay, formatValidUntil, offerChips, plusEur, withAllEur } from "@/client/festpreis";
 import type { Locale } from "@/domain/funFacts";
-import { fmt, formatNumber } from "@/lib/i18n";
+import { fmt } from "@/lib/i18n";
 import type { FestpreisDict } from "@/lib/i18n/festpreis";
 import type { MarketOffer } from "~/lib/api";
 import { colors, fonts, tabular } from "~/theme";
@@ -43,7 +43,7 @@ export function OfferCard({ offer, ft, locale, onChoose }: { offer: MarketOffer;
             ) : (
               <View key={c.key} style={[styles.chip, styles.chipExtra]} accessible accessibilityLabel={`${c.label}, ${o.chips.extra} ${eur(c.extraEur ?? 0, locale)}`}>
                 <Text style={[styles.chipText, styles.ink2]}>
-                  {c.label} <Text style={styles.plus}>+{formatNumber(c.extraEur ?? 0, locale, 0)}</Text>
+                  {c.label} <Text style={styles.plus}>{plusEur(c.extraEur ?? 0, locale)}</Text>
                 </Text>
               </View>
             ),

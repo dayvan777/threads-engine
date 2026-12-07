@@ -1,10 +1,12 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { AppState, Platform } from "react-native";
-import { POLL_MS, bookedOffer, flowPhase, keepPolling, toRequestInput, type FlowPhase, type RequestDraft } from "@/client/festpreis";
+import { POLL_MS, bookedOffer, flowPhase, keepPolling, movingDayFor, toRequestInput, type FlowPhase, type RequestDraft } from "@/client/festpreis";
+import type { Locale } from "@/domain/funFacts";
 import { getFestpreisDictionary, type FestpreisDict } from "@/lib/i18n/festpreis";
 import type { MarketOffer, OffersResponse } from "~/lib/api";
 import { FESTPREIS_KEY, parseRecord, recordFor, type FestpreisRecord } from "@/client/festpreisRecord";
 import { secureStore } from "~/native/secureStore";
+import { usePlan } from "~/scan/PlanProvider";
 import { useScan } from "~/scan/ScanProvider";
 
 const DEMO = Platform.OS === "web" && process.env.EXPO_PUBLIC_DEMO === "1";
@@ -19,7 +21,9 @@ type FestpreisStore = {
   /** The booked offer, from the server or (offline) from the saved booking. */
   booked: { firm: string; moveDate: string; totalEur: number } | null;
   refreshing: boolean;
-  /** Sends the request; throws ApiError (shown inline by the form). */
+  /** The language the scan was made in: the consent text shown and sent is this language's text. */
+  consentLocale: Locale;
+  /** Sends the request (throws NoConsentError without consent, ApiError from the server; the form shows both). */
   request(draft: RequestDraft): Promise<void>;
   /** Asks for offers now (pull-to-refresh). */
   refresh(): Promise<void>;
@@ -31,17 +35,21 @@ const Ctx = createContext<FestpreisStore | null>(null);
 /**
  * The Festpreis request of the current scan: saved in the keychain under the scan's id (survives a relaunch, a new
  * scan starts without one), the offers polled every 10 s while the app is in front until all are in or 30 minutes
- * have passed, and the booking.
+ * after the request, and the booking. Once booked, the booked day is the plan's moving day (kept in sync here only).
  */
 export function FestpreisProvider({ children }: { children: ReactNode }) {
   const { state, locale, market, demoFestpreis } = useScan();
+  const plan = usePlan();
   const scanId = state.k === "done" ? state.scan.scanId : null;
   const ft = getFestpreisDictionary(locale);
   const [record, setRecord] = useState<FestpreisRecord | null>(null);
   const [response, setResponse] = useState<OffersResponse | null>(null);
   const [refreshing, setRefreshing] = useState(false);
+  const [scanLocale, setScanLocale] = useState<{ scanId: string; locale: Locale } | null>(null);
   const recordRef = useRef(record);
-  recordRef.current = record;
+  useEffect(() => {
+    recordRef.current = record;
+  }, [record]);
 
   useEffect(() => {
     setResponse(null);
@@ -61,7 +69,22 @@ export function FestpreisProvider({ children }: { children: ReactNode }) {
     };
   }, [scanId, demoFestpreis]);
 
+  // The scan's own language, asked once per scan before a request can go out.
+  useEffect(() => {
+    if (!scanId) return;
+    let alive = true;
+    market.scanLocale().then(
+      (l) => alive && setScanLocale({ scanId, locale: l }),
+      () => {}, // offline: the app's language until the next try
+    );
+    return () => {
+      alive = false;
+    };
+  }, [scanId, market]);
+  const consentLocale = scanLocale?.scanId === scanId ? scanLocale.locale : locale;
+
   const persist = useCallback((r: FestpreisRecord) => {
+    recordRef.current = r;
     setRecord(r);
     if (!DEMO) void secureStore.set(FESTPREIS_KEY, JSON.stringify(r)).catch(() => {});
   }, []);
@@ -80,47 +103,49 @@ export function FestpreisProvider({ children }: { children: ReactNode }) {
   }, [market]);
 
   const requestId = record?.requestId;
+  const requestedAt = record?.requestedAt ?? 0;
   const isBooked = !!record?.booking;
   const expected = record?.offersExpected ?? 0;
 
-  // Poll while the app is in front: every 10 s, from each return to the foreground for at most 30 minutes.
+  // Poll while the app is in front, every 10 s, until 30 minutes after the request. Each return to the foreground
+  // asks once; `run` makes a tick that was in flight when the app left (or came back) end without a second loop.
   useEffect(() => {
     if (!requestId) return;
     let timer: ReturnType<typeof setTimeout> | undefined;
-    let alive = true;
-    let startedAt = 0;
+    let run = 0;
     const stop = () => {
+      run++;
       if (timer) clearTimeout(timer);
       timer = undefined;
     };
-    const tick = async () => {
+    const tick = async (mine: number) => {
       const res = await fetchOffers();
-      if (!alive || AppState.currentState === "background") return;
-      if (!isBooked && keepPolling({ startedAt, now: Date.now(), response: res, expected })) timer = setTimeout(tick, POLL_MS);
+      if (mine !== run || AppState.currentState === "background") return;
+      if (!isBooked && keepPolling({ startedAt: requestedAt, now: Date.now(), response: res, expected })) {
+        timer = setTimeout(() => void tick(mine), POLL_MS);
+      }
     };
     const begin = () => {
       stop();
-      startedAt = Date.now();
-      void tick();
+      void tick(run);
     };
     begin();
     const sub = AppState.addEventListener("change", (s) => (s === "active" ? begin() : stop()));
     return () => {
-      alive = false;
       stop();
       sub.remove();
     };
-  }, [requestId, isBooked, expected, fetchOffers]);
+  }, [requestId, requestedAt, isBooked, expected, fetchOffers]);
 
   const request = useCallback(
     async (draft: RequestDraft) => {
       if (!scanId) return;
-      const input = toRequestInput(draft, locale);
+      const input = toRequestInput(draft, consentLocale); // throws without consent: nothing is sent
       const created = await market.requestQuotes(input);
       setResponse(null);
       persist(recordFor(scanId, input, created, Date.now()));
     },
-    [scanId, locale, market, persist],
+    [scanId, consentLocale, market, persist],
   );
 
   const refresh = useCallback(async () => {
@@ -136,20 +161,33 @@ export function FestpreisProvider({ children }: { children: ReactNode }) {
     async (offer: MarketOffer, moveDate: string) => {
       const b = await market.book(offer.id, moveDate);
       const r = recordRef.current;
+      // The day the server booked, not the one asked for.
       if (r) persist({ ...r, booking: { offerId: offer.id, moveDate: b.moveDate, firm: offer.firm.name, totalEur: offer.totalEur } });
       await fetchOffers();
     },
     [market, persist, fetchOffers],
   );
 
-  const value = useMemo<FestpreisStore>(() => {
+  const booked = useMemo(() => {
     const fromServer = bookedOffer(response);
-    const booked = fromServer?.booking
-      ? { firm: fromServer.firm.name, moveDate: fromServer.booking.moveDate, totalEur: fromServer.totalEur }
-      : record?.booking ? { firm: record.booking.firm, moveDate: record.booking.moveDate, totalEur: record.booking.totalEur } : null;
+    if (fromServer?.booking) return { firm: fromServer.firm.name, moveDate: fromServer.booking.moveDate, totalEur: fromServer.totalEur };
+    return record?.booking ? { firm: record.booking.firm, moveDate: record.booking.moveDate, totalEur: record.booking.totalEur } : null;
+  }, [response, record]);
+
+  // The one place the plan learns the booked day: after booking, after a relaunch (keychain), from the server's read
+  // and in the demo seed alike.
+  const { ready: planReady, notes, update: updatePlan } = plan;
+  const bookedDay = booked?.moveDate ?? null;
+  useEffect(() => {
+    if (!planReady) return;
+    const day = movingDayFor(notes.movingDay, bookedDay);
+    if (day) updatePlan({ movingDay: day });
+  }, [planReady, notes.movingDay, bookedDay, updatePlan]);
+
+  const value = useMemo<FestpreisStore>(() => {
     const phase: FestpreisStore["phase"] = !record ? "none" : booked ? "booked" : flowPhase(response, record.offersExpected);
-    return { ft, record, response, phase, booked, refreshing, request, refresh, book };
-  }, [ft, record, response, refreshing, request, refresh, book]);
+    return { ft, record, response, phase, booked, refreshing, consentLocale, request, refresh, book };
+  }, [ft, record, response, booked, refreshing, consentLocale, request, refresh, book]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

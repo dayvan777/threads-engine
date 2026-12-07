@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
-  bookingDays, emptyDraft, eur, flowPhase, floorText, formatDay, keepPolling, lineLabel, offerChips, priceRows,
-  requestErrors, toRequestInput, withAllEur, POLL_MAX_MS, type RequestDraft,
+  bookingDays, emptyDraft, eur, flowPhase, floorText, formatDay, initialBookingDay, keepPolling, lineLabel, movingDayFor,
+  NoConsentError, offerChips, plusEur, priceRows, requestErrorText, requestErrors, scanLocaleOf, toRequestInput, withAllEur,
+  POLL_MAX_MS, type RequestDraft,
 } from "@/client/festpreis";
 import type { MarketOffer } from "@/client/marketTypes";
 import { CONSENT_TEXT_DE, CONSENT_TEXT_EN } from "@/domain/consent";
@@ -44,6 +45,24 @@ describe("request form checks", () => {
     expect(body.contact.name).toBe("Anna");
     expect(body.contact.email).toBe("anna@example.de");
     expect(body.consent).toBe(true);
+  });
+
+  it("refuses to build a request without consent, and passes the given consent through", () => {
+    expect(() => toRequestInput(valid({ consent: false }), "de")).toThrow(NoConsentError);
+    expect(toRequestInput(valid(), "de").consent).toBe(true);
+    expect(requestErrorText("consent", de.form.server)).toBe(de.form.server.consent);
+  });
+
+  it("a refused request does not blame the postcodes or the window", () => {
+    expect(de.form.server.invalid).not.toMatch(/PLZ|Zeitraum/);
+    expect(festpreisDictionaries.en.form.server.invalid).not.toMatch(/postcode|window/);
+  });
+
+  it("the consent text follows the scan's language, not the app's", () => {
+    expect(scanLocaleOf({ locale: "en" }, "de")).toBe("en");
+    expect(scanLocaleOf({ locale: "fr" }, "de")).toBe("de");
+    expect(scanLocaleOf(null, "en")).toBe("en");
+    expect(toRequestInput(valid(), scanLocaleOf({ locale: "en" }, "de")).consentText).toBe(CONSENT_TEXT_EN);
   });
 
   it("flags each field like the server does", () => {
@@ -122,6 +141,22 @@ describe("booking days", () => {
     expect(bookingDays({ window: { earliest: "2026-12-13", latest: "2026-12-13" }, earliestDate: null, today: TODAY })).toEqual(["2026-12-13"]);
     expect(bookingDays({ window: { earliest: "2026-12-10", latest: "2026-12-12" }, earliestDate: "2026-12-14", today: TODAY })).toEqual([]);
   });
+  it("starts on the moving day already set when the firm can do it", () => {
+    const days = ["2026-12-17", "2026-12-18", "2026-12-21"];
+    expect(initialBookingDay(days, "2026-12-18")).toBe("2026-12-18");
+    expect(initialBookingDay(days, "2026-12-20")).toBe("2026-12-17");
+    expect(initialBookingDay(days, null)).toBe("2026-12-17");
+    expect(initialBookingDay([], "2026-12-18")).toBeNull();
+  });
+
+  it("the booked day becomes the plan's moving day, whatever was set by hand", () => {
+    expect(movingDayFor(null, "2026-12-17")).toBe("2026-12-17");
+    expect(movingDayFor("2026-12-20", "2026-12-17")).toBe("2026-12-17");
+    expect(movingDayFor("2026-12-17", "2026-12-17")).toBeNull();
+    expect(movingDayFor("2026-12-20", null)).toBeNull();
+    expect(movingDayFor(null, "nonsense")).toBeNull();
+  });
+
   it("is capped", () => {
     expect(bookingDays({ window: { earliest: TODAY, latest: "2027-12-01" }, earliestDate: null, today: TODAY, limit: 10 })).toHaveLength(10);
   });
@@ -168,6 +203,37 @@ describe("quote display", () => {
     expect(offerChips(all, de.offers.chips).map((c) => c.state)).toEqual(["in", "in", "in"]);
     expect(withAllEur({ quote: all, totalEur: all.totalEur })).toBeNull();
     expect(withAllEur({ quote: q, totalEur: 1000 })).toBe(1000 + totals.boxes * 3 + 210);
+  });
+
+  it("boxes the firm only partly covers are an add-on for the rest, and 'mit allem' counts them", () => {
+    const short = totals.boxes - 1; // e.g. Kiez Transporte: 20 included, 21 needed
+    const q = quote({ includes: { montage: false, boxes: short, parking: false } });
+    expect(q.included).toContain("boxes");
+    const boxes = offerChips(q, de.offers.chips).find((c) => c.key === "boxes");
+    expect(boxes).toEqual({ key: "boxes", label: "Weitere Kartons", state: "extra", extraEur: 3 });
+    expect(withAllEur({ quote: q, totalEur: 1000 })).toBe(1000 + 3 + 210);
+    expect(plusEur(3.5, "de")).toBe("+3,50");
+    expect(plusEur(240, "de")).toBe("+240");
+    expect(plusEur(1180, "de")).toBe("+1.180");
+    // Asked for: the rest is a priced line, nothing open.
+    const wanted = quote({ wantsBoxes: true, includes: { montage: false, boxes: short, parking: false } });
+    expect(offerChips(wanted, de.offers.chips).find((c) => c.key === "boxes")).toEqual({ key: "boxes", label: "Kartons", state: "in" });
+    // Fully covered: ticked, nothing to add for boxes.
+    const covered = quote({ includes: { montage: false, boxes: totals.boxes, parking: false } });
+    expect(offerChips(covered, de.offers.chips).find((c) => c.key === "boxes")?.state).toBe("in");
+    expect(withAllEur({ quote: covered, totalEur: 1000 })).toBe(1000 + 210);
+  });
+
+  it("montage is dropped from the add-ons only because its disassembly line already charges it", () => {
+    const q = quote();
+    expect(q.extras.map((x) => x.key)).toContain("montage");
+    expect(q.lines.some((l) => l.key === "disassembly")).toBe(true);
+    expect(withAllEur({ quote: q, totalEur: 1000 })).toBe(1000 + totals.boxes * 3 + 210);
+    // A montage add-on without a charging line stays open.
+    const open: Quote = { ...q, lines: q.lines.filter((l) => l.key !== "disassembly") };
+    const montage = q.extras.find((x) => x.key === "montage")!.totalEur;
+    expect(withAllEur({ quote: open, totalEur: 1000 })).toBe(1000 + montage + totals.boxes * 3 + 210);
+    expect(offerChips(open, de.offers.chips)[0]).toEqual({ key: "montage", label: "Montage", state: "extra", extraEur: montage });
   });
 
   it("breakdown rows add up to the price: rounding, minimum, firm adjustment", () => {

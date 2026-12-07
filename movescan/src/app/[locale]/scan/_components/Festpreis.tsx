@@ -4,9 +4,9 @@ import { Check, MapPin, Package, Shield } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { ApiError, api, type MarketOffer, type OffersResponse } from "@/client/api";
 import {
-  FIELD_ORDER, MAX_FLOOR, POLL_MS, addDaysIso, bookErrorText, bookedOffer, bookingDays, dayTile, emptyDraft, eur, flowPhase,
+  FIELD_ORDER, MAX_FLOOR, NoConsentError, POLL_MS, addDaysIso, bookErrorText, bookedOffer, bookingDays, dayTile, emptyDraft, eur, flowPhase,
   floorText, formatDay, formatValidUntil, keepPolling, offerChips, offersTarget, priceRows, requestErrorText, requestErrors,
-  toRequestInput, todayBerlin, withAllEur, type AddressDraft, type FieldKey, type RequestDraft,
+  plusEur, scanLocaleOf, toRequestInput, todayBerlin, withAllEur, type AddressDraft, type FieldKey, type RequestDraft,
 } from "@/client/festpreis";
 import { FESTPREIS_KEY, parseRecord, recordFor, type FestpreisRecord } from "@/client/festpreisRecord";
 import { Button } from "@/components/Button";
@@ -41,12 +41,14 @@ const meta = "text-[15px] leading-5 text-white/55";
  * The Festpreis flow on the web result page, the same steps as the app: request form → firms pricing (how many are in)
  * → offers cheapest first → booking (day, breakdown, no online payment) → booked. Saved per scan in localStorage.
  */
-export function Festpreis({ locale, scanId, editToken, items, totals }: {
+export function Festpreis({ locale, scanId, editToken, items, totals, onOpenChange }: {
   locale: Locale;
   scanId: string;
   editToken: string;
   items: Item[];
   totals: Totals;
+  /** Told whether the flow is open (form, offers, booking), so the page can step its own sticky button back. */
+  onOpenChange?: (open: boolean) => void;
 }) {
   const ft = getFestpreisDictionary(locale);
   const [record, setRecord] = useState<FestpreisRecord | null>(null);
@@ -75,42 +77,56 @@ export function Festpreis({ locale, scanId, editToken, items, totals }: {
   }, [editToken]);
 
   const requestId = record?.requestId;
+  const requestedAt = record?.requestedAt ?? 0;
   const isBooked = !!record?.booking;
   const expected = record?.offersExpected ?? 0;
 
-  // Every 10 s while the tab is visible, for at most 30 minutes from each return to it.
+  // Every 10 s while the tab is visible, until 30 minutes after the request; each return to the tab asks once. `run`
+  // ends a tick that was in flight when the tab was hidden or shown again, so there is never a second loop.
   useEffect(() => {
     if (!requestId) return;
     let timer: ReturnType<typeof setTimeout> | undefined;
-    let alive = true;
-    let startedAt = 0;
+    let run = 0;
     const stop = () => {
+      run++;
       if (timer) clearTimeout(timer);
       timer = undefined;
       setPolling(false);
     };
-    const tick = async () => {
+    const tick = async (mine: number) => {
       const res = await fetchOffers();
-      if (!alive || document.visibilityState === "hidden") return;
-      if (!isBooked && keepPolling({ startedAt, now: Date.now(), response: res, expected })) {
+      if (mine !== run || document.visibilityState === "hidden") return;
+      if (!isBooked && keepPolling({ startedAt: requestedAt, now: Date.now(), response: res, expected })) {
         setPolling(true);
-        timer = setTimeout(tick, POLL_MS);
+        timer = setTimeout(() => void tick(mine), POLL_MS);
       } else setPolling(false);
     };
     const begin = () => {
       stop();
-      startedAt = Date.now();
-      void tick();
+      void tick(run);
     };
     begin();
     const onVis = () => (document.visibilityState === "visible" ? begin() : stop());
     document.addEventListener("visibilitychange", onVis);
     return () => {
-      alive = false;
       stop();
       document.removeEventListener("visibilitychange", onVis);
     };
-  }, [requestId, isBooked, expected, fetchOffers]);
+  }, [requestId, requestedAt, isBooked, expected, fetchOffers]);
+
+  // The language the scan was made in: the consent text shown and sent is that language's, word for word.
+  const [scanLocale, setScanLocale] = useState<{ scanId: string; locale: Locale } | null>(null);
+  useEffect(() => {
+    let alive = true;
+    api.get(scanId, editToken).then(
+      (r) => alive && setScanLocale({ scanId, locale: scanLocaleOf(r, locale) }),
+      () => {},
+    );
+    return () => {
+      alive = false;
+    };
+  }, [scanId, editToken, locale]);
+  const consentLocale = scanLocale?.scanId === scanId ? scanLocale.locale : locale;
 
   const persist = (r: FestpreisRecord) => {
     store.save(r);
@@ -124,6 +140,12 @@ export function Festpreis({ locale, scanId, editToken, items, totals }: {
   const phase = !record ? "none" : booked ? "booked" : flowPhase(response, record.offersExpected);
   const offers = response?.offers ?? [];
   const bookingOffer = view.k === "book" ? offers.find((o) => o.id === view.offerId) : undefined;
+
+  // While the form, the offers or the booking are open, the page's sticky waitlist button would compete with them.
+  const open = (phase === "none" && view.k === "form") || phase === "waiting" || phase === "ready";
+  useEffect(() => {
+    onOpenChange?.(open);
+  }, [open, onOpenChange]);
 
   return (
     <section className="ms-tile ms-enter mt-3 p-5" aria-labelledby="festpreis-title" data-testid="festpreis" style={{ animationDelay: "240ms" }}>
@@ -144,10 +166,10 @@ export function Festpreis({ locale, scanId, editToken, items, totals }: {
 
       {phase === "none" && view.k === "form" && (
         <RequestForm
-          ft={ft} locale={locale} boxes={totals.boxes}
+          ft={ft} consentLocale={consentLocale} boxes={totals.boxes}
           onCancel={() => setView({ k: "idle" })}
           onSend={async (draft) => {
-            const input = toRequestInput(draft, locale);
+            const input = toRequestInput(draft, consentLocale); // throws without consent: nothing is sent
             const created = await api.requestQuotes(scanId, editToken, input);
             setResponse(null);
             persist(recordFor(scanId, input, created, Date.now()));
@@ -203,9 +225,10 @@ export function Festpreis({ locale, scanId, editToken, items, totals }: {
 
 /* ---------- Request form ---------- */
 
-function RequestForm({ ft, locale, boxes, onSend, onCancel }: {
+function RequestForm({ ft, consentLocale, boxes, onSend, onCancel }: {
   ft: FestpreisDict;
-  locale: Locale;
+  /** The scan's language, which the consent text must be in. */
+  consentLocale: Locale;
   boxes: number;
   onSend: (d: RequestDraft) => Promise<void>;
   onCancel: () => void;
@@ -241,7 +264,7 @@ function RequestForm({ ft, locale, boxes, onSend, onCancel }: {
     try {
       await onSend(d);
     } catch (err) {
-      setServerError(requestErrorText(err instanceof ApiError ? err.code : "server", f.server));
+      setServerError(requestErrorText(err instanceof NoConsentError ? "consent" : err instanceof ApiError ? err.code : "server", f.server));
     } finally {
       setSending(false);
     }
@@ -320,7 +343,7 @@ function RequestForm({ ft, locale, boxes, onSend, onCancel }: {
       </fieldset>
 
       <div className="mt-5">
-        <Checkbox id="fp-consent" label={consentTextFor(locale)} checked={d.consent} error={show("consent")} onChange={(e) => set({ consent: e.target.checked })} />
+        <Checkbox id="fp-consent" label={consentTextFor(consentLocale)} checked={d.consent} error={show("consent")} onChange={(e) => set({ consent: e.target.checked })} />
       </div>
 
       {serverError && <p role="alert" className="mb-3 text-[15px] text-white/80">{serverError}</p>}
@@ -372,7 +395,7 @@ function Offers({ ft, locale, record, response, phase, totals, polling, onRefres
               <span key={i} className={clsx("h-1.5 flex-1 rounded-full", i < n ? "bg-sand" : "bg-white/10")} />
             ))}
           </div>
-          {!polling && <Button variant="ghost" className="mt-2 -ml-2 text-white/60" onClick={onRefresh}>{ft.waiting.refresh.replace(/\.$/, "")}</Button>}
+          {!polling && <Button variant="ghost" className="mt-2 -ml-2 text-white/60" onClick={onRefresh}>{ft.waiting.refreshButton}</Button>}
         </div>
       ) : (
         <div>
@@ -428,7 +451,7 @@ function OfferCard({ offer, ft, locale, onChoose }: { offer: MarketOffer; ft: Fe
               </li>
             ) : (
               <li key={c.key} className="inline-flex h-8 items-center gap-1 rounded-[10px] border border-white/10 px-2 text-sm font-medium text-white/60">
-                {c.label} <span className="tabular font-semibold text-sand">+{formatNumber(c.extraEur ?? 0, locale, 0)}</span>
+                {c.label} <span className="tabular font-semibold text-sand">{plusEur(c.extraEur ?? 0, locale)}</span>
                 <span className="sr-only">€, {o.chips.extra}</span>
               </li>
             ),

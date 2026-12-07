@@ -1,4 +1,8 @@
-import { emptyDraft, keepPolling, requestErrors, toRequestInput, bookingDays, flowPhase } from "@/client/festpreis";
+import {
+  emptyDraft, keepPolling, requestErrors, toRequestInput, bookingDays, flowPhase, formatDay, movingDayFor, NoConsentError, offerChips, withAllEur,
+} from "@/client/festpreis";
+import { getFestpreisDictionary } from "@/lib/i18n/festpreis";
+import { formatDay as formatPlanDay } from "~/lib/plan";
 import { exampleResult } from "~/lib/example";
 import { createDemoMarket, DEMO_DELAYS_MS } from "~/lib/demoMarket";
 import { parseRecord, recordFor } from "@/client/festpreisRecord";
@@ -87,5 +91,47 @@ describe("demo market", () => {
     const m = createDemoMarket({ scan });
     expect(m.seed("waiting", "s", scan()).booking).toBeNull();
     expect(m.seed("booked", "s", scan()).booking?.firm).toBeTruthy();
+  });
+});
+
+describe("fix round 1", () => {
+  const sample = exampleResult("de");
+  const scan = () => ({ items: sample.items, totals: sample.totals });
+
+  it("no request without consent: the shared builder throws, the demo refuses like the server", async () => {
+    expect(() => toRequestInput({ ...draft(), consent: false }, "de")).toThrow(NoConsentError);
+    const m = createDemoMarket({ scan });
+    const input = { ...toRequestInput(draft(), "de"), consent: false } as unknown as Parameters<typeof m.api.requestQuotes>[0];
+    await expect(m.api.requestQuotes(input)).rejects.toBeInstanceOf(ApiError);
+  });
+
+  it("Kiez Transporte covers only part of the sample's boxes: the rest is an add-on, counted in 'mit allem'", async () => {
+    let t = Date.parse("2026-12-07T10:00:00Z");
+    const m = createDemoMarket({ scan, now: () => t });
+    const { requestId } = await m.api.requestQuotes(toRequestInput(draft(), "de"));
+    t += DEMO_DELAYS_MS[2] + 1;
+    const kiez = (await m.api.offers(requestId)).offers.find((o) => o.firm.name === "Kiez Transporte")!;
+    expect(sample.totals.boxes).toBeGreaterThan(20);
+    expect(kiez.quote.included).toContain("boxes");
+    const rest = kiez.quote.extras.find((x) => x.key === "boxes")!.totalEur;
+    expect(rest).toBeGreaterThan(0);
+    const chip = offerChips(kiez.quote, getFestpreisDictionary("de").offers.chips).find((c) => c.key === "boxes")!;
+    expect(chip).toMatchObject({ state: "extra", label: "Weitere Kartons", extraEur: rest });
+    expect(withAllEur(kiez)).toBeGreaterThanOrEqual(kiez.totalEur + rest);
+  });
+
+  it("a seeded booking's day becomes the plan's moving day", () => {
+    const r = createDemoMarket({ scan }).seed("booked", "s", scan());
+    expect(movingDayFor(null, r.booking?.moveDate)).toBe(r.booking?.moveDate);
+    expect(movingDayFor(r.booking!.moveDate, r.booking?.moveDate)).toBeNull();
+  });
+
+  it("the demo answers with the scan's language", async () => {
+    await expect(createDemoMarket({ scan, locale: () => "en" }).api.scanLocale()).resolves.toBe("en");
+  });
+
+  it("the plan row and the booked card format a day the same way", () => {
+    expect(formatPlanDay("2026-12-17", "de")).toBe(formatDay("2026-12-17", "de", getFestpreisDictionary("de")));
+    expect(formatPlanDay("2026-12-17", "en")).toBe("Thu 17 Dec");
   });
 });

@@ -10,6 +10,7 @@ import { ConfigError, apiBaseUrl } from "~/lib/config";
 import { createConsentGrants, type ConsentKind } from "~/lib/consentGrant";
 import type { DemoMarket, MarketApi } from "~/lib/demoMarket";
 import type { FestpreisRecord } from "@/client/festpreisRecord";
+import { scanLocaleOf } from "@/client/festpreis";
 import { frameRoomsForVideo, type RoomMark } from "~/lib/frameRooms";
 import { previewFrames, type Frame } from "~/lib/progress";
 import { Cancelled, guardApiCalls, guardResumeDeps, guardRunDeps } from "~/lib/scanGuard";
@@ -436,13 +437,16 @@ export function ScanProvider({ locale, children }: { locale: Locale; children: R
             requestQuotes: async (input) => (await pause(600), getDemoMarket().api.requestQuotes(input)),
             offers: async (id) => (await pause(250), getDemoMarket().api.offers(id)),
             book: async (offerId, date) => (await pause(600), getDemoMarket().api.book(offerId, date)),
+            scanLocale: async () => locale,
           }
         : {
             requestQuotes: (input) => onScan((api, scan) => api.requestQuotes(scan.scanId, scan.editToken, input)),
             offers: (id) => onScan((api, scan) => api.offers(id, scan.editToken)),
             book: (offerId, date) => onScan((api, scan) => api.book(offerId, scan.editToken, date)),
+            // The scan keeps the language it was made in, also after the app's language changed.
+            scanLocale: () => onScan((api, scan) => api.get(scan.scanId, scan.editToken)).then((r) => scanLocaleOf(r, locale)),
           },
-    [getDemoMarket, onScan],
+    [getDemoMarket, onScan, locale],
   );
 
   const value = useMemo<ScanStore>(

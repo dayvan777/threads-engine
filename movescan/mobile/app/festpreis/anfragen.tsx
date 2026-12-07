@@ -2,7 +2,7 @@ import { useRouter } from "expo-router";
 import { useMemo, useState, type ReactNode } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import {
-  FIELD_ORDER, MAX_FLOOR, addDaysIso, emptyDraft, floorText, requestErrorText, requestErrors, todayBerlin,
+  FIELD_ORDER, MAX_FLOOR, NoConsentError, addDaysIso, emptyDraft, floorText, requestErrorText, requestErrors, todayBerlin,
   type AddressDraft, type FieldKey, type RequestDraft,
 } from "@/client/festpreis";
 import { consentTextFor } from "@/domain/consent";
@@ -27,8 +27,8 @@ import { Switch } from "~/ui/Switch";
  */
 export default function AnfragenScreen() {
   const router = useRouter();
-  const { state, locale } = useScan();
-  const { ft, request } = useFestpreis();
+  const { state } = useScan();
+  const { ft, request, consentLocale } = useFestpreis();
   const f = ft.form;
   const today = useMemo(() => todayBerlin(new Date()), []);
   const maxDay = addDaysIso(today, 365);
@@ -62,7 +62,7 @@ export default function AnfragenScreen() {
       router.back();
     } catch (e) {
       if (e instanceof Cancelled) return;
-      setServerError(requestErrorText(e instanceof ApiError ? e.code : "server", f.server));
+      setServerError(requestErrorText(e instanceof NoConsentError ? "consent" : e instanceof ApiError ? e.code : "server", f.server));
     } finally {
       setSending(false);
     }
@@ -153,7 +153,7 @@ export default function AnfragenScreen() {
       </Section>
 
       <View style={styles.consent}>
-        <Checkbox checked={d.consent} label={consentTextFor(locale)} error={!!show("consent")} onChange={(consent) => set({ consent })} />
+        <Checkbox checked={d.consent} label={consentTextFor(consentLocale)} error={!!show("consent")} onChange={(consent) => set({ consent })} />
         {show("consent") ? <Text style={styles.error} accessibilityLiveRegion="polite">{show("consent")}</Text> : null}
       </View>
     </SheetScreen>

@@ -3,8 +3,8 @@ import { Logo } from "@/components/Logo";
 
 /** Full-height mobile-first frame for every scan step: black, logo, a thin three-part progress bar. */
 export function Shell({
-  step, bar = true, children, footer,
-}: { dark?: boolean; step?: 1 | 2 | 3; bar?: boolean; children: ReactNode; footer?: ReactNode }) {
+  step, bar = true, children, footer, footerHiddenOnPhone = false,
+}: { dark?: boolean; step?: 1 | 2 | 3; bar?: boolean; children: ReactNode; footer?: ReactNode; footerHiddenOnPhone?: boolean }) {
   return (
     <div className="flex min-h-dvh flex-col bg-night text-text">
       <div className="mx-auto flex w-full max-w-lg flex-1 flex-col px-5 pb-6 pt-3 sm:px-6">
@@ -30,7 +30,7 @@ export function Shell({
         <div className="ms-enter flex flex-1 flex-col">{children}</div>
       </div>
       {footer && (
-        <div className="sticky bottom-0 border-t border-white/[0.07] bg-night/85 backdrop-blur-xl">
+        <div className={`sticky bottom-0 border-t border-white/[0.07] bg-night/85 backdrop-blur-xl${footerHiddenOnPhone ? " max-sm:hidden" : ""}`}>
           <div className="mx-auto w-full max-w-lg px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 sm:px-6">{footer}</div>
         </div>
       )}

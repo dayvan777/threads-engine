@@ -91,21 +91,34 @@ const address = (a: AddressDraft) => ({
   street: a.street.trim(), plz: a.plz.trim(), floor: clampFloor(a.floor), elevator: a.elevator, parkingPermit: a.parkingPermit,
 });
 
-/** The request body; the consent text is the scan language's text, word for word. */
-export function toRequestInput(d: RequestDraft, locale: Locale): QuoteRequestInput {
+/** Thrown by toRequestInput when the consent box is not ticked: no request leaves without it. */
+export class NoConsentError extends Error {
+  constructor() {
+    super("consent");
+    this.name = "NoConsentError";
+  }
+}
+
+/**
+ * The request body. `scanLocale` is the language the scan was made in (the server compares the consent text with
+ * that language's text, word for word), not the language the app is shown in now. Throws without consent.
+ */
+export function toRequestInput(d: RequestDraft, scanLocale: Locale): QuoteRequestInput {
+  if (d.consent !== true) throw new NoConsentError();
   return {
     from: address(d.from),
     to: address(d.to),
     wantsBoxes: d.wantsBoxes,
     window: { earliest: d.earliest, latest: d.latest },
     contact: { name: d.name.trim(), phone: d.phone.trim(), email: d.email.trim() },
-    consent: true,
-    consentText: consentTextFor(locale),
+    consent: d.consent,
+    consentText: consentTextFor(scanLocale),
   };
 }
 
 /** Server error code → the line shown under the form / the booking button. */
 export function requestErrorText(code: string, f: FestpreisDict["form"]["server"]): string {
+  if (code === "consent") return f.consent;
   if (code === "invalid") return f.invalid;
   if (code === "conflict") return f.conflict;
   if (code === "network") return f.network;
@@ -129,7 +142,8 @@ export const offersTarget = (expected: number) => Math.min(MAX_OFFERS, Math.max(
 
 /**
  * Whether to ask again in 10 s: not once the request is booked or closed, nobody was asked, every expected offer (at
- * most three) is in, or 30 minutes of polling have passed (after that only pull-to-refresh).
+ * most three) is in, or 30 minutes have passed since `startedAt` (the request's own time, so returning to the app does
+ * not start a new half hour; after that only a manual refresh).
  */
 export function keepPolling(o: { startedAt: number; now: number; response: Pick<OffersResponse, "requestStatus" | "offersExpected" | "offers"> | null; expected: number }): boolean {
   if (o.now - o.startedAt >= POLL_MAX_MS) return false;
@@ -218,6 +232,11 @@ export function eur(n: number, locale: Locale): string {
   return `${s} €`;
 }
 
+/** An add-on's price on a chip, without the € sign: "+240", "+3,50" (cents only when there are any). */
+export function plusEur(n: number, locale: Locale): string {
+  return `+${eur(n, locale).replace(/\s?€$/, "")}`;
+}
+
 /** "3. OG ohne Aufzug", "EG" (the ground floor needs no lift). */
 export function floorText(a: { floor: number; elevator: boolean }, t: FestpreisDict["floor"], withLift = true): string {
   const floor = a.floor === 0 ? t.ground : fmt(t.n, { n: a.floor });
@@ -256,24 +275,35 @@ export function priceRows(offer: Pick<MarketOffer, "quote" | "totalEur" | "adjus
 export type Chip = { key: ExtraKey; label: string; state: "in" | "extra"; extraEur?: number };
 
 const LINE_OF: Record<ExtraKey, QuoteLine["key"]> = { montage: "disassembly", boxes: "boxes", parking: "parking" };
-const pricedIn = (quote: Quote, key: ExtraKey) => quote.included.includes(key) || quote.lines.some((l) => l.key === LINE_OF[key]);
-
-/** Add-ons still open: offered with a price and not already in the price (the engine also lists charged montage). */
-export const openExtras = (quote: Quote) => quote.extras.filter((x) => !pricedIn(quote, x.key));
+const hasLine = (quote: Quote, key: ExtraKey) => quote.lines.some((l) => l.key === LINE_OF[key]);
 
 /**
- * The three extras on an offer card: in the price (included by the firm, or asked for and priced in) or an add-on
- * with its price. An extra that does not apply to this move (nothing to take apart, no boxes) has no chip.
+ * Add-ons still open, each with its price. The engine also lists montage as an add-on while a disassembly line
+ * already charges it; only an extra whose line is in the price is dropped. Partly included boxes (the firm gives 20,
+ * the flat needs 21) stay open for the rest.
+ */
+export const openExtras = (quote: Quote) => quote.extras.filter((x) => !hasLine(quote, x.key));
+
+/**
+ * The three extras on an offer card: in the price (included by the firm, or asked for and priced in, with nothing
+ * left to add) or an add-on with its price ("Weitere Kartons +4" when the firm's own boxes do not cover the flat). An
+ * extra that does not apply to this move (nothing to take apart, no boxes) has no chip.
  */
 export function offerChips(quote: Quote, t: FestpreisDict["offers"]["chips"]): Chip[] {
   const label: Record<ExtraKey, string> = { montage: t.montage, boxes: t.boxes, parking: t.parking };
   const open = openExtras(quote);
   const chips: Chip[] = [];
   for (const key of ["montage", "boxes", "parking"] as const) {
-    const boxLine = key === "boxes" ? quote.lines.find((l) => l.key === "boxes") : undefined;
     const extra = open.find((x) => x.key === key);
-    if (pricedIn(quote, key)) chips.push({ key, label: boxLine ? fmt(t.boxesN, { n: boxLine.qty }) : label[key], state: "in" });
-    else if (extra) chips.push({ key, label: label[key], state: "extra", extraEur: extra.totalEur });
+    const included = quote.included.includes(key);
+    if (extra) {
+      chips.push({ key, label: key === "boxes" && included ? t.boxesMore : label[key], state: "extra", extraEur: extra.totalEur });
+    } else if (included) {
+      chips.push({ key, label: label[key], state: "in" });
+    } else if (hasLine(quote, key)) {
+      const boxLine = key === "boxes" ? quote.lines.find((l) => l.key === "boxes") : undefined;
+      chips.push({ key, label: boxLine ? fmt(t.boxesN, { n: boxLine.qty }) : label[key], state: "in" });
+    }
   }
   return chips;
 }
@@ -282,4 +312,25 @@ export function offerChips(quote: Quote, t: FestpreisDict["offers"]["chips"]): C
 export function withAllEur(o: Pick<MarketOffer, "quote" | "totalEur">): number | null {
   const open = openExtras(o.quote);
   return open.length ? o.totalEur + open.reduce((s, x) => s + x.totalEur, 0) : null;
+}
+
+/* ---------- Booked day ---------- */
+
+/**
+ * The moving day the plan has to take: the booked day once there is a booking (it wins over a day set by hand);
+ * null when nothing has to change.
+ */
+export function movingDayFor(current: string | null, bookedDate: string | null | undefined): string | null {
+  return bookedDate && isIsoDate(bookedDate) && bookedDate !== current ? bookedDate : null;
+}
+
+/** The day the booking strip starts on: the moving day already set, when the firm can do it; else the first free day. */
+export function initialBookingDay(days: readonly string[], movingDay: string | null | undefined): string | null {
+  return movingDay && days.includes(movingDay) ? movingDay : (days[0] ?? null);
+}
+
+/** The language the scan was made in, from the server's read of the scan; the fallback when it does not say. */
+export function scanLocaleOf(r: unknown, fallback: Locale): Locale {
+  const l = r && typeof r === "object" ? (r as { locale?: unknown }).locale : undefined;
+  return l === "de" || l === "en" ? l : fallback;
 }

@@ -1,7 +1,7 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useMemo, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
-import { bookErrorText, bookingDays, eur, floorText, priceRows, todayBerlin } from "@/client/festpreis";
+import { bookErrorText, bookingDays, eur, floorText, initialBookingDay, priceRows, todayBerlin } from "@/client/festpreis";
 import { fmt, formatNumber } from "@/lib/i18n";
 import { DateStrip } from "~/components/festpreis/DateStrip";
 import { ApiError } from "~/lib/api";
@@ -25,7 +25,7 @@ export default function BuchenScreen() {
   const { offer: offerId } = useLocalSearchParams<{ offer: string }>();
   const { state, locale } = useScan();
   const { ft, record, response, book } = useFestpreis();
-  const { update } = usePlan();
+  const { notes } = usePlan();
   const offer = response?.offers.find((o) => o.id === offerId);
   const b = ft.book;
   const days = useMemo(
@@ -33,7 +33,7 @@ export default function BuchenScreen() {
     [record, offer],
   );
   const [day, setDay] = useState<string | null>(null);
-  const chosen = day && days.includes(day) ? day : (days[0] ?? null);
+  const chosen = day && days.includes(day) ? day : initialBookingDay(days, notes.movingDay);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
@@ -49,9 +49,8 @@ export default function BuchenScreen() {
     setBusy(true);
     setError("");
     try {
+      // FestpreisProvider makes the booked day the moving day of "Bis zum Umzug".
       await book(offer, chosen);
-      // The booked day is the moving day of "Bis zum Umzug".
-      update({ movingDay: chosen });
       haptics.success();
       router.dismissAll();
     } catch (e) {

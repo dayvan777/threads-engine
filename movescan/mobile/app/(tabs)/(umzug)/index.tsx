@@ -93,8 +93,10 @@ function MeinUmzug() {
           on={{
             check: () => router.navigate({ pathname: "/inventar", params: uncertain > 0 ? { filter: "check", n: String(Date.now()) } : {} }),
             helpers: () => router.navigate("/helfer"),
-            day: () => router.push("/day"),
+            // Once booked, the day belongs to the booking: the row opens the offers, not the day sheet.
+            day: () => router.push(festpreis.booked ? "/festpreis/angebote" : "/day"),
           }}
+          dayBooked={festpreis.booked ? fmt(festpreis.ft.booked.planDay, { firm: festpreis.booked.firm }) : undefined}
         />
       </View>
     </ScrollView>

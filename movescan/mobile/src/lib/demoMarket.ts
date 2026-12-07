@@ -1,3 +1,4 @@
+import type { Locale } from "@/domain/funFacts";
 import type { Item, Totals } from "@/domain/inventory";
 import { computeQuote } from "@/domain/quote";
 import { DEMO_FIRMS } from "@/server/market/defaults";
@@ -14,6 +15,8 @@ export type MarketApi = {
   requestQuotes(input: QuoteRequestInput): Promise<QuoteRequestCreated>;
   offers(requestId: string): Promise<OffersResponse>;
   book(offerId: string, moveDate: string): Promise<BookingResult>;
+  /** The language the scan was made in: the consent text sent with a request must be that language's text. */
+  scanLocale(): Promise<Locale>;
 };
 
 const DEPOT_KM = [9, 3, 6] as const;
@@ -30,7 +33,7 @@ type Req = {
   offers: (Omit<MarketOffer, "expired"> & { visibleAt: number })[];
 };
 
-export function createDemoMarket(o: { scan: () => { items: Item[]; totals: Totals } | null; now?: () => number }) {
+export function createDemoMarket(o: { scan: () => { items: Item[]; totals: Totals } | null; now?: () => number; locale?: () => Locale }) {
   const now = o.now ?? Date.now;
   const requests = new Map<string, Req>();
   let seq = 0;
@@ -68,6 +71,7 @@ export function createDemoMarket(o: { scan: () => { items: Item[]; totals: Total
 
   const api: MarketApi = {
     async requestQuotes(input) {
+      if (input.consent !== true) throw new ApiError("invalid", 400);
       if ([...requests.values()].some((r) => r.status === "open")) throw new ApiError("conflict", 409);
       const r = create(input, now());
       return { requestId: r.id, offersExpected: r.offers.length };
@@ -90,6 +94,7 @@ export function createDemoMarket(o: { scan: () => { items: Item[]; totals: Total
       r.offers = r.offers.filter((y) => y === offer || y.visibleAt <= now());
       return { id: offer.booking.id, offerId, moveDate, status: "requested", createdAt: new Date(now()).toISOString() };
     },
+    scanLocale: async () => o.locale?.() ?? "de",
   };
 
   /**

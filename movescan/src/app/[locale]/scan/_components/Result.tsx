@@ -101,6 +101,8 @@ export function Result({
 }) {
   const [country, setCountry] = useState(defaultCountry);
   const [copied, setCopied] = useState(false);
+  // On a phone the sticky waitlist button steps back while the Festpreis flow is open (it competes with "Wählen").
+  const [festpreisOpen, setFestpreisOpen] = useState(false);
   const price = country === "DE" ? priceGuideDE(totals) : null;
   const facts = useMemo(() => funFacts(items, totals, locale), [items, totals, locale]);
   const names = useMemo(() => new Intl.DisplayNames([locale], { type: "region" }), [locale]);
@@ -195,6 +197,7 @@ export function Result({
 
       <Shell
         bar={false}
+        footerHiddenOnPhone={festpreisOpen}
         footer={
           <div className="flex gap-2">
             <Button variant="outline" className="shrink-0 px-4" onClick={share} aria-label={t.result.share}>
@@ -243,7 +246,7 @@ export function Result({
           )}
         </div>
 
-        {country === "DE" && <Festpreis locale={locale} scanId={scanId} editToken={editToken} items={items} totals={totals} />}
+        {country === "DE" && <Festpreis locale={locale} scanId={scanId} editToken={editToken} items={items} totals={totals} onOpenChange={setFestpreisOpen} />}
 
         {facts.length > 0 && (
           <section className="mt-8">

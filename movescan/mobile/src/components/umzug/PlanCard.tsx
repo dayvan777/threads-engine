@@ -13,7 +13,15 @@ type Handlers = { check: () => void; helpers: () => void; day: () => void };
  * "Bis zum Umzug": the scan (done), checking the inventory, finding helpers, the moving day. A done step shows a
  * black check; open steps show their object. Only the inventory check has a button; the others open on tap.
  */
-export function PlanCard({ steps, t, locale, now, on }: { steps: PlanStep[]; t: Dict; locale: Locale; now: Date; on: Handlers }) {
+export function PlanCard({ steps, t, locale, now, on, dayBooked }: {
+  steps: PlanStep[];
+  t: Dict;
+  locale: Locale;
+  now: Date;
+  on: Handlers;
+  /** Set once a Festpreis is booked ("Gebucht bei …"): the day comes from the booking and is not edited here. */
+  dayBooked?: string;
+}) {
   const p = t.app.mein.plan;
   return (
     <View style={styles.card}>
@@ -47,7 +55,7 @@ export function PlanCard({ steps, t, locale, now, on }: { steps: PlanStep[]; t: 
             const left = s.daysLeft === null ? "" : s.daysLeft < 0 ? p.past : s.daysLeft === 0 ? p.left.zero : s.daysLeft === 1 ? p.left.one : fmt(p.left.other, { n: s.daysLeft });
             return (
               <Step key={s.key} done={s.state === "done"} icon="van-empty" title={p.moveDay}
-                sub={s.date ? `${formatDay(s.date, locale)} · ${left}` : p.moveDaySub} onPress={on.day} />
+                sub={s.date ? `${formatDay(s.date, locale)} · ${dayBooked ?? left}` : p.moveDaySub} onPress={on.day} />
             );
           }
         }

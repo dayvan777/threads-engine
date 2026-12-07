@@ -1,4 +1,6 @@
+import { formatDay as formatFestpreisDay } from "@/client/festpreis";
 import type { Locale } from "@/domain/funFacts";
+import { getFestpreisDictionary } from "@/lib/i18n/festpreis";
 
 /** What the phone remembers about the plan of one scan (stored locally, never sent). */
 export type PlanNotes = {
@@ -73,10 +75,9 @@ export function scanDay(at: number, now: Date, locale: Locale): { day: "today" |
   };
 }
 
-/** The moving day for display: "Di., 29. Dez." / "Tue 29 Dec". */
+/** The moving day for display, the same formatter as the Festpreis booking: "Di, 29. Dez" / "Tue 29 Dec". */
 export function formatDay(isoDay: string, locale: Locale): string {
-  const [y, m, d] = isoDay.split("-").map(Number) as [number, number, number];
-  return new Intl.DateTimeFormat(tag(locale), { weekday: "short", day: "numeric", month: "short" }).format(new Date(y, m - 1, d));
+  return formatFestpreisDay(isoDay, locale, getFestpreisDictionary(locale));
 }
 
 /** A local date as YYYY-MM-DD. */
