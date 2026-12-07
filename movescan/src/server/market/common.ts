@@ -2,7 +2,8 @@ import { ServiceError } from "@/server/scans/service";
 import { roadKm } from "@/domain/geo";
 import { computeQuote, type Quote } from "@/domain/quote";
 import type { Item, Totals } from "@/domain/inventory";
-import type { FirmRow, RequestDetails } from "@/server/store/types";
+import { z } from "zod";
+import type { FirmRow, OfferRow, QuoteRequestRow, RequestDetails } from "@/server/store/types";
 
 export const OFFER_VALID_MS = 72 * 3_600_000;
 const DAY_MS = 86_400_000;
@@ -36,3 +37,27 @@ export function firmQuote(firm: FirmRow, scan: { items: Item[]; totals: Totals }
 }
 
 export const toCents = (eur: number) => Math.round(eur * 100);
+
+const Uuid = z.uuid();
+/** Ids in paths are uuids; anything else is bad input (400), never a database error. */
+export function requireId(id: string): string {
+  if (!Uuid.safeParse(id).success) throw new ServiceError("invalid");
+  return id;
+}
+
+/** A sent offer whose validity has run out. */
+export const isExpired = (o: Pick<OfferRow, "status" | "validUntil">, now: Date) => o.status === "sent" && o.validUntil !== null && now > o.validUntil;
+
+/**
+ * Whether an offer can still lead to a booking: accepted, sent and still valid, or a draft the firm can still send
+ * (within the 72 h an offer is valid, counted from the request).
+ */
+export function isLive(o: OfferRow, request: Pick<QuoteRequestRow, "createdAt">, now: Date): boolean {
+  if (o.status === "accepted") return true;
+  if (o.status === "sent") return !isExpired(o, now);
+  if (o.status === "draft") return +now < +request.createdAt + OFFER_VALID_MS;
+  return false;
+}
+
+/** The status a firm or customer should see: a sent offer past its validity reads as expired. */
+export const shownStatus = (o: OfferRow, now: Date): OfferRow["status"] => (isExpired(o, now) ? "expired" : o.status);

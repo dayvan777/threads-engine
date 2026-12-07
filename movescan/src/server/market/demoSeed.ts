@@ -59,6 +59,8 @@ type Spec = {
   boxes?: number;
   /** status of Umzüge Nord's offer; "lost" = another firm was booked */
   ours: OfferStatus | "lost";
+  /** an accepted offer whose booking Umzüge Nord has not confirmed yet */
+  unconfirmed?: true;
   contact: [string, string];
 };
 
@@ -73,7 +75,7 @@ const SPECS: Spec[] = [
   { ago: DAY + 140, from: ["Turmstr. 30", "10551", 2, false], to: ["Carl-Schurz-Str. 10", "13597", 1, true], inDays: 15,
     rooms: ["Schlafzimmer", "Wohnzimmer", "Küche"], ours: "sent", contact: ["Paul Krüger", "paul.k"] },
   { ago: DAY + 410, from: ["Berliner Str. 80", "13507", 0, false], to: ["Heinsestr. 5", "13467", 1, false], inDays: 12, link: true,
-    rooms: ALL, boxes: 1.2, ours: "accepted", contact: ["Sofia Braun", "sofia.braun"] },
+    rooms: ALL, boxes: 1.2, ours: "accepted", unconfirmed: true, contact: ["Sofia Braun", "sofia.braun"] },
   { ago: 2 * DAY + 200, from: ["Hauptstr. 40", "10827", 4, false], to: ["Schloßstr. 1", "12163", 1, true], inDays: 11,
     rooms: ["Schlafzimmer", "Küche"], ours: "sent", contact: ["Tim Neumann", "tim.n"] },
   { ago: 2 * DAY + 330, from: ["Invalidenstr. 100", "10115", 3, true], to: ["Bahnhofstr. 10", "12555", 0, false], inDays: 6,
@@ -119,15 +121,15 @@ async function seed(store: MemoryStore, now: Date): Promise<void> {
     };
     const earliest = addDaysIso(today, spec.inDays);
     const [name, mail] = spec.contact;
+    const content = { items: list, totals: computeTotals(list) };
     const request = await store.insertQuoteRequest({
-      scanId: scan.id, firmId: spec.link ? nord.id : null, details,
+      scanId: scan.id, firmId: spec.link ? nord.id : null, details, inventory: content,
       moveWindow: { earliest, latest: addDaysIso(earliest, 5) },
       contact: { name, phone: `+49 30 5550 ${String(1200 + n * 7)}`, email: `${mail}@example.de` },
       consentText: "Demo", consentAt: createdAt,
     });
     store.quoteRequests.get(request.id)!.createdAt = createdAt;
 
-    const content = { items: list, totals: computeTotals(list) };
     const offerFor = async (firm: FirmRow, status: OfferStatus) => {
       const quote = firmQuote(firm, content, details);
       if (!quote) return null;
@@ -146,7 +148,9 @@ async function seed(store: MemoryStore, now: Date): Promise<void> {
         if (o && status === "accepted") await store.insertBooking({ offerId: o.id, moveDate: addDaysIso(earliest, 1), status: "confirmed" });
       }
     }
-    if (ours && spec.ours === "accepted") await store.insertBooking({ offerId: ours.id, moveDate: addDaysIso(earliest, 2), status: "confirmed" });
+    if (ours && spec.ours === "accepted") {
+      await store.insertBooking({ offerId: ours.id, moveDate: addDaysIso(earliest, 2), status: spec.unconfirmed ? "requested" : "confirmed" });
+    }
     if (spec.ours === "accepted" || spec.ours === "lost") await store.updateQuoteRequest(request.id, { status: "booked" });
   }
   for (let i = 0; i < EXTRA_LINK_SCANS; i++) await newScan(SPECS.length + i, nord.id, null);

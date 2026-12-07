@@ -779,7 +779,8 @@ export const de = {
       emptyLead: "Sobald ein Kunde dein Angebot bucht, steht der Umzug hier.",
       toRequests: "Zu den Anfragen",
       cols: { date: "Umzug", route: "Strecke", total: "Festpreis", contact: "Kontakt" },
-      status: { requested: "Angefragt", confirmed: "Bestätigt", cancelled: "Storniert" },
+      status: { requested: "Angefragt", confirmed: "Bestätigt", cancelled: "Abgesagt" },
+      noContact: "Nach der Absage entfernt",
     },
     login: {
       title: "Anmelden",

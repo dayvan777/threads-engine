@@ -1,4 +1,5 @@
 import type { Item } from "@/domain/inventory";
+import { computeTotals } from "@/domain/totals";
 import type { NewScan } from "@/server/store/types";
 
 export function item(p: Partial<Item> & Pick<Item, "name" | "category" | "qty" | "volumeM3" | "weightKg">): Item {
@@ -40,6 +41,7 @@ export const newFirm = (o: Partial<NewFirm> = {}): NewFirm => ({
   depotPlz: "76131",
   serviceRadiusKm: 50,
   tariff: TARIFF,
+  approvedAt: new Date("2026-12-01T00:00:00Z"),
   ...o,
 });
 
@@ -52,6 +54,7 @@ export const newRequest = (scanId: string, o: Partial<NewQuoteRequest> = {}): Ne
   },
   moveWindow: { earliest: "2027-01-10", latest: "2027-01-20" },
   contact: { name: "Anna Beispiel", phone: "+49 721 000000", email: "anna@example.de" },
+  inventory: { items: FIXTURE, totals: computeTotals(FIXTURE) },
   consentText: "Ich stimme zu, dass meine Daten an Umzugsfirmen weitergegeben werden.",
   consentAt: new Date("2026-12-07T10:00:00Z"),
   ...o,

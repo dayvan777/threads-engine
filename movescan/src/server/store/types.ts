@@ -79,14 +79,21 @@ export type FirmRow = {
   tariff: Tariff;
   autoSend: boolean;
   ownerUserId: string | null;
+  /** set by an admin; until then the firm gets no requests, no customer link and no public page */
+  approvedAt: Date | null;
+  /** the firm's own short cancellation terms, shown on the booking sheet; null = none entered */
+  cancellationTerms: string | null;
   createdAt: Date;
   updatedAt: Date;
 };
-export type NewFirm = Omit<FirmRow, "id" | "createdAt" | "updatedAt" | "autoSend" | "ownerUserId"> & {
+export type NewFirm = Omit<FirmRow, "id" | "createdAt" | "updatedAt" | "autoSend" | "ownerUserId" | "approvedAt" | "cancellationTerms"> & {
   autoSend?: boolean;
   ownerUserId?: string | null;
+  approvedAt?: Date | null;
+  cancellationTerms?: string | null;
 };
-export type FirmPatch = Partial<Omit<FirmRow, "id" | "createdAt" | "updatedAt">>;
+/** Approval is not a patch: only approveFirm sets it. */
+export type FirmPatch = Partial<Omit<FirmRow, "id" | "createdAt" | "updatedAt" | "approvedAt">>;
 
 export type RequestAddress = { street: string; plz: string };
 /** MoveDetails plus the postal addresses of both ends. */
@@ -94,6 +101,8 @@ export type RequestDetails = MoveDetails & { from: MoveDetails["from"] & Request
 /** ISO dates, YYYY-MM-DD. */
 export type MoveWindow = { earliest: string; latest: string };
 export type RequestContact = { name: string; phone: string; email: string };
+/** The inventory as it was when the request was sent: every offer prices this, whatever the scan says later. */
+export type RequestInventory = { items: Item[]; totals: Totals };
 export const REQUEST_STATUSES = ["open", "booked", "closed"] as const;
 export type RequestStatus = (typeof REQUEST_STATUSES)[number];
 
@@ -104,12 +113,15 @@ export type QuoteRequestRow = {
   details: RequestDetails;
   moveWindow: MoveWindow;
   contact: RequestContact;
+  inventory: RequestInventory;
   consentText: string;
   consentAt: Date;
   status: RequestStatus;
+  /** when contact and streets were removed (withdrawn or closed); null while they are there */
+  redactedAt: Date | null;
   createdAt: Date;
 };
-export type NewQuoteRequest = Omit<QuoteRequestRow, "id" | "createdAt" | "status" | "firmId"> & {
+export type NewQuoteRequest = Omit<QuoteRequestRow, "id" | "createdAt" | "status" | "firmId" | "redactedAt"> & {
   firmId?: string | null;
   status?: RequestStatus;
 };
@@ -147,6 +159,17 @@ export type BookingRow = {
 };
 export type NewBooking = Pick<BookingRow, "offerId" | "moveDate"> & Partial<Pick<BookingRow, "status">>;
 
+/**
+ * One transaction: re-checks the offer (still `sent`, same total, not expired at `now`), moves the request open → booked,
+ * inserts the booking, accepts the offer and declines the request's other draft/sent offers. A booking that already
+ * exists for the offer is returned as `existing`.
+ */
+export type BookOfferInput = { offerId: string; moveDate: string; totalCents: number; now: Date };
+export type BookOfferResult =
+  | { kind: "booked" | "existing"; booking: BookingRow }
+  | { kind: "conflict" }
+  | { kind: "not_found" };
+
 export interface Store {
   insertScan(s: NewScan): Promise<ScanRow>;
   getScanById(id: string): Promise<ScanRow | null>;
@@ -173,15 +196,22 @@ export interface Store {
   getFirmBySlug(slug: string): Promise<FirmRow | null>;
   getFirmByOwner(userId: string): Promise<FirmRow | null>;
   updateFirm(id: string, patch: FirmPatch): Promise<void>;
-  /** All firms with their tariff; the matching itself lives in the domain layer. */
+  /** All approved firms with their tariff; the matching itself lives in the domain layer. */
   listFirmsForMatching(): Promise<FirmRow[]>;
+  /** Firms waiting for approval, oldest first. */
+  listPendingFirms(): Promise<FirmRow[]>;
+  /** Sets approvedAt once; false when the firm is unknown or already approved. */
+  approveFirm(id: string, at: Date): Promise<boolean>;
 
+  /** Throws when the scan already has an open request (one open request per scan). */
   insertQuoteRequest(r: NewQuoteRequest): Promise<QuoteRequestRow>;
   getQuoteRequest(id: string): Promise<QuoteRequestRow | null>;
   updateQuoteRequest(id: string, patch: QuoteRequestPatch): Promise<void>;
   /** Atomic compare-and-set of the request status; true only for the caller that changed it. */
   transitionQuoteRequest(id: string, from: RequestStatus, to: RequestStatus): Promise<boolean>;
   listQuoteRequestsForScan(scanId: string): Promise<QuoteRequestRow[]>;
+  /** Blanks contact and both streets and sets redactedAt (kept if already set); PLZ, floors, window and inventory stay. */
+  redactQuoteRequest(id: string, at: Date): Promise<void>;
   /** Requests that have an offer from this firm or came via its link; newest first. */
   listQuoteRequestsForFirm(firmId: string, opts?: { status?: RequestStatus }): Promise<QuoteRequestRow[]>;
 
@@ -196,4 +226,8 @@ export interface Store {
   /** Returns null (and changes nothing) when the offer already has a booking. */
   insertBooking(b: NewBooking): Promise<BookingRow | null>;
   getBookingByOffer(offerId: string): Promise<BookingRow | null>;
+  /** See BookOfferInput. */
+  bookOffer(b: BookOfferInput): Promise<BookOfferResult>;
+  /** Sets the booking status only while it is one of `allowed`; false otherwise. */
+  updateBookingIfStatus(id: string, allowed: BookingStatus[], status: BookingStatus): Promise<boolean>;
 }

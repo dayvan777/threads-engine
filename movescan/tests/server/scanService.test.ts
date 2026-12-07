@@ -57,6 +57,13 @@ describe("createScan firmSlug", () => {
     const c = await createScan(d, { ...input, firmSlug: "nope" });
     expect((await d.store.getScanById(c.scanId))!.firmId).toBeNull();
   });
+
+  it("ignores the link of a firm that is not approved yet", async () => {
+    const d = deps();
+    await d.store.insertFirm(newFirm({ slug: "neu-firma", approvedAt: null }));
+    const c = await createScan(d, { ...input, firmSlug: "neu-firma" });
+    expect((await d.store.getScanById(c.scanId))!.firmId).toBeNull();
+  });
 });
 
 describe("createScan frameRooms", () => {

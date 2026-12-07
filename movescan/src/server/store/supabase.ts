@@ -1,7 +1,7 @@
 import "server-only";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import type {
-  AdminSnapshot, BookingRow, FirmPatch, FirmRow, NewBooking, NewFirm, NewOffer, NewQuoteRequest, NewScan, OfferPatch, OfferRow, OfferStatus,
+  AdminSnapshot, BookOfferInput, BookOfferResult, BookingRow, BookingStatus, FirmPatch, FirmRow, NewBooking, NewFirm, NewOffer, NewQuoteRequest, NewScan, OfferPatch, OfferRow, OfferStatus,
   ProviderInterest, QuoteRequestPatch, QuoteRequestRow, RequestStatus, ScanCountKey, ScanPatch, ScanRow, Store, WaitlistEntry,
 } from "./types";
 
@@ -42,11 +42,13 @@ function patchToDb(p: ScanPatch): Record<string, unknown> {
 
 type DbFirm = {
   id: string; slug: string; name: string; legal_name: string; city: string; depot_plz: string; service_radius_km: number;
-  tariff: FirmRow["tariff"]; auto_send: boolean; owner_user_id: string | null; created_at: string; updated_at: string;
+  tariff: FirmRow["tariff"]; auto_send: boolean; owner_user_id: string | null; approved_at: string | null;
+  cancellation_terms: string | null; created_at: string; updated_at: string;
 };
 type DbQuoteRequest = {
   id: string; scan_id: string; firm_id: string | null; details: QuoteRequestRow["details"]; move_window: QuoteRequestRow["moveWindow"];
-  contact: QuoteRequestRow["contact"]; consent_text: string; consent_at: string; status: QuoteRequestRow["status"]; created_at: string;
+  contact: QuoteRequestRow["contact"]; inventory: QuoteRequestRow["inventory"]; consent_text: string; consent_at: string;
+  status: QuoteRequestRow["status"]; redacted_at: string | null; created_at: string;
 };
 type DbOffer = {
   id: string; request_id: string; firm_id: string; quote: OfferRow["quote"]; total_cents: number; earliest_date: string | null;
@@ -61,6 +63,7 @@ function firmFromDb(r: DbFirm): FirmRow {
   return {
     id: r.id, slug: r.slug, name: r.name, legalName: r.legal_name, city: r.city, depotPlz: r.depot_plz,
     serviceRadiusKm: r.service_radius_km, tariff: r.tariff, autoSend: r.auto_send, ownerUserId: r.owner_user_id,
+    approvedAt: date(r.approved_at), cancellationTerms: r.cancellation_terms ?? null,
     createdAt: new Date(r.created_at), updatedAt: new Date(r.updated_at),
   };
 }
@@ -75,12 +78,14 @@ function firmPatchToDb(p: FirmPatch): Record<string, unknown> {
   if (p.tariff !== undefined) out.tariff = p.tariff;
   if (p.autoSend !== undefined) out.auto_send = p.autoSend;
   if (p.ownerUserId !== undefined) out.owner_user_id = p.ownerUserId;
+  if (p.cancellationTerms !== undefined) out.cancellation_terms = p.cancellationTerms;
   return out;
 }
 function requestFromDb(r: DbQuoteRequest): QuoteRequestRow {
   return {
     id: r.id, scanId: r.scan_id, firmId: r.firm_id, details: r.details, moveWindow: r.move_window, contact: r.contact,
-    consentText: r.consent_text, consentAt: new Date(r.consent_at), status: r.status, createdAt: new Date(r.created_at),
+    inventory: r.inventory, consentText: r.consent_text, consentAt: new Date(r.consent_at), status: r.status,
+    redactedAt: date(r.redacted_at), createdAt: new Date(r.created_at),
   };
 }
 function offerFromDb(r: DbOffer): OfferRow {
@@ -208,7 +213,7 @@ export class SupabaseStore implements Store {
     const row = check(await this.db.from("firms").insert({
       slug: f.slug, name: f.name, legal_name: f.legalName, city: f.city, depot_plz: f.depotPlz,
       service_radius_km: f.serviceRadiusKm, tariff: f.tariff, auto_send: f.autoSend ?? true,
-      owner_user_id: f.ownerUserId ?? null,
+      owner_user_id: f.ownerUserId ?? null, approved_at: iso(f.approvedAt), cancellation_terms: f.cancellationTerms ?? null,
     }).select().single());
     return firmFromDb(row as DbFirm);
   }
@@ -228,14 +233,22 @@ export class SupabaseStore implements Store {
     check(await this.db.from("firms").update(firmPatchToDb(patch)).eq("id", id));
   }
   async listFirmsForMatching() {
-    const rows = check(await this.db.from("firms").select().order("created_at", { ascending: true }).limit(5_000));
+    const rows = check(await this.db.from("firms").select().not("approved_at", "is", null).order("created_at", { ascending: true }).limit(5_000));
     return (rows as DbFirm[]).map(firmFromDb);
+  }
+  async listPendingFirms() {
+    const rows = check(await this.db.from("firms").select().is("approved_at", null).order("created_at", { ascending: true }).limit(500));
+    return (rows as DbFirm[]).map(firmFromDb);
+  }
+  async approveFirm(id: string, at: Date) {
+    const rows = check(await this.db.from("firms").update({ approved_at: at.toISOString() }).eq("id", id).is("approved_at", null).select("id"));
+    return Array.isArray(rows) && rows.length > 0;
   }
 
   async insertQuoteRequest(q: NewQuoteRequest) {
     const row = check(await this.db.from("quote_requests").insert({
       scan_id: q.scanId, firm_id: q.firmId ?? null, details: q.details, move_window: q.moveWindow, contact: q.contact,
-      consent_text: q.consentText, consent_at: q.consentAt.toISOString(), status: q.status ?? "open",
+      inventory: q.inventory, consent_text: q.consentText, consent_at: q.consentAt.toISOString(), status: q.status ?? "open",
     }).select().single());
     return requestFromDb(row as DbQuoteRequest);
   }
@@ -254,6 +267,9 @@ export class SupabaseStore implements Store {
   async listQuoteRequestsForScan(scanId: string) {
     const rows = check(await this.db.from("quote_requests").select().eq("scan_id", scanId).order("created_at", { ascending: false }).limit(100));
     return (rows as DbQuoteRequest[]).map(requestFromDb);
+  }
+  async redactQuoteRequest(id: string, at: Date) {
+    check(await this.db.rpc("redact_quote_request", { p_id: id, p_at: at.toISOString() }));
   }
   async listQuoteRequestsForFirm(firmId: string, opts: { status?: RequestStatus } = {}) {
     const offered = (check(await this.db.from("offers").select("request_id").eq("firm_id", firmId)) as { request_id: string }[])
@@ -301,5 +317,18 @@ export class SupabaseStore implements Store {
   async getBookingByOffer(offerId: string) {
     const r = check(await this.db.from("bookings").select().eq("offer_id", offerId).maybeSingle());
     return r ? bookingFromDb(r as DbBooking) : null;
+  }
+  async bookOffer(b: BookOfferInput): Promise<BookOfferResult> {
+    const r = check(await this.db.rpc("book_offer", {
+      p_offer: b.offerId, p_move_date: b.moveDate, p_total_cents: b.totalCents, p_now: b.now.toISOString(),
+    })) as { kind: BookOfferResult["kind"]; booking?: DbBooking } | null;
+    if (!r) throw new Error("supabase: book_offer returned nothing");
+    if ((r.kind === "booked" || r.kind === "existing") && r.booking) return { kind: r.kind, booking: bookingFromDb(r.booking) };
+    if (r.kind === "conflict" || r.kind === "not_found") return { kind: r.kind };
+    throw new Error(`supabase: unexpected book_offer result ${JSON.stringify(r.kind)}`);
+  }
+  async updateBookingIfStatus(id: string, allowed: BookingStatus[], status: BookingStatus) {
+    const rows = check(await this.db.from("bookings").update({ status }).eq("id", id).in("status", allowed).select("id"));
+    return Array.isArray(rows) && rows.length > 0;
   }
 }

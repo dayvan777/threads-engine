@@ -782,6 +782,7 @@ export const en: Dict = {
       toRequests: "Go to requests",
       cols: { date: "Move", route: "Route", total: "Fixed price", contact: "Contact" },
       status: { requested: "Requested", confirmed: "Confirmed", cancelled: "Cancelled" },
+      noContact: "Removed after the cancellation",
     },
     login: {
       title: "Sign in",

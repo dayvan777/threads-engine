@@ -38,7 +38,11 @@ export const DEMO_FIRMS: NewFirm[] = [
   },
 ];
 
-/** Demo mode: makes sure the three seeded firms exist (idempotent). */
-export async function ensureDemoFirms(store: Store): Promise<void> {
-  for (const f of DEMO_FIRMS) if (!(await store.getFirmBySlug(f.slug))) await store.insertFirm(structuredClone(f));
+/** Demo mode: makes sure the three seeded firms exist (idempotent). They count as approved. */
+export async function ensureDemoFirms(store: Store, now: Date = new Date()): Promise<void> {
+  for (const f of DEMO_FIRMS) {
+    const existing = await store.getFirmBySlug(f.slug);
+    if (!existing) await store.insertFirm({ ...structuredClone(f), approvedAt: now });
+    else if (!existing.approvedAt) await store.approveFirm(existing.id, now);
+  }
 }

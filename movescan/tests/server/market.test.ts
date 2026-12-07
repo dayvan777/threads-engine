@@ -6,7 +6,8 @@ import { ServiceError } from "@/server/scans/service";
 import {
   CONSENT_TEXT_DE, CONSENT_TEXT_EN, bookOffer, createQuoteRequest, declineRequest, firmInbox, firmRequestDetail, listOffers,
   onboardFirm, requireFirm, sendOffer, updateFirmSettings, updateTariff, ensureDemoFirms, DEFAULT_TARIFF, type MarketDeps,
-  firmBookings, tariffExample, linkScansThisMonth, berlinMidnight,
+  firmBookings, tariffExample, linkScansThisMonth, berlinMidnight, approveFirm, pendingFirms, withdrawQuoteRequest,
+  latestQuoteRequest, respondToBooking, slugify, slugCandidate,
 } from "@/server/market";
 import { FIXTURE, newScan } from "../fixtures";
 import { TARIFF, newFirm } from "../fixtures";
@@ -47,6 +48,9 @@ const full = async (p: ReturnType<typeof firmRequestDetail>) => {
   if (d.redacted) throw new Error("expected full detail");
   return d;
 };
+/** Books with the offer's current total, as the clients send it. */
+const book = async (deps: MarketDeps, offerId: string, moveDate: string, editToken = TOKEN) =>
+  bookOffer(deps, { offerId, editToken, moveDate, totalCents: (await deps.store.getOffer(offerId).catch(() => null))?.totalCents ?? 0 });
 const code = (p: Promise<unknown>) => p.then(() => "ok", (e) => (e instanceof ServiceError ? e.code : "other"));
 
 describe("firm onboarding and settings", () => {
@@ -97,7 +101,7 @@ describe("firm onboarding and settings", () => {
     expect((await store.getFirmById(f.id))!.tariff.pricePerM3Eur).toBe(55);
     expect(await code(updateTariff(deps, f, { pricePerM3Eur: -1 }))).toBe("invalid");
     const s = await updateFirmSettings(deps, f, { autoSend: false, serviceRadiusKm: 80 });
-    expect(s).toEqual({ autoSend: false, serviceRadiusKm: 80 });
+    expect(s).toEqual({ autoSend: false, serviceRadiusKm: 80, cancellationTerms: null });
     expect((await store.getFirmById(f.id))!.autoSend).toBe(false);
     expect(await code(updateFirmSettings(deps, f, { serviceRadiusKm: 3 }))).toBe("invalid");
     expect(await code(updateFirmSettings(deps, f, {}))).toBe("invalid");
@@ -284,8 +288,10 @@ describe("listOffers", () => {
     const res = await listOffers(deps, { requestId, editToken: TOKEN });
     expect(res.offers).toHaveLength(1);
     const o = res.offers[0]!;
-    expect(o.firm).toEqual({ name: "Billig", city: "Karlsruhe" });
+    expect(o.firm).toEqual({ name: "Billig", city: "Karlsruhe", cancellationTerms: null });
     expect(o.totalEur).toBeGreaterThan(0);
+    expect(o.totalCents).toBe(Math.round(o.totalEur * 100));
+    expect(res.renewable).toBe(false);
     expect(o.quote.totalEur).toBe(o.totalEur);
     expect(o.earliestDate).toBe("2026-12-20");
     expect(o.validUntil).toBe("2026-12-10T10:00:00.000Z");
@@ -319,7 +325,7 @@ describe("bookOffer", () => {
     const sent = (await store.listOffersForRequest(requestId)).find((o) => o.status === "sent")!;
     // the other firm sends its manual offer too
     await sendOffer(deps, f2, requestId, { earliestDate: "2026-12-21" });
-    const b = await bookOffer(deps, { offerId: sent.id, editToken: TOKEN, moveDate: "2026-12-22" });
+    const b = await book(deps, sent.id, "2026-12-22", TOKEN);
     expect(b).toMatchObject({ offerId: sent.id, moveDate: "2026-12-22", status: "requested" });
     const offers = await store.listOffersForRequest(requestId);
     expect(offers.find((o) => o.id === sent.id)!.status).toBe("accepted");
@@ -333,10 +339,10 @@ describe("bookOffer", () => {
   it("is idempotent on repeat", async () => {
     const { store, deps, requestId } = await setup();
     const sent = (await store.listOffersForRequest(requestId)).find((o) => o.status === "sent")!;
-    const a = await bookOffer(deps, { offerId: sent.id, editToken: TOKEN, moveDate: "2026-12-22" });
-    const b = await bookOffer(deps, { offerId: sent.id, editToken: TOKEN, moveDate: "2026-12-22" });
+    const a = await book(deps, sent.id, "2026-12-22", TOKEN);
+    const b = await book(deps, sent.id, "2026-12-22", TOKEN);
     expect(b).toEqual(a);
-    const c = await bookOffer(deps, { offerId: sent.id, editToken: TOKEN, moveDate: "2026-12-23" });
+    const c = await book(deps, sent.id, "2026-12-23", TOKEN);
     expect(c.id).toBe(a.id);
     expect(c.moveDate).toBe("2026-12-22");
   });
@@ -346,23 +352,23 @@ describe("bookOffer", () => {
     const offers = await store.listOffersForRequest(requestId);
     const sent = offers.find((o) => o.status === "sent")!;
     const draft = offers.find((o) => o.status === "draft")!;
-    expect(await code(bookOffer(deps, { offerId: sent.id, editToken: "bad", moveDate: "2026-12-22" }))).toBe("forbidden");
-    expect(await code(bookOffer(deps, { offerId: crypto.randomUUID(), editToken: TOKEN, moveDate: "2026-12-22" }))).toBe("not_found");
-    expect(await code(bookOffer(deps, { offerId: sent.id, editToken: TOKEN, moveDate: "2026-12-19" }))).toBe("invalid");
-    expect(await code(bookOffer(deps, { offerId: sent.id, editToken: TOKEN, moveDate: "2026-12-31" }))).toBe("invalid");
-    expect(await code(bookOffer(deps, { offerId: sent.id, editToken: TOKEN, moveDate: "garbage" }))).toBe("invalid");
-    expect(await code(bookOffer(deps, { offerId: draft.id, editToken: TOKEN, moveDate: "2026-12-22" }))).toBe("conflict");
+    expect(await code(book(deps, sent.id, "2026-12-22", "bad"))).toBe("forbidden");
+    expect(await code(book(deps, crypto.randomUUID(), "2026-12-22", TOKEN))).toBe("not_found");
+    expect(await code(book(deps, sent.id, "2026-12-19", TOKEN))).toBe("invalid");
+    expect(await code(book(deps, sent.id, "2026-12-31", TOKEN))).toBe("invalid");
+    expect(await code(book(deps, sent.id, "garbage", TOKEN))).toBe("invalid");
+    expect(await code(book(deps, draft.id, "2026-12-22", TOKEN))).toBe("conflict");
     const late: MarketDeps = { store, now: () => new Date("2026-12-10T10:00:01Z") };
-    expect(await code(bookOffer(late, { offerId: sent.id, editToken: TOKEN, moveDate: "2026-12-22" }))).toBe("conflict");
-    expect(await code(bookOffer(deps, { offerId: sent.id, editToken: TOKEN, moveDate: "2026-12-20" }))).toBe("ok");
+    expect(await code(book(late, sent.id, "2026-12-22", TOKEN))).toBe("conflict");
+    expect(await code(book(deps, sent.id, "2026-12-20", TOKEN))).toBe("ok");
     // the other offer is now declined and cannot be booked
-    expect(await code(bookOffer(deps, { offerId: draft.id, editToken: TOKEN, moveDate: "2026-12-22" }))).toBe("conflict");
+    expect(await code(book(deps, draft.id, "2026-12-22", TOKEN))).toBe("conflict");
   });
 
   it("a second offer of an already booked request cannot be booked", async () => {
     const { store, deps, f2, requestId } = await setup();
     const sent = (await store.listOffersForRequest(requestId)).find((o) => o.status === "sent")!;
-    await bookOffer(deps, { offerId: sent.id, editToken: TOKEN, moveDate: "2026-12-22" });
+    await book(deps, sent.id, "2026-12-22", TOKEN);
     expect(await code(sendOffer(deps, f2, requestId, { earliestDate: "2026-12-21" }))).toBe("conflict");
   });
 });
@@ -460,11 +466,13 @@ describe("firm side", () => {
     expect((auto.quote as { adjustedTotalEur?: number }).adjustedTotalEur).toBeUndefined();
   });
 
-  it("sendOffer can adjust an already sent offer but not a declined one", async () => {
+  it("sendOffer never re-prices a sent offer and cannot send a declined one", async () => {
     const { store, deps, f1, f2, requestId } = await setup();
-    const again = await sendOffer(deps, f1, requestId, { earliestDate: "2026-12-22", totalEur: 600 });
-    expect(again.totalEur).toBe(600);
-    expect((await store.listOffersForRequest(requestId)).filter((x) => x.firmId === f1.id)).toHaveLength(1);
+    const before = (await store.listOffersForRequest(requestId)).find((x) => x.firmId === f1.id)!;
+    expect(await code(sendOffer(deps, f1, requestId, { earliestDate: "2026-12-22", totalEur: 600 }))).toBe("conflict");
+    const after = (await store.getOffer(before.id))!;
+    expect(after.totalCents).toBe(before.totalCents);
+    expect(after.earliestDate).toBe(before.earliestDate);
     await declineRequest(deps, f2, requestId);
     expect(await code(sendOffer(deps, f2, requestId, { earliestDate: "2026-12-21" }))).toBe("conflict");
   });
@@ -494,8 +502,8 @@ describe("fix round 1", () => {
     await sendOffer(deps, f2, requestId, { earliestDate: "2026-12-21" });
     const [a, b] = await store.listOffersForRequest(requestId);
     const res = await Promise.allSettled([
-      bookOffer(deps, { offerId: a!.id, editToken: TOKEN, moveDate: "2026-12-22" }),
-      bookOffer(deps, { offerId: b!.id, editToken: TOKEN, moveDate: "2026-12-23" }),
+      book(deps, a!.id, "2026-12-22", TOKEN),
+      book(deps, b!.id, "2026-12-23", TOKEN),
     ]);
     expect(res.filter((r) => r.status === "fulfilled")).toHaveLength(1);
     const lost = res.find((r) => r.status === "rejected") as PromiseRejectedResult;
@@ -507,15 +515,16 @@ describe("fix round 1", () => {
     expect(offers.filter((o) => o.status === "declined")).toHaveLength(1);
   });
 
-  it("a failed booking insert releases the request again", async () => {
+  it("a failed booking transaction changes nothing and can be retried", async () => {
     const { store, deps, requestId } = await setup();
     const sent = (await store.listOffersForRequest(requestId)).find((o) => o.status === "sent")!;
-    const orig = store.insertBooking.bind(store);
-    store.insertBooking = async () => { throw new Error("db down"); };
-    await expect(bookOffer(deps, { offerId: sent.id, editToken: TOKEN, moveDate: "2026-12-22" })).rejects.toThrow("db down");
+    const orig = store.bookOffer.bind(store);
+    store.bookOffer = async () => { throw new Error("db down"); };
+    await expect(book(deps, sent.id, "2026-12-22", TOKEN)).rejects.toThrow("db down");
     expect((await store.getQuoteRequest(requestId))!.status).toBe("open");
-    store.insertBooking = orig;
-    expect(await code(bookOffer(deps, { offerId: sent.id, editToken: TOKEN, moveDate: "2026-12-22" }))).toBe("ok");
+    expect((await store.getOffer(sent.id))!.status).toBe("sent");
+    store.bookOffer = orig;
+    expect(await code(book(deps, sent.id, "2026-12-22", TOKEN))).toBe("ok");
   });
 
   // Simulates the firm acting on a stale read: the offer is accepted between related() and the write.
@@ -560,17 +569,18 @@ describe("fix round 1", () => {
   it("bookOffer rejects dates before today (Berlin) and before the offer's earliest date", async () => {
     const { store, deps, f1, requestId } = await setup();
     const sent = (await store.listOffersForRequest(requestId)).find((o) => o.status === "sent")!;
+    await store.updateOffer(sent.id, { status: "draft" });
     await sendOffer(deps, f1, requestId, { earliestDate: "2026-12-24" });
-    expect(await code(bookOffer(deps, { offerId: sent.id, editToken: TOKEN, moveDate: "2026-12-22" }))).toBe("invalid");
-    expect(await code(bookOffer(deps, { offerId: sent.id, editToken: TOKEN, moveDate: "2026-12-24" }))).toBe("ok");
+    expect(await code(book(deps, sent.id, "2026-12-22", TOKEN))).toBe("invalid");
+    expect(await code(book(deps, sent.id, "2026-12-24", TOKEN))).toBe("ok");
     // today in Berlin passed the window start of a fresh request
     const s2 = await setup();
     const sent2 = (await s2.store.listOffersForRequest(s2.requestId)).find((o) => o.status === "sent")!;
     await s2.store.updateOffer(sent2.id, { validUntil: new Date("2026-12-31T00:00:00Z"), earliestDate: null });
     Object.assign(s2.store.quoteRequests.get(s2.requestId)!.moveWindow, { earliest: "2026-12-07" });
     const late: MarketDeps = { store: s2.store, now: () => new Date("2026-12-07T23:30:00Z") };
-    expect(await code(bookOffer(late, { offerId: sent2.id, editToken: TOKEN, moveDate: "2026-12-07" }))).toBe("invalid");
-    expect(await code(bookOffer(late, { offerId: sent2.id, editToken: TOKEN, moveDate: "2026-12-08" }))).toBe("ok");
+    expect(await code(book(late, sent2.id, "2026-12-07", TOKEN))).toBe("invalid");
+    expect(await code(book(late, sent2.id, "2026-12-08", TOKEN))).toBe("ok");
   });
 
   it("a firm that lost or declined sees only the redacted summary", async () => {
@@ -579,7 +589,7 @@ describe("fix round 1", () => {
     const open = await firmRequestDetail(deps, f2, requestId);
     expect(open.redacted).toBe(false);
     const f1Offer = (await store.listOffersForRequest(requestId)).find((o) => o.firmId === f1.id)!;
-    await bookOffer(deps, { offerId: f1Offer.id, editToken: TOKEN, moveDate: "2026-12-22" });
+    await book(deps, f1Offer.id, "2026-12-22", TOKEN);
     const lost = await firmRequestDetail(deps, f2, requestId);
     expect(lost.redacted).toBe(true);
     const json = JSON.stringify(lost);
@@ -615,7 +625,7 @@ describe("firm dashboard data (MK-5)", () => {
     expect(before.booking).toBeNull();
     await store.updateScan(scan.id, { framesDeletedAt: NOW });
     const sent = (await store.listOffersForRequest(requestId)).find((o) => o.firmId === f1.id)!;
-    await bookOffer(deps, { offerId: sent.id, editToken: TOKEN, moveDate: "2026-12-22" });
+    await book(deps, sent.id, "2026-12-22", TOKEN);
     const after = await full(firmRequestDetail(deps, f1, requestId));
     expect(after.framesDeleted).toBe(true);
     expect(after.booking).toEqual({ moveDate: "2026-12-22", status: "requested" });
@@ -625,7 +635,7 @@ describe("firm dashboard data (MK-5)", () => {
     const { store, deps, f1, f2, requestId } = await setup();
     expect(await firmBookings(deps, f1)).toEqual([]);
     const sent = (await store.listOffersForRequest(requestId)).find((o) => o.firmId === f1.id)!;
-    await bookOffer(deps, { offerId: sent.id, editToken: TOKEN, moveDate: "2026-12-22" });
+    await book(deps, sent.id, "2026-12-22", TOKEN);
     const rows = await firmBookings(deps, f1);
     expect(rows).toHaveLength(1);
     expect(rows[0]).toMatchObject({
@@ -659,5 +669,302 @@ describe("firm dashboard data (MK-5)", () => {
     expect(await linkScansThisMonth({ store, now: () => new Date("2026-12-07T10:00:00Z") }, firm)).toBe(1);
     expect(berlinMidnight("2026-12-01").toISOString()).toBe("2026-11-30T23:00:00.000Z");
     expect(berlinMidnight("2026-07-01").toISOString()).toBe("2026-06-30T22:00:00.000Z");
+  });
+});
+
+describe("final review fixes", () => {
+  const later = (store: MemoryStore, iso: string): MarketDeps => ({ store, now: () => new Date(iso) });
+
+  describe("C1: firms need an admin's approval", () => {
+    it("a new firm is pending: no requests reach it until approved", async () => {
+      const { store, deps } = mk();
+      const f = await onboardFirm(deps, "u1", { name: "Umzug Neu", legalName: "Neu GmbH", city: "Karlsruhe", depotPlz: "76131", serviceRadiusKm: 40 });
+      expect(f.approvedAt).toBeNull();
+      expect((await pendingFirms(deps)).map((p) => p.id)).toEqual([f.id]);
+      const scan = await doneScan(store);
+      const r = await createQuoteRequest(deps, { scanId: scan.id, editToken: TOKEN, input: baseInput() });
+      expect(r.offersExpected).toBe(0);
+      expect(await store.listOffersForRequest(r.requestId)).toEqual([]);
+      await approveFirm(deps, f.id);
+      expect(await pendingFirms(deps)).toEqual([]);
+      const scan2 = await doneScan(store);
+      expect((await createQuoteRequest(deps, { scanId: scan2.id, editToken: TOKEN, input: baseInput() })).offersExpected).toBe(1);
+    });
+
+    it("approval is idempotent; unknown or malformed ids fail", async () => {
+      const { store, deps } = mk();
+      const f = await firmAt(store, "76131", 40, { approvedAt: null });
+      expect(await approveFirm(deps, f.id)).toEqual({ ok: true });
+      expect(await approveFirm(deps, f.id)).toEqual({ ok: true });
+      expect((await store.getFirmById(f.id))!.approvedAt).toEqual(NOW);
+      expect(await code(approveFirm(deps, crypto.randomUUID()))).toBe("not_found");
+      expect(await code(approveFirm(deps, "nope"))).toBe("invalid");
+    });
+
+    it("a scan tagged with a firm that is not approved gets no offer", async () => {
+      const { store, deps } = mk();
+      const pending = await firmAt(store, "76131", 40, { approvedAt: null });
+      const scan = await doneScan(store, { firmId: pending.id });
+      expect((await createQuoteRequest(deps, { scanId: scan.id, editToken: TOKEN, input: baseInput() })).offersExpected).toBe(0);
+    });
+
+    it("the tariff's minimum price is at least 100 €", async () => {
+      const { deps } = mk();
+      const f = await onboardFirm(deps, "u1", { name: "Umzug Neu", legalName: "Neu GmbH", city: "Karlsruhe", depotPlz: "76131", serviceRadiusKm: 40 });
+      expect(await code(updateTariff(deps, f, { ...DEFAULT_TARIFF, minimumPriceEur: 99 }))).toBe("invalid");
+      expect(await code(updateTariff(deps, f, { ...DEFAULT_TARIFF, minimumPriceEur: 100 }))).toBe("ok");
+    });
+  });
+
+  describe("I1: the price booked is the price seen", () => {
+    it("a booking with another total is a conflict and books nothing", async () => {
+      const { store, deps, requestId } = await setup();
+      const sent = (await store.listOffersForRequest(requestId)).find((o) => o.status === "sent")!;
+      const go = (totalCents: number) => bookOffer(deps, { offerId: sent.id, editToken: TOKEN, moveDate: "2026-12-22", totalCents });
+      expect(await code(go(sent.totalCents + 100))).toBe("conflict");
+      expect(store.bookings.size).toBe(0);
+      expect((await store.getQuoteRequest(requestId))!.status).toBe("open");
+      expect(await code(go(1.5))).toBe("invalid");
+      expect(await code(go(sent.totalCents))).toBe("ok");
+    });
+  });
+
+  describe("I2: a request never leaves the customer stuck", () => {
+    it("with no firm nearby the request is closed at once, keeps no contact, and a new one is possible", async () => {
+      const { store, deps } = mk();
+      const scan = await doneScan(store);
+      const r = await createQuoteRequest(deps, { scanId: scan.id, editToken: TOKEN, input: baseInput() });
+      expect(r.offersExpected).toBe(0);
+      const row = (await store.getQuoteRequest(r.requestId))!;
+      expect(row.status).toBe("closed");
+      expect(row.contact).toEqual({ name: "", phone: "", email: "" });
+      const listed = await listOffers(deps, { requestId: r.requestId, editToken: TOKEN });
+      expect(listed).toMatchObject({ requestStatus: "closed", renewable: true, offersExpected: 0, offers: [] });
+      await firmAt(store, "76131", 40);
+      expect((await createQuoteRequest(deps, { scanId: scan.id, editToken: TOKEN, input: baseInput() })).offersExpected).toBe(1);
+    });
+
+    it("an open request whose offers all expired is closed by the next request; live offers still block", async () => {
+      const { store, deps, scan, requestId, f1 } = await setup();
+      expect((await listOffers(deps, { requestId, editToken: TOKEN })).renewable).toBe(false);
+      // f2's draft is still answerable within 72 h, f1's sent offer valid until 10 Dec 10:00
+      const at = later(store, "2026-12-10T10:00:01Z");
+      const res = await listOffers(at, { requestId, editToken: TOKEN });
+      expect(res.renewable).toBe(true);
+      expect(res.offers.every((o) => o.expired)).toBe(true);
+      const input = baseInput({ window: { earliest: "2026-12-20", latest: "2026-12-30" } });
+      const next = await createQuoteRequest(at, { scanId: scan.id, editToken: TOKEN, input });
+      const old = (await store.getQuoteRequest(requestId))!;
+      expect(old.status).toBe("closed");
+      expect(old.contact.email).toBe("");
+      expect((await store.listOffersForRequest(requestId)).map((o) => o.status).sort()).toEqual(["expired", "expired"]);
+      expect(next.requestId).not.toBe(requestId);
+      // the firm of the old request no longer sees the customer
+      expect((await firmRequestDetail(at, f1, requestId)).redacted).toBe(true);
+      // the new request has live offers: a third one is refused
+      expect(await code(createQuoteRequest(at, { scanId: scan.id, editToken: TOKEN, input }))).toBe("conflict");
+    });
+
+    it("when every firm declined, a new request is possible", async () => {
+      const { store, deps, scan, requestId, f1, f2 } = await setup();
+      await declineRequest(deps, f1, requestId);
+      await declineRequest(deps, f2, requestId);
+      expect((await listOffers(deps, { requestId, editToken: TOKEN })).renewable).toBe(true);
+      expect(await code(createQuoteRequest(deps, { scanId: scan.id, editToken: TOKEN, input: baseInput() }))).toBe("ok");
+      expect((await store.getQuoteRequest(requestId))!.status).toBe("closed");
+    });
+
+    it("two parallel submits share the data once", async () => {
+      const { store, deps } = mk();
+      await firmAt(store, "76131", 40);
+      const scan = await doneScan(store);
+      const res = await Promise.allSettled([1, 2].map(() => createQuoteRequest(deps, { scanId: scan.id, editToken: TOKEN, input: baseInput() })));
+      expect(res.filter((r) => r.status === "fulfilled")).toHaveLength(1);
+      expect((await store.listQuoteRequestsForScan(scan.id)).filter((r) => r.status === "open")).toHaveLength(1);
+    });
+
+    it("the scan's latest request can be recovered with the edit token", async () => {
+      const { store, deps, scan, requestId } = await setup();
+      const got = await latestQuoteRequest(deps, { scanId: scan.id, editToken: TOKEN });
+      expect(got.request).toMatchObject({
+        id: requestId, status: "open", offersExpected: 2, redacted: false, wantsBoxes: false,
+        window: { earliest: "2026-12-20", latest: "2026-12-30" }, from: { plz: "76131", street: "Kaiserstraße 12", floor: 2 },
+      });
+      expect(JSON.stringify(got)).not.toContain("anna@example.de");
+      expect(await code(latestQuoteRequest(deps, { scanId: scan.id, editToken: "bad" }))).toBe("forbidden");
+      expect(await code(latestQuoteRequest(deps, { scanId: "x", editToken: TOKEN }))).toBe("invalid");
+      const fresh = await doneScan(store);
+      expect(await latestQuoteRequest(deps, { scanId: fresh.id, editToken: TOKEN })).toEqual({ request: null });
+    });
+  });
+
+  describe("I3: photos in the consent, and withdrawal", () => {
+    it("both consent texts name the photos", () => {
+      expect(CONSENT_TEXT_DE).toContain("Fotos aus dem Scan");
+      expect(CONSENT_TEXT_EN).toContain("photos from the scan");
+    });
+
+    it("withdrawing closes the request, removes contact and streets, and firms lose access", async () => {
+      const { store, deps, requestId, f1, f2 } = await setup();
+      expect(await code(withdrawQuoteRequest(deps, { requestId, editToken: "bad" }))).toBe("forbidden");
+      expect(await withdrawQuoteRequest(deps, { requestId, editToken: TOKEN })).toEqual({ ok: true });
+      const row = (await store.getQuoteRequest(requestId))!;
+      expect(row).toMatchObject({ status: "closed", contact: { name: "", phone: "", email: "" } });
+      expect(row.details.from.street).toBe("");
+      expect(row.redactedAt).toEqual(NOW);
+      for (const f of [f1, f2]) {
+        const d = await firmRequestDetail(deps, f, requestId);
+        expect(d.redacted).toBe(true);
+        expect(JSON.stringify(d)).not.toContain("Anna");
+      }
+      expect((await store.listOffersForRequest(requestId)).every((o) => o.status === "expired")).toBe(true);
+      expect(await code(sendOffer(deps, f2, requestId, { earliestDate: "2026-12-21" }))).toBe("conflict");
+      expect(await withdrawQuoteRequest(deps, { requestId, editToken: TOKEN })).toEqual({ ok: true }); // again: fine
+    });
+
+    it("a booked request cannot be withdrawn here (the booking is with the firm)", async () => {
+      const { store, deps, requestId } = await setup();
+      const sent = (await store.listOffersForRequest(requestId)).find((o) => o.status === "sent")!;
+      await book(deps, sent.id, "2026-12-22");
+      expect(await code(withdrawQuoteRequest(deps, { requestId, editToken: TOKEN }))).toBe("conflict");
+    });
+  });
+
+  describe("I4: the winner is whoever holds the booking", () => {
+    it("a booking whose offer flag was not updated still shows up for the firm", async () => {
+      const { store, deps, requestId, f1 } = await setup();
+      const sent = (await store.listOffersForRequest(requestId)).find((o) => o.firmId === f1.id)!;
+      await book(deps, sent.id, "2026-12-22");
+      await store.updateOffer(sent.id, { status: "sent" }); // as if the accept write had been lost
+      expect((await firmBookings(deps, f1)).map((b) => b.requestId)).toEqual([requestId]);
+      const d = await full(firmRequestDetail(deps, f1, requestId));
+      expect(d.contact.name).toBe("Anna Beispiel");
+      expect(d.booking).toEqual({ moveDate: "2026-12-22", status: "requested" });
+    });
+  });
+
+  describe("I5: the request keeps the inventory it was sent with", () => {
+    it("firm detail, inbox and a later offer use the snapshot, not the edited scan", async () => {
+      const { store, deps, scan, requestId, f2 } = await setup();
+      const before = await full(firmRequestDetail(deps, f2, requestId));
+      const piano = { id: "piano", room: "Wohnzimmer", name: "Klavier", category: "other" as const, qty: 1, volumeM3: 2, weightKg: 250, fragile: true, needsDisassembly: false };
+      const edited = [...FIXTURE, piano];
+      await store.updateScan(scan.id, { items: edited, totals: computeTotals(edited) });
+      const after = await full(firmRequestDetail(deps, f2, requestId));
+      expect(after.items).toEqual(before.items);
+      expect(after.totals).toEqual(before.totals);
+      expect((await firmInbox(deps, f2, {})).requests[0]!.volumeM3).toBeCloseTo(computeTotals(FIXTURE).volumeM3);
+      const o = await sendOffer(deps, f2, requestId, { earliestDate: "2026-12-21" });
+      expect(o.totalEur).toBe(before.autoQuote.totalEur);
+    });
+  });
+
+  describe("I7: the firm confirms or cancels a booking request", () => {
+    async function booked() {
+      const s = await setup();
+      const sent = (await s.store.listOffersForRequest(s.requestId)).find((o) => o.firmId === s.f1.id)!;
+      await book(s.deps, sent.id, "2026-12-22");
+      return s;
+    }
+
+    it("confirm: requested → confirmed, visible to the customer; repeat is fine, cancel afterwards is not", async () => {
+      const { deps, f1, requestId } = await booked();
+      expect(await respondToBooking(deps, f1, requestId, { action: "confirm" })).toEqual({ status: "confirmed" });
+      expect(await respondToBooking(deps, f1, requestId, { action: "confirm" })).toEqual({ status: "confirmed" });
+      expect(await code(respondToBooking(deps, f1, requestId, { action: "cancel" }))).toBe("conflict");
+      const listed = await listOffers(deps, { requestId, editToken: TOKEN });
+      expect(listed.offers[0]!.booking).toMatchObject({ status: "confirmed" });
+      expect((await firmBookings(deps, f1))[0]).toMatchObject({ status: "confirmed", contact: { name: "Anna Beispiel" } });
+    });
+
+    it("cancel: the request closes, contact goes, the customer sees it and may ask again", async () => {
+      const { store, deps, f1, requestId, scan } = await booked();
+      expect(await respondToBooking(deps, f1, requestId, { action: "cancel" })).toEqual({ status: "cancelled" });
+      const row = (await store.getQuoteRequest(requestId))!;
+      expect(row.status).toBe("closed");
+      expect(row.contact.name).toBe("");
+      const listed = await listOffers(deps, { requestId, editToken: TOKEN });
+      expect(listed.offers[0]!.booking).toMatchObject({ status: "cancelled" });
+      expect(listed.renewable).toBe(true);
+      expect((await firmBookings(deps, f1))[0]).toMatchObject({ status: "cancelled", contact: null });
+      expect(await code(createQuoteRequest(deps, { scanId: scan.id, editToken: TOKEN, input: baseInput() }))).toBe("ok");
+    });
+
+    it("only the booked firm, only with a booking, only known actions", async () => {
+      const { store, deps, f1, f2, requestId } = await booked();
+      const outsider = await firmAt(store, "76131", 45, { ownerUserId: "u9" });
+      expect(await code(respondToBooking(deps, outsider, requestId, { action: "confirm" }))).toBe("forbidden");
+      expect(await code(respondToBooking(deps, f2, requestId, { action: "confirm" }))).toBe("not_found");
+      expect(await code(respondToBooking(deps, f1, requestId, { action: "accept" }))).toBe("invalid");
+      expect(await code(respondToBooking(deps, f1, "nope", { action: "confirm" }))).toBe("invalid");
+    });
+
+    it("cancellation terms: optional, trimmed, at most 500 characters, shown with the offer", async () => {
+      const { store, deps, f1, requestId } = await setup();
+      expect(await code(updateFirmSettings(deps, f1, { cancellationTerms: "x".repeat(501) }))).toBe("invalid");
+      expect((await updateFirmSettings(deps, f1, { cancellationTerms: "  Kostenlos bis 14 Tage vorher.  " })).cancellationTerms)
+        .toBe("Kostenlos bis 14 Tage vorher.");
+      expect((await listOffers(deps, { requestId, editToken: TOKEN })).offers[0]!.firm.cancellationTerms).toBe("Kostenlos bis 14 Tage vorher.");
+      await updateFirmSettings(deps, (await store.getFirmById(f1.id))!, { cancellationTerms: "" });
+      expect((await store.getFirmById(f1.id))!.cancellationTerms).toBeNull();
+      const g = await onboardFirm(deps, "u5", {
+        name: "Mit Bedingungen", legalName: "MB GmbH", city: "Karlsruhe", depotPlz: "76131", serviceRadiusKm: 40, cancellationTerms: "Bis 7 Tage vorher kostenlos.",
+      });
+      expect(g.cancellationTerms).toBe("Bis 7 Tage vorher kostenlos.");
+    });
+  });
+
+  describe("minor fixes", () => {
+    it("malformed ids are bad input, not server errors", async () => {
+      const { deps, f1 } = await setup();
+      expect(await code(listOffers(deps, { requestId: "abc", editToken: TOKEN }))).toBe("invalid");
+      expect(await code(bookOffer(deps, { offerId: "abc", editToken: TOKEN, moveDate: "2026-12-22", totalCents: 1 }))).toBe("invalid");
+      expect(await code(firmRequestDetail(deps, f1, "abc"))).toBe("invalid");
+      expect(await code(sendOffer(deps, f1, "abc", { earliestDate: "2026-12-22" }))).toBe("invalid");
+      expect(await code(declineRequest(deps, f1, "abc"))).toBe("invalid");
+      expect(await code(createQuoteRequest(deps, { scanId: "abc", editToken: TOKEN, input: baseInput() }))).toBe("invalid");
+      expect(await code(withdrawQuoteRequest(deps, { requestId: "abc", editToken: TOKEN }))).toBe("invalid");
+    });
+
+    it("slugs always fit the table: 3 to 40 characters, also with a suffix", async () => {
+      const long = "a".repeat(39) + " b";
+      expect(slugify(long)).toHaveLength(39);
+      expect(slugCandidate(slugify("x".repeat(60)), 12)).toMatch(/^x{37}-12$/);
+      expect(slugify("AB")).toBe("ab-firma");
+      expect(slugify("!!")).toBe("firma");
+      const { deps } = mk();
+      const input = { name: "x".repeat(60), legalName: "X GmbH", city: "Karlsruhe", depotPlz: "76131", serviceRadiusKm: 40 };
+      await onboardFirm(deps, "u1", input);
+      const b = await onboardFirm(deps, "u2", input);
+      expect(b.slug).toMatch(/^[a-z0-9-]{3,40}$/);
+      expect(b.slug.endsWith("-2")).toBe(true);
+      const short = await onboardFirm(deps, "u3", { ...input, name: "AB" });
+      expect(short.slug).toBe("ab-firma");
+    });
+
+    it("a sent offer past its validity reads as expired for the firm", async () => {
+      const { store, f1, requestId } = await setup();
+      const at = later(store, "2026-12-10T10:00:01Z");
+      expect((await full(firmRequestDetail(at, f1, requestId))).offer!.status).toBe("expired");
+      expect((await firmInbox(at, f1, {})).requests[0]!.offerStatus).toBe("expired");
+      expect((await firmInbox(at, f1, { status: "sent" })).requests).toHaveLength(0);
+    });
+
+    it("an offer's earliest day must lie inside the customer's window", async () => {
+      const { deps, f2, requestId } = await setup();
+      expect(await code(sendOffer(deps, f2, requestId, { earliestDate: "2026-12-31" }))).toBe("invalid");
+      expect(await code(sendOffer(deps, f2, requestId, { earliestDate: "2026-12-30" }))).toBe("ok");
+    });
+
+    it("the automatic price shown is the stored quote, also after the tariff changed", async () => {
+      const { store, deps, f2, requestId } = await setup();
+      const stored = (await store.listOffersForRequest(requestId)).find((o) => o.firmId === f2.id)!;
+      const firm = (await store.getFirmById(f2.id))!;
+      await store.updateFirm(f2.id, { tariff: { ...firm.tariff, pricePerM3Eur: firm.tariff.pricePerM3Eur * 2 } });
+      const d = await full(firmRequestDetail(deps, (await store.getFirmById(f2.id))!, requestId));
+      expect(d.autoQuote.totalEur).toBe(stored.quote.totalEur);
+      const sent = await sendOffer(deps, (await store.getFirmById(f2.id))!, requestId, { earliestDate: "2026-12-21" });
+      expect(sent.totalEur).toBe(d.autoQuote.totalEur);
+    });
   });
 });

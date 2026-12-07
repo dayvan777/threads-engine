@@ -47,8 +47,8 @@ export default async function FirmOrders({ params }: PageProps<"/[locale]/firma/
                       </span>
                     </div>
                     <Link href={`/${locale}/firma/anfragen/${b.requestId}`} className="min-w-0 hover:underline md:px-3">
-                      <span className="block">{b.from.street}, {floorText(b.from.floor, b.from.elevator, t)}</span>
-                      <span className="block"><ArrowRight aria-label="→" role="img" size={13} strokeWidth={2} className="mr-1 inline-block align-[-0.05em]" />{b.to.street}, {floorText(b.to.floor, b.to.elevator, t)}</span>
+                      <span className="block">{b.from.street || b.from.plz}, {floorText(b.from.floor, b.from.elevator, t)}</span>
+                      <span className="block"><ArrowRight aria-label="→" role="img" size={13} strokeWidth={2} className="mr-1 inline-block align-[-0.05em]" />{b.to.street || b.to.plz}, {floorText(b.to.floor, b.to.elevator, t)}</span>
                       <small className="mt-0.5 block text-[12.5px] text-mk-ink2">
                         {fmt(t.detail.km, { n: b.fromToKm })} · {m3(b.volumeM3, locale)} m³ · {fmt(t.detail.items, { n: b.itemCount })}
                         {b.origin === "link" && <> · <span className="font-semibold text-mk-kraft">{t.inbox.ownLink}</span></>}
@@ -58,13 +58,19 @@ export default async function FirmOrders({ params }: PageProps<"/[locale]/firma/
                       {eur(b.totalEur, locale)}
                     </span>
                     <div className="min-w-0 text-[13.5px] md:pl-3">
-                      <span className="block font-semibold">{b.contact.name}</span>
-                      <a href={`tel:${b.contact.phone.replace(/\s/g, "")}`} className="mt-0.5 flex items-center gap-1.5 text-mk-ink2 hover:text-mk-ink">
-                        <Phone size={13} strokeWidth={2} /> {b.contact.phone}
-                      </a>
-                      <a href={`mailto:${b.contact.email}`} className="mt-0.5 flex min-w-0 items-center gap-1.5 text-mk-ink2 hover:text-mk-ink">
-                        <Mail size={13} strokeWidth={2} /> <span className="truncate">{b.contact.email}</span>
-                      </a>
+                      {b.contact ? (
+                        <>
+                          <span className="block font-semibold">{b.contact.name}</span>
+                          <a href={`tel:${b.contact.phone.replace(/\s/g, "")}`} className="mt-0.5 flex items-center gap-1.5 text-mk-ink2 hover:text-mk-ink">
+                            <Phone size={13} strokeWidth={2} /> {b.contact.phone}
+                          </a>
+                          <a href={`mailto:${b.contact.email}`} className="mt-0.5 flex min-w-0 items-center gap-1.5 text-mk-ink2 hover:text-mk-ink">
+                            <Mail size={13} strokeWidth={2} /> <span className="truncate">{b.contact.email}</span>
+                          </a>
+                        </>
+                      ) : (
+                        <span className="text-mk-ink2">{O.noContact}</span>
+                      )}
                     </div>
                   </div>
                 </li>

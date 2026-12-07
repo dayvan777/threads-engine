@@ -14,7 +14,7 @@ export default async function FirmRequestPage({ params }: PageProps<"/[locale]/f
   const { deps, firm, now } = await firmPage(locale);
   const t = getDictionary(locale);
   const detail = await firmRequestDetail(deps, firm, id).catch((e) => {
-    if (e instanceof ServiceError && (e.code === "not_found" || e.code === "forbidden")) notFound();
+    if (e instanceof ServiceError && (e.code === "not_found" || e.code === "forbidden" || e.code === "invalid")) notFound();
     throw e;
   });
   return (

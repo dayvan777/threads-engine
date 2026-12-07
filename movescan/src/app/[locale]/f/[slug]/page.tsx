@@ -6,7 +6,11 @@ import { marketDeps } from "@/server/market/session";
 import { fmt, getDictionary, isLocale } from "@/lib/i18n";
 import { pillClass } from "@/components/mk/ui";
 
-const firmBySlug = async (slug: string) => (/^[a-z0-9-]{1,60}$/.test(slug) ? (await marketDeps()).store.getFirmBySlug(slug) : null);
+/** Only an approved firm has a public page; a pending or unknown one is a 404. */
+const firmBySlug = async (slug: string) => {
+  const firm = /^[a-z0-9-]{3,40}$/.test(slug) ? await (await marketDeps()).store.getFirmBySlug(slug) : null;
+  return firm?.approvedAt ? firm : null;
+};
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/f/[slug]">): Promise<Metadata> {
   const { locale, slug } = await params;

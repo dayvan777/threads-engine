@@ -74,7 +74,7 @@ export async function createScan(
     country: string | null;
     frameCount: number;
     frameRooms?: (string | null)[];
-    /** customer link of a firm; an unknown slug is ignored */
+    /** customer link of a firm; an unknown or not yet approved firm is ignored */
     firmSlug?: string;
   },
 ) {
@@ -93,7 +93,9 @@ export async function createScan(
   );
   if (!quota.ok) throw new ServiceError(quota.reason);
 
-  const firm = input.firmSlug ? await deps.store.getFirmBySlug(input.firmSlug) : null;
+  const linked = input.firmSlug ? await deps.store.getFirmBySlug(input.firmSlug) : null;
+  // only an approved firm's link tags the scan (and so routes its request to that firm)
+  const firm = linked?.approvedAt ? linked : null;
   const editToken = token(32);
   const row = await deps.store.insertScan({
     shareSlug: token(8).slice(0, 10),

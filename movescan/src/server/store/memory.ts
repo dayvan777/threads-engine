@@ -1,5 +1,5 @@
 import type {
-  AdminSnapshot, BookingRow, FirmPatch, FirmRow, NewBooking, NewFirm, NewOffer, NewQuoteRequest, NewScan, OfferPatch, OfferRow, OfferStatus,
+  AdminSnapshot, BookOfferInput, BookOfferResult, BookingRow, BookingStatus, FirmPatch, FirmRow, NewBooking, NewFirm, NewOffer, NewQuoteRequest, NewScan, OfferPatch, OfferRow, OfferStatus,
   ProviderInterest, QuoteRequestPatch, QuoteRequestRow, RequestStatus, ScanCountKey, ScanPatch, ScanRow, Store, WaitlistEntry,
 } from "./types";
 
@@ -130,12 +130,20 @@ export class MemoryStore implements Store {
   }
 
   async insertFirm(f: NewFirm) {
+    // the same checks as the table: slug format, at most 500 characters of cancellation terms
+    if (!/^[a-z0-9-]{3,40}$/.test(f.slug)) throw new Error("memory: invalid firm slug");
+    if (f.cancellationTerms != null && (f.cancellationTerms.length < 1 || f.cancellationTerms.length > 500)) {
+      throw new Error("memory: invalid cancellation terms");
+    }
     for (const x of this.firms.values()) {
       if (x.slug === f.slug) throw new Error("memory: duplicate firm slug");
       if (f.ownerUserId && x.ownerUserId === f.ownerUserId) throw new Error("memory: duplicate firm owner");
     }
     const now = this.now();
-    const row: FirmRow = { autoSend: true, ownerUserId: null, ...structuredClone(f), id: crypto.randomUUID(), createdAt: now, updatedAt: now };
+    const row: FirmRow = {
+      ...structuredClone(f), autoSend: f.autoSend ?? true, ownerUserId: f.ownerUserId ?? null, approvedAt: f.approvedAt ?? null,
+      cancellationTerms: f.cancellationTerms ?? null, id: crypto.randomUUID(), createdAt: now, updatedAt: now,
+    };
     this.firms.set(row.id, row);
     return structuredClone(row);
   }
@@ -157,11 +165,31 @@ export class MemoryStore implements Store {
     Object.assign(r, definedOnly(patch), { updatedAt: this.now() });
   }
   async listFirmsForMatching() {
-    return [...this.firms.values()].map((r) => structuredClone(r));
+    return [...this.firms.values()].filter((r) => r.approvedAt !== null).map((r) => structuredClone(r));
+  }
+  async listPendingFirms() {
+    return [...this.firms.values()]
+      .filter((r) => r.approvedAt === null)
+      .sort((a, b) => +a.createdAt - +b.createdAt)
+      .map((r) => structuredClone(r));
+  }
+  async approveFirm(id: string, at: Date) {
+    const r = this.firms.get(id);
+    if (!r || r.approvedAt !== null) return false;
+    r.approvedAt = new Date(at);
+    r.updatedAt = this.now();
+    return true;
   }
 
   async insertQuoteRequest(q: NewQuoteRequest) {
-    const row: QuoteRequestRow = { firmId: null, status: "open", ...structuredClone(q), id: crypto.randomUUID(), createdAt: this.now() };
+    const status = q.status ?? "open";
+    // like the partial unique index quote_requests_one_open
+    if (status === "open" && [...this.quoteRequests.values()].some((r) => r.scanId === q.scanId && r.status === "open")) {
+      throw new Error("memory: the scan already has an open request");
+    }
+    const row: QuoteRequestRow = {
+      firmId: null, ...structuredClone(q), status, redactedAt: null, id: crypto.randomUUID(), createdAt: this.now(),
+    };
     this.quoteRequests.set(row.id, row);
     return structuredClone(row);
   }
@@ -184,6 +212,13 @@ export class MemoryStore implements Store {
       .filter((r) => r.scanId === scanId)
       .sort((a, b) => +b.createdAt - +a.createdAt)
       .map((r) => structuredClone(r));
+  }
+  async redactQuoteRequest(id: string, at: Date) {
+    const r = this.quoteRequests.get(id);
+    if (!r) return;
+    r.contact = { name: "", phone: "", email: "" };
+    r.details = { ...r.details, from: { ...r.details.from, street: "" }, to: { ...r.details.to, street: "" } };
+    r.redactedAt ??= new Date(at);
   }
   async listQuoteRequestsForFirm(firmId: string, opts: { status?: RequestStatus } = {}) {
     const offered = new Set([...this.offers.values()].filter((o) => o.firmId === firmId).map((o) => o.requestId));
@@ -238,5 +273,28 @@ export class MemoryStore implements Store {
   async getBookingByOffer(offerId: string) {
     for (const x of this.bookings.values()) if (x.offerId === offerId) return structuredClone(x);
     return null;
+  }
+  /** Mirrors the book_offer function; nothing awaits in between, so it is one atomic step here. */
+  async bookOffer(b: BookOfferInput): Promise<BookOfferResult> {
+    const offer = this.offers.get(b.offerId);
+    if (!offer) return { kind: "not_found" };
+    for (const x of this.bookings.values()) if (x.offerId === offer.id) return { kind: "existing", booking: structuredClone(x) };
+    if (offer.status !== "sent" || offer.totalCents !== b.totalCents || (offer.validUntil && offer.validUntil < b.now)) return { kind: "conflict" };
+    const request = this.quoteRequests.get(offer.requestId);
+    if (!request || request.status !== "open") return { kind: "conflict" };
+    request.status = "booked";
+    const booking: BookingRow = { id: crypto.randomUUID(), offerId: offer.id, moveDate: b.moveDate, status: "requested", createdAt: this.now() };
+    this.bookings.set(booking.id, booking);
+    offer.status = "accepted";
+    for (const o of this.offers.values()) {
+      if (o.requestId === offer.requestId && o.id !== offer.id && (o.status === "draft" || o.status === "sent")) o.status = "declined";
+    }
+    return { kind: "booked", booking: structuredClone(booking) };
+  }
+  async updateBookingIfStatus(id: string, allowed: BookingStatus[], status: BookingStatus) {
+    const r = this.bookings.get(id);
+    if (!r || !allowed.includes(r.status)) return false;
+    r.status = status;
+    return true;
   }
 }
