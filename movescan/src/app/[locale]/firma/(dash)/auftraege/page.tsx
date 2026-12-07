@@ -6,8 +6,9 @@ import { firmPage } from "@/server/market/firmPage";
 import { fmt, getDictionary, isLocale } from "@/lib/i18n";
 import { eur, floorText, longDate, m3 } from "@/client/firm/format";
 import { Card, H2, StatusPill, pillClass } from "@/components/mk/ui";
+import { BookingActions } from "../../_components/BookingActions";
 
-/** Booked moves: date, route with full addresses, fixed price and the customer's contact. */
+/** Booking requests and booked moves: date, route with full addresses, fixed price, the customer's contact, Bestätigen / Absagen. */
 export default async function FirmOrders({ params }: PageProps<"/[locale]/firma/auftraege">) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
@@ -43,7 +44,7 @@ export default async function FirmOrders({ params }: PageProps<"/[locale]/firma/
                     <div className="flex items-center justify-between gap-2 md:block">
                       <span className="font-semibold">{longDate(b.moveDate, locale, t)}</span>
                       <span className="md:mt-1.5 md:block">
-                        <StatusPill status={b.status === "cancelled" ? "closed" : "booked"} label={O.status[b.status]} />
+                        <StatusPill status={b.status === "cancelled" ? "closed" : b.status === "confirmed" ? "booked" : "sent"} label={O.status[b.status]} />
                       </span>
                     </div>
                     <Link href={`/${locale}/firma/anfragen/${b.requestId}`} className="min-w-0 hover:underline md:px-3">
@@ -73,6 +74,9 @@ export default async function FirmOrders({ params }: PageProps<"/[locale]/firma/
                       )}
                     </div>
                   </div>
+                  {b.status === "requested" && (
+                    <BookingActions requestId={b.requestId} t={t.detail} size="md" className="max-w-[560px] px-4 pb-3.5 sm:px-[18px] md:pl-[168px]" />
+                  )}
                 </li>
               ))}
             </ul>

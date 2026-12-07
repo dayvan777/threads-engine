@@ -34,6 +34,13 @@ describe("tariff form", () => {
     expect(sameTariff(r.tariff, base)).toBe(false);
   });
 
+  it("a minimum price below 100 € is refused, as on the server", () => {
+    const form = tariffToForm(DEFAULT_TARIFF);
+    expect(parseTariffForm({ ...form, minimumPriceEur: "99" }, DEFAULT_TARIFF).errors).toEqual({ minimumPriceEur: "minimum" });
+    expect(parseTariffForm({ ...form, minimumPriceEur: "0" }, DEFAULT_TARIFF).tariff.minimumPriceEur).toBe(DEFAULT_TARIFF.minimumPriceEur);
+    expect(parseTariffForm({ ...form, minimumPriceEur: "100" }, DEFAULT_TARIFF).errors).toEqual({});
+  });
+
   it("switching boxes off includes none; the count must be a whole number", () => {
     const form = tariffToForm(DEFAULT_TARIFF);
     expect(parseTariffForm({ ...form, boxesOn: false }, DEFAULT_TARIFF).tariff.includes.boxes).toBe(0);

@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { MemoryStore } from "@/server/store/memory";
 import { adminStats, checkAdmin } from "@/server/admin/stats";
-import { newScan } from "../fixtures";
+import { approveFirmAsAdmin, pendingFirmsAsAdmin } from "@/server/admin/firms";
+import { newFirm, newScan } from "../fixtures";
 
 describe("checkAdmin", () => {
   it("no session → login", async () => {
@@ -39,5 +40,38 @@ describe("adminStats", () => {
     expect(st.demandByPlz).toEqual([{ prefix: "10", count: 2 }]);
     expect(st.waitlistByCountry).toEqual([{ country: "DE", count: 2 }]);
     expect(st.supplyByPlz).toEqual([{ prefix: "50", helper: 0, driver: 1, company: 0 }]);
+  });
+});
+
+describe("firm approval (admin)", () => {
+  const now = () => new Date("2026-12-07T10:00:00Z");
+  const setup = async () => {
+    const store = new MemoryStore(now);
+    store.admins.add("admin-1");
+    const pending = await store.insertFirm(newFirm({ slug: "neu-firma", approvedAt: null }));
+    const live = await store.insertFirm(newFirm({ slug: "live-firma" }));
+    return { deps: { store, now }, pending, live };
+  };
+  const as = (id: string | null) => async () => id;
+
+  it("lists only firms waiting for approval, to admins only", async () => {
+    const { deps, pending } = await setup();
+    expect((await pendingFirmsAsAdmin(as("admin-1"), deps)).map((f) => f.id)).toEqual([pending.id]);
+    await expect(pendingFirmsAsAdmin(as(null), deps)).rejects.toMatchObject({ code: "unauthorized" });
+    await expect(pendingFirmsAsAdmin(as("someone"), deps)).rejects.toMatchObject({ code: "forbidden" });
+  });
+
+  it("Freigeben needs an admin session and a firm id; afterwards the firm is matched", async () => {
+    const { deps, pending } = await setup();
+    await expect(approveFirmAsAdmin(as(null), deps, { firmId: pending.id })).rejects.toMatchObject({ code: "unauthorized" });
+    await expect(approveFirmAsAdmin(as("someone"), deps, { firmId: pending.id })).rejects.toMatchObject({ code: "forbidden" });
+    await expect(approveFirmAsAdmin(as("admin-1"), deps, { firmId: "nope" })).rejects.toMatchObject({ code: "invalid" });
+    await expect(approveFirmAsAdmin(as("admin-1"), deps, { firmId: crypto.randomUUID() })).rejects.toMatchObject({ code: "not_found" });
+    expect((await deps.store.listFirmsForMatching()).some((f) => f.id === pending.id)).toBe(false);
+    expect(await approveFirmAsAdmin(as("admin-1"), deps, { firmId: pending.id })).toEqual({ ok: true });
+    expect(await approveFirmAsAdmin(as("admin-1"), deps, { firmId: pending.id })).toEqual({ ok: true });
+    expect((await deps.store.getFirmById(pending.id))?.approvedAt).toEqual(now());
+    expect((await deps.store.listFirmsForMatching()).some((f) => f.id === pending.id)).toBe(true);
+    expect(await pendingFirmsAsAdmin(as("admin-1"), deps)).toEqual([]);
   });
 });

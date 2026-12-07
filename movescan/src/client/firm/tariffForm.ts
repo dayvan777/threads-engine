@@ -6,7 +6,10 @@ export const RATE_FIELDS = [
 ] as const;
 export type RateField = (typeof RATE_FIELDS)[number];
 export type TariffForm = Record<RateField, string> & { boxesOn: boolean; boxes: string };
-export type TariffFormError = "number" | "positive" | "integer";
+export type TariffFormError = "number" | "positive" | "integer" | "minimum";
+
+/** The lowest minimum price a firm can set (the server refuses less). */
+export const MIN_MINIMUM_PRICE_EUR = 100;
 export type TariffFormErrors = Partial<Record<RateField | "boxes", TariffFormError>>;
 
 /** "2,40", "2.40", "1.234,5", "1 234" → number; null for anything that is not a plain non-negative amount (max. 2 decimals). */
@@ -38,6 +41,7 @@ export function parseTariffForm(form: TariffForm, base: Tariff): { tariff: Tarif
     const n = parseDecimal(form[k]);
     if (n === null) errors[k] = "number";
     else if (k === "pricePerM3Eur" && n <= 0) errors[k] = "positive";
+    else if (k === "minimumPriceEur" && n < MIN_MINIMUM_PRICE_EUR) errors[k] = "minimum";
     else next[k] = n;
   }
   if (!form.boxesOn) next.includes = { ...next.includes, boxes: 0 };

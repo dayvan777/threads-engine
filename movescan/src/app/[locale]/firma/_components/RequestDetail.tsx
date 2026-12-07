@@ -13,6 +13,7 @@ import { rowStatus, streetName } from "@/client/firm/inbox";
 import { parseDecimal } from "@/client/firm/tariffForm";
 import { fmt, type Dict } from "@/lib/i18n";
 import { Card, Route, StatusPill, pillClass, roomImage } from "@/components/mk/ui";
+import { BookingActions } from "./BookingActions";
 
 type T = Dict["firma"];
 type Props = { t: T; locale: Locale; detail: FirmRequestDetail; now: string; variant?: "column" | "page" };
@@ -91,7 +92,9 @@ function OfferBox({ d, t, locale, now }: { d: FirmRequestFull; t: T; locale: Loc
   const status = offer?.status ?? null;
   const current = offer?.totalEur ?? d.autoQuote.totalEur;
   const adjusted = offer?.quote.adjustedTotalEur !== undefined;
-  const canSend = d.status === "open" && (status === null || status === "draft" || status === "sent");
+  // a sent price stays as sent (the customer may be booking it); before that it can be adjusted and sent once
+  const canSend = d.status === "open" && (status === null || status === "draft");
+  const canDecline = d.status === "open" && (status === null || status === "draft" || status === "sent");
 
   const refresh = () => start(() => router.refresh());
   const fail = (e: unknown) => {
@@ -146,7 +149,10 @@ function OfferBox({ d, t, locale, now }: { d: FirmRequestFull; t: T; locale: Loc
   let label: React.ReactNode = adjusted ? D.adjusted : D.auto;
   if (status === "sent" && offer?.validUntil) label = <>{D.sent} · {fmt(D.validUntil, { d: dateTime(offer.validUntil, locale, t) })}</>;
   else if (status === "sent") label = D.sent;
-  if (d.booking) label = <>{D.booked} · {fmt(D.moveDate, { d: longDate(d.booking.moveDate, locale, t) })}</>;
+  if (d.booking) {
+    const state = d.booking.status === "confirmed" ? D.confirmed : d.booking.status === "cancelled" ? t.orders.status.cancelled : D.bookingRequested;
+    label = <>{state} · {fmt(D.moveDate, { d: longDate(d.booking.moveDate, locale, t) })}</>;
+  }
   else if (status === "expired") label = D.expired;
   else if (d.status === "closed") label = D.closed;
 
@@ -204,12 +210,10 @@ function OfferBox({ d, t, locale, now }: { d: FirmRequestFull; t: T; locale: Loc
                     {D.adjust}
                   </button>
                 )}
-                {(mode === "adjust" || status !== "sent") && (
-                  <button type="button" className={pillClass("primary", "lg") + " flex-[1.4]"} onClick={send} disabled={busy}>
-                    <Send size={17} strokeWidth={2} />
-                    {busy ? D.sending : status === "sent" ? D.resend : D.send}
-                  </button>
-                )}
+                <button type="button" className={pillClass("primary", "lg") + " flex-[1.4]"} onClick={send} disabled={busy}>
+                  <Send size={17} strokeWidth={2} />
+                  {busy ? D.sending : D.send}
+                </button>
               </div>
             )}
           </>
@@ -220,7 +224,13 @@ function OfferBox({ d, t, locale, now }: { d: FirmRequestFull; t: T; locale: Loc
           {msg.text}
         </p>
       )}
-      {canSend && mode === "view" && (
+      {d.booking?.status === "requested" && (
+        <div className="mt-2.5">
+          <p className="mb-2 text-[13px] leading-[17px] text-mk-ink2">{D.bookingLead}</p>
+          <BookingActions requestId={d.id} t={D} />
+        </div>
+      )}
+      {canDecline && mode === "view" && (
         // phones: top-right inside the price box; wider: a quiet line under it
         <div className="absolute right-2 top-2 flex justify-end min-[480px]:static min-[480px]:mt-1.5">
           <button type="button" onClick={() => { setMode("decline"); setMsg(null); }} className="rounded-full px-3 py-1.5 text-[13px] font-medium text-mk-ink2 hover:bg-mk-fill hover:text-mk-ink">

@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { appDeps } from "@/server/deps";
-import { requireAdmin } from "@/server/admin/auth";
+import { adminStore, requireAdmin, sessionUserId } from "@/server/admin/auth";
+import { pendingFirmsAsAdmin } from "@/server/admin/firms";
 import { adminStatsForDays } from "@/server/admin/stats";
+import { approveFirmAction } from "./actions";
 
 export const metadata: Metadata = { title: "Admin", robots: { index: false } };
 
@@ -36,6 +38,7 @@ export default async function AdminPage({ params, searchParams }: PageProps<"/[l
   const days = Math.min(365, Math.max(1, Number((await searchParams).days) || 30));
   const d = appDeps();
   const st = await adminStatsForDays(d.store, days, d.config.usdPerEur);
+  const pending = await pendingFirmsAsAdmin(sessionUserId, { store: adminStore(), now: d.now });
   const totalUsd = st.spend.reduce((a, s) => a + s.usd, 0);
   const kpis: [string, string][] = [
     ["Scans", String(st.kpis.created)],
@@ -67,6 +70,29 @@ export default async function AdminPage({ params, searchParams }: PageProps<"/[l
           </div>
         ))}
       </dl>
+      <section className="mt-6 rounded-2xl border border-white/10 bg-coal-800" aria-labelledby="pending-firms">
+        <h2 id="pending-firms" className="border-b border-white/10 px-4 py-3 font-semibold">Firms waiting for approval</h2>
+        {pending.length === 0 ? (
+          <p className="px-4 py-6 text-sm text-white/55">No firm is waiting.</p>
+        ) : (
+          <ul className="divide-y divide-white/10">
+            {pending.map((f) => (
+              <li key={f.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-sm">
+                <div className="min-w-0">
+                  <p className="font-semibold">{f.name} <span className="font-normal text-white/55">· {f.legalName}</span></p>
+                  <p className="tabular text-white/55">
+                    {f.depotPlz} {f.city} · {f.serviceRadiusKm} km · {money(f.pricePerM3Eur, "EUR")}/m³ · min. {money(f.minimumPriceEur, "EUR")} · since {f.createdAt.slice(0, 10)}
+                  </p>
+                </div>
+                <form action={approveFirmAction}>
+                  <input type="hidden" name="firmId" value={f.id} />
+                  <button type="submit" className="rounded-lg bg-white/10 px-3 py-2 font-medium hover:bg-white/15">Approve {f.name}</button>
+                </form>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
         <Table caption="AI spend by day" head={["Day", "USD", "EUR"]}
           rows={st.spend.map((s) => [s.day, money(s.usd, "USD"), money(s.eur, "EUR")])} />

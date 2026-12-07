@@ -92,7 +92,8 @@ export function TariffPanel({ t, locale, tariff: saved0, example, now, variant =
 
   const { tariff, errors } = useMemo(() => parseTariffForm(form, saved), [form, saved]);
   const dirty = !sameTariff(tariff, saved) || Object.keys(errors).length > 0;
-  const msg = (e?: TariffFormError) => (e === "positive" ? T.invalidPositive : e === "integer" ? T.invalidInteger : e ? T.invalidNumber : undefined);
+  const msg = (e?: TariffFormError) =>
+    e === "positive" ? T.invalidPositive : e === "integer" ? T.invalidInteger : e === "minimum" ? T.minimumTooLow : e ? T.invalidNumber : undefined;
   const set = (k: keyof TariffForm) => (v: string | boolean) => {
     setForm((f) => ({ ...f, [k]: v }));
     if (state !== "saving") setState("idle");

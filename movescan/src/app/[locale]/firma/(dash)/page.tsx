@@ -9,14 +9,32 @@ import { LinkStrip } from "../_components/LinkStrip";
 import { TariffPanel } from "../_components/TariffPanel";
 import { Inbox } from "../_components/Inbox";
 import { RequestDetail } from "../_components/RequestDetail";
-import { Card } from "@/components/mk/ui";
+import Link from "next/link";
+import { Card, pillClass } from "@/components/mk/ui";
 
-/** Screen C: Kundenlink, Tarife, Eingang, and the selected request (?r=) side by side from 1100 px; stacked below. */
+/**
+ * Screen C: Kundenlink, Tarife, Eingang, and the selected request (?r=) side by side from 1100 px; stacked below.
+ * A firm not yet approved sees that it is in review instead.
+ */
 export default async function FirmDashboard({ params, searchParams }: PageProps<"/[locale]/firma">) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   const { deps, firm, now } = await firmPage(locale);
   const t = getDictionary(locale);
+  // Until an admin approves the firm it gets no requests and its link is not live: say so calmly, point to the rates.
+  if (!firm.approvedAt) {
+    const P = t.firma.pending;
+    return (
+      <main className="mx-auto flex w-full max-w-[560px] flex-1 flex-col px-4 pb-6 pt-4 sm:px-6">
+        <Card className="p-6" aria-labelledby="firm-pending">
+          <h2 id="firm-pending" className="font-display text-[26px] font-bold leading-[30px] tracking-[-0.02em]">{P.title}</h2>
+          <p className="mt-2 text-[15px] leading-[21px] text-mk-ink2">{P.lead}</p>
+          <p className="mt-2 text-[15px] leading-[21px] text-mk-ink2">{P.next}</p>
+          <Link href={`/${locale}/firma/tarife`} className={pillClass("primary", "lg") + " mt-5"}>{P.tariffs}</Link>
+        </Card>
+      </main>
+    );
+  }
   const r = (await searchParams).r;
   const [{ requests }, example, scans] = await Promise.all([
     firmPageInbox(locale),

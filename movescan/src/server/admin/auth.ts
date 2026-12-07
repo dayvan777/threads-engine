@@ -28,11 +28,17 @@ export async function sessionUserId(): Promise<string | null> {
   return data.user?.id ?? null;
 }
 
+/** The store admin checks run against; in demo mode the demo session is an admin. */
+export function adminStore() {
+  const store = appDeps().store;
+  if (isDemoMode() && "admins" in store && store.admins instanceof Set) store.admins.add("demo-admin");
+  return store;
+}
+
 /** For admin pages: redirects to login without a session, 404s for non-admins. */
 export async function requireAdmin(locale: string) {
   await connection();
-  const store = appDeps().store;
-  if (isDemoMode() && "admins" in store && store.admins instanceof Set) store.admins.add("demo-admin");
+  const store = adminStore();
   const r = await checkAdmin(sessionUserId, store);
   if (r.kind === "login") redirect(`/${locale}/admin/login`);
   if (r.kind === "not_found") notFound();
