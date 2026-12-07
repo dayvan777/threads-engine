@@ -191,7 +191,7 @@ export function ScanFlow({ t, locale, defaultCountry, firmSlug }: { t: Dict; loc
       return (
         <Result
           t={t} locale={locale} items={state.items} totals={state.totals}
-          scanId={active!.scanId} shareSlug={active!.shareSlug}
+          scanId={active!.scanId} editToken={active!.editToken} shareSlug={active!.shareSlug}
           defaultCountry={defaultCountry}
           photos={thumbs}
           onEdit={() => setState({ k: "edit", items: state.items, back: state })}

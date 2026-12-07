@@ -5,8 +5,11 @@ import { exampleResult } from "~/lib/example";
 import type { Event } from "~/lib/scanMachine";
 
 /** Screens the web demo build can open with sample data (`?demo=…`, only with EXPO_PUBLIC_DEMO=1). */
-export const DEMO_KINDS = ["capture", "progress", "uploading", "result", "big", "edit", "queued", "failed"] as const;
+export const DEMO_KINDS = ["capture", "progress", "uploading", "result", "big", "edit", "queued", "failed", "waiting", "offers", "booked"] as const;
 export type DemoKind = (typeof DEMO_KINDS)[number];
+
+/** Demo screens that start with a Festpreis request already sent. */
+export const isFestpreisDemo = (k: DemoKind | null): k is "waiting" | "offers" | "booked" => k === "waiting" || k === "offers" || k === "booked";
 
 export function demoKind(url: string | null): DemoKind | null {
   const m = url?.match(/[?&]demo=([a-z]+)/);
@@ -41,7 +44,11 @@ export function demoEvent(kind: DemoKind, locale: Locale): Event {
     case "queued": return { t: "queued", scan };
     case "failed": return { t: "failed", code: "no_items", scan };
     case "result":
-    case "edit": return { t: "done", scan, result: { status: "done", ...exampleResult(locale) } };
+    case "edit":
+    // The Festpreis states start from the sample result; the demo market adds the request (lib/demoMarket.ts).
+    case "waiting":
+    case "offers":
+    case "booked": return { t: "done", scan, result: { status: "done", ...exampleResult(locale) } };
     case "big": {
       const items = bigFlat(locale);
       const totals = computeTotals(items);

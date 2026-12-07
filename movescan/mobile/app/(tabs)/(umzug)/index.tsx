@@ -1,20 +1,22 @@
 import { useRouter } from "expo-router";
 import { useMemo } from "react";
-import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
 import { fmt, formatNumber } from "@/lib/i18n";
 import { itemsText } from "~/lib/crew";
 import { uncertainCount } from "~/lib/inventoryFilter";
 import { planSteps, scanDay } from "~/lib/plan";
 import { roomTotals } from "@/domain/rooms";
+import { FestpreisCard } from "~/components/festpreis/FestpreisCard";
 import { HeroCard } from "~/components/umzug/HeroCard";
 import { PlanCard } from "~/components/umzug/PlanCard";
 import { PriceRow } from "~/components/umzug/PriceRow";
 import { Welcome } from "~/components/umzug/Welcome";
 import { useDraft } from "~/scan/DraftProvider";
+import { useFestpreis } from "~/scan/FestpreisProvider";
 import { usePlan } from "~/scan/PlanProvider";
 import { useScan } from "~/scan/ScanProvider";
 import { useNewScan } from "~/scan/useNewScan";
-import { space, type } from "~/theme";
+import { colors, space, type } from "~/theme";
 import { TabHeader } from "~/ui/TabHeader";
 import { tabBarSpace } from "~/ui/tabBarSpace";
 
@@ -35,6 +37,7 @@ function MeinUmzug() {
   const { t, locale, state } = useScan();
   const { items, totals } = useDraft();
   const { notes } = usePlan();
+  const festpreis = useFestpreis();
   const now = useMemo(() => new Date(), []);
   const m = t.app.mein;
   const guide = state.k === "done" ? state.result.priceGuide : undefined;
@@ -49,7 +52,15 @@ function MeinUmzug() {
   ].filter(Boolean).join(" · ");
 
   return (
-    <ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={styles.content}>
+    <ScrollView
+      contentInsetAdjustmentBehavior="automatic"
+      contentContainerStyle={styles.content}
+      refreshControl={
+        festpreis.record && festpreis.phase !== "booked"
+          ? <RefreshControl refreshing={festpreis.refreshing} onRefresh={() => void festpreis.refresh()} tintColor={colors.ink2} />
+          : undefined
+      }
+    >
       <TabHeader
         title={m.title}
         subtitle={subtitle}
@@ -70,6 +81,7 @@ function MeinUmzug() {
       <View style={styles.cards}>
         <HeroCard items={items} totals={totals} t={t} locale={locale} />
         {guide ? <PriceRow guide={guide} t={t} locale={locale} onPress={() => router.push("/how")} /> : null}
+        <FestpreisCard locale={locale} onRequest={() => router.push("/festpreis/anfragen")} onOffers={() => router.push("/festpreis/angebote")} />
       </View>
       <Text style={[type.section, styles.section]} accessibilityRole="header">{m.planTitle}</Text>
       <View style={styles.plan}>
@@ -81,8 +93,10 @@ function MeinUmzug() {
           on={{
             check: () => router.navigate({ pathname: "/inventar", params: uncertain > 0 ? { filter: "check", n: String(Date.now()) } : {} }),
             helpers: () => router.navigate("/helfer"),
-            day: () => router.push("/day"),
+            // Once booked, the day belongs to the booking: the row opens the offers, not the day sheet.
+            day: () => router.push(festpreis.booked ? "/festpreis/angebote" : "/day"),
           }}
+          dayBooked={festpreis.booked ? fmt(festpreis.ft.booked.planDay, { firm: festpreis.booked.firm }) : undefined}
         />
       </View>
     </ScrollView>

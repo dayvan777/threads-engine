@@ -8,6 +8,9 @@ import { getDictionary, type Dict } from "@/lib/i18n";
 import { ApiError, createApi, type Api } from "~/lib/api";
 import { ConfigError, apiBaseUrl } from "~/lib/config";
 import { createConsentGrants, type ConsentKind } from "~/lib/consentGrant";
+import type { DemoMarket, MarketApi } from "~/lib/demoMarket";
+import type { FestpreisRecord } from "@/client/festpreisRecord";
+import { scanLocaleOf } from "@/client/festpreis";
 import { frameRoomsForVideo, type RoomMark } from "~/lib/frameRooms";
 import { previewFrames, type Frame } from "~/lib/progress";
 import { Cancelled, guardApiCalls, guardResumeDeps, guardRunDeps } from "~/lib/scanGuard";
@@ -54,6 +57,10 @@ type ScanStore = {
   /** Counts a share of the current result (fire and forget). */
   share(): void;
   joinWaitlist(values: WaitlistInput): Promise<void>;
+  /** The Festpreis endpoints for the current scan (the demo build: the offline demo market). */
+  market: MarketApi;
+  /** Demo build only: the Festpreis request a `?demo=waiting|offers|booked` screen starts with. */
+  demoFestpreis: FestpreisRecord | null;
 };
 
 /** Web demo build only (EXPO_PUBLIC_DEMO=1): screens open on sample data, nothing reaches the server. */
@@ -111,6 +118,8 @@ export function ScanProvider({ locale, children }: { locale: Locale; children: R
   /** Frames kept after upload for the progress screen and the result (a subset of `frames`). */
   const kept = useRef(new Set<string>());
   const shown = useRef<Frame[]>([]);
+  const demoMarket = useRef<DemoMarket | null>(null);
+  const [demoFestpreis, setDemoFestpreis] = useState<FestpreisRecord | null>(null);
 
   /** What the screens show and what is kept from deletion, always the same frames. */
   const showFrames = useCallback((list: Frame[]) => {
@@ -275,7 +284,13 @@ export function ScanProvider({ locale, children }: { locale: Locale; children: R
           setFrameCount(DEMO_FRAME_COUNT);
           setFrameRooms(demo.demoFrameRooms(locale, DEMO_FRAME_COUNT));
         }
-        if (kind) dispatch(demo.demoEvent(kind, locale));
+        if (kind) {
+          const event = demo.demoEvent(kind, locale);
+          if (demo.isFestpreisDemo(kind) && event.t === "done") {
+            setDemoFestpreis(getDemoMarket().seed(kind, event.scan.scanId, event.result));
+          }
+          dispatch(event);
+        }
         setReady(true);
       });
     }
@@ -401,12 +416,45 @@ export function ScanProvider({ locale, children }: { locale: Locale; children: R
     [getApi, requestToken],
   );
 
+  /** Demo build only: the sample flat priced by the three demo firms, in memory. */
+  const getDemoMarket = useCallback((): DemoMarket => {
+    if (!demoMarket.current) {
+      const { createDemoMarket } = require("~/lib/demoMarket") as typeof import("~/lib/demoMarket");
+      demoMarket.current = createDemoMarket({
+        scan: () => {
+          const s = stateRef.current;
+          return s.k === "done" ? { items: s.result.items, totals: s.result.totals } : null;
+        },
+      });
+    }
+    return demoMarket.current;
+  }, []);
+
+  const market = useMemo<MarketApi>(
+    () =>
+      DEMO
+        ? {
+            requestQuotes: async (input) => (await pause(600), getDemoMarket().api.requestQuotes(input)),
+            offers: async (id) => (await pause(250), getDemoMarket().api.offers(id)),
+            book: async (offerId, date) => (await pause(600), getDemoMarket().api.book(offerId, date)),
+            scanLocale: async () => locale,
+          }
+        : {
+            requestQuotes: (input) => onScan((api, scan) => api.requestQuotes(scan.scanId, scan.editToken, input)),
+            offers: (id) => onScan((api, scan) => api.offers(id, scan.editToken)),
+            book: (offerId, date) => onScan((api, scan) => api.book(offerId, scan.editToken, date)),
+            // The scan keeps the language it was made in, also after the app's language changed.
+            scanLocale: () => onScan((api, scan) => api.get(scan.scanId, scan.editToken)).then((r) => scanLocaleOf(r, locale)),
+          },
+    [getDemoMarket, onScan, locale],
+  );
+
   const value = useMemo<ScanStore>(
     () => ({
       state, locale, t: getDictionary(locale), ready, accept, start, retry, reset, grantConsent: consents.grant, takeConsent: consents.take,
-      previews, frameCount, frameRooms, saveItems, notifyEmail, share, joinWaitlist,
+      previews, frameCount, frameRooms, saveItems, notifyEmail, share, joinWaitlist, market, demoFestpreis,
     }),
-    [state, locale, ready, accept, start, retry, reset, consents, previews, frameCount, frameRooms, saveItems, notifyEmail, share, joinWaitlist],
+    [state, locale, ready, accept, start, retry, reset, consents, previews, frameCount, frameRooms, saveItems, notifyEmail, share, joinWaitlist, market, demoFestpreis],
   );
 
   return (
