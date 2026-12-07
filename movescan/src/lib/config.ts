@@ -8,7 +8,8 @@ const num = (def: number) => z.coerce.number().positive().default(def);
 const EnvSchema = z.object({
   NEXT_PUBLIC_SUPABASE_URL: z.string().url(),
   SUPABASE_SERVICE_ROLE_KEY: z.string().min(1),
-  ANTHROPIC_API_KEY: z.string().min(1),
+  // Optional while the prototype runs without AI: scans fail with "ai_unavailable", everything else works.
+  ANTHROPIC_API_KEY: z.string().min(1).optional(),
   TURNSTILE_SECRET_KEY: z.string().min(1),
   IP_HASH_SALT: z.string().min(1),
   CRON_SECRET: z.string().min(1),
@@ -25,7 +26,7 @@ const EnvSchema = z.object({
 export type ServerConfig = {
   supabaseUrl: string;
   supabaseServiceKey: string;
-  anthropicApiKey: string;
+  anthropicApiKey?: string;
   turnstileSecret: string;
   ipHashSalt: string;
   cronSecret: string;

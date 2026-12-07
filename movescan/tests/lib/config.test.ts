@@ -26,4 +26,8 @@ describe("parseServerConfig", () => {
   it("reads numeric overrides", () => {
     expect(parseServerConfig({ ...REQUIRED, DAILY_AI_BUDGET_EUR: "120" }).dailyAiBudgetEur).toBe(120);
   });
+  it("starts without an Anthropic key (AI scan unavailable, rest of the app works)", () => {
+    const { ANTHROPIC_API_KEY: _omit, ...rest } = REQUIRED;
+    expect(parseServerConfig(rest).anthropicApiKey).toBeUndefined();
+  });
 });

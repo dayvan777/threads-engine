@@ -3,7 +3,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { SupabaseStore } from "@/server/store/supabase";
 import { MemoryStore } from "@/server/store/memory";
 import type { Store } from "@/server/store/types";
-import { claudeAnalyzer } from "@/server/ai/analyzer";
+import { claudeAnalyzer, type Analyzer } from "@/server/ai/analyzer";
 import { verifyTurnstile } from "@/server/guards/turnstile";
 import { supabaseFrameStorage } from "@/server/storage/supabaseFrames";
 import { demoAnalyzer, demoFrameStorage } from "@/server/demo";
@@ -52,7 +52,9 @@ export function appDeps(): AppDeps {
   const store = SupabaseStore.fromServiceKey(cfg.supabaseUrl, cfg.supabaseServiceKey);
   cached = {
     store,
-    analyzer: claudeAnalyzer(new Anthropic({ apiKey: cfg.anthropicApiKey, timeout: 280_000 }), cfg.scanModel),
+    analyzer: cfg.anthropicApiKey
+      ? claudeAnalyzer(new Anthropic({ apiKey: cfg.anthropicApiKey, timeout: 280_000 }), cfg.scanModel)
+      : unavailableAnalyzer,
     storage: supabaseFrameStorage(store.client),
     verifyCaptcha: (token, ip) => verifyTurnstile(token, ip, cfg.turnstileSecret),
     now: () => new Date(),
@@ -64,5 +66,12 @@ export function appDeps(): AppDeps {
   };
   return cached;
 }
+
+/** No ANTHROPIC_API_KEY configured: the scan fails cleanly instead of the whole server failing to start. */
+const unavailableAnalyzer: Analyzer = {
+  analyze: async () => {
+    throw new Error("ai_unavailable: ANTHROPIC_API_KEY is not configured");
+  },
+};
 
 export const storeOnly = (): Store => appDeps().store;
