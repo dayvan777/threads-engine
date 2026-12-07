@@ -29,7 +29,7 @@ export type CalcPage = {
 
 export const CTA = {
   title: "Genau statt geschätzt: Wohnung filmen",
-  text: "Einmal mit dem Handy durch alle Räume. Movescan zählt jedes Möbelstück, rechnet die Kubikmeter aus und zeigt dir, was dein Umzug kostet. Kostenlos, ohne Anmeldung.",
+  text: "Einmal mit dem Handy durch alle Räume. Movescan erkennt die Möbel, rechnet die Kubikmeter aus und zeigt dir, was dein Umzug ungefähr kostet. Kostenlos, ohne Anmeldung.",
   button: "Wohnung filmen",
 };
 
@@ -47,26 +47,27 @@ export const CALCULATORS: Record<CalcSlug, CalcPage> = {
     lead: "Wohnfläche oder Zimmer, Etage und Strecke eingeben. Du siehst, wie viele Kubikmeter, Helfer und welches Fahrzeug ungefähr nötig sind und in welcher Spanne der Preis liegt.",
     methodTitle: "So rechnen wir",
     method: [
-      `Umfang: ${n(E.m3PerM2.low)} bis ${n(E.m3PerM2.high)} m³ Umzugsgut je m² Wohnfläche, oder ${E.m3Base.low} bis ${E.m3Base.high} m³ für Küche, Bad und Flur plus ${E.m3PerRoom.low} bis ${E.m3PerRoom.high} m³ je Zimmer. Das sind unsere Annahmen, keine Messung: Eine Wohnung mit Schrankwand und vollen Bücherregalen liegt darüber, eine sparsam möblierte darunter.`,
+      `Umfang: ${n(E.m3PerM2.low)} bis ${n(E.m3PerM2.high)} m³ Umzugsgut je m² Wohnfläche, oder ${E.m3Base.low} bis ${E.m3Base.high} m³ für Küche, Bad und Flur plus ${E.m3PerRoom.low} bis ${E.m3PerRoom.high} m³ je Zimmer. Das sind unsere Annahmen, keine Messung: Eine Wohnung mit Schrankwand und vollen Bücherregalen liegt darüber, eine sparsam möblierte darunter. Faustregeln rechnen eher großzügig. Ein Scan zählt, was wirklich da ist – oft weniger.`,
       `Fahrzeug, Helfer und Stunden nach denselben Regeln wie nach einem Scan: bis ${C.vanMaxM3} m³ ein 3,5-t-Transporter, darüber ein 7,5-t-LKW mit ${C.truckCapacityM3} m³. ${n(C.personHoursPerM3)} Personenstunden je m³; ohne Aufzug kommen je Etage ${n(E.stairsPersonHoursPerM3PerFloor)} Personenstunden je m³ dazu. Die Fahrt zwischen den Wohnungen rechnen wir mit ${E.driveKmh} km/h.`,
       `Preis: Stunden × Helfer × ${R.helperHourLowEur} bis ${R.helperHourHighEur} € plus ${R.vehicleDayEur.van_3_5t.low} bis ${R.vehicleDayEur.van_3_5t.high} € für den Transporter bzw. ${R.vehicleDayEur.truck_7_5t.low} bis ${R.vehicleDayEur.truck_7_5t.high} € für den LKW. Nicht enthalten: Anfahrt vom Betriebshof, Halteverbot, Ab- und Aufbau, Kartons.`,
+      `Fernumzüge: Ab etwa ${E.longDistanceKm} km rechnen Firmen nach Kilometern, Übernachtung und Rückfahrt statt nach Stunden. Über ${E.longDistanceKm} km zeigen wir die Spanne deshalb nur als groben Anhaltspunkt, über ${E.noPriceKm} km gar keine.`,
     ],
     faq: [
       {
         q: "Wie genau ist der Rechner?",
-        a: "Er schätzt aus wenigen Angaben und zeigt deshalb eine Spanne. Wie viel in einer Wohnung steht, unterscheidet sich stark. Genauer wird es, wenn du die Wohnung filmst: Dann zählt Movescan jedes Möbelstück und rechnet mit dessen Größe.",
+        a: "Er schätzt aus wenigen Angaben und zeigt deshalb eine Spanne. Wie viel in einer Wohnung steht, unterscheidet sich stark. Genauer wird es, wenn du die Wohnung filmst: Dann erkennt Movescan die Möbel und rechnet mit ihrer Größe statt mit einer Faustregel.",
       },
       {
         q: "Was ist in der Preisspanne nicht enthalten?",
-        a: "Die Anfahrt vom Betriebshof der Firma, Halteverbotszonen, Ab- und Aufbau von Möbeln sowie Kartons. Firmen rechnen diese Posten unterschiedlich ab. In einem Festpreis über Movescan steht jeder Posten einzeln.",
+        a: "Die Anfahrt vom Betriebshof der Firma, Halteverbotszonen, Ab- und Aufbau von Möbeln sowie Kartons. Firmen rechnen diese Posten unterschiedlich ab. Bevor du einen Festpreis über Movescan buchst, siehst du, aus welchen Posten er sich zusammensetzt.",
       },
       {
         q: "Warum spielt die Etage eine Rolle?",
         a: "Ohne Aufzug wird jedes Teil durchs Treppenhaus getragen. Das dauert länger, deshalb rechnen viele Firmen einen Zuschlag je Etage. Mit Aufzug rechnen wir keinen Zuschlag.",
       },
       {
-        q: "Wie viele Helfer braucht ein Umzug?",
-        a: `Bei uns: bis ${n(C.helperSteps[0]!.maxM3)} m³ einer, bis ${C.helperSteps[1]!.maxM3} m³ zwei, bis ${C.helperSteps[2]!.maxM3} m³ drei, darüber ${C.maxHelpers}. Firmen planen je nach Treppenhaus und Laufweg auch anders.`,
+        q: "Was kostet ein Fernumzug?",
+        a: `Bei langen Strecken zählen vor allem Kilometer, die Übernachtung des Teams und die Rückfahrt des Wagens, weniger die Stunden. Deshalb ist die Spanne über ${E.longDistanceKm} km nur ein grober Anhaltspunkt, und über ${E.noPriceKm} km nennen wir keine. Einen echten Preis kann eine Firma erst mit deiner Möbelliste und den Adressen rechnen.`,
       },
       {
         q: "Was ist ein Festpreis?",
@@ -85,7 +86,7 @@ export const CALCULATORS: Record<CalcSlug, CalcPage> = {
     lead: "Zähl deine Möbel Raum für Raum. Die Summe zeigt, wie viel Platz dein Umzugsgut im Wagen braucht, welches Fahrzeug passt und wie viele Helfer du ungefähr brauchst.",
     methodTitle: "So rechnen wir",
     method: [
-      "Jedes Möbelstück hat eine typische Größe, etwa 1,6 m³ für ein 3-Sitzer-Sofa oder 2,2 m³ für einen dreitürigen Kleiderschrank. Es sind dieselben Werte, mit denen Movescan nach einem Scan rechnet. Dein Sofa kann größer oder kleiner sein; beim Scan wird jedes Teil einzeln geschätzt.",
+      "Jedes Möbelstück hat eine typische Größe, etwa 1,6 m³ für ein 3-Sitzer-Sofa oder 2,2 m³ für einen dreitürigen Kleiderschrank. Es sind dieselben typischen Werte, die Movescan vorschlägt, wenn du nach einem Scan ein Möbelstück von Hand ergänzt. Dein Sofa kann größer oder kleiner sein; beim Scan schätzt die KI die Größe der erkannten Teile.",
       `Fahrzeug und Helfer: bis ${C.vanMaxM3} m³ ein 3,5-t-Transporter, darüber ein 7,5-t-LKW mit ${C.truckCapacityM3} m³. Die Preisspanne rechnet Stunden × Helfer × ${R.helperHourLowEur} bis ${R.helperHourHighEur} € plus Fahrzeug, ohne Anfahrt, Etagen und Strecke.`,
     ],
     faq: [
@@ -139,14 +140,3 @@ export const CALCULATORS: Record<CalcSlug, CalcPage> = {
 
 export const CALC_ORDER: CalcSlug[] = ["umzugskosten-rechner", "umzug-kubikmeter-rechner", "umzugskartons-berechnen"];
 export const calcPath = (slug: CalcSlug) => `/de/${slug}`;
-
-/** Rooms of the Kubikmeter-Rechner: catalogue ids, most common first. */
-export const VOLUME_ROOMS: { room: string; ids: string[] }[] = [
-  { room: "Wohnzimmer", ids: ["sofa-3", "sofa-2", "sofa-corner", "armchair", "coffee-table", "shelf", "wall-unit", "sideboard", "tv-unit", "tv", "floor-lamp", "rug", "plant"] },
-  { room: "Schlafzimmer", ids: ["bed-double", "bed-single", "mattress", "wardrobe-2", "wardrobe-3", "dresser", "bedside", "mirror"] },
-  { room: "Küche", ids: ["fridge", "dishwasher", "stove", "microwave", "dining-table", "chair"] },
-  { room: "Arbeits- und Kinderzimmer", ids: ["desk", "office-chair", "monitor", "computer", "cot", "bed-single", "shelf"] },
-  { room: "Bad und Flur", ids: ["washer", "dryer", "shoe-cabinet", "vacuum", "ironing-board", "drying-rack"] },
-  { room: "Keller und Balkon", ids: ["bike", "pram", "suitcase", "garden-set"] },
-  { room: "Kartons", ids: ["box", "box-books", "box-wardrobe"] },
-];

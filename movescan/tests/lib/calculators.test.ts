@@ -1,7 +1,9 @@
 import { describe, expect, test } from "vitest";
-import { CALCULATORS, CALC_ORDER, VOLUME_ROOMS } from "@/content/calculators";
+import { CALCULATORS, CALC_ORDER } from "@/content/calculators";
+import { VOLUME_ROOMS } from "@/content/volumeRooms";
 import { CATALOGUE } from "@/domain/catalogue";
 import sitemap from "@/app/sitemap";
+import { siteBase } from "@/lib/siteBase";
 
 describe("calculator pages", () => {
   const pages = CALC_ORDER.map((s) => CALCULATORS[s]);
@@ -29,5 +31,18 @@ describe("calculator pages", () => {
     for (const s of CALC_ORDER) expect(urls.some((u) => u.endsWith(`/de/${s}`))).toBe(true);
     expect(urls.some((u) => u.endsWith("/de/fuer-umzugsfirmen"))).toBe(true);
     expect(urls.some((u) => u.includes("/firma"))).toBe(false);
+  });
+});
+
+describe("siteBase", () => {
+  test("uses NEXT_PUBLIC_APP_URL without a trailing slash", () => {
+    expect(siteBase({ NEXT_PUBLIC_APP_URL: "https://example.org/", VERCEL_ENV: "production" })).toBe("https://example.org");
+  });
+  test("a production build without it fails instead of publishing localhost", () => {
+    expect(() => siteBase({ VERCEL_ENV: "production", VERCEL_URL: "x.vercel.app" })).toThrow(/NEXT_PUBLIC_APP_URL/);
+  });
+  test("previews use the deployment URL, local builds localhost", () => {
+    expect(siteBase({ VERCEL_ENV: "preview", VERCEL_URL: "x.vercel.app" })).toBe("https://x.vercel.app");
+    expect(siteBase({})).toBe("http://localhost:3000");
   });
 });

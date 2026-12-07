@@ -52,16 +52,36 @@ describe("moveEstimate", () => {
   });
   test("price range runs from the low end's low rate to the high end's high rate", () => {
     const e = moveEstimate({ basis: { areaM2: 60 }, from: { floor: 3, elevator: false }, to: flat, km: 15 });
-    expect(e.price.lowEur).toBeGreaterThan(0);
-    expect(e.price.highEur).toBeGreaterThan(e.price.lowEur);
-    expect(e.price.excludesTravel).toBe(true);
+    expect(e.price!.lowEur).toBeGreaterThan(0);
+    expect(e.price!.highEur).toBeGreaterThan(e.price!.lowEur);
+    expect(e.price!.excludesTravel).toBe(true);
     expect(e.low.helpers).toBeLessThanOrEqual(e.high.helpers);
   });
   test("more stairs and more km never make it cheaper", () => {
     const a = moveEstimate({ basis: { rooms: 3 }, from: flat, to: flat, km: 10 });
     const b = moveEstimate({ basis: { rooms: 3 }, from: { floor: 4, elevator: false }, to: flat, km: 200 });
-    expect(b.price.lowEur).toBeGreaterThanOrEqual(a.price.lowEur);
-    expect(b.price.highEur).toBeGreaterThanOrEqual(a.price.highEur);
+    expect(b.price!.lowEur).toBeGreaterThanOrEqual(a.price!.lowEur);
+    expect(b.price!.highEur).toBeGreaterThanOrEqual(a.price!.highEur);
+  });
+  test("up to 100 km is a local move with a price range", () => {
+    const e = moveEstimate({ basis: { rooms: 2 }, from: flat, to: flat, km: 100 });
+    expect(e.distance).toBe("local");
+    expect(e.price).not.toBeNull();
+  });
+  test("above 100 km it is a long move: the range stays, flagged as a rough guide", () => {
+    for (const km of [101, 300]) {
+      const e = moveEstimate({ basis: { rooms: 2 }, from: flat, to: flat, km });
+      expect(e.distance, String(km)).toBe("long");
+      expect(e.price, String(km)).not.toBeNull();
+    }
+  });
+  test("above 300 km there is no price range, but volume, crew and vehicle remain", () => {
+    const e = moveEstimate({ basis: { rooms: 2 }, from: flat, to: flat, km: 301 });
+    expect(e.distance).toBe("far");
+    expect(e.price).toBeNull();
+    expect(e.lowM3).toBeGreaterThan(0);
+    expect(e.high.helpers).toBeGreaterThan(0);
+    expect(e.high.vehicle).toBeDefined();
   });
 });
 

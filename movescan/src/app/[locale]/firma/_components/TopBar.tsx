@@ -17,28 +17,41 @@ type Props = {
   canSignOut: boolean;
 };
 
-/** Ends the Supabase session (its cookies), then goes to the login page and drops the client cache of firm pages. */
-function SignOut({ locale, label }: { locale: string; label: string }) {
+/**
+ * Ends the Supabase session (its cookies), then goes to the login page and drops the client cache of firm pages.
+ * If signing out fails the session is still there, and the login page would send the firm straight back:
+ * so stay put and say so instead.
+ */
+function SignOut({ locale, label, errorText }: { locale: string; label: string; errorText: string }) {
   const router = useRouter();
-  const [busy, setBusy] = useState(false);
+  const [state, setState] = useState<"idle" | "busy" | "error">("idle");
   return (
-    <button
-      type="button"
-      disabled={busy}
-      className={pillClass("quiet") + " h-9 text-[14px] font-medium"}
-      onClick={async () => {
-        setBusy(true);
-        try {
-          const sb = createBrowserClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!);
-          await sb.auth.signOut();
-        } finally {
+    <span className="flex items-center gap-2">
+      {state === "error" && (
+        <span role="alert" className="max-w-[220px] text-right text-[13px] leading-4 text-mk-error">{errorText}</span>
+      )}
+      <button
+        type="button"
+        disabled={state === "busy"}
+        className={pillClass("quiet") + " h-9 text-[14px] font-medium"}
+        onClick={async () => {
+          setState("busy");
+          let ok = false;
+          try {
+            const sb = createBrowserClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!);
+            const { error } = await sb.auth.signOut();
+            ok = !error;
+          } catch {
+            ok = false;
+          }
+          if (!ok) return setState("error");
           router.replace(`/${locale}/firma/login`);
           router.refresh();
-        }
-      }}
-    >
-      {label}
-    </button>
+        }}
+      >
+        {label}
+      </button>
+    </span>
   );
 }
 
@@ -74,7 +87,7 @@ export function TopBar({ locale, t, brand, newCount, firm, canSignOut }: Props) 
           >
             {initials(firm.name)}
           </span>
-          {canSignOut && <SignOut locale={locale} label={t.signOut} />}
+          {canSignOut && <SignOut locale={locale} label={t.signOut} errorText={t.signOutError} />}
         </div>
         <nav aria-label={t.area} className="-mx-1 flex w-full gap-1 overflow-x-auto px-1 pb-1 min-[900px]:w-auto min-[900px]:pb-0">
           {tabs.map((tab) => (

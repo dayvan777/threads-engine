@@ -1,19 +1,28 @@
 "use client";
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import { useId, useState } from "react";
 import { LIMITS, moveEstimate, type Floor } from "@/domain/estimate";
 import { eur } from "@/client/firm/format";
 import { formatNumber } from "@/lib/i18n";
-import { Switch } from "@/components/mk/ui";
+import { Switch, pillClass } from "@/components/mk/ui";
 import { NumberField, Row, Segmented, Stepper } from "./controls";
-import { ResultPanel, ResultRow, vehicleRange } from "./ResultPanel";
+import { PanelNotice, ResultPanel, ResultRow, vehicleRange } from "./ResultPanel";
 
 const n = (v: number, d = 1) => formatNumber(v, "de", d);
+
+/** Shown with every estimate: the rule of thumb is generous, a scan counts what is there. */
+export const GENEROUS_NOTE = "Faustregeln rechnen eher großzügig. Ein Scan zählt, was wirklich da ist – oft weniger.";
+/** Above 100 km (ESTIMATE_RULES.longDistanceKm). */
+export const LONG_NOTE = "Fernumzug: Firmen rechnen ab etwa 100 km nach Kilometern, Übernachtung und Rückfahrt. Die Spanne ist nur ein grober Anhaltspunkt.";
+/** Above 300 km (ESTIMATE_RULES.noPriceKm): no range at all. */
+export const FAR_NOTE = "Fernumzug über 300 km: Hier nennen wir keine Preisspanne. Firmen rechnen nach Kilometern, Übernachtung und Rückfahrt. Für einen echten Festpreis braucht die Firma deine Möbelliste.";
 const range = (a: string, b: string) => (a === b ? a : `${a}–${b}`);
 
-function footnote(floors: number, driveHours: number) {
+function footnote(floors: number, driveHours: number, withPrice: boolean) {
   const stairs = floors === 0 ? "Keine Treppen" : floors === 1 ? "1 Etage ohne Aufzug" : `${floors} Etagen ohne Aufzug`;
   const drive = driveHours > 0 ? ` · ${n(driveHours)} Std. Fahrt` : "";
-  return `${stairs}${drive} · ohne Anfahrt, Halteverbot, Montage und Kartons`;
+  return `${stairs}${drive}${withPrice ? " · Preis ohne Anfahrt, Halteverbot, Montage und Kartons" : ""}`;
 }
 
 function FloorRows({ label, value, onChange }: { label: string; value: Floor; onChange: (f: Floor) => void }) {
@@ -76,12 +85,29 @@ export function CostCalculator() {
         label="Umzugsgut, geschätzt"
         big={range(n(e.lowM3, 0), n(e.highM3, 0))}
         unit="m³"
-        footer={footnote(e.stairFloors, e.driveHours)}
+        note={GENEROUS_NOTE}
+        footer={footnote(e.stairFloors, e.driveHours, !!e.price)}
+        after={
+          e.distance === "long" ? (
+            <PanelNotice>{LONG_NOTE}</PanelNotice>
+          ) : e.distance === "far" ? (
+            <PanelNotice
+              action={
+                <Link href="/de/scan" className={pillClass("primary")}>
+                  Wohnung filmen
+                  <ArrowRight size={16} strokeWidth={2.2} aria-hidden />
+                </Link>
+              }
+            >
+              {FAR_NOTE}
+            </PanelNotice>
+          ) : null
+        }
       >
         <ResultRow label="Fahrzeug" value={vehicleRange(e.low.vehicle, e.high.vehicle)} />
         <ResultRow label="Helfer" value={range(String(e.low.helpers), String(e.high.helpers))} />
         <ResultRow label="Arbeitszeit" value={`${range(n(e.low.crewHours), n(e.high.crewHours))} Std.`} />
-        <ResultRow label="Preisspanne" value={`${eur(e.price.lowEur, "de")} – ${eur(e.price.highEur, "de")}`} strong />
+        {e.price && <ResultRow label="Preisspanne" value={`${eur(e.price.lowEur, "de")} – ${eur(e.price.highEur, "de")}`} strong />}
       </ResultPanel>
     </div>
   );

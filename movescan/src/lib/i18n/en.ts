@@ -639,6 +639,7 @@ export const en: Dict = {
     forFirms: "for firms",
     area: "Firm area",
     signOut: "Sign out",
+    signOutError: "Signing out didn't work. Please try again.",
     tabs: { requests: "Requests", orders: "Jobs", tariffs: "Rates" },
     months: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
     monthsShort: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
@@ -858,6 +859,7 @@ export const en: Dict = {
       market: "On top come requests from Movescan customers in your area. You set the radius yourself.",
       shotAlt: "Movescan company area: rates, inbox with requests and an open request with photos and furniture list",
       shotCaption: "The company area, with sample data.",
+      swipe: "Swipe sideways to see it all.",
     },
     costs: {
       title: "Costs",

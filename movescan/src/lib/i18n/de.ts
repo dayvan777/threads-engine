@@ -637,6 +637,7 @@ export const de = {
     forFirms: "für Firmen",
     area: "Firmenbereich",
     signOut: "Abmelden",
+    signOutError: "Abmelden hat nicht geklappt. Bitte versuch es noch einmal.",
     tabs: { requests: "Anfragen", orders: "Aufträge", tariffs: "Tarife" },
     months: ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"],
     monthsShort: ["Jan.", "Feb.", "März", "Apr.", "Mai", "Juni", "Juli", "Aug.", "Sept.", "Okt.", "Nov.", "Dez."],
@@ -831,8 +832,7 @@ export const de = {
       "Deine Kunden filmen ihre Wohnung mit dem Handy. Du bekommst Möbelliste, Kubikmeter und Fotos je Raum und schickst einen Festpreis aus deinen eigenen Tarifen.",
     login: "Anmelden",
     cta: "Firmenkonto anlegen",
-    /** soft hyphen: the long word may break on phones */
-    title: "Kein Besichtigungs\u00ADtermin mehr.",
+    title: "Kein Besichtigungstermin mehr.",
     lead: "Dein Kunde filmt seine Wohnung mit dem Handy. Du bekommst die Möbelliste mit Kubikmetern, Fotos je Raum und markierten Unsicherheiten, dazu einen Festpreis aus deinen eigenen Tarifen.",
     ctaSecondary: "So funktioniert's",
     ctaNote: "Anmeldung per E-Mail-Link. Für deine eigenen Kunden kostenlos.",
@@ -857,6 +857,7 @@ export const de = {
       market: "Dazu kommen Anfragen von Movescan-Kunden aus deinem Umkreis. Den Umkreis legst du selbst fest.",
       shotAlt: "Firmenbereich von Movescan: Tarife, Eingang mit Anfragen und eine geöffnete Anfrage mit Fotos und Möbelliste",
       shotCaption: "Der Firmenbereich, mit Beispieldaten.",
+      swipe: "Zum Ansehen seitlich wischen.",
     },
     costs: {
       title: "Kosten",

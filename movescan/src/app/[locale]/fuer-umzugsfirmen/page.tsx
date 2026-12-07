@@ -48,9 +48,10 @@ export default async function ForFirms({ params }: PageProps<"/[locale]/fuer-umz
 
       <main className="flex-1">
         {/* hero: the promise, one action, the diorama of a phone filming a room */}
-        <section className="mx-auto grid max-w-[1200px] items-center gap-6 px-4 pb-12 pt-8 sm:px-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:gap-10 md:pb-20 md:pt-16">
+        <section className="mx-auto grid max-w-[1200px] items-center gap-6 px-4 pb-12 pt-8 sm:px-6 md:grid-cols-[minmax(0,1.3fr)_minmax(0,0.7fr)] md:gap-10 md:pb-20 md:pt-16">
           <div>
-            <h1 className="font-display text-[42px] font-bold leading-[44px] tracking-[-0.035em] sm:text-[60px] sm:leading-[62px] lg:text-[68px] lg:leading-[70px]">
+            {/* sized so "Besichtigungstermin" never needs hyphenating: fits 360 px phones, two lines at 1440 */}
+            <h1 className="font-display text-[min(36px,9.4vw)] font-bold leading-[1.08] tracking-[-0.035em] sm:text-[52px] md:text-[44px] lg:text-[54px]">
               {F.title}
             </h1>
             <p className="mt-5 max-w-[540px] text-[18px] leading-[27px] text-mk-ink2">{F.lead}</p>
@@ -119,7 +120,11 @@ export default async function ForFirms({ params }: PageProps<"/[locale]/fuer-umz
                   className="block h-auto w-[760px] max-w-none md:w-full"
                 />
               </div>
-              <figcaption className="mt-3 text-[14px] text-mk-ink2">{F.how.shotCaption}</figcaption>
+              <figcaption className="mt-3 text-[14px] text-mk-ink2">
+                {F.how.shotCaption}
+                {/* phones see the screenshot at a readable size inside a sideways-scrolling frame */}
+                <span className="md:hidden"> {F.how.swipe}</span>
+              </figcaption>
             </figure>
             <p className="mt-6 max-w-[640px] text-[17px] leading-[25px]">{F.how.market}</p>
           </div>

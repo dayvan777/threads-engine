@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { CATALOGUE, type CatalogueEntry } from "@/domain/catalogue";
 import type { Item } from "@/domain/inventory";
 import { computeTotals, priceGuideDE } from "@/domain/totals";
-import { VOLUME_ROOMS } from "@/content/calculators";
+import { VOLUME_ROOMS } from "@/content/volumeRooms";
 import { eur } from "@/client/firm/format";
 import { formatNumber } from "@/lib/i18n";
 import { pillClass, roomImage } from "@/components/mk/ui";

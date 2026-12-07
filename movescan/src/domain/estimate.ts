@@ -17,6 +17,10 @@ export const ESTIMATE_RULES = {
   stairsPersonHoursPerM3PerFloor: 0.08,
   /** average speed of a loaded van, door to door */
   driveKmh: 50,
+  /** from here on firms price per km, overnight stay and return trip: the hourly range is only a rough guide */
+  longDistanceKm: 100,
+  /** from here on no price range at all, only volume, crew and vehicle */
+  noPriceKm: 300,
   /** moving boxes: per Zimmer plus per person living in the flat */
   boxesPerRoom: 8,
   boxesPerPerson: 12,
@@ -52,8 +56,16 @@ export type MoveEstimate = {
   /** floors walked without a lift, both addresses together */
   stairFloors: number;
   driveHours: number;
-  price: PriceGuide;
+  /** local: hourly range applies; long (> 100 km): rough guide only; far (> 300 km): no range */
+  distance: "local" | "long" | "far";
+  /** null for "far" moves */
+  price: PriceGuide | null;
 };
+
+export function distanceClass(km: number): MoveEstimate["distance"] {
+  const k = clamp(km, LIMITS.km);
+  return k > ESTIMATE_RULES.noPriceKm ? "far" : k > ESTIMATE_RULES.longDistanceKm ? "long" : "local";
+}
 
 /** Crew, vehicle and hours for a volume, by the same rules as a scan (computeTotals), plus stairs and driving. */
 export function totalsForVolume(volumeM3: number, stairFloors: number, driveHours: number): Totals {
@@ -73,9 +85,10 @@ export function moveEstimate(input: MoveEstimateInput): MoveEstimate {
   const driveHours = ceilToHalf(km / ESTIMATE_RULES.driveKmh);
   const low = totalsForVolume(lowM3, stairFloors, driveHours);
   const high = totalsForVolume(highM3, stairFloors, driveHours);
+  const distance = distanceClass(km);
   return {
-    lowM3, highM3, low, high, stairFloors, driveHours,
-    price: { lowEur: priceGuideDE(low).lowEur, highEur: priceGuideDE(high).highEur, excludesTravel: true },
+    lowM3, highM3, low, high, stairFloors, driveHours, distance,
+    price: distance === "far" ? null : { lowEur: priceGuideDE(low).lowEur, highEur: priceGuideDE(high).highEur, excludesTravel: true },
   };
 }
 
