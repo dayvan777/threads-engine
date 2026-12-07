@@ -65,3 +65,18 @@ firm, "Verbindlich buchen") → booked state in Mein Umzug. iOS uses the V4 nati
 ### MK-7 Firm-facing landing + SEO
 `/[locale]/fuer-umzugsfirmen` ("Kein Besichtigungstermin mehr"), and SEO pages for umzugskosten rechner / kubikmeter umzug / umzugskartons berechnen
 using the real engine.
+
+## Open before launch (from the final review, 2026-12-07)
+Fix before real customers use the marketplace:
+- Inventory drift (consumer side): the web booking sheet/offers summary (`Festpreis.tsx`) and iOS `festpreis/buchen.tsx`, `angebote.tsx`
+  read the live scan inventory next to a price computed from the request snapshot; `updateInventory` stays open after a request.
+  Show the snapshot, or lock editing (409) while a request is open/booked.
+- Retention: an open request whose offers all expired keeps contact + full addresses indefinitely and firms still see them.
+  Close such requests (and redact) after expiry; make `src/content/privacy.ts` state the actual retention.
+- `book_offer` lock order (0003): two concurrent bookings of different offers on one request can deadlock → 500 instead of 409.
+  Lock the request row first.
+- Privacy/withdraw copy says losing firms no longer see addresses; they still see street names (no house number) and PLZ. Align text or redaction.
+- Empty-state copy after every firm declined or the request was withdrawn says "no firm in your area" — wrong message.
+- 0003 upgrade path: a draft DB with two open requests on one scan fails at `quote_requests_one_open`; close all but the newest first.
+Also before launch: real Impressum (remove LEGAL_ALLOW_INCOMPLETE), legal check of consent/privacy wording, real Turnstile keys,
+ANTHROPIC_API_KEY, migrations 0002+0003 applied before deploy (see README).
