@@ -6,6 +6,7 @@ import { itemsText } from "~/lib/crew";
 import { uncertainCount } from "~/lib/inventoryFilter";
 import { planSteps, scanDay } from "~/lib/plan";
 import { roomTotals } from "@/domain/rooms";
+import { planDayText } from "@/client/festpreis";
 import { FestpreisCard } from "~/components/festpreis/FestpreisCard";
 import { HeroCard } from "~/components/umzug/HeroCard";
 import { PlanCard } from "~/components/umzug/PlanCard";
@@ -38,6 +39,8 @@ function MeinUmzug() {
   const { items, totals } = useDraft();
   const { notes } = usePlan();
   const festpreis = useFestpreis();
+  /** "Angefragt bei …" / "Gebucht bei …" while a booking owns the moving day; nothing once the firm cancelled */
+  const dayBooked = planDayText(festpreis.booked, festpreis.ft.booked) ?? undefined;
   const now = useMemo(() => new Date(), []);
   const m = t.app.mein;
   const guide = state.k === "done" ? state.result.priceGuide : undefined;
@@ -94,9 +97,9 @@ function MeinUmzug() {
             check: () => router.navigate({ pathname: "/inventar", params: uncertain > 0 ? { filter: "check", n: String(Date.now()) } : {} }),
             helpers: () => router.navigate("/helfer"),
             // Once booked, the day belongs to the booking: the row opens the offers, not the day sheet.
-            day: () => router.push(festpreis.booked ? "/festpreis/angebote" : "/day"),
+            day: () => router.push(dayBooked ? "/festpreis/angebote" : "/day"),
           }}
-          dayBooked={festpreis.booked ? fmt(festpreis.ft.booked.planDay, { firm: festpreis.booked.firm }) : undefined}
+          dayBooked={dayBooked}
         />
       </View>
     </ScrollView>

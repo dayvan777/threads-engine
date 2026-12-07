@@ -1,12 +1,12 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useMemo, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
-import { bookErrorText, bookingDays, eur, floorText, initialBookingDay, priceRows, todayBerlin } from "@/client/festpreis";
+import { bookErrorText, bookingDays, cancellationText, eur, floorText, initialBookingDay, priceRows, todayBerlin } from "@/client/festpreis";
 import { fmt, formatNumber } from "@/lib/i18n";
 import { DateStrip } from "~/components/festpreis/DateStrip";
 import { ApiError } from "~/lib/api";
 import { Cancelled } from "~/lib/scanGuard";
-import { useFestpreis } from "~/scan/FestpreisProvider";
+import { OfferChangedError, useFestpreis } from "~/scan/FestpreisProvider";
 import { usePlan } from "~/scan/PlanProvider";
 import { useScan } from "~/scan/ScanProvider";
 import { colors, fonts, space, tabular, type } from "~/theme";
@@ -18,7 +18,8 @@ import { SheetScreen } from "~/ui/SheetScreen";
 
 /**
  * Screen B: booking one offer. The price, the day (inside the request window, from the firm's earliest day), the move
- * in two rows, the firm's breakdown, how payment and cancellation work (nothing is paid in the app), "Verbindlich buchen".
+ * in two rows, the firm's breakdown, how payment works (nothing is paid in the app), that the firm's confirmation makes it
+ * binding, the firm's own cancellation terms (or that they come with the confirmation), "Buchung anfragen".
  */
 export default function BuchenScreen() {
   const router = useRouter();
@@ -43,6 +44,7 @@ export default function BuchenScreen() {
   const { totals, items } = state.result;
   const takeApart = items.reduce((n, it) => n + (it.needsDisassembly ? it.qty : 0), 0);
   const rows = priceRows(offer, b.lines, { volumeM3: totals.volumeM3, locale });
+  const cancellation = cancellationText(offer, b);
 
   async function submit() {
     if (!chosen || !offer) return;
@@ -55,6 +57,8 @@ export default function BuchenScreen() {
       router.dismissAll();
     } catch (e) {
       if (e instanceof Cancelled) return;
+      // the offer changed under the sheet: the offers are reloaded and say so
+      if (e instanceof OfferChangedError) return router.back();
       setError(bookErrorText(e instanceof ApiError ? e.code : "server", b.errors));
     } finally {
       setBusy(false);
@@ -122,8 +126,15 @@ export default function BuchenScreen() {
 
       <View style={styles.terms}>
         <Text style={type.sub}>{b.payment}</Text>
-        <Text style={type.sub}>{fmt(b.cancel, { firm: offer.firm.name })}</Text>
+        <Text style={type.sub}>{fmt(b.binding, { firm: offer.firm.name })}</Text>
+        {cancellation.title ? null : <Text style={type.sub}>{cancellation.body}</Text>}
       </View>
+      {cancellation.title ? (
+        <View style={[styles.card, styles.cancel]}>
+          <Text style={type.headline}>{cancellation.title}</Text>
+          <Text style={styles.cancelBody}>{cancellation.body}</Text>
+        </View>
+      ) : null}
     </SheetScreen>
   );
 }
@@ -147,6 +158,8 @@ const styles = StyleSheet.create({
   totalLabel: { fontFamily: fonts.sans600, fontSize: 17, lineHeight: 22, color: colors.ink },
   totalAmount: { fontFamily: fonts.display700, fontSize: 22, lineHeight: 26, color: colors.ink, fontVariant: tabular },
   terms: { gap: 6, marginHorizontal: 4, marginBottom: space.sm },
+  cancel: { paddingHorizontal: 16, paddingVertical: 12, gap: 4, marginBottom: space.sm },
+  cancelBody: { fontFamily: fonts.sans400, fontSize: 16, lineHeight: 21, color: colors.ink },
   footer: { gap: 10 },
   error: { fontFamily: fonts.sans500, fontSize: 15, lineHeight: 20, color: colors.ink, textAlign: "center" },
 });

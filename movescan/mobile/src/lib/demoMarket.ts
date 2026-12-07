@@ -3,7 +3,9 @@ import type { Item, Totals } from "@/domain/inventory";
 import { computeQuote } from "@/domain/quote";
 import { DEMO_FIRMS } from "@/server/market/defaults";
 import { addDaysIso, todayBerlin } from "@/client/festpreis";
-import { ApiError, type BookingResult, type MarketOffer, type OffersResponse, type QuoteRequestCreated, type QuoteRequestInput } from "~/lib/api";
+import {
+  ApiError, type BookingResult, type MarketOffer, type OffersResponse, type QuoteRequestCreated, type QuoteRequestInput, type QuoteRequestSummary,
+} from "~/lib/api";
 import { recordFor, type FestpreisRecord } from "@/client/festpreisRecord";
 
 /**
@@ -13,8 +15,13 @@ import { recordFor, type FestpreisRecord } from "@/client/festpreisRecord";
  */
 export type MarketApi = {
   requestQuotes(input: QuoteRequestInput): Promise<QuoteRequestCreated>;
+  /** The scan's newest request as the server keeps it, null when there is none. */
+  latest(): Promise<QuoteRequestSummary | null>;
   offers(requestId: string): Promise<OffersResponse>;
-  book(offerId: string, moveDate: string): Promise<BookingResult>;
+  /** `totalCents`: the price shown; a changed or expired offer answers 409 conflict. */
+  book(offerId: string, moveDate: string, totalCents: number): Promise<BookingResult>;
+  /** Withdraws an open request (409 once a booking was asked for). */
+  withdraw(requestId: string): Promise<void>;
   /** The language the scan was made in: the consent text sent with a request must be that language's text. */
   scanLocale(): Promise<Locale>;
 };
@@ -30,6 +37,8 @@ type Req = {
   createdAt: number;
   input: QuoteRequestInput;
   status: OffersResponse["requestStatus"];
+  /** contact and streets removed (withdrawn) */
+  redacted: boolean;
   offers: (Omit<MarketOffer, "expired"> & { visibleAt: number })[];
 };
 
@@ -49,10 +58,11 @@ export function createDemoMarket(o: { scan: () => { items: Item[]; totals: Total
       return { firm, quote };
     }).sort((a, b) => a.quote.totalEur - b.quote.totalEur);
     const req: Req = {
-      id, createdAt, input, status: "open",
+      id, createdAt, input, status: "open", redacted: false,
       offers: priced.map(({ firm, quote }, i) => ({
-        id: `${id}-offer-${i + 1}`, firm: { name: firm.name, city: firm.city }, status: "sent" as const, quote, adjusted: false,
-        totalEur: quote.totalEur, earliestDate: input.window.earliest, validUntil: new Date(createdAt + VALID_MS).toISOString(),
+        // the demo firms gave no cancellation terms: the sheet says they come with the confirmation
+        id: `${id}-offer-${i + 1}`, firm: { name: firm.name, city: firm.city, cancellationTerms: null }, status: "sent" as const, quote, adjusted: false,
+        totalEur: quote.totalEur, totalCents: Math.round(quote.totalEur * 100), earliestDate: input.window.earliest, validUntil: new Date(createdAt + VALID_MS).toISOString(),
         booking: null, visibleAt: createdAt + DEMO_DELAYS_MS[i]!,
       })),
     };
@@ -60,19 +70,28 @@ export function createDemoMarket(o: { scan: () => { items: Item[]; totals: Total
     return req;
   }
 
+  const expired = (x: Pick<MarketOffer, "status" | "validUntil">) => x.status === "sent" && !!x.validUntil && now() > Date.parse(x.validUntil);
+  /** an offer that can still lead to a booking (not yet shown ones count: they are on their way) */
+  const live = (r: Req) => r.offers.some((x) => x.status === "accepted" || !expired(x));
+
   const view = (r: Req): OffersResponse => ({
     requestId: r.id,
     requestStatus: r.status,
-    offersExpected: r.offers.length,
-    offers: r.offers
-      .filter((x) => x.visibleAt <= now() || x.booking)
-      .map(({ visibleAt: _, ...x }) => ({ ...x, expired: x.status === "sent" && !!x.validUntil && now() > Date.parse(x.validUntil) })),
+    offersExpected: r.status === "closed" && r.redacted ? 0 : r.offers.length,
+    renewable: r.status === "closed" || (r.status === "open" && !live(r)),
+    offers: r.status === "closed" && r.redacted
+      ? []
+      : r.offers
+        .filter((x) => x.visibleAt <= now() || x.booking)
+        .map(({ visibleAt: _, ...x }) => ({ ...x, expired: expired(x) })),
   });
 
   const api: MarketApi = {
     async requestQuotes(input) {
       if (input.consent !== true) throw new ApiError("invalid", 400);
-      if ([...requests.values()].some((r) => r.status === "open")) throw new ApiError("conflict", 409);
+      const open = [...requests.values()].find((r) => r.status === "open");
+      if (open && live(open)) throw new ApiError("conflict", 409);
+      if (open) open.status = "closed"; // nothing left in it: closed so a new one can start
       const r = create(input, now());
       return { requestId: r.id, offersExpected: r.offers.length };
     },
@@ -81,12 +100,27 @@ export function createDemoMarket(o: { scan: () => { items: Item[]; totals: Total
       if (!r) throw new ApiError("not_found", 404);
       return view(r);
     },
-    async book(offerId, moveDate) {
+    async latest() {
+      const r = [...requests.values()].at(-1);
+      if (!r) return null;
+      return {
+        id: r.id, status: r.status, createdAt: new Date(r.createdAt).toISOString(), offersExpected: view(r).offersExpected, redacted: r.redacted,
+        from: r.input.from, to: r.input.to, window: r.input.window, wantsBoxes: r.input.wantsBoxes,
+      };
+    },
+    async withdraw(requestId) {
+      const r = requests.get(requestId);
+      if (!r) throw new ApiError("not_found", 404);
+      if (r.status === "booked") throw new ApiError("conflict", 409);
+      r.status = "closed";
+      r.redacted = true;
+    },
+    async book(offerId, moveDate, totalCents) {
       const r = [...requests.values()].find((x) => x.offers.some((y) => y.id === offerId));
       const offer = r?.offers.find((y) => y.id === offerId);
       if (!r || !offer) throw new ApiError("not_found", 404);
       if (offer.booking) return { id: offer.booking.id, offerId, moveDate: offer.booking.moveDate, status: offer.booking.status, createdAt: new Date(now()).toISOString() };
-      if (r.status !== "open") throw new ApiError("conflict", 409);
+      if (r.status !== "open" || offer.totalCents !== totalCents || expired(offer)) throw new ApiError("conflict", 409);
       if (moveDate < r.input.window.earliest || moveDate > r.input.window.latest) throw new ApiError("invalid", 400);
       r.status = "booked";
       offer.status = "accepted";

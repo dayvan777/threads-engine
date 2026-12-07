@@ -1,8 +1,10 @@
 import { useRouter } from "expo-router";
+import { useEffect, useRef } from "react";
 import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { floorText } from "@/client/festpreis";
 import { fmt, formatNumber } from "@/lib/i18n";
+import { Withdraw } from "~/components/festpreis/FestpreisCard";
 import { OfferCard } from "~/components/festpreis/OfferCard";
 import { useFestpreis } from "~/scan/FestpreisProvider";
 import { useScan } from "~/scan/ScanProvider";
@@ -19,7 +21,15 @@ export default function AngeboteScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { state, locale } = useScan();
-  const { ft, record, response, phase, refreshing, refresh } = useFestpreis();
+  const { ft, record, response, phase, refreshing, refresh, notice, clearNotice, canWithdraw } = useFestpreis();
+  // the note about a changed offer is read here once; leaving the screen clears it
+  useEffect(() => clearNotice, [clearNotice]);
+  // withdrawn from here: the request is gone, back to Mein Umzug
+  const had = useRef(!!record);
+  useEffect(() => {
+    if (record) had.current = true;
+    else if (had.current && router.canGoBack()) router.back();
+  }, [record, router]);
   const o = ft.offers;
   const offers = response?.offers ?? [];
   const totals = state.k === "done" ? state.result.totals : null;
@@ -36,6 +46,7 @@ export default function AngeboteScreen() {
         </View>
         <Text style={[type.largeTitle, styles.title]} accessibilityRole="header">{fmt(n === 1 ? o.titleOne : o.title, { n })}</Text>
         <Text style={[type.lead, styles.sub]}>{o.sub}</Text>
+        {notice ? <Text style={[styles.notice]} accessibilityRole="alert">{notice}</Text> : null}
 
         {record && totals ? (
           <Pressable accessibilityRole="button" onPress={() => router.navigate("/inventar")}
@@ -56,11 +67,12 @@ export default function AngeboteScreen() {
         <View style={styles.offers}>
           {offers.map((offer) => (
             <OfferCard key={offer.id} offer={offer} ft={ft} locale={locale}
-              onChoose={phase === "booked" ? undefined : () => router.push({ pathname: "/festpreis/buchen", params: { offer: offer.id } })} />
+              onChoose={phase === "waiting" || phase === "ready" ? () => router.push({ pathname: "/festpreis/buchen", params: { offer: offer.id } }) : undefined} />
           ))}
         </View>
         {phase === "waiting" ? <Text style={[type.sub, styles.more]}>{o.waiting}</Text> : null}
         <Text style={[type.sub, styles.fixed]}>{o.fixed}</Text>
+        {canWithdraw ? <View style={styles.withdraw}><Withdraw /></View> : null}
       </ScrollView>
     </View>
   );
@@ -81,4 +93,6 @@ const styles = StyleSheet.create({
   offers: { marginTop: 14, gap: 10 },
   more: { marginTop: 14, marginHorizontal: 4 },
   fixed: { marginTop: 16, marginHorizontal: 4 },
+  notice: { marginTop: 14, marginHorizontal: 4, fontFamily: fonts.sans500, fontSize: 15, lineHeight: 20, color: colors.ink },
+  withdraw: { marginTop: 12 },
 });

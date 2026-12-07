@@ -2,7 +2,7 @@ import type { Item, PriceGuide, Totals } from "@/domain/inventory";
 import type { Locale } from "@/domain/funFacts";
 import type { WaitlistInput } from "@/domain/forms";
 import type { Created, Outcome } from "@/client/api";
-import type { BookingResult, FirmPublic, OffersResponse, QuoteRequestCreated, QuoteRequestInput } from "@/client/marketTypes";
+import type { BookingResult, FirmPublic, LatestRequestResponse, OffersResponse, QuoteRequestCreated, QuoteRequestInput } from "@/client/marketTypes";
 
 export type { Created, Outcome };
 export type * from "@/client/marketTypes";
@@ -107,9 +107,13 @@ export function createApi(o: {
     },
     requestQuotes: (scanId: string, token: string, input: QuoteRequestInput) =>
       call<QuoteRequestCreated>(`/api/scans/${scanId}/quote-requests`, { method: "POST", token, body: input }),
+    /** The scan's newest request (the keychain lost its record, or the scan was opened on another device). */
+    latestRequest: (scanId: string, token: string) => call<LatestRequestResponse>(`/api/scans/${scanId}/quote-requests`, { token }),
     offers: (requestId: string, token: string) => call<OffersResponse>(`/api/quote-requests/${requestId}/offers`, { token }),
-    book: (offerId: string, token: string, moveDate: string) =>
-      call<BookingResult>(`/api/offers/${offerId}/book`, { method: "POST", token, body: { moveDate } }),
+    /** `totalCents`: the price shown; a changed offer answers 409 conflict. */
+    book: (offerId: string, token: string, moveDate: string, totalCents: number) =>
+      call<BookingResult>(`/api/offers/${offerId}/book`, { method: "POST", token, body: { moveDate, totalCents } }),
+    withdraw: (requestId: string, token: string) => call<{ ok: true }>(`/api/quote-requests/${requestId}/withdraw`, { method: "POST", token }),
     firm: (slug: string) => call<FirmPublic>(`/api/firms/${encodeURIComponent(slug)}`),
     /** The server checks Turnstile on every form post. */
     async waitlist(b: WaitlistInput & { turnstileToken: string }): Promise<void> {

@@ -62,7 +62,9 @@ export function OfferCard({ offer, ft, locale, onChoose }: { offer: MarketOffer;
           ) : null}
         </View>
         {offer.booking ? (
-          <Text style={[styles.meta, styles.kraft]}>{o.booked}</Text>
+          <Text style={[styles.meta, offer.booking.status !== "cancelled" && styles.kraft]}>
+            {offer.booking.status === "confirmed" ? o.booked : offer.booking.status === "cancelled" ? o.cancelled : o.requested}
+          </Text>
         ) : onChoose && !offer.expired ? (
           <Pressable accessibilityRole="button" accessibilityLabel={fmt(o.chooseA11y, { firm: offer.firm.name, price })} onPress={onChoose}
             hitSlop={6} style={({ pressed }) => [styles.go, pressed && styles.goPressed]}>

@@ -5,7 +5,7 @@ import { getFestpreisDictionary } from "@/lib/i18n/festpreis";
 import { formatDay as formatPlanDay } from "~/lib/plan";
 import { exampleResult } from "~/lib/example";
 import { createDemoMarket, DEMO_DELAYS_MS } from "~/lib/demoMarket";
-import { parseRecord, recordFor } from "@/client/festpreisRecord";
+import { parseRecord, recordFor, recordFromSummary } from "@/client/festpreisRecord";
 import { ApiError } from "~/lib/api";
 
 const TODAY = "2026-12-07";
@@ -78,13 +78,51 @@ describe("demo market", () => {
     t += 60_000;
     const offer = (await m.api.offers(requestId)).offers[1]!;
     const days = bookingDays({ window: input.window, earliestDate: offer.earliestDate, today: TODAY });
-    await expect(m.api.book(offer.id, "2026-12-08")).rejects.toBeInstanceOf(ApiError);
-    const b = await m.api.book(offer.id, days[0]!);
+    await expect(m.api.book(offer.id, "2026-12-08", offer.totalCents)).rejects.toBeInstanceOf(ApiError);
+    const b = await m.api.book(offer.id, days[0]!, offer.totalCents);
     expect(b.moveDate).toBe(days[0]);
     const r = await m.api.offers(requestId);
     expect(r.requestStatus).toBe("booked");
     expect(flowPhase(r, 3)).toBe("booked");
     await expect(m.api.requestQuotes(input)).resolves.toBeTruthy(); // the booked request is no longer open
+  });
+
+  it("refuses a booking at a price that is no longer the offer's (409), like the server", async () => {
+    let t = Date.parse("2026-12-07T10:00:00Z");
+    const m = createDemoMarket({ scan, now: () => t });
+    const input = toRequestInput(draft(), "de");
+    const { requestId } = await m.api.requestQuotes(input);
+    t += 60_000;
+    const offer = (await m.api.offers(requestId)).offers[0]!;
+    const day = bookingDays({ window: input.window, earliestDate: offer.earliestDate, today: TODAY })[0]!;
+    await expect(m.api.book(offer.id, day, offer.totalCents + 100)).rejects.toMatchObject({ code: "conflict" });
+    await expect(m.api.book(offer.id, day, offer.totalCents)).resolves.toMatchObject({ status: "requested" });
+  });
+
+  it("withdraws an open request; afterwards a new one can start and nothing is picked up again", async () => {
+    let t = Date.parse("2026-12-07T10:00:00Z");
+    const m = createDemoMarket({ scan, now: () => t });
+    const input = toRequestInput(draft(), "de");
+    const { requestId } = await m.api.requestQuotes(input);
+    await expect(m.api.requestQuotes(input)).rejects.toMatchObject({ code: "conflict" });
+    expect(recordFromSummary("s", await m.api.latest())?.requestId).toBe(requestId);
+    await m.api.withdraw(requestId);
+    expect(recordFromSummary("s", await m.api.latest())).toBeNull();
+    const r = await m.api.offers(requestId);
+    expect(r).toMatchObject({ requestStatus: "closed", renewable: true });
+    await expect(m.api.requestQuotes(input)).resolves.toBeTruthy();
+  });
+
+  it("an open request whose offers all expired can be asked again", async () => {
+    let t = Date.parse("2026-12-07T10:00:00Z");
+    const m = createDemoMarket({ scan, now: () => t });
+    const input = toRequestInput(draft(), "de");
+    const { requestId } = await m.api.requestQuotes(input);
+    t += 73 * 3_600_000;
+    const r = await m.api.offers(requestId);
+    expect(r.renewable).toBe(true);
+    expect(flowPhase(r, 3)).toBe("ended");
+    await expect(m.api.requestQuotes(input)).resolves.toBeTruthy();
   });
 
   it("seeds the screenshot states", () => {

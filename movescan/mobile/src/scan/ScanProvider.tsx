@@ -435,14 +435,18 @@ export function ScanProvider({ locale, children }: { locale: Locale; children: R
       DEMO
         ? {
             requestQuotes: async (input) => (await pause(600), getDemoMarket().api.requestQuotes(input)),
+            latest: async () => getDemoMarket().api.latest(),
             offers: async (id) => (await pause(250), getDemoMarket().api.offers(id)),
-            book: async (offerId, date) => (await pause(600), getDemoMarket().api.book(offerId, date)),
+            book: async (offerId, date, totalCents) => (await pause(600), getDemoMarket().api.book(offerId, date, totalCents)),
+            withdraw: async (id) => (await pause(400), getDemoMarket().api.withdraw(id)),
             scanLocale: async () => locale,
           }
         : {
             requestQuotes: (input) => onScan((api, scan) => api.requestQuotes(scan.scanId, scan.editToken, input)),
+            latest: () => onScan((api, scan) => api.latestRequest(scan.scanId, scan.editToken)).then((r) => r.request),
             offers: (id) => onScan((api, scan) => api.offers(id, scan.editToken)),
-            book: (offerId, date) => onScan((api, scan) => api.book(offerId, scan.editToken, date)),
+            book: (offerId, date, totalCents) => onScan((api, scan) => api.book(offerId, scan.editToken, date, totalCents)),
+            withdraw: (id) => onScan((api, scan) => api.withdraw(id, scan.editToken)).then(() => undefined),
             // The scan keeps the language it was made in, also after the app's language changed.
             scanLocale: () => onScan((api, scan) => api.get(scan.scanId, scan.editToken)).then((r) => scanLocaleOf(r, locale)),
           },

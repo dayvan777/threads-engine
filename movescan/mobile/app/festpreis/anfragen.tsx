@@ -28,11 +28,12 @@ import { Switch } from "~/ui/Switch";
 export default function AnfragenScreen() {
   const router = useRouter();
   const { state } = useScan();
-  const { ft, request, consentLocale } = useFestpreis();
+  const { ft, request, consentLocale, initialDraft } = useFestpreis();
   const f = ft.form;
   const today = useMemo(() => todayBerlin(new Date()), []);
   const maxDay = addDaysIso(today, 365);
-  const [d, setD] = useState<RequestDraft>(() => emptyDraft(today));
+  // asking again: the last request's addresses and window; contact and consent always start empty
+  const [d, setD] = useState<RequestDraft>(() => initialDraft(today) ?? emptyDraft(today));
   const [touched, setTouched] = useState<Set<FieldKey>>(new Set());
   const [submitted, setSubmitted] = useState(false);
   const [sending, setSending] = useState(false);

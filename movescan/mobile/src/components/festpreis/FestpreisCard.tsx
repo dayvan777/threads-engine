@@ -1,40 +1,53 @@
+import { useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { eur, formatDay, offersTarget } from "@/client/festpreis";
 import type { Locale } from "@/domain/funFacts";
 import { fmt } from "@/lib/i18n";
 import { useFestpreis } from "~/scan/FestpreisProvider";
 import { colors, fonts, tabular, type } from "~/theme";
+import { Cancelled } from "~/lib/scanGuard";
 import { Button } from "~/ui/Button";
+import { confirmAction } from "~/ui/dialogs";
 import { ObjectImage } from "~/ui/ObjectImage";
 
 /**
  * The Festpreis card on Mein Umzug, by where the request stands: the offer to ask (dolly), the honest wait (how many
- * prices are in, nothing more), no firm nearby, all in, or booked (the signed contract).
+ * prices are in, nothing more), no firm nearby or nothing left open (ask again), all in, or the booking (asked for,
+ * confirmed by the firm, or cancelled). While the request is open it can be withdrawn.
  */
 export function FestpreisCard({ locale, onRequest, onOffers }: { locale: Locale; onRequest: () => void; onOffers: () => void }) {
-  const { ft, phase, response, record, booked } = useFestpreis();
+  const { ft, phase, response, record, booked, canWithdraw } = useFestpreis();
 
   if (phase === "booked" && booked) {
+    const title = fmt(ft.booked[booked.status], { firm: booked.firm });
+    const note = fmt(booked.status === "requested" ? ft.booked.requestedNote : booked.status === "confirmed" ? ft.booked.confirmedNote : ft.booked.cancelledNote, { firm: booked.firm });
+    const when = fmt(ft.booked.when, { date: formatDay(booked.moveDate, locale, ft), price: eur(booked.totalEur, locale) });
+    const cancelled = booked.status === "cancelled";
     return (
-      <View style={styles.card} accessible accessibilityLabel={`${fmt(ft.booked.title, { firm: booked.firm })}. ${fmt(ft.booked.when, { date: formatDay(booked.moveDate, locale, ft), price: eur(booked.totalEur, locale) })}. ${ft.booked.note}`}>
-        <View style={styles.bookedRow}>
+      <View style={styles.card}>
+        <View style={styles.bookedRow} accessible accessibilityLabel={`${title}. ${when}. ${note}`} accessibilityLiveRegion="polite">
           <View style={styles.flex}>
-            <Text style={type.headline}>{fmt(ft.booked.title, { firm: booked.firm })}</Text>
-            <Text style={styles.bookedWhen}>{formatDay(booked.moveDate, locale, ft)}</Text>
-            <Text style={styles.bookedPrice}>{eur(booked.totalEur, locale)}</Text>
+            <Text style={type.headline}>{title}</Text>
+            <Text style={[styles.bookedWhen, cancelled && styles.struck]}>{formatDay(booked.moveDate, locale, ft)}</Text>
+            <Text style={[styles.bookedPrice, cancelled && styles.muted]}>{eur(booked.totalEur, locale)}</Text>
           </View>
-          <ObjectImage name="contract-lg" width={112} />
+          {cancelled ? null : <ObjectImage name="contract-lg" width={112} />}
         </View>
-        <Text style={[type.sub, styles.note]}>{ft.booked.note}</Text>
+        <Text style={[type.sub, styles.note]}>{note}</Text>
+        {cancelled ? <Button variant="secondary" label={ft.empty.renew} onPress={onRequest} style={styles.button} /> : null}
       </View>
     );
   }
 
-  if (phase === "empty") {
+  if (phase === "empty" || phase === "ended") {
+    const empty = phase === "empty";
     return (
       <View style={styles.card}>
-        <Text style={type.headline}>{ft.empty.title}</Text>
-        <Text style={[type.sub, styles.gap]}>{ft.empty.body}</Text>
+        <Text style={type.headline}>{empty ? ft.empty.title : ft.ended.title}</Text>
+        <Text style={[type.sub, styles.gap]}>{empty ? ft.empty.body : ft.ended.body}</Text>
+        {empty ? <Text style={[type.sub, styles.gap]}>{ft.empty.next}</Text> : null}
+        <Button variant="secondary" label={ft.empty.renew} onPress={onRequest} style={styles.button} />
+        {canWithdraw ? <Withdraw /> : null}
       </View>
     );
   }
@@ -58,6 +71,7 @@ export function FestpreisCard({ locale, onRequest, onOffers }: { locale: Locale;
         </View>
         {phase === "waiting" ? <Progress n={n} total={total} /> : null}
         {n > 0 ? <Button label={ft.waiting.show} onPress={onOffers} style={styles.button} /> : null}
+        {canWithdraw ? <Withdraw /> : null}
       </View>
     );
   }
@@ -73,6 +87,39 @@ export function FestpreisCard({ locale, onRequest, onOffers }: { locale: Locale;
       </View>
       <Button label={ft.cta.button} onPress={onRequest} style={styles.button} />
     </View>
+  );
+}
+
+/** "Anfrage zurückziehen": the system alert names the action again; nothing happens on the first tap. */
+export function Withdraw() {
+  const { ft, withdraw } = useFestpreis();
+  const w = ft.withdraw;
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  return (
+    <>
+      <Button
+        variant="plain"
+        label={w.button}
+        busy={busy}
+        style={styles.withdraw}
+        onPress={() =>
+          confirmAction({
+            title: w.title, message: w.body, ok: w.confirm, cancel: w.keep, destructive: true,
+            onOk: () => {
+              setBusy(true);
+              setError("");
+              withdraw()
+                .catch((e) => {
+                  if (!(e instanceof Cancelled)) setError(w.error);
+                })
+                .finally(() => setBusy(false));
+            },
+          })
+        }
+      />
+      {error ? <Text style={[type.sub, styles.center]} accessibilityRole="alert">{error}</Text> : null}
+    </>
   );
 }
 
@@ -100,5 +147,9 @@ const styles = StyleSheet.create({
   bookedRow: { flexDirection: "row", alignItems: "center", gap: 12 },
   bookedWhen: { fontFamily: fonts.sans400, fontSize: 17, lineHeight: 22, color: colors.ink, marginTop: 6 },
   bookedPrice: { fontFamily: fonts.display700, fontSize: 30, lineHeight: 34, letterSpacing: -0.75, color: colors.ink, fontVariant: tabular, marginTop: 2 },
+  struck: { color: colors.ink2, textDecorationLine: "line-through" },
+  muted: { color: colors.ink2 },
+  withdraw: { marginTop: 4 },
+  center: { textAlign: "center" },
   note: { marginTop: 10, paddingTop: 12, borderTopWidth: StyleSheet.hairlineWidth, borderColor: colors.sep },
 });

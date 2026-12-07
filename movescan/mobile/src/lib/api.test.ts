@@ -101,17 +101,22 @@ test("marketplace calls hit the consumer endpoints with the edit token", async (
   };
   await api.requestQuotes("scan1", "tok", input);
   await api.offers("r1", "tok");
-  await api.book("o1", "tok", "2026-12-16");
+  await api.book("o1", "tok", "2026-12-16", 164000);
   await api.firm("umzuege-nord");
+  await api.latestRequest("scan1", "tok");
+  await api.withdraw("r1", "tok");
   const calls = f.mock.calls as unknown as [string, RequestInit][];
   expect(calls.map(([u, i]) => `${i.method} ${u}`)).toEqual([
     "POST https://api.test/api/scans/scan1/quote-requests",
     "GET https://api.test/api/quote-requests/r1/offers",
     "POST https://api.test/api/offers/o1/book",
     "GET https://api.test/api/firms/umzuege-nord",
+    "GET https://api.test/api/scans/scan1/quote-requests",
+    "POST https://api.test/api/quote-requests/r1/withdraw",
   ]);
+  expect((calls[5]![1].headers as Record<string, string>).authorization).toBe("Bearer tok");
   expect(JSON.parse(calls[0]![1].body as string)).toEqual(input);
-  expect(JSON.parse(calls[2]![1].body as string)).toEqual({ moveDate: "2026-12-16" });
+  expect(JSON.parse(calls[2]![1].body as string)).toEqual({ moveDate: "2026-12-16", totalCents: 164000 });
   expect((calls[1]![1].headers as Record<string, string>).authorization).toBe("Bearer tok");
 });
 
