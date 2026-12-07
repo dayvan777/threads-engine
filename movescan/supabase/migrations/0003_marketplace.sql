@@ -67,6 +67,23 @@ create table if not exists public.bookings (
 -- A scan started from a firm's customer link.
 alter table public.scans add column if not exists firm_id uuid references public.firms(id);
 
+-- A database that ran an earlier draft of this migration gets the review-fix columns (no-ops on a fresh run).
+alter table public.firms add column if not exists approved_at timestamptz;
+alter table public.firms add column if not exists cancellation_terms text;
+do $$
+begin
+  if not exists (select 1 from pg_constraint where conname = 'firms_cancellation_terms_check') then
+    alter table public.firms add constraint firms_cancellation_terms_check
+      check (cancellation_terms is null or char_length(cancellation_terms) between 1 and 500);
+  end if;
+end $$;
+alter table public.quote_requests add column if not exists redacted_at timestamptz;
+alter table public.quote_requests add column if not exists inventory jsonb;
+-- earlier requests priced the scan as it was then; the scan's current inventory is the closest snapshot there is
+update public.quote_requests q set inventory = jsonb_build_object('items', s.items, 'totals', s.totals)
+  from public.scans s where s.id = q.scan_id and q.inventory is null;
+alter table public.quote_requests alter column inventory set not null;
+
 create index if not exists quote_requests_scan on public.quote_requests (scan_id);
 create index if not exists quote_requests_firm on public.quote_requests (firm_id);
 create index if not exists quote_requests_status on public.quote_requests (status);
