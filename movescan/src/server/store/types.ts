@@ -1,5 +1,6 @@
 import type { Item, Totals } from "@/domain/inventory";
 import type { Locale } from "@/domain/funFacts";
+import type { MoveDetails, Quote, Tariff } from "@/domain/quote";
 
 export const SCAN_STATUSES = ["created", "analyzing", "done", "failed", "queued"] as const;
 export type ScanStatus = (typeof SCAN_STATUSES)[number];
@@ -18,6 +19,8 @@ export type ScanRow = {
   frameCount: number;
   /** optional user room tag per frame (same length as frameCount), null = no hint */
   frameRooms: (string | null)[] | null;
+  /** firm whose customer link started this scan, if any */
+  firmId: string | null;
   items: Item[] | null;
   totals: Totals | null;
   model: string | null;
@@ -32,7 +35,7 @@ export type ScanRow = {
 export type NewScan = Pick<
   ScanRow,
   "shareSlug" | "editTokenHash" | "deviceId" | "ipHash" | "locale" | "country" | "frameCount"
-> & { frameRooms?: (string | null)[] | null };
+> & { frameRooms?: (string | null)[] | null; firmId?: string | null };
 
 export type ScanPatch = Partial<
   Pick<ScanRow, "status" | "failReason" | "items" | "totals" | "model" | "costMicroUsd" | "notifyEmail" | "country" | "framesDeletedAt">
@@ -63,6 +66,83 @@ export type AdminSnapshot = {
   providers: Array<Pick<ProviderInterest, "kind" | "plz">>;
 };
 
+export type FirmRow = {
+  id: string;
+  slug: string;
+  name: string;
+  legalName: string;
+  city: string;
+  depotPlz: string;
+  serviceRadiusKm: number;
+  tariff: Tariff;
+  autoSend: boolean;
+  ownerUserId: string | null;
+  createdAt: Date;
+  updatedAt: Date;
+};
+export type NewFirm = Omit<FirmRow, "id" | "createdAt" | "updatedAt" | "autoSend" | "ownerUserId"> & {
+  autoSend?: boolean;
+  ownerUserId?: string | null;
+};
+export type FirmPatch = Partial<Omit<FirmRow, "id" | "createdAt" | "updatedAt">>;
+
+export type RequestAddress = { street: string; plz: string };
+/** MoveDetails plus the postal addresses of both ends. */
+export type RequestDetails = MoveDetails & { from: MoveDetails["from"] & RequestAddress; to: MoveDetails["to"] & RequestAddress };
+/** ISO dates, YYYY-MM-DD. */
+export type MoveWindow = { earliest: string; latest: string };
+export type RequestContact = { name: string; phone: string; email: string };
+export const REQUEST_STATUSES = ["open", "booked", "closed"] as const;
+export type RequestStatus = (typeof REQUEST_STATUSES)[number];
+
+export type QuoteRequestRow = {
+  id: string;
+  scanId: string;
+  firmId: string | null;
+  details: RequestDetails;
+  moveWindow: MoveWindow;
+  contact: RequestContact;
+  consentText: string;
+  consentAt: Date;
+  status: RequestStatus;
+  createdAt: Date;
+};
+export type NewQuoteRequest = Omit<QuoteRequestRow, "id" | "createdAt" | "status" | "firmId"> & {
+  firmId?: string | null;
+  status?: RequestStatus;
+};
+
+export const OFFER_STATUSES = ["draft", "sent", "accepted", "declined", "expired"] as const;
+export type OfferStatus = (typeof OFFER_STATUSES)[number];
+export type OfferRow = {
+  id: string;
+  requestId: string;
+  firmId: string;
+  quote: Quote;
+  totalCents: number;
+  /** ISO date, YYYY-MM-DD */
+  earliestDate: string | null;
+  status: OfferStatus;
+  validUntil: Date | null;
+  createdAt: Date;
+  sentAt: Date | null;
+};
+export type NewOffer = Pick<OfferRow, "requestId" | "firmId" | "quote" | "totalCents"> &
+  Partial<Pick<OfferRow, "earliestDate" | "status" | "validUntil" | "sentAt">>;
+export type OfferPatch = Partial<Pick<OfferRow, "quote" | "totalCents" | "earliestDate" | "status" | "validUntil" | "sentAt">>;
+
+export const BOOKING_STATUSES = ["requested", "confirmed", "cancelled"] as const;
+export type BookingStatus = (typeof BOOKING_STATUSES)[number];
+export type BookingRow = {
+  id: string;
+  offerId: string;
+  /** ISO date, YYYY-MM-DD */
+  moveDate: string;
+  status: BookingStatus;
+  createdAt: Date;
+};
+export type NewBooking = Pick<BookingRow, "offerId" | "moveDate"> & Partial<Pick<BookingRow, "status">>;
+
 export interface Store {
   insertScan(s: NewScan): Promise<ScanRow>;
   getScanById(id: string): Promise<ScanRow | null>;
@@ -82,4 +162,27 @@ export interface Store {
   listQueuedScans(limit: number): Promise<ScanRow[]>;
   isAdmin(userId: string): Promise<boolean>;
   adminSnapshot(since: Date): Promise<AdminSnapshot>;
+
+  insertFirm(f: NewFirm): Promise<FirmRow>;
+  getFirmById(id: string): Promise<FirmRow | null>;
+  getFirmBySlug(slug: string): Promise<FirmRow | null>;
+  getFirmByOwner(userId: string): Promise<FirmRow | null>;
+  updateFirm(id: string, patch: FirmPatch): Promise<void>;
+  /** All firms with their tariff; the matching itself lives in the domain layer. */
+  listFirmsForMatching(): Promise<FirmRow[]>;
+
+  insertQuoteRequest(r: NewQuoteRequest): Promise<QuoteRequestRow>;
+  getQuoteRequest(id: string): Promise<QuoteRequestRow | null>;
+  /** Requests that have an offer from this firm or came via its link; newest first. */
+  listQuoteRequestsForFirm(firmId: string, opts?: { status?: RequestStatus }): Promise<QuoteRequestRow[]>;
+
+  /** Insert or replace the offer for (requestId, firmId); id and createdAt of an existing offer are kept. */
+  upsertOffer(o: NewOffer): Promise<OfferRow>;
+  getOffer(id: string): Promise<OfferRow | null>;
+  listOffersForRequest(requestId: string): Promise<OfferRow[]>;
+  updateOffer(id: string, patch: OfferPatch): Promise<void>;
+
+  /** Returns null (and changes nothing) when the offer already has a booking. */
+  insertBooking(b: NewBooking): Promise<BookingRow | null>;
+  getBookingByOffer(offerId: string): Promise<BookingRow | null>;
 }

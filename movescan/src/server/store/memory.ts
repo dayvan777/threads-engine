@@ -1,4 +1,7 @@
-import type { AdminSnapshot, NewScan, ProviderInterest, ScanPatch, ScanRow, Store, WaitlistEntry } from "./types";
+import type {
+  AdminSnapshot, BookingRow, FirmPatch, FirmRow, NewBooking, NewFirm, NewOffer, NewQuoteRequest, NewScan, OfferPatch, OfferRow,
+  ProviderInterest, QuoteRequestRow, RequestStatus, ScanPatch, ScanRow, Store, WaitlistEntry,
+} from "./types";
 
 /** In-memory Store for tests and local fake mode. Single-threaded JS makes each method atomic. */
 export class MemoryStore implements Store {
@@ -7,12 +10,17 @@ export class MemoryStore implements Store {
   waitlist: (WaitlistEntry & { createdAt: Date })[] = [];
   providers: (ProviderInterest & { createdAt: Date })[] = [];
   admins = new Set<string>();
+  firms = new Map<string, FirmRow>();
+  quoteRequests = new Map<string, QuoteRequestRow>();
+  offers = new Map<string, OfferRow>();
+  bookings = new Map<string, BookingRow>();
   constructor(private now: () => Date = () => new Date()) {}
 
   async insertScan(s: NewScan): Promise<ScanRow> {
     const row: ScanRow = {
       ...s,
       frameRooms: s.frameRooms ?? null,
+      firmId: s.firmId ?? null,
       id: crypto.randomUUID(),
       status: "created",
       failReason: null,
@@ -115,5 +123,93 @@ export class MemoryStore implements Store {
       waitlist: this.waitlist.filter((w) => w.createdAt >= since).map(({ country, plz, scanId }) => ({ country, plz, scanId })),
       providers: this.providers.filter((p) => p.createdAt >= since).map(({ kind, plz }) => ({ kind, plz })),
     };
+  }
+
+  async insertFirm(f: NewFirm) {
+    for (const x of this.firms.values()) {
+      if (x.slug === f.slug) throw new Error("memory: duplicate firm slug");
+      if (f.ownerUserId && x.ownerUserId === f.ownerUserId) throw new Error("memory: duplicate firm owner");
+    }
+    const now = this.now();
+    const row: FirmRow = { autoSend: true, ownerUserId: null, ...structuredClone(f), id: crypto.randomUUID(), createdAt: now, updatedAt: now };
+    this.firms.set(row.id, row);
+    return structuredClone(row);
+  }
+  async getFirmById(id: string) {
+    const r = this.firms.get(id);
+    return r ? structuredClone(r) : null;
+  }
+  async getFirmBySlug(slug: string) {
+    for (const r of this.firms.values()) if (r.slug === slug) return structuredClone(r);
+    return null;
+  }
+  async getFirmByOwner(userId: string) {
+    for (const r of this.firms.values()) if (r.ownerUserId === userId) return structuredClone(r);
+    return null;
+  }
+  async updateFirm(id: string, patch: FirmPatch) {
+    const r = this.firms.get(id);
+    if (!r) return;
+    Object.assign(r, structuredClone(patch), { updatedAt: this.now() });
+  }
+  async listFirmsForMatching() {
+    return [...this.firms.values()].map((r) => structuredClone(r));
+  }
+
+  async insertQuoteRequest(q: NewQuoteRequest) {
+    const row: QuoteRequestRow = { firmId: null, status: "open", ...structuredClone(q), id: crypto.randomUUID(), createdAt: this.now() };
+    this.quoteRequests.set(row.id, row);
+    return structuredClone(row);
+  }
+  async getQuoteRequest(id: string) {
+    const r = this.quoteRequests.get(id);
+    return r ? structuredClone(r) : null;
+  }
+  async listQuoteRequestsForFirm(firmId: string, opts: { status?: RequestStatus } = {}) {
+    const offered = new Set([...this.offers.values()].filter((o) => o.firmId === firmId).map((o) => o.requestId));
+    return [...this.quoteRequests.values()]
+      .filter((r) => (r.firmId === firmId || offered.has(r.id)) && (!opts.status || r.status === opts.status))
+      .sort((a, b) => +b.createdAt - +a.createdAt)
+      .map((r) => structuredClone(r));
+  }
+
+  async upsertOffer(o: NewOffer) {
+    const fields = {
+      earliestDate: null, status: "draft" as const, validUntil: null, sentAt: null, ...structuredClone(o),
+    };
+    for (const x of this.offers.values()) {
+      if (x.requestId === o.requestId && x.firmId === o.firmId) {
+        Object.assign(x, fields, { id: x.id, createdAt: x.createdAt });
+        return structuredClone(x);
+      }
+    }
+    const row: OfferRow = { ...fields, id: crypto.randomUUID(), createdAt: this.now() };
+    this.offers.set(row.id, row);
+    return structuredClone(row);
+  }
+  async getOffer(id: string) {
+    const r = this.offers.get(id);
+    return r ? structuredClone(r) : null;
+  }
+  async listOffersForRequest(requestId: string) {
+    return [...this.offers.values()]
+      .filter((o) => o.requestId === requestId)
+      .sort((a, b) => +a.createdAt - +b.createdAt)
+      .map((o) => structuredClone(o));
+  }
+  async updateOffer(id: string, patch: OfferPatch) {
+    const r = this.offers.get(id);
+    if (r) Object.assign(r, structuredClone(patch));
+  }
+
+  async insertBooking(b: NewBooking) {
+    for (const x of this.bookings.values()) if (x.offerId === b.offerId) return null;
+    const row: BookingRow = { status: "requested", ...b, id: crypto.randomUUID(), createdAt: this.now() };
+    this.bookings.set(row.id, row);
+    return structuredClone(row);
+  }
+  async getBookingByOffer(offerId: string) {
+    for (const x of this.bookings.values()) if (x.offerId === offerId) return structuredClone(x);
+    return null;
   }
 }
