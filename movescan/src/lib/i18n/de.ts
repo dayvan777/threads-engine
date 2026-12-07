@@ -824,4 +824,52 @@ export const de = {
       from: "{firm} aus {city}",
     },
   },
+  // ───── MK-7: firm landing page and footer links (kept together at the end for easy merges) ─────
+  firmsPage: {
+    metaTitle: "Für Umzugsfirmen: Festpreis ohne Besichtigungstermin",
+    metaDescription:
+      "Deine Kunden filmen ihre Wohnung mit dem Handy. Du bekommst Möbelliste, Kubikmeter und Fotos je Raum und schickst einen Festpreis aus deinen eigenen Tarifen.",
+    login: "Anmelden",
+    cta: "Firmenkonto anlegen",
+    /** soft hyphen: the long word may break on phones */
+    title: "Kein Besichtigungs\u00ADtermin mehr.",
+    lead: "Dein Kunde filmt seine Wohnung mit dem Handy. Du bekommst die Möbelliste mit Kubikmetern, Fotos je Raum und markierten Unsicherheiten, dazu einen Festpreis aus deinen eigenen Tarifen.",
+    ctaSecondary: "So funktioniert's",
+    ctaNote: "Anmeldung per E-Mail-Link. Für deine eigenen Kunden kostenlos.",
+    get: {
+      title: "Was bei dir ankommt",
+      lead: "Aus einem Video von 30 bis 90 Sekunden. Der Kunde prüft die Liste, bevor er die Anfrage abschickt.",
+      rows: [
+        { title: "Möbelliste nach Räumen", text: "Jedes Teil mit Anzahl und Kubikmetern. Ab- und Aufbau und Zerbrechliches sind markiert." },
+        { title: "Kubikmeter, Strecke, Etagen", text: "Summe je Raum und gesamt, die Strecke zwischen den Adressen und beide Etagen mit oder ohne Aufzug." },
+        { title: "Fotos je Raum", text: "Standbilder aus dem Video, damit du die Möbel selbst siehst. Aus Datenschutzgründen 24 Stunden lang." },
+        { title: "Unsichere Teile markiert", text: "Wo die Erkennung nicht sicher war, steht es dabei. Du weißt vorher, wo du nachfragen solltest." },
+        { title: "Festpreis aus deinen Tarifen", text: "Kubikmeter, Kilometer, Etagen, Montage und Halteverbot nach deinen Sätzen. Vor dem Senden kannst du ihn anpassen." },
+      ],
+    },
+    how: {
+      title: "So funktioniert's",
+      steps: [
+        { title: "Kundenlink teilen", text: "Auf deiner Website, in der Antwort auf eine Anfrage oder als QR-Code auf dem Flyer. Deine Kunden scannen gratis, die Anfrage geht nur an dich." },
+        { title: "Anfrage prüfen", text: "Im Eingang stehen Strecke, Kubikmeter und der Festpreis aus deinen Tarifen. Ein Klick öffnet Liste und Fotos." },
+        { title: "Festpreis senden", text: "So wie er ist oder angepasst. Der Kunde bucht einen Termin in seinem Umzugszeitraum." },
+      ],
+      market: "Dazu kommen Anfragen von Movescan-Kunden aus deinem Umkreis. Den Umkreis legst du selbst fest.",
+      shotAlt: "Firmenbereich von Movescan: Tarife, Eingang mit Anfragen und eine geöffnete Anfrage mit Fotos und Möbelliste",
+      shotCaption: "Der Firmenbereich, mit Beispieldaten.",
+    },
+    costs: {
+      title: "Kosten",
+      link: { label: "Über deinen Kundenlink", value: "Kostenlos", text: "Scans und Anfragen deiner eigenen Kunden. Die Anfrage geht nur an dich, ohne Gebühr." },
+      market: { label: "Über den Marktplatz", value: "Nur bei Buchung", text: "Provision nur bei gebuchtem Auftrag — Höhe legen wir mit den ersten Partnern fest." },
+    },
+    final: {
+      title: "Schick deinen Kunden einen Link statt eines Termins.",
+      text: "Konto anlegen, Betriebshof-PLZ, Umkreis und Tarife eintragen, Kundenlink teilen.",
+    },
+  },
+  footerMk: {
+    forFirms: "Für Umzugsfirmen",
+    calculators: "Rechner",
+  },
 } as const;

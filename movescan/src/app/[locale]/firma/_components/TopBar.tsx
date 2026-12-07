@@ -2,7 +2,7 @@
 import { createBrowserClient } from "@supabase/ssr";
 import clsx from "clsx";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import type { Dict } from "@/lib/i18n";
 import { pillClass } from "@/components/mk/ui";
@@ -17,8 +17,9 @@ type Props = {
   canSignOut: boolean;
 };
 
-/** Ends the Supabase session, then a full navigation so no cached firm page survives. */
+/** Ends the Supabase session (its cookies), then goes to the login page and drops the client cache of firm pages. */
 function SignOut({ locale, label }: { locale: string; label: string }) {
+  const router = useRouter();
   const [busy, setBusy] = useState(false);
   return (
     <button
@@ -31,7 +32,8 @@ function SignOut({ locale, label }: { locale: string; label: string }) {
           const sb = createBrowserClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!);
           await sb.auth.signOut();
         } finally {
-          location.assign(`/${locale}/firma/login`);
+          router.replace(`/${locale}/firma/login`);
+          router.refresh();
         }
       }}
     >

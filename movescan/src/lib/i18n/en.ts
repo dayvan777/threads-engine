@@ -826,4 +826,51 @@ export const en: Dict = {
       from: "{firm} from {city}",
     },
   },
+  // ───── MK-7: firm landing page and footer links (kept together at the end for easy merges) ─────
+  firmsPage: {
+    metaTitle: "For moving companies: fixed prices without a site visit",
+    metaDescription:
+      "Your customers film their flat with a phone. You get the furniture list, cubic metres and photos per room, and send a fixed price from your own rates.",
+    login: "Sign in",
+    cta: "Create a company account",
+    title: "No more site visits.",
+    lead: "Your customer films their flat with a phone. You get the furniture list with cubic metres, photos per room and uncertain items flagged, plus a fixed price from your own rates.",
+    ctaSecondary: "How it works",
+    ctaNote: "Sign in with an email link. Free for your own customers.",
+    get: {
+      title: "What you receive",
+      lead: "From a 30 to 90 second video. The customer checks the list before sending the request.",
+      rows: [
+        { title: "Furniture list by room", text: "Every item with quantity and cubic metres. Dismantling and fragile items are flagged." },
+        { title: "Cubic metres, distance, floors", text: "Totals per room and overall, the distance between the addresses and both floors, with or without a lift." },
+        { title: "Photos per room", text: "Stills from the video so you see the furniture yourself. Kept for 24 hours, for privacy." },
+        { title: "Uncertain items flagged", text: "Where the recognition was unsure, it says so. You know in advance what to ask about." },
+        { title: "Fixed price from your rates", text: "Cubic metres, kilometres, floors, assembly and parking permits at your rates. You can adjust it before sending." },
+      ],
+    },
+    how: {
+      title: "How it works",
+      steps: [
+        { title: "Share your customer link", text: "On your website, in your reply to an enquiry or as a QR code on a flyer. Your customers scan for free; the request goes to you only." },
+        { title: "Check the request", text: "The inbox shows route, cubic metres and the fixed price from your rates. One click opens the list and photos." },
+        { title: "Send the fixed price", text: "As it is or adjusted. The customer books a date within their moving window." },
+      ],
+      market: "On top come requests from Movescan customers in your area. You set the radius yourself.",
+      shotAlt: "Movescan company area: rates, inbox with requests and an open request with photos and furniture list",
+      shotCaption: "The company area, with sample data.",
+    },
+    costs: {
+      title: "Costs",
+      link: { label: "Through your customer link", value: "Free", text: "Scans and requests of your own customers. The request goes to you only, without a fee." },
+      market: { label: "Through the marketplace", value: "Only when booked", text: "Commission only on a booked job — we set the rate together with our first partners." },
+    },
+    final: {
+      title: "Send your customers a link instead of an appointment.",
+      text: "Create an account, enter your depot postcode, radius and rates, share your customer link.",
+    },
+  },
+  footerMk: {
+    forFirms: "For moving companies",
+    calculators: "Calculators",
+  },
 };
