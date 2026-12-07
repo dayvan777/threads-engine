@@ -90,7 +90,8 @@ async function related(deps: MarketDeps, firm: FirmRow, requestId: string) {
 
 /** The quote the offer was made with, without the firm's override: what "Senden" without an adjustment sends. */
 const storedQuote = (offer: OfferRow): OfferQuote => {
-  const { adjustedTotalEur: _, ...q } = offer.quote as OfferQuote;
+  const q = { ...(offer.quote as OfferQuote) };
+  delete q.adjustedTotalEur;
   return q;
 };
 
