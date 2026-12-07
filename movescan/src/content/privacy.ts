@@ -1,4 +1,5 @@
 import type { Locale } from "@/domain/funFacts";
+import { DATA_SOURCES, sourceLine } from "./dataSources";
 
 type Section = { h: string; p: string[] };
 
@@ -32,6 +33,7 @@ export const PRIVACY: Record<Locale, { title: string; draft: string; sections: S
       { h: "Deine Rechte", p: [
         "Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung, Datenübertragbarkeit und Widerspruch sowie auf Beschwerde bei einer Datenschutz-Aufsichtsbehörde.",
       ] },
+      { h: DATA_SOURCES.de.h, p: DATA_SOURCES.de.lines.map((l) => `${sourceLine(l)}. ${l.note}`) },
     ],
   },
   en: {
@@ -63,6 +65,7 @@ export const PRIVACY: Record<Locale, { title: string; draft: string; sections: S
       { h: "Your rights", p: [
         "You have the right of access, rectification, erasure, restriction, data portability and objection, and the right to complain to a data protection authority.",
       ] },
+      { h: DATA_SOURCES.en.h, p: DATA_SOURCES.en.lines.map((l) => `${sourceLine(l)}. ${l.note}`) },
     ],
   },
 };
