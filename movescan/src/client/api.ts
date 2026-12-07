@@ -2,7 +2,7 @@ import type { Item, PriceGuide, Totals } from "@/domain/inventory";
 import type { Locale } from "@/domain/funFacts";
 import type { Tariff } from "@/domain/quote";
 import type { FailReason } from "@/server/store/types";
-import type { BookingResult, FirmPublic, OffersResponse, QuoteRequestCreated, QuoteRequestInput } from "./marketTypes";
+import type { BookingResult, FirmPublic, LatestRequestResponse, OffersResponse, QuoteRequestCreated, QuoteRequestInput } from "./marketTypes";
 
 export type * from "./marketTypes";
 export { CONSENT_TEXT_DE, CONSENT_TEXT_EN, consentTextFor } from "@/domain/consent";
@@ -80,16 +80,25 @@ export const api = {
 
   requestQuotes: (scanId: string, token: string, input: QuoteRequestInput) =>
     call<QuoteRequestCreated>(`/api/scans/${scanId}/quote-requests`, { method: "POST", token, body: JSON.stringify(input) }),
+  /** The scan's newest request (to pick it up again on another device or after clearing site data). */
+  latestRequest: (scanId: string, token: string) => call<LatestRequestResponse>(`/api/scans/${scanId}/quote-requests`, { token }),
   offers: (requestId: string, token: string) => call<OffersResponse>(`/api/quote-requests/${requestId}/offers`, { token }),
-  book: (offerId: string, token: string, moveDate: string) =>
-    call<BookingResult>(`/api/offers/${offerId}/book`, { method: "POST", token, body: JSON.stringify({ moveDate }) }),
+  /** `totalCents`: the price shown; a changed offer answers 409 conflict. */
+  book: (offerId: string, token: string, moveDate: string, totalCents: number) =>
+    call<BookingResult>(`/api/offers/${offerId}/book`, { method: "POST", token, body: JSON.stringify({ moveDate, totalCents }) }),
+  withdraw: (requestId: string, token: string) => call<{ ok: true }>(`/api/quote-requests/${requestId}/withdraw`, { method: "POST", token }),
   firm: (slug: string) => call<FirmPublic>(`/api/firms/${encodeURIComponent(slug)}`),
 };
 
 /** Firm dashboard calls; the session cookie authenticates them. */
 export const firmApi = {
-  onboard: (b: { name: string; legalName: string; city: string; depotPlz: string; serviceRadiusKm: number }) =>
+  onboard: (b: { name: string; legalName: string; city: string; depotPlz: string; serviceRadiusKm: number; cancellationTerms?: string }) =>
     call<{ slug: string }>("/api/firm/onboard", { method: "POST", body: JSON.stringify(b) }),
+  /** "" removes the terms. */
+  saveCancellationTerms: (cancellationTerms: string) =>
+    call<{ cancellationTerms: string | null }>("/api/firm/settings", { method: "PUT", body: JSON.stringify({ cancellationTerms }) }),
+  respondToBooking: (requestId: string, action: "confirm" | "cancel") =>
+    call<{ status: "confirmed" | "cancelled" }>(`/api/firm/requests/${requestId}/booking`, { method: "POST", body: JSON.stringify({ action }) }),
   saveTariff: (tariff: Tariff) => call<{ tariff: Tariff }>("/api/firm/tariff", { method: "PUT", body: JSON.stringify(tariff) }),
   sendOffer: (requestId: string, b: { totalEur?: number; earliestDate: string }) =>
     call<{ id: string; status: "sent"; totalEur: number }>(`/api/firm/requests/${requestId}/offer`, { method: "POST", body: JSON.stringify(b) }),

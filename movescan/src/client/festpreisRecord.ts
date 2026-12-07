@@ -1,6 +1,10 @@
-import type { QuoteRequestInput } from "./marketTypes";
+import type { QuoteRequestInput, QuoteRequestSummary } from "./marketTypes";
 
+/** The key every scan's record used before records were kept per scan (still read once, then moved). */
 export const FESTPREIS_KEY = "movescan.festpreis";
+
+/** Where one scan's record is kept (letters, digits, "." and "-" only: fine for the iOS keychain and localStorage). */
+export const festpreisKey = (scanId: string) => `${FESTPREIS_KEY}.${scanId}`;
 
 type Address = QuoteRequestInput["from"];
 
@@ -26,6 +30,20 @@ export function recordFor(scanId: string, input: QuoteRequestInput, created: { r
   return {
     scanId, requestId: created.requestId, offersExpected: created.offersExpected, requestedAt: now,
     from: input.from, to: input.to, window: input.window, wantsBoxes: input.wantsBoxes, booking: null,
+  };
+}
+
+/**
+ * A record rebuilt from the server's copy of the scan's newest request (a new device, cleared site data). Null when
+ * there is nothing to pick up again: no request, or one whose addresses were removed (withdrawn or ended).
+ */
+export function recordFromSummary(scanId: string, s: QuoteRequestSummary | null): FestpreisRecord | null {
+  if (!s || s.redacted) return null;
+  const requestedAt = Date.parse(s.createdAt);
+  if (!Number.isFinite(requestedAt)) return null;
+  return {
+    scanId, requestId: s.id, offersExpected: s.offersExpected, requestedAt,
+    from: s.from, to: s.to, window: s.window, wantsBoxes: s.wantsBoxes, booking: null,
   };
 }
 

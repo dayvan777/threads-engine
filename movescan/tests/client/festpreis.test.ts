@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
 import {
+  bookedView, cancellationText, draftFromRecord, planDayText,
   bookingDays, emptyDraft, eur, flowPhase, floorText, formatDay, initialBookingDay, keepPolling, lineLabel, movingDayFor,
   NoConsentError, offerChips, plusEur, priceRows, requestErrorText, requestErrors, scanLocaleOf, toRequestInput, withAllEur,
   POLL_MAX_MS, type RequestDraft,
 } from "@/client/festpreis";
-import type { MarketOffer } from "@/client/marketTypes";
+import type { MarketOffer, QuoteRequestSummary } from "@/client/marketTypes";
+import { festpreisKey, recordFromSummary } from "@/client/festpreisRecord";
 import { CONSENT_TEXT_DE, CONSENT_TEXT_EN } from "@/domain/consent";
 import { computeQuote, type Quote } from "@/domain/quote";
 import { computeTotals } from "@/domain/totals";
@@ -14,6 +16,7 @@ import { DEFAULT_TARIFF } from "@/server/market/defaults";
 import { FIXTURE, item } from "../fixtures";
 
 const de = getFestpreisDictionary("de");
+const fmtFirm = (s: string) => s.replace("{firm}", "Nord");
 const TODAY = "2026-12-07";
 
 const valid = (o: Partial<RequestDraft> = {}): RequestDraft => ({
@@ -94,8 +97,12 @@ describe("request form checks", () => {
   });
 });
 
-const resp = (n: number, expected: number, status: "open" | "booked" | "closed" = "open") => ({
-  requestStatus: status, offersExpected: expected, offers: Array.from({ length: n }, () => ({}) as MarketOffer),
+const resp = (n: number, expected: number, status: "open" | "booked" | "closed" = "open", renewable = false) => ({
+  requestStatus: status, offersExpected: expected, renewable, offers: Array.from({ length: n }, () => ({}) as MarketOffer),
+});
+const withBooking = (status: "requested" | "confirmed" | "cancelled") => ({
+  ...resp(0, 3, status === "cancelled" ? "closed" : "booked", status === "cancelled"),
+  offers: [{ firm: { name: "Nord", city: "Kiel", cancellationTerms: null }, totalEur: 1640, booking: { id: "b", moveDate: "2026-12-19", status } } as MarketOffer],
 });
 
 describe("polling for offers", () => {
@@ -122,6 +129,68 @@ describe("polling for offers", () => {
     expect(flowPhase(resp(3, 3), 3)).toBe("ready");
     const booked = { ...resp(1, 3, "booked"), offers: [{ booking: { id: "b", moveDate: "2026-12-19", status: "requested" } } as MarketOffer] };
     expect(flowPhase(booked, 3)).toBe("booked");
+  });
+  it("ends when nothing can lead to a booking any more; nobody asked stays empty", () => {
+    expect(flowPhase(resp(2, 3, "open", true), 3)).toBe("ended");
+    expect(flowPhase(resp(0, 0, "closed", true), 0)).toBe("empty");
+    expect(flowPhase(withBooking("cancelled"), 3)).toBe("booked");
+  });
+  it("keeps asking while the firm has not answered a booking, for 30 minutes from opening", () => {
+    expect(keepPolling({ startedAt: 0, openedAt: t0, now: t0 + 10_000, response: withBooking("requested"), expected: 3 })).toBe(true);
+    expect(keepPolling({ startedAt: 0, openedAt: t0, now: t0 + POLL_MAX_MS, response: withBooking("requested"), expected: 3 })).toBe(false);
+    expect(keepPolling({ startedAt: t0, now: t0, response: withBooking("confirmed"), expected: 3 })).toBe(false);
+    expect(keepPolling({ startedAt: t0, now: t0, response: withBooking("cancelled"), expected: 3 })).toBe(false);
+  });
+});
+
+describe("the booking as shown", () => {
+  it("takes the server's status; the saved booking counts as requested until the server answers", () => {
+    expect(bookedView(withBooking("confirmed"), null)).toEqual({ firm: "Nord", moveDate: "2026-12-19", totalEur: 1640, status: "confirmed" });
+    const saved = { moveDate: "2026-12-20", firm: "Süd", totalEur: 900 };
+    expect(bookedView(null, saved)).toEqual({ ...saved, status: "requested" });
+    expect(bookedView(resp(2, 3), null)).toBeNull();
+  });
+  it("names the plan's day by status and drops it when the firm cancelled", () => {
+    expect(planDayText({ firm: "Nord", status: "requested" }, de.booked)).toBe("Angefragt bei Nord");
+    expect(planDayText({ firm: "Nord", status: "confirmed" }, de.booked)).toBe("Gebucht bei Nord");
+    expect(planDayText({ firm: "Nord", status: "cancelled" }, de.booked)).toBeNull();
+    expect(planDayText(null, de.booked)).toBeNull();
+  });
+  it("shows the firm's own cancellation terms, else says they come with the confirmation", () => {
+    const firm = (cancellationTerms: string | null) => ({ firm: { name: "Nord", city: "Kiel", cancellationTerms } });
+    expect(cancellationText(firm("Bis 14 Tage vorher kostenlos."), de.book)).toEqual({ title: "Stornobedingungen von Nord", body: "Bis 14 Tage vorher kostenlos." });
+    expect(cancellationText(firm(null), de.book)).toEqual({ title: null, body: "Stornobedingungen erhältst du von Nord mit der Bestätigung." });
+    expect(cancellationText(firm("   "), de.book).title).toBeNull();
+  });
+  it("says MwSt. only where it applies and asks rather than books", () => {
+    for (const d of [de, getFestpreisDictionary("en")]) {
+      expect(d.book.priceNote).not.toMatch(/19/);
+      expect(`${d.book.submit} ${d.book.title}`).not.toMatch(/verbindlich buchen|book now/i);
+    }
+    expect(de.book.submit).toBe("Buchung anfragen");
+    expect(fmtFirm(de.booked.requested)).toBe("Angefragt — Nord bestätigt");
+  });
+});
+
+describe("asking again", () => {
+  const addr = { street: "Hafenstraße 4", plz: "24103", floor: 2, elevator: false, parkingPermit: true };
+  const last = { from: addr, to: { ...addr, plz: "20095" }, window: { earliest: "2026-12-20", latest: "2027-01-10" }, wantsBoxes: true };
+  it("prefills addresses, boxes and a window that is still ahead; contact and consent start empty", () => {
+    const d = draftFromRecord(last, TODAY);
+    expect(d).toMatchObject({ from: addr, to: last.to, wantsBoxes: true, earliest: "2026-12-20", latest: "2027-01-10", name: "", consent: false });
+    expect(draftFromRecord(last, "2026-12-21")).toMatchObject({ earliest: emptyDraft("2026-12-21").earliest, latest: emptyDraft("2026-12-21").latest });
+  });
+  it("picks up the scan's request from the server, unless its addresses were removed", () => {
+    const s: QuoteRequestSummary = { id: "r1", status: "open", createdAt: "2026-12-07T10:00:00.000Z", offersExpected: 2, redacted: false, ...last };
+    expect(recordFromSummary("scan-1", s)).toEqual({
+      scanId: "scan-1", requestId: "r1", offersExpected: 2, requestedAt: Date.parse(s.createdAt), ...last, booking: null,
+    });
+    expect(recordFromSummary("scan-1", { ...s, redacted: true })).toBeNull();
+    expect(recordFromSummary("scan-1", null)).toBeNull();
+  });
+  it("keeps each scan's record under its own key", () => {
+    expect(festpreisKey("abc-1")).toBe("movescan.festpreis.abc-1");
+    expect(festpreisKey("abc-1")).toMatch(/^[A-Za-z0-9._-]+$/);
   });
 });
 
@@ -238,7 +307,7 @@ describe("quote display", () => {
 
   it("breakdown rows add up to the price: rounding, minimum, firm adjustment", () => {
     const q = quote();
-    const offer = { quote: q, totalEur: q.totalEur, adjusted: false, firm: { name: "Umzüge Nord", city: "Berlin" } };
+    const offer = { quote: q, totalEur: q.totalEur, adjusted: false, firm: { name: "Umzüge Nord", city: "Berlin", cancellationTerms: null } };
     const sum = (rows: { amountEur: number }[]) => Math.round(rows.reduce((s, r) => s + r.amountEur, 0) * 100) / 100;
     expect(sum(priceRows(offer, de.book.lines, { volumeM3: totals.volumeM3, locale: "de" }))).toBe(q.totalEur);
     const adj = priceRows({ ...offer, totalEur: 900, adjusted: true }, de.book.lines, { volumeM3: totals.volumeM3, locale: "de" });

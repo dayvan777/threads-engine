@@ -4,11 +4,11 @@ import { Check, MapPin, Package, Shield } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { ApiError, api, type MarketOffer, type OffersResponse } from "@/client/api";
 import {
-  FIELD_ORDER, MAX_FLOOR, NoConsentError, POLL_MS, addDaysIso, bookErrorText, bookedOffer, bookingDays, dayTile, emptyDraft, eur, flowPhase,
-  floorText, formatDay, formatValidUntil, keepPolling, offerChips, offersTarget, priceRows, requestErrorText, requestErrors,
-  plusEur, scanLocaleOf, toRequestInput, todayBerlin, withAllEur, type AddressDraft, type FieldKey, type RequestDraft,
+  FIELD_ORDER, MAX_FLOOR, NoConsentError, POLL_MS, addDaysIso, bookErrorText, bookedView, bookingDays, cancellationText, dayTile, draftFromRecord,
+  emptyDraft, eur, flowPhase, floorText, formatDay, formatValidUntil, keepPolling, offerChips, offersTarget, priceRows, requestErrorText,
+  requestErrors, plusEur, scanLocaleOf, toRequestInput, todayBerlin, withAllEur, type AddressDraft, type BookedView, type FieldKey, type RequestDraft,
 } from "@/client/festpreis";
-import { FESTPREIS_KEY, parseRecord, recordFor, type FestpreisRecord } from "@/client/festpreisRecord";
+import { FESTPREIS_KEY, festpreisKey, parseRecord, recordFor, recordFromSummary, type FestpreisRecord } from "@/client/festpreisRecord";
 import { Button } from "@/components/Button";
 import { Checkbox, Field, Input, Select } from "@/components/form";
 import { consentTextFor } from "@/domain/consent";
@@ -17,29 +17,46 @@ import type { Item, Totals } from "@/domain/inventory";
 import { fmt, formatNumber } from "@/lib/i18n";
 import { getFestpreisDictionary, type FestpreisDict } from "@/lib/i18n/festpreis";
 
+/** Each scan's record under its own key; a record under the old shared key is moved over once. */
 const store = {
   load(scanId: string): FestpreisRecord | null {
     try {
-      const r = parseRecord(localStorage.getItem(FESTPREIS_KEY));
-      return r?.scanId === scanId ? r : null;
+      const own = parseRecord(localStorage.getItem(festpreisKey(scanId)));
+      if (own?.scanId === scanId) return own;
+      const legacy = parseRecord(localStorage.getItem(FESTPREIS_KEY));
+      if (legacy?.scanId !== scanId) return null;
+      localStorage.setItem(festpreisKey(scanId), JSON.stringify(legacy));
+      localStorage.removeItem(FESTPREIS_KEY);
+      return legacy;
     } catch {
       return null;
     }
   },
   save(r: FestpreisRecord) {
     try {
-      localStorage.setItem(FESTPREIS_KEY, JSON.stringify(r));
+      localStorage.setItem(festpreisKey(r.scanId), JSON.stringify(r));
     } catch {
-      /* the flow just won't survive a reload */
+      /* the flow just won't survive a reload; the server's copy picks it up again */
+    }
+  },
+  clear(scanId: string) {
+    try {
+      localStorage.removeItem(festpreisKey(scanId));
+    } catch {
+      /* nothing saved */
     }
   },
 };
 
 const meta = "text-[15px] leading-5 text-white/55";
+const heading = "font-display text-2xl font-semibold tracking-[-0.02em]";
+
+type View = { k: "idle" } | { k: "form"; draft?: RequestDraft } | { k: "book"; offerId: string };
 
 /**
  * The Festpreis flow on the web result page, the same steps as the app: request form → firms pricing (how many are in)
- * → offers cheapest first → booking (day, breakdown, no online payment) → booked. Saved per scan in localStorage.
+ * → offers cheapest first → booking request (day, breakdown, no online payment) → the firm confirms or cancels. Saved
+ * per scan in localStorage; without a saved record the scan's newest request is picked up from the server.
  */
 export function Festpreis({ locale, scanId, editToken, items, totals, onOpenChange }: {
   locale: Locale;
@@ -53,16 +70,38 @@ export function Festpreis({ locale, scanId, editToken, items, totals, onOpenChan
   const ft = getFestpreisDictionary(locale);
   const [record, setRecord] = useState<FestpreisRecord | null>(null);
   const [response, setResponse] = useState<OffersResponse | null>(null);
-  const [view, setView] = useState<{ k: "idle" } | { k: "form" } | { k: "book"; offerId: string }>({ k: "idle" });
+  const [view, setView] = useState<View>({ k: "idle" });
   const [polling, setPolling] = useState(false);
+  /** a short line above the flow: an offer changed under the booking, the request was withdrawn */
+  const [notice, setNotice] = useState("");
+  /** bumped to start polling again (after a booking request, the firm's answer is awaited) */
+  const [pollRun, setPollRun] = useState(0);
   const recordRef = useRef(record);
   useEffect(() => {
     recordRef.current = record;
   }, [record]);
 
   useEffect(() => {
-    queueMicrotask(() => setRecord(store.load(scanId)));
-  }, [scanId]);
+    let alive = true;
+    queueMicrotask(() => {
+      const saved = store.load(scanId);
+      setRecord(saved);
+      if (saved) return;
+      // nothing on this device: the server knows the scan's request (only while its addresses are still there)
+      api.latestRequest(scanId, editToken).then(
+        (res) => {
+          const r = recordFromSummary(scanId, res.request);
+          if (!alive || !r || recordRef.current) return;
+          store.save(r);
+          setRecord(r);
+        },
+        () => {},
+      );
+    });
+    return () => {
+      alive = false;
+    };
+  }, [scanId, editToken]);
 
   const fetchOffers = useCallback(async () => {
     const r = recordRef.current;
@@ -78,15 +117,16 @@ export function Festpreis({ locale, scanId, editToken, items, totals, onOpenChan
 
   const requestId = record?.requestId;
   const requestedAt = record?.requestedAt ?? 0;
-  const isBooked = !!record?.booking;
   const expected = record?.offersExpected ?? 0;
 
-  // Every 10 s while the tab is visible, until 30 minutes after the request; each return to the tab asks once. `run`
-  // ends a tick that was in flight when the tab was hidden or shown again, so there is never a second loop.
+  // Every 10 s while the tab is visible: for offers until 30 minutes after the request, for a booking request until the
+  // firm answers (30 minutes from opening); each return to the tab asks once. `run` ends a tick that was in flight when
+  // the tab was hidden or shown again, so there is never a second loop.
   useEffect(() => {
     if (!requestId) return;
     let timer: ReturnType<typeof setTimeout> | undefined;
     let run = 0;
+    let openedAt = Date.now();
     const stop = () => {
       run++;
       if (timer) clearTimeout(timer);
@@ -96,13 +136,14 @@ export function Festpreis({ locale, scanId, editToken, items, totals, onOpenChan
     const tick = async (mine: number) => {
       const res = await fetchOffers();
       if (mine !== run || document.visibilityState === "hidden") return;
-      if (!isBooked && keepPolling({ startedAt: requestedAt, now: Date.now(), response: res, expected })) {
+      if (keepPolling({ startedAt: requestedAt, openedAt, now: Date.now(), response: res, expected })) {
         setPolling(true);
         timer = setTimeout(() => void tick(mine), POLL_MS);
       } else setPolling(false);
     };
     const begin = () => {
       stop();
+      openedAt = Date.now();
       void tick(run);
     };
     begin();
@@ -112,7 +153,7 @@ export function Festpreis({ locale, scanId, editToken, items, totals, onOpenChan
       stop();
       document.removeEventListener("visibilitychange", onVis);
     };
-  }, [requestId, requestedAt, isBooked, expected, fetchOffers]);
+  }, [requestId, requestedAt, expected, fetchOffers, pollRun]);
 
   // The language the scan was made in: the consent text shown and sent is that language's, word for word.
   const [scanLocale, setScanLocale] = useState<{ scanId: string; locale: Locale } | null>(null);
@@ -133,23 +174,40 @@ export function Festpreis({ locale, scanId, editToken, items, totals, onOpenChan
     setRecord(r);
   };
 
-  const fromServer = bookedOffer(response);
-  const booked = fromServer?.booking
-    ? { firm: fromServer.firm.name, moveDate: fromServer.booking.moveDate, totalEur: fromServer.totalEur }
-    : record?.booking ?? null;
+  const booked = bookedView(response, record?.booking ?? null);
   const phase = !record ? "none" : booked ? "booked" : flowPhase(response, record.offersExpected);
   const offers = response?.offers ?? [];
   const bookingOffer = view.k === "book" ? offers.find((o) => o.id === view.offerId) : undefined;
+  // a new request: none yet, nobody was asked, nothing left open, or the firm cancelled
+  const canRequest = phase === "none" || phase === "empty" || phase === "ended" || booked?.status === "cancelled";
+  const canWithdraw = !!record && response?.requestStatus === "open" && !booked;
+  const formOpen = canRequest && view.k === "form";
+  const renew = () => {
+    setNotice("");
+    setView({ k: "form", draft: record ? draftFromRecord(record, todayBerlin(new Date())) : undefined });
+  };
 
   // While the form, the offers or the booking are open, the page's sticky waitlist button would compete with them.
-  const open = (phase === "none" && view.k === "form") || phase === "waiting" || phase === "ready";
+  const open = formOpen || phase === "waiting" || phase === "ready";
   useEffect(() => {
     onOpenChange?.(open);
   }, [open, onOpenChange]);
 
+  async function withdraw() {
+    if (!record) return;
+    await api.withdraw(record.requestId, editToken);
+    store.clear(scanId);
+    setRecord(null);
+    setResponse(null);
+    setView({ k: "idle" });
+    setNotice(ft.ended.withdrawn);
+  }
+
   return (
     <section className="ms-tile ms-enter mt-3 p-5" aria-labelledby="festpreis-title" data-testid="festpreis" style={{ animationDelay: "240ms" }}>
-      {phase === "none" && view.k !== "form" && (
+      {notice && !formOpen && <p role="status" className="mb-4 text-[15px] text-white/80">{notice}</p>}
+
+      {phase === "none" && !formOpen && (
         <div className="flex items-start gap-4">
           {/* The objects are cut against white: they sit on a light plate, as in the app. */}
           <span className="grid size-16 shrink-0 place-items-center rounded-2xl bg-[#f4f2ee]" aria-hidden="true">
@@ -157,16 +215,17 @@ export function Festpreis({ locale, scanId, editToken, items, totals, onOpenChan
             <img src="/festpreis/dolly.webp" alt="" width={32} height={50} />
           </span>
           <div className="min-w-0 flex-1">
-            <h2 id="festpreis-title" className="font-display text-2xl font-semibold tracking-[-0.02em]">{ft.cta.title}</h2>
+            <h2 id="festpreis-title" className={heading}>{ft.cta.title}</h2>
             <p className={clsx(meta, "mt-1")}>{ft.cta.sub}</p>
-            <Button className="mt-4 w-full" onClick={() => setView({ k: "form" })}>{ft.cta.button}</Button>
+            <Button className="mt-4 w-full" onClick={() => { setNotice(""); setView({ k: "form" }); }}>{ft.cta.button}</Button>
           </div>
         </div>
       )}
 
-      {phase === "none" && view.k === "form" && (
+      {formOpen && (
         <RequestForm
-          ft={ft} consentLocale={consentLocale} boxes={totals.boxes}
+          key={record?.requestId ?? "new"}
+          ft={ft} consentLocale={consentLocale} boxes={totals.boxes} initial={view.draft}
           onCancel={() => setView({ k: "idle" })}
           onSend={async (draft) => {
             const input = toRequestInput(draft, consentLocale); // throws without consent: nothing is sent
@@ -178,32 +237,29 @@ export function Festpreis({ locale, scanId, editToken, items, totals, onOpenChan
         />
       )}
 
-      {phase === "empty" && (
+      {phase === "empty" && !formOpen && (
         <>
-          <h2 id="festpreis-title" className="font-display text-2xl font-semibold tracking-[-0.02em]">{ft.empty.title}</h2>
+          <h2 id="festpreis-title" className={heading}>{ft.empty.title}</h2>
           <p className={clsx(meta, "mt-2")}>{ft.empty.body}</p>
+          <p className={clsx(meta, "mt-2")}>{ft.empty.next}</p>
+          <Button variant="outline" className="mt-4 w-full" onClick={renew}>{ft.empty.renew}</Button>
         </>
       )}
 
-      {phase === "booked" && booked && (
-        <div className="flex items-center gap-4">
-          <div className="min-w-0 flex-1">
-            <h2 id="festpreis-title" className="text-lg font-semibold">{fmt(ft.booked.title, { firm: booked.firm })}</h2>
-            <p className="mt-1.5 text-white/80">{formatDay(booked.moveDate, locale, ft)}</p>
-            <p className="tabular mt-0.5 font-display text-3xl font-semibold tracking-[-0.02em]">{eur(booked.totalEur, locale)}</p>
-            <p className={clsx(meta, "mt-3")}>{ft.booked.note}</p>
-          </div>
-          <span className="grid size-28 shrink-0 place-items-center rounded-3xl bg-[#f4f2ee]" aria-hidden="true">
-            {/* eslint-disable-next-line @next/next/no-img-element -- generated object image, decorative */}
-            <img src="/festpreis/contract.webp" alt="" width={88} height={84} />
-          </span>
-        </div>
+      {phase === "ended" && !formOpen && (
+        <>
+          <h2 id="festpreis-title" className={heading}>{ft.ended.title}</h2>
+          <p className={clsx(meta, "mt-2")}>{ft.ended.body}</p>
+          <Button variant="outline" className="mt-4 w-full" onClick={renew}>{ft.empty.renew}</Button>
+        </>
       )}
+
+      {phase === "booked" && booked && !formOpen && <Booked ft={ft} locale={locale} booked={booked} onRenew={renew} />}
 
       {(phase === "waiting" || phase === "ready") && record && !bookingOffer && (
         <Offers
           ft={ft} locale={locale} record={record} response={response} phase={phase} totals={totals} polling={polling}
-          onRefresh={() => void fetchOffers()} onChoose={(id) => setView({ k: "book", offerId: id })}
+          onRefresh={() => void fetchOffers()} onChoose={(id) => { setNotice(""); setView({ k: "book", offerId: id }); }}
         />
       )}
 
@@ -212,30 +268,105 @@ export function Festpreis({ locale, scanId, editToken, items, totals, onOpenChan
           ft={ft} locale={locale} record={record} offer={bookingOffer} items={items} totals={totals}
           onBack={() => setView({ k: "idle" })}
           onBook={async (date) => {
-            const b = await api.book(bookingOffer.id, editToken, date);
-            persist({ ...record, booking: { offerId: bookingOffer.id, moveDate: b.moveDate, firm: bookingOffer.firm.name, totalEur: bookingOffer.totalEur } });
-            setView({ k: "idle" });
-            await fetchOffers();
+            try {
+              const b = await api.book(bookingOffer.id, editToken, date, bookingOffer.totalCents);
+              persist({ ...record, booking: { offerId: bookingOffer.id, moveDate: b.moveDate, firm: bookingOffer.firm.name, totalEur: bookingOffer.totalEur } });
+              setView({ k: "idle" });
+              setPollRun((n) => n + 1);
+            } catch (e) {
+              if (!(e instanceof ApiError && e.code === "conflict")) throw e;
+              // the price changed or the offer is gone: show the offers as they are now
+              await fetchOffers();
+              setView({ k: "idle" });
+              setNotice(ft.offers.changed);
+            }
           }}
         />
       )}
+
+      {canWithdraw && !bookingOffer && phase !== "booked" && <Withdraw ft={ft} onWithdraw={withdraw} />}
     </section>
+  );
+}
+
+/* ---------- Booked ---------- */
+
+function Booked({ ft, locale, booked, onRenew }: { ft: FestpreisDict; locale: Locale; booked: BookedView; onRenew: () => void }) {
+  const t = ft.booked;
+  const title = fmt(t[booked.status], { firm: booked.firm });
+  const note = fmt(booked.status === "requested" ? t.requestedNote : booked.status === "confirmed" ? t.confirmedNote : t.cancelledNote, { firm: booked.firm });
+  return (
+    <div>
+      <div className="flex items-center gap-4">
+        <div className="min-w-0 flex-1" aria-live="polite">
+          <h2 id="festpreis-title" className="text-lg font-semibold">{title}</h2>
+          <p className={clsx("mt-1.5", booked.status === "cancelled" ? "text-white/55 line-through" : "text-white/80")}>{formatDay(booked.moveDate, locale, ft)}</p>
+          <p className={clsx("tabular mt-0.5 font-display text-3xl font-semibold tracking-[-0.02em]", booked.status === "cancelled" && "text-white/55")}>{eur(booked.totalEur, locale)}</p>
+          <p className={clsx(meta, "mt-3")}>{note}</p>
+        </div>
+        {booked.status !== "cancelled" && (
+          <span className="grid size-28 shrink-0 place-items-center rounded-3xl bg-[#f4f2ee]" aria-hidden="true">
+            {/* eslint-disable-next-line @next/next/no-img-element -- generated object image, decorative */}
+            <img src="/festpreis/contract.webp" alt="" width={88} height={84} />
+          </span>
+        )}
+      </div>
+      {booked.status === "cancelled" && <Button variant="outline" className="mt-4 w-full" onClick={onRenew}>{ft.empty.renew}</Button>}
+    </div>
+  );
+}
+
+/* ---------- Withdraw ---------- */
+
+/** "Anfrage zurückziehen", confirmed inline with the action named again (nothing happens on the first click). */
+function Withdraw({ ft, onWithdraw }: { ft: FestpreisDict; onWithdraw: () => Promise<void> }) {
+  const w = ft.withdraw;
+  const [asking, setAsking] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  if (!asking) {
+    return <Button variant="ghost" className="mt-4 -ml-2 text-white/60" onClick={() => setAsking(true)}>{w.button}</Button>;
+  }
+  return (
+    <div className="mt-5 rounded-[1.25rem] border border-white/10 p-4" role="group" aria-labelledby="fp-withdraw-title">
+      <h3 id="fp-withdraw-title" className="font-semibold">{w.title}</h3>
+      <p className={clsx(meta, "mt-1")}>{w.body}</p>
+      {error && <p role="alert" className="mt-3 text-[15px] text-white/80">{error}</p>}
+      <div className="mt-4 flex flex-col gap-1 sm:flex-row-reverse sm:items-center sm:gap-3">
+        <Button variant="outline" className="w-full border-danger/50 text-danger hover:bg-danger/10 sm:w-auto" disabled={busy} aria-busy={busy}
+          onClick={async () => {
+            setBusy(true);
+            setError("");
+            try {
+              await onWithdraw();
+            } catch {
+              setError(w.error);
+              setBusy(false);
+            }
+          }}>
+          {w.confirm}
+        </Button>
+        <Button variant="ghost" className="text-white/60" onClick={() => setAsking(false)}>{w.keep}</Button>
+      </div>
+    </div>
   );
 }
 
 /* ---------- Request form ---------- */
 
-function RequestForm({ ft, consentLocale, boxes, onSend, onCancel }: {
+function RequestForm({ ft, consentLocale, boxes, initial, onSend, onCancel }: {
   ft: FestpreisDict;
   /** The scan's language, which the consent text must be in. */
   consentLocale: Locale;
   boxes: number;
+  /** a new request after one that ended: the last addresses and window */
+  initial?: RequestDraft;
   onSend: (d: RequestDraft) => Promise<void>;
   onCancel: () => void;
 }) {
   const f = ft.form;
   const [today] = useState(() => todayBerlin(new Date()));
-  const [d, setD] = useState<RequestDraft>(() => emptyDraft(today));
+  const [d, setD] = useState<RequestDraft>(() => initial ?? emptyDraft(today));
   const [touched, setTouched] = useState<Set<FieldKey>>(new Set());
   const [submitted, setSubmitted] = useState(false);
   const [sending, setSending] = useState(false);
@@ -461,7 +592,9 @@ function OfferCard({ offer, ft, locale, onChoose }: { offer: MarketOffer; ft: Fe
       <p className={clsx(meta, "mt-3 flex items-center gap-1.5")}><Shield className="size-4 shrink-0 text-white/40" aria-hidden="true" />{o.liability}</p>
       <div className="mt-1.5 flex min-h-10 items-center justify-between gap-3">
         <p className={meta}>
-          {offer.booking ? o.booked : offer.validUntil ? (offer.expired ? o.expired : fmt(o.validUntil, { date: formatValidUntil(offer.validUntil, locale, ft) })) : null}
+          {offer.booking
+            ? offer.booking.status === "confirmed" ? o.booked : offer.booking.status === "cancelled" ? o.cancelled : o.requested
+            : offer.validUntil ? (offer.expired ? o.expired : fmt(o.validUntil, { date: formatValidUntil(offer.validUntil, locale, ft) })) : null}
         </p>
         {!offer.expired && !offer.booking && (
           <button type="button" onClick={onChoose} aria-label={fmt(o.chooseA11y, { firm: offer.firm.name, price })}
@@ -493,6 +626,7 @@ function Booking({ ft, locale, record, offer, items, totals, onBack, onBook }: {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const rows = priceRows(offer, b.lines, { volumeM3: totals.volumeM3, locale });
+  const cancellation = cancellationText(offer, b);
   const takeApart = items.reduce((n, it) => n + (it.needsDisassembly ? it.qty : 0), 0);
 
   async function submit() {
@@ -564,8 +698,16 @@ function Booking({ ft, locale, record, offer, items, totals, onBack, onBook }: {
 
       <div className={clsx(meta, "mt-4 space-y-1")}>
         <p>{b.payment}</p>
-        <p>{fmt(b.cancel, { firm: offer.firm.name })}</p>
+        <p>{fmt(b.binding, { firm: offer.firm.name })}</p>
       </div>
+      {cancellation.title ? (
+        <div className="mt-3 rounded-[1.25rem] bg-coal-700 px-4 py-3">
+          <h3 className="font-semibold">{cancellation.title}</h3>
+          <p className="mt-1 whitespace-pre-line text-[15px] leading-5 text-white/80">{cancellation.body}</p>
+        </div>
+      ) : (
+        <p className={clsx(meta, "mt-1")}>{cancellation.body}</p>
+      )}
 
       {error && <p role="alert" className="mt-4 text-[15px] text-white/80">{error}</p>}
       <div className="mt-5 flex flex-col gap-1 sm:flex-row-reverse sm:items-center sm:gap-3">

@@ -4,7 +4,7 @@ import type { ExtraKey, Quote, QuoteLine } from "@/domain/quote";
 import { consentTextFor } from "@/domain/consent";
 import { fmt, formatNumber } from "@/lib/i18n";
 import type { FestpreisDict } from "@/lib/i18n/festpreis";
-import type { MarketOffer, OffersResponse, QuoteRequestInput } from "./marketTypes";
+import type { MarketOffer, OfferBooking, OffersResponse, QuoteRequestInput } from "./marketTypes";
 
 /**
  * The Festpreis flow without UI, shared by the web result page and the app: the request form's checks (the same rules
@@ -141,13 +141,22 @@ export const MAX_OFFERS = 3;
 export const offersTarget = (expected: number) => Math.min(MAX_OFFERS, Math.max(0, expected));
 
 /**
- * Whether to ask again in 10 s: not once the request is booked or closed, nobody was asked, every expected offer (at
- * most three) is in, or 30 minutes have passed since `startedAt` (the request's own time, so returning to the app does
- * not start a new half hour; after that only a manual refresh).
+ * Whether to ask again in 10 s. While offers come in: not once the request is booked or closed, nobody was asked,
+ * every expected offer (at most three) is in, or 30 minutes have passed since `startedAt` (the request's own time, so
+ * returning to the app does not start a new half hour; after that only a manual refresh). While a booking waits for the
+ * firm's answer: until it confirms or cancels, for 30 minutes from `openedAt` (when the flow was last opened).
  */
-export function keepPolling(o: { startedAt: number; now: number; response: Pick<OffersResponse, "requestStatus" | "offersExpected" | "offers"> | null; expected: number }): boolean {
-  if (o.now - o.startedAt >= POLL_MAX_MS) return false;
+export function keepPolling(o: {
+  startedAt: number;
+  openedAt?: number;
+  now: number;
+  response: Pick<OffersResponse, "requestStatus" | "offersExpected" | "offers"> | null;
+  expected: number;
+}): boolean {
   const r = o.response;
+  const booked = bookedOffer(r);
+  if (booked) return booked.booking?.status === "requested" && o.now - (o.openedAt ?? o.startedAt) < POLL_MAX_MS;
+  if (o.now - o.startedAt >= POLL_MAX_MS) return false;
   const expected = r ? r.offersExpected : o.expected;
   if (offersTarget(expected) === 0) return false;
   if (!r) return true;
@@ -155,18 +164,64 @@ export function keepPolling(o: { startedAt: number; now: number; response: Pick<
   return r.offers.length < offersTarget(expected);
 }
 
-export type FlowPhase = "waiting" | "empty" | "ready" | "booked";
+/**
+ * waiting: firms are pricing; ready: offers to choose from; booked: a booking (asked for, confirmed or cancelled by the
+ * firm); empty: no firm was asked; ended: nothing in the request can lead to a booking any more (offers expired, firms
+ * did not answer, withdrawn), a new request is possible.
+ */
+export type FlowPhase = "waiting" | "empty" | "ready" | "booked" | "ended";
 
 /** Where the request stands, as Mein Umzug / the result page shows it. */
-export function flowPhase(r: Pick<OffersResponse, "offersExpected" | "offers" | "requestStatus"> | null, expected: number): FlowPhase {
-  if (r?.offers.some((o) => o.booking)) return "booked";
+export function flowPhase(r: Pick<OffersResponse, "offersExpected" | "offers" | "requestStatus" | "renewable"> | null, expected: number): FlowPhase {
+  if (bookedOffer(r)) return "booked";
   const target = offersTarget(r ? r.offersExpected : expected);
   if (target === 0) return "empty";
+  if (r?.renewable) return "ended";
   if (!r || r.offers.length < target) return "waiting";
   return "ready";
 }
 
+/** The offer with the request's booking (there is at most one; a cancelled one stays visible). */
 export const bookedOffer = (r: Pick<OffersResponse, "offers"> | null): MarketOffer | null => r?.offers.find((o) => o.booking) ?? null;
+
+export type BookingStatus = OfferBooking["status"];
+export type BookedView = { firm: string; moveDate: string; totalEur: number; status: BookingStatus };
+
+/**
+ * The booking to show: the server's answer when there is one, else what the device saved when it booked (then it is
+ * still "requested" as far as the device knows).
+ */
+export function bookedView(r: Pick<OffersResponse, "offers"> | null, saved: { moveDate: string; firm: string; totalEur: number } | null): BookedView | null {
+  const o = bookedOffer(r);
+  if (o?.booking) return { firm: o.firm.name, moveDate: o.booking.moveDate, totalEur: o.totalEur, status: o.booking.status };
+  return saved && !r ? { firm: saved.firm, moveDate: saved.moveDate, totalEur: saved.totalEur, status: "requested" } : null;
+}
+
+/** The line under a booked day in the plan: null when the firm cancelled (the day is no longer booked). */
+export function planDayText(b: Pick<BookedView, "firm" | "status"> | null, t: FestpreisDict["booked"]): string | null {
+  if (!b || b.status === "cancelled") return null;
+  return fmt(b.status === "confirmed" ? t.planDay : t.planDayRequested, { firm: b.firm });
+}
+
+/** The cancellation line of the booking sheet: the firm's own terms when it gave any, never made-up ones. */
+export function cancellationText(offer: Pick<MarketOffer, "firm">, t: Pick<FestpreisDict["book"], "cancel" | "cancelTitle">): { title: string | null; body: string } {
+  const terms = offer.firm.cancellationTerms?.trim();
+  return terms ? { title: fmt(t.cancelTitle, { firm: offer.firm.name }), body: terms } : { title: null, body: fmt(t.cancel, { firm: offer.firm.name }) };
+}
+
+/**
+ * The form for a new request after one that ended: addresses, boxes and the window as last sent (the window moved to
+ * the defaults when it has passed), contact and consent empty again.
+ */
+export function draftFromRecord(r: { from: AddressDraft; to: AddressDraft; window: { earliest: string; latest: string }; wantsBoxes: boolean }, today: string): RequestDraft {
+  const base = emptyDraft(today);
+  const windowOk = isIsoDate(r.window.earliest) && isIsoDate(r.window.latest) && r.window.earliest >= today && r.window.latest >= r.window.earliest;
+  return {
+    ...base,
+    from: { ...r.from }, to: { ...r.to }, wantsBoxes: r.wantsBoxes,
+    ...(windowOk ? { earliest: r.window.earliest, latest: r.window.latest } : {}),
+  };
+}
 
 /* ---------- Dates ---------- */
 

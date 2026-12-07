@@ -22,11 +22,14 @@ export type OfferBooking = { id: string; moveDate: string; status: "requested" |
 
 export type MarketOffer = {
   id: string;
-  firm: { name: string; city: string };
+  /** cancellationTerms: the firm's own words, null when it entered none */
+  firm: { name: string; city: string; cancellationTerms: string | null };
   status: "sent" | "accepted";
   quote: Quote;
   adjusted: boolean;
   totalEur: number;
+  /** sent back with a booking: the server refuses it (409) when the offer's price is no longer this */
+  totalCents: number;
   earliestDate: string | null;
   validUntil: string | null;
   expired: boolean;
@@ -37,8 +40,25 @@ export type OffersResponse = {
   requestId: string;
   requestStatus: "open" | "booked" | "closed";
   offersExpected: number;
+  /** a new request is possible: this one is closed, or nothing in it can still lead to a booking */
+  renewable: boolean;
   offers: MarketOffer[];
 };
+
+/** GET /api/scans/{id}/quote-requests: the scan's newest request, for a device that lost its record. */
+export type QuoteRequestSummary = {
+  id: string;
+  status: "open" | "booked" | "closed";
+  createdAt: string;
+  offersExpected: number;
+  /** contact and streets were removed (withdrawn or closed) */
+  redacted: boolean;
+  from: QuoteAddressInput;
+  to: QuoteAddressInput;
+  window: { earliest: string; latest: string };
+  wantsBoxes: boolean;
+};
+export type LatestRequestResponse = { request: QuoteRequestSummary | null };
 
 export type BookingResult = { id: string; offerId: string; moveDate: string; status: OfferBooking["status"]; createdAt: string };
 
@@ -107,7 +127,8 @@ export type FirmBookingRow = {
   volumeM3: number;
   itemCount: number;
   totalEur: number;
-  contact: { name: string; phone: string; email: string };
+  /** null once the booking was cancelled */
+  contact: { name: string; phone: string; email: string } | null;
 };
 
 /** Input for the live tariff example: computeQuote runs on it in the browser. */
