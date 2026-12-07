@@ -6,6 +6,8 @@ Approved screens: `scratchpad/v4/out/board-marketplace.jpg` — A (iOS offers), 
 HTML sources: `scratchpad/v4/screens/7-angebote.html`, `8-buchen.html`, `9-firma.html` (copy them into the workspace for implementers).
 
 ## Global constraints
+- Owner rule (2026-12-07): prototype first, NO new external integrations (no Stripe, no payment, no email notifications, no new third-party APIs). Use only what is already connected (Supabase, Vercel). Notifications are in-app status only.
+- Owner rule: images and illustrations (objects, vans, firm visuals, page artwork) only from image-generation services (Figma generate_image / Higgsfield), stored as files — never drawn in code (no SVG/CSS illustrations). Code is for layout only; system icons stay SF Symbols / existing icon set.
 - Design: movescan/CLAUDE.md binding (Funnel Display/Sans, no uppercase letter-spaced labels, no glass cards, no blobs).
   Match the approved screens; simplify A's density (one primary button style, max one emphasised action per card).
 - No star ratings, review counts, awards, user counts, "EU servers" claims, or invented social proof anywhere.
@@ -48,7 +50,7 @@ RLS: no public access; server uses service role. Indexes on foreign keys and sta
 - Public API: `POST /api/scans/{id}/quote-requests` (details, window, contact, consent) → matching: firms whose depot is within
   `service_radius_km` of from-PLZ, up to 3 by lowest auto-quote (own-link requests go only to that firm); auto_send firms create
   `sent` offers immediately, others `draft`. `GET /api/quote-requests/{id}/offers` (by unguessable request id), `POST /api/offers/{id}/book`.
-- Email to firm on new request; email to user when offers arrive (Resend, existing `server/email`).
+- No emails in the prototype: firms see new requests in the dashboard (badge count); the user sees offers by polling the request.
 
 ### MK-5 Firm dashboard (web, screen C)
 `/[locale]/firma` login + onboarding, Anfragen inbox (filters Alle/Neu/Gesendet/Gebucht), request detail with frames, inventory by room,
