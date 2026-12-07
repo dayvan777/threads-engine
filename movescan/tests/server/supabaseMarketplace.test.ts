@@ -98,6 +98,35 @@ describe("SupabaseStore marketplace mapping", () => {
     expect(op(calls[0], "eq")).toEqual(["id", "r1"]);
   });
 
+  it("transitions a request with a conditional update and reports whether it changed", async () => {
+    const { SupabaseStore } = await import("@/server/store/supabase");
+    const { db, calls } = fakeDb({ quote_requests: [{ data: [{ id: "r1" }], error: null }, { data: [], error: null }] });
+    const s = new SupabaseStore(db);
+    expect(await s.transitionQuoteRequest("r1", "open", "booked")).toBe(true);
+    expect(op(calls[0], "update")).toEqual([{ status: "booked" }]);
+    expect(calls[0]!.ops.filter(([n]) => n === "eq").map(([, a]) => a)).toEqual([["id", "r1"], ["status", "open"]]);
+    expect(await s.transitionQuoteRequest("r1", "open", "booked")).toBe(false);
+  });
+
+  it("updates an offer only for allowed statuses and reports whether it changed", async () => {
+    const { SupabaseStore } = await import("@/server/store/supabase");
+    const { db, calls } = fakeDb({ offers: [{ data: [{ id: "o1" }], error: null }, { data: [], error: null }] });
+    const s = new SupabaseStore(db);
+    expect(await s.updateOfferIfStatus("o1", ["draft", "sent"], { status: "declined" })).toBe(true);
+    expect(op(calls[0], "update")).toEqual([{ status: "declined" }]);
+    expect(op(calls[0], "eq")).toEqual(["id", "o1"]);
+    expect(op(calls[0], "in")).toEqual(["status", ["draft", "sent"]]);
+    expect(await s.updateOfferIfStatus("o1", ["draft"], { status: "sent" })).toBe(false);
+  });
+
+  it("lists the requests of a scan, newest first", async () => {
+    const { SupabaseStore } = await import("@/server/store/supabase");
+    const { db, calls } = fakeDb({ quote_requests: [{ data: [], error: null }] });
+    await new SupabaseStore(db).listQuoteRequestsForScan("s1");
+    expect(op(calls[0], "eq")).toEqual(["scan_id", "s1"]);
+    expect(op(calls[0], "order")).toEqual(["created_at", { ascending: false }]);
+  });
+
   it("lists by own link only when the firm has no offers", async () => {
     const { SupabaseStore } = await import("@/server/store/supabase");
     const { db, calls } = fakeDb({ offers: [{ data: [], error: null }], quote_requests: [{ data: [], error: null }] });

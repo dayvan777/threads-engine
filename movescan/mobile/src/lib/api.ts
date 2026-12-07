@@ -6,6 +6,7 @@ import type { BookingResult, FirmPublic, OffersResponse, QuoteRequestCreated, Qu
 
 export type { Created, Outcome };
 export type * from "@/client/marketTypes";
+export { CONSENT_TEXT_DE, CONSENT_TEXT_EN, consentTextFor } from "@/domain/consent";
 
 /** Uploads one local file to a signed URL and returns the HTTP status. */
 export type Uploader = (url: string, fileUri: string) => Promise<number>;

@@ -1,5 +1,5 @@
 import type {
-  AdminSnapshot, BookingRow, FirmPatch, FirmRow, NewBooking, NewFirm, NewOffer, NewQuoteRequest, NewScan, OfferPatch, OfferRow,
+  AdminSnapshot, BookingRow, FirmPatch, FirmRow, NewBooking, NewFirm, NewOffer, NewQuoteRequest, NewScan, OfferPatch, OfferRow, OfferStatus,
   ProviderInterest, QuoteRequestPatch, QuoteRequestRow, RequestStatus, ScanPatch, ScanRow, Store, WaitlistEntry,
 } from "./types";
 
@@ -173,6 +173,18 @@ export class MemoryStore implements Store {
     const r = this.quoteRequests.get(id);
     if (r) Object.assign(r, definedOnly(patch));
   }
+  async transitionQuoteRequest(id: string, from: RequestStatus, to: RequestStatus) {
+    const r = this.quoteRequests.get(id);
+    if (!r || r.status !== from) return false;
+    r.status = to;
+    return true;
+  }
+  async listQuoteRequestsForScan(scanId: string) {
+    return [...this.quoteRequests.values()]
+      .filter((r) => r.scanId === scanId)
+      .sort((a, b) => +b.createdAt - +a.createdAt)
+      .map((r) => structuredClone(r));
+  }
   async listQuoteRequestsForFirm(firmId: string, opts: { status?: RequestStatus } = {}) {
     const offered = new Set([...this.offers.values()].filter((o) => o.firmId === firmId).map((o) => o.requestId));
     return [...this.quoteRequests.values()]
@@ -208,6 +220,13 @@ export class MemoryStore implements Store {
   async updateOffer(id: string, patch: OfferPatch) {
     const r = this.offers.get(id);
     if (r) Object.assign(r, definedOnly(patch));
+  }
+
+  async updateOfferIfStatus(id: string, allowed: OfferStatus[], patch: OfferPatch) {
+    const r = this.offers.get(id);
+    if (!r || !allowed.includes(r.status)) return false;
+    Object.assign(r, definedOnly(patch));
+    return true;
   }
 
   async insertBooking(b: NewBooking) {

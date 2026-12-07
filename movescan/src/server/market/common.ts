@@ -17,7 +17,9 @@ export function isIsoDate(s: string): boolean {
   const d = new Date(`${s}T00:00:00Z`);
   return !Number.isNaN(+d) && d.toISOString().slice(0, 10) === s;
 }
-export const todayIso = (now: Date) => now.toISOString().slice(0, 10);
+const BERLIN_DAY = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Berlin", year: "numeric", month: "2-digit", day: "2-digit" });
+/** Calendar date (YYYY-MM-DD) in Germany, where moves and windows are meant. */
+export const todayIso = (now: Date) => BERLIN_DAY.format(now);
 export const addDaysIso = (iso: string, days: number) => new Date(+new Date(`${iso}T00:00:00Z`) + days * DAY_MS).toISOString().slice(0, 10);
 
 export function parseOrInvalid<T>(r: { success: true; data: T } | { success: false }): T {

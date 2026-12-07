@@ -121,3 +121,10 @@ test("create forwards the firm slug of a customer link", async () => {
   const [, init] = f.mock.calls[0] as unknown as [string, RequestInit];
   expect(JSON.parse(init.body as string)).toMatchObject({ firmSlug: "umzuege-nord" });
 });
+
+test("the app can send the consent text verbatim", async () => {
+  const m = await import("~/lib/api");
+  expect(m.consentTextFor("de")).toBe(m.CONSENT_TEXT_DE);
+  expect(m.consentTextFor("en")).toBe(m.CONSENT_TEXT_EN);
+  expect(m.CONSENT_TEXT_DE.length).toBeGreaterThan(50);
+});

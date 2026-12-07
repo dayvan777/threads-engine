@@ -33,6 +33,26 @@ export type InboxRow = {
 const offerOf = (offers: OfferRow[], firmId: string) => offers.find((o) => o.firmId === firmId) ?? null;
 const originOf = (r: QuoteRequestRow, firm: FirmRow) => (r.firmId === firm.id ? ("link" as const) : ("market" as const));
 
+function toInboxRow(r: QuoteRequestRow, firm: FirmRow, scan: ScanRow | null, offer: OfferRow | null): InboxRow {
+  const { from, to } = r.details;
+  return {
+    id: r.id,
+    createdAt: r.createdAt.toISOString(),
+    origin: originOf(r, firm),
+    requestStatus: r.status,
+    moveWindow: r.moveWindow,
+    fromPlz: from.plz, fromStreet: streetOnly(from.street), fromFloor: from.floor, fromElevator: from.elevator,
+    toPlz: to.plz, toStreet: streetOnly(to.street), toFloor: to.floor, toElevator: to.elevator,
+    volumeM3: scan?.totals?.volumeM3 ?? 0,
+    offerStatus: offer?.status ?? null,
+    offerTotalEur: offer ? offer.totalCents / 100 : null,
+  };
+}
+
+/** Data minimisation: a firm that declined, or lost to another firm, no longer sees addresses, contact or frames. */
+const loseAccess = (r: QuoteRequestRow, offer: OfferRow | null) =>
+  offer?.status === "declined" || (r.status === "booked" && offer?.status !== "accepted");
+
 export async function firmInbox(deps: MarketDeps, firm: FirmRow, opts: { status?: InboxFilter }) {
   if (opts.status !== undefined && !FILTERS.has(opts.status)) throw new ServiceError("invalid");
   const requests = await deps.store.listQuoteRequestsForFirm(firm.id);
@@ -40,19 +60,7 @@ export async function firmInbox(deps: MarketDeps, firm: FirmRow, opts: { status?
   for (const r of requests) {
     const scan = await deps.store.getScanById(r.scanId);
     const offer = offerOf(await deps.store.listOffersForRequest(r.id), firm.id);
-    const { from, to } = r.details;
-    rows.push({
-      id: r.id,
-      createdAt: r.createdAt.toISOString(),
-      origin: originOf(r, firm),
-      requestStatus: r.status,
-      moveWindow: r.moveWindow,
-      fromPlz: from.plz, fromStreet: streetOnly(from.street), fromFloor: from.floor, fromElevator: from.elevator,
-      toPlz: to.plz, toStreet: streetOnly(to.street), toFloor: to.floor, toElevator: to.elevator,
-      volumeM3: scan?.totals?.volumeM3 ?? 0,
-      offerStatus: offer?.status ?? null,
-      offerTotalEur: offer ? offer.totalCents / 100 : null,
-    });
+    rows.push(toInboxRow(r, firm, scan, offer));
   }
   const newCount = rows.filter((r) => r.requestStatus === "open" && r.offerStatus === "draft").length;
   const f = opts.status;
@@ -80,12 +88,14 @@ function scanContent(scan: ScanRow): { items: Item[]; totals: Totals } {
 
 export async function firmRequestDetail(deps: MarketDeps, firm: FirmRow, requestId: string) {
   const { request, offer, scan } = await related(deps, firm, requestId);
+  if (loseAccess(request, offer)) return { redacted: true as const, ...toInboxRow(request, firm, scan, offer) };
   const content = scanContent(scan);
   let frames: string[] = [];
   if (deps.frameUrls && !scan.framesDeletedAt) frames = await deps.frameUrls(scan.id, scan.frameCount).catch(() => []);
   const autoQuote = firmQuote(firm, content, request.details);
   if (!autoQuote) throw new ServiceError("conflict");
   return {
+    redacted: false as const,
     id: request.id,
     createdAt: request.createdAt.toISOString(),
     status: request.status,
@@ -127,9 +137,14 @@ export async function sendOffer(deps: MarketDeps, firm: FirmRow, requestId: stri
     quote, totalCents: toCents(totalEur), earliestDate: v.earliestDate,
     status: "sent" as const, sentAt: now, validUntil: new Date(+now + OFFER_VALID_MS),
   };
-  const row = offer
-    ? (await deps.store.updateOffer(offer.id, fields), offer)
-    : await deps.store.upsertOffer({ requestId: request.id, firmId: firm.id, ...fields });
+  // conditional on the status read above: a concurrent booking (accepted/declined) must not be flipped back
+  let row: { id: string };
+  if (offer) {
+    if (!(await deps.store.updateOfferIfStatus(offer.id, ["draft", "sent"], fields))) throw new ServiceError("conflict");
+    row = offer;
+  } else {
+    row = await deps.store.upsertOffer({ requestId: request.id, firmId: firm.id, ...fields });
+  }
   return { id: row.id, status: "sent" as const, totalEur, earliestDate: v.earliestDate, validUntil: fields.validUntil.toISOString() };
 }
 
@@ -138,9 +153,10 @@ export async function declineRequest(deps: MarketDeps, firm: FirmRow, requestId:
   if (offer) {
     if (offer.status === "declined") return { ok: true };
     if (offer.status !== "draft" && offer.status !== "sent") throw new ServiceError("conflict");
-    await deps.store.updateOffer(offer.id, { status: "declined" });
+    if (!(await deps.store.updateOfferIfStatus(offer.id, ["draft", "sent"], { status: "declined" }))) throw new ServiceError("conflict");
     return { ok: true };
   }
+  if (request.status !== "open") throw new ServiceError("conflict");
   const quote = firmQuote(firm, scanContent(scan), request.details);
   if (!quote) throw new ServiceError("conflict");
   await deps.store.upsertOffer({ requestId: request.id, firmId: firm.id, quote, totalCents: toCents(quote.totalEur), status: "declined" });

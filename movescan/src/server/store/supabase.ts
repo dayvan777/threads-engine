@@ -1,7 +1,7 @@
 import "server-only";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import type {
-  AdminSnapshot, BookingRow, FirmPatch, FirmRow, NewBooking, NewFirm, NewOffer, NewQuoteRequest, NewScan, OfferPatch, OfferRow,
+  AdminSnapshot, BookingRow, FirmPatch, FirmRow, NewBooking, NewFirm, NewOffer, NewQuoteRequest, NewScan, OfferPatch, OfferRow, OfferStatus,
   ProviderInterest, QuoteRequestPatch, QuoteRequestRow, RequestStatus, ScanPatch, ScanRow, Store, WaitlistEntry,
 } from "./types";
 
@@ -246,6 +246,14 @@ export class SupabaseStore implements Store {
     if (patch.status === undefined) return;
     check(await this.db.from("quote_requests").update({ status: patch.status }).eq("id", id));
   }
+  async transitionQuoteRequest(id: string, from: RequestStatus, to: RequestStatus) {
+    const rows = check(await this.db.from("quote_requests").update({ status: to }).eq("id", id).eq("status", from).select("id"));
+    return Array.isArray(rows) && rows.length > 0;
+  }
+  async listQuoteRequestsForScan(scanId: string) {
+    const rows = check(await this.db.from("quote_requests").select().eq("scan_id", scanId).order("created_at", { ascending: false }).limit(100));
+    return (rows as DbQuoteRequest[]).map(requestFromDb);
+  }
   async listQuoteRequestsForFirm(firmId: string, opts: { status?: RequestStatus } = {}) {
     const offered = (check(await this.db.from("offers").select("request_id").eq("firm_id", firmId)) as { request_id: string }[])
       .map((o) => o.request_id);
@@ -274,6 +282,11 @@ export class SupabaseStore implements Store {
   }
   async updateOffer(id: string, patch: OfferPatch) {
     check(await this.db.from("offers").update(offerPatchToDb(patch)).eq("id", id));
+  }
+
+  async updateOfferIfStatus(id: string, allowed: OfferStatus[], patch: OfferPatch) {
+    const rows = check(await this.db.from("offers").update(offerPatchToDb(patch)).eq("id", id).in("status", allowed).select("id"));
+    return Array.isArray(rows) && rows.length > 0;
   }
 
   async insertBooking(b: NewBooking) {

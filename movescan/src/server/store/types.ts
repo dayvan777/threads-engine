@@ -176,6 +176,9 @@ export interface Store {
   insertQuoteRequest(r: NewQuoteRequest): Promise<QuoteRequestRow>;
   getQuoteRequest(id: string): Promise<QuoteRequestRow | null>;
   updateQuoteRequest(id: string, patch: QuoteRequestPatch): Promise<void>;
+  /** Atomic compare-and-set of the request status; true only for the caller that changed it. */
+  transitionQuoteRequest(id: string, from: RequestStatus, to: RequestStatus): Promise<boolean>;
+  listQuoteRequestsForScan(scanId: string): Promise<QuoteRequestRow[]>;
   /** Requests that have an offer from this firm or came via its link; newest first. */
   listQuoteRequestsForFirm(firmId: string, opts?: { status?: RequestStatus }): Promise<QuoteRequestRow[]>;
 
@@ -184,6 +187,8 @@ export interface Store {
   getOffer(id: string): Promise<OfferRow | null>;
   listOffersForRequest(requestId: string): Promise<OfferRow[]>;
   updateOffer(id: string, patch: OfferPatch): Promise<void>;
+  /** Applies the patch only while the offer's status is one of `allowed`; false when it was not (or the offer is gone). */
+  updateOfferIfStatus(id: string, allowed: OfferStatus[], patch: OfferPatch): Promise<boolean>;
 
   /** Returns null (and changes nothing) when the offer already has a booking. */
   insertBooking(b: NewBooking): Promise<BookingRow | null>;

@@ -4,7 +4,7 @@ import type { FailReason } from "@/server/store/types";
 import type { BookingResult, FirmPublic, OffersResponse, QuoteRequestCreated, QuoteRequestInput } from "./marketTypes";
 
 export type * from "./marketTypes";
-export { CONSENT_TEXT_DE, CONSENT_TEXT_EN, consentTextFor } from "@/server/market/consent";
+export { CONSENT_TEXT_DE, CONSENT_TEXT_EN, consentTextFor } from "@/domain/consent";
 
 export type Outcome =
   | { status: "done"; items: Item[]; totals: Totals; priceGuide?: PriceGuide }

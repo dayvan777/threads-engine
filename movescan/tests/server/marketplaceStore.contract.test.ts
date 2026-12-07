@@ -156,4 +156,28 @@ describe("MemoryStore marketplace contract", () => {
     await s.updateQuoteRequest(r.id, { status: "booked" });
     expect((await s.getQuoteRequest(r.id))!.status).toBe("booked");
   });
+
+  it("transitions a request status only from the expected one", async () => {
+    const s = new MemoryStore();
+    const scan = await s.insertScan(newScan());
+    const r = await s.insertQuoteRequest(newRequest(scan.id));
+    expect(await s.transitionQuoteRequest(r.id, "open", "booked")).toBe(true);
+    expect(await s.transitionQuoteRequest(r.id, "open", "booked")).toBe(false);
+    expect((await s.getQuoteRequest(r.id))!.status).toBe("booked");
+    expect(await s.transitionQuoteRequest(crypto.randomUUID(), "open", "booked")).toBe(false);
+    expect((await s.listQuoteRequestsForScan(scan.id)).map((x) => x.id)).toEqual([r.id]);
+  });
+
+  it("updates an offer only while its status is allowed", async () => {
+    const s = new MemoryStore();
+    const f = await s.insertFirm(newFirm());
+    const scan = await s.insertScan(newScan());
+    const r = await s.insertQuoteRequest(newRequest(scan.id));
+    const o = await s.upsertOffer(offerOf(r.id, f.id, { status: "accepted" }));
+    expect(await s.updateOfferIfStatus(o.id, ["draft", "sent"], { status: "declined", totalCents: 1 })).toBe(false);
+    expect((await s.getOffer(o.id))!).toMatchObject({ status: "accepted", totalCents: 40000 });
+    expect(await s.updateOfferIfStatus(o.id, ["accepted"], { status: "declined", totalCents: undefined })).toBe(true);
+    expect((await s.getOffer(o.id))!).toMatchObject({ status: "declined", totalCents: 40000 });
+    expect(await s.updateOfferIfStatus(crypto.randomUUID(), ["draft"], { status: "sent" })).toBe(false);
+  });
 });

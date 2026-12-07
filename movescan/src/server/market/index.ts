@@ -1,5 +1,5 @@
 export * from "./types";
-export * from "./consent";
+export { CONSENT_TEXT_DE, CONSENT_TEXT_EN, consentTextFor } from "@/domain/consent";
 export * from "./firms";
 export * from "./requests";
 export * from "./firmRequests";

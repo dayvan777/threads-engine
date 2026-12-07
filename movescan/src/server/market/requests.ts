@@ -2,7 +2,7 @@ import { z } from "zod";
 import { roadKm } from "@/domain/geo";
 import { ServiceError, tokenMatches } from "@/server/scans/service";
 import type { BookingRow, OfferRow, QuoteRequestRow, ScanRow } from "@/server/store/types";
-import { consentTextFor } from "./consent";
+import { consentTextFor } from "@/domain/consent";
 import { OFFER_VALID_MS, addDaysIso, firmQuote, isIsoDate, knownPlz, parseOrInvalid, toCents, todayIso, type OfferQuote } from "./common";
 import type { MarketDeps } from "./types";
 
@@ -55,6 +55,7 @@ export async function createQuoteRequest(
     throw new ServiceError("invalid");
   }
   if (scan.status !== "done" || !scan.items || !scan.totals) throw new ServiceError("conflict");
+  if ((await deps.store.listQuoteRequestsForScan(scan.id)).some((r) => r.status === "open")) throw new ServiceError("conflict");
   const fromToKm = roadKm(v.from.plz, v.to.plz);
   if (fromToKm === null) throw new ServiceError("invalid");
 
@@ -160,18 +161,26 @@ export async function bookOffer(
   if (request.status !== "open") throw new ServiceError("conflict");
   if (offer.validUntil && deps.now() > offer.validUntil) throw new ServiceError("conflict");
   if (input.moveDate < request.moveWindow.earliest || input.moveDate > request.moveWindow.latest) throw new ServiceError("invalid");
+  if (input.moveDate < todayIso(deps.now()) || (offer.earliestDate && input.moveDate < offer.earliestDate)) throw new ServiceError("invalid");
 
-  const booking = await deps.store.insertBooking({ offerId: offer.id, moveDate: input.moveDate });
-  if (!booking) {
+  // The request's open -> booked transition is the lock: only one booking per request, whatever offer it is for.
+  if (!(await deps.store.transitionQuoteRequest(request.id, "open", "booked"))) {
     const won = await deps.store.getBookingByOffer(offer.id);
     if (won) return won;
     throw new ServiceError("conflict");
   }
-  await deps.store.updateOffer(offer.id, { status: "accepted" });
-  for (const o of await deps.store.listOffersForRequest(request.id)) {
-    if (o.id !== offer.id && (o.status === "draft" || o.status === "sent")) await deps.store.updateOffer(o.id, { status: "declined" });
+  let booking: BookingRow | null;
+  try {
+    booking = await deps.store.insertBooking({ offerId: offer.id, moveDate: input.moveDate });
+  } catch (e) {
+    await deps.store.transitionQuoteRequest(request.id, "booked", "open");
+    throw e;
   }
-  await deps.store.updateQuoteRequest(request.id, { status: "booked" });
+  if (!booking) return (await deps.store.getBookingByOffer(offer.id)) ?? Promise.reject(new ServiceError("conflict"));
+  await deps.store.updateOfferIfStatus(offer.id, ["sent"], { status: "accepted" });
+  for (const o of await deps.store.listOffersForRequest(request.id)) {
+    if (o.id !== offer.id) await deps.store.updateOfferIfStatus(o.id, ["draft", "sent"], { status: "declined" });
+  }
   return booking;
 }
 
