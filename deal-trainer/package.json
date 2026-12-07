@@ -1,0 +1,16 @@
+{
+  "name": "deal-trainer",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Verhandlungstrainer – Konzept-Prototyp: Sprach-Rollenspiel mit KI-Gegenüber und Auswertung",
+  "type": "module",
+  "scripts": {
+    "dev": "node server.js",
+    "mock": "TRAINER_MOCK=1 node server.js",
+    "test": "node test/e2e.mjs"
+  },
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.17.0"
+  }
+}

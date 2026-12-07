@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deal Trainer — Verhandlungstrainer (Prototyp)</title>
+<meta name="description" content="Sprach-Rollenspiel mit KI-Gegenüber: Anbieter gewinnen, Käufer qualifizieren, Provision verteidigen — mit Auswertung nach jedem Gespräch.">
+<meta name="theme-color" content="#f6f4ef">
+<link rel="icon" href="mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="bar">
+  <div class="wrap bar-in">
+    <a class="brand" href="./" aria-label="Deal Trainer">
+      <img src="mark.svg" alt="" width="28" height="28">
+      <span><b>Deal Trainer</b><small data-t="concept">Konzept-Prototyp für DEAL111</small></span>
+    </a>
+    <div class="langs" role="group" aria-label="Sprache">
+      <button type="button" data-lang="de">DE</button>
+      <button type="button" data-lang="en">EN</button>
+      <button type="button" data-lang="ru">RU</button>
+    </div>
+  </div>
+</header>
+
+<main id="app">
+  <!-- 1 · SETUP -->
+  <section id="setup" class="screen wrap">
+    <div class="intro">
+      <p class="eyebrow" data-t="eyebrow">Verhandlungstrainer</p>
+      <h1 data-t="h1">Verhandeln lernt man nicht aus Videos.</h1>
+      <p class="lead" data-t="lead">Führe ein echtes Gespräch — per Stimme — mit einem Gegenüber, das blufft, zweifelt und nachhakt. Danach bekommst du eine ehrliche Auswertung nach sechs Kriterien für Vermittler.</p>
+    </div>
+
+    <h2 class="label" data-t="pick">1 · Szenario wählen</h2>
+    <div id="cards" class="cards" role="radiogroup"></div>
+
+    <div class="row-2">
+      <div>
+        <h2 class="label" data-t="level">2 · Schwierigkeit</h2>
+        <div class="seg" role="radiogroup" id="difficulty">
+          <button type="button" role="radio" data-v="easy" data-t="easy">Leicht</button>
+          <button type="button" role="radio" data-v="real" data-t="real">Realistisch</button>
+          <button type="button" role="radio" data-v="hard" data-t="hard">Hart</button>
+        </div>
+        <p class="note" id="diff-note"></p>
+      </div>
+      <div class="start-box">
+        <button type="button" class="btn gold big" id="start"><span class="ic ic-phone" aria-hidden="true"></span><span data-t="start">Anruf starten</span></button>
+        <p class="note" id="voice-note"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2 · CALL -->
+  <section id="call" class="screen wrap" hidden>
+    <div class="call-top">
+      <div class="who">
+        <div class="avatar" id="avatar" aria-hidden="true"><span></span><i class="pulse"></i></div>
+        <div>
+          <p class="who-name" id="who-name"></p>
+          <p class="who-role" id="who-role"></p>
+        </div>
+      </div>
+      <div class="call-meta">
+        <span class="live"><i></i><span data-t="live">Im Gespräch</span></span>
+        <span class="timer" id="timer">00:00</span>
+      </div>
+    </div>
+
+    <div class="gauges">
+      <div class="gauge"><div class="g-head"><span data-t="trust">Vertrauen</span><b id="trust-v">—</b></div><div class="g-bar"><i id="trust-b"></i></div></div>
+      <div class="gauge"><div class="g-head"><span data-t="chance">Abschlusschance</span><b id="chance-v">—</b></div><div class="g-bar gold"><i id="chance-b"></i></div></div>
+      <div class="mood"><span data-t="mood">Stimmung</span><b id="mood">—</b></div>
+    </div>
+
+    <details class="mission"><summary data-t="mission">Deine Aufgabe</summary><p id="mission-text"></p><p class="goal" id="goal-text"></p></details>
+
+    <ol class="transcript" id="transcript" aria-live="polite"></ol>
+    <p class="hint" id="hint" hidden></p>
+
+    <div class="dock">
+      <button type="button" class="mic" id="mic" aria-pressed="false">
+        <span class="ic ic-mic" aria-hidden="true"></span>
+        <span class="mic-label" data-t="talk">Sprechen</span>
+      </button>
+      <form id="say" class="say">
+        <label class="sr" for="say-input" data-t="type">Oder tippen</label>
+        <input id="say-input" autocomplete="off" enterkeyhint="send" maxlength="1200" data-tp="typePh" placeholder="Oder hier tippen …">
+        <button type="submit" class="btn ghost" data-t="send">Senden</button>
+      </form>
+      <div class="dock-side">
+        <button type="button" class="icon-btn" id="tts" aria-pressed="true" data-tt="ttsTip" title="Stimme des Gegenübers">
+          <span class="ic ic-speaker" aria-hidden="true"></span>
+        </button>
+        <button type="button" class="btn dark" id="hangup"><span class="ic ic-end" aria-hidden="true"></span><span data-t="hangup">Auflegen &amp; auswerten</span></button>
+      </div>
+    </div>
+    <p class="err" id="call-err" role="alert" hidden></p>
+  </section>
+
+  <!-- 3 · DEBRIEF -->
+  <section id="debrief" class="screen wrap" hidden>
+    <div id="debrief-wait" class="wait">
+      <div class="spinner" aria-hidden="true"></div>
+      <p data-t="analysing">Dein Gespräch wird ausgewertet …</p>
+    </div>
+    <div id="debrief-body" hidden>
+      <div class="score-head">
+        <div class="ring" id="ring" style="--p:0"><b id="score">0</b><small>/ 100</small></div>
+        <div>
+          <span class="outcome" id="outcome"></span>
+          <h2 id="headline"></h2>
+          <p class="note" id="debrief-meta"></p>
+        </div>
+      </div>
+      <div class="crit" id="criteria"></div>
+      <div class="two">
+        <div class="panel"><h3 data-t="strengths">Stark</h3><ul id="strengths" class="ticks"></ul></div>
+        <div class="panel"><h3 data-t="improve">Besser machen</h3><ul id="improvements" class="arrows"></ul></div>
+      </div>
+      <div class="panel rewrite">
+        <h3 data-t="rewrite">So hättest du es sagen können</h3>
+        <p class="said"><span data-t="youSaid">Du:</span> <q id="you-said"></q></p>
+        <p class="better"><span data-t="better">Besser:</span> <q id="better"></q></p>
+        <p class="why" id="why"></p>
+      </div>
+      <div class="panel reveal-card">
+        <h3 id="reveal-title"></h3>
+        <p id="hidden-agenda"></p>
+      </div>
+      <div class="btn-row">
+        <button type="button" class="btn gold" id="again"><span data-t="again">Nochmal versuchen</span></button>
+        <button type="button" class="btn ghost" id="other" data-t="other">Anderes Szenario</button>
+      </div>
+    </div>
+    <p class="err" id="debrief-err" role="alert" hidden></p>
+  </section>
+</main>
+
+<footer class="foot wrap">
+  <p data-t="foot">Unabhängiger Konzept-Prototyp, kein offizielles Produkt von DEAL111. Personen und Firmen in den Szenarien sind frei erfunden. Gespräche werden nicht gespeichert.</p>
+  <p id="mock-flag" class="mock" hidden>Demo-Modus: Antworten sind Platzhalter, keine KI.</p>
+</footer>
+
+<script src="i18n.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
