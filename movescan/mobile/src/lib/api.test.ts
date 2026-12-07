@@ -88,3 +88,36 @@ test("waitlist posts the form with its Turnstile token", async () => {
   expect(url).toBe("https://api.test/api/waitlist");
   expect(JSON.parse(init.body as string)).toMatchObject({ email: "a@b.de", turnstileToken: "tt" });
 });
+
+test("marketplace calls hit the consumer endpoints with the edit token", async () => {
+  const f = vi.fn(async () => json(200, { requestId: "r1", offersExpected: 3 }));
+  const { api } = make(f as unknown as typeof fetch);
+  const input = {
+    from: { street: "Weserstr. 34", plz: "12045", floor: 3, elevator: false, parkingPermit: true },
+    to: { street: "Florapromenade 9", plz: "13187", floor: 0, elevator: true, parkingPermit: false },
+    wantsBoxes: true, window: { earliest: "2026-12-15", latest: "2026-12-20" },
+    contact: { name: "Anna Beispiel", phone: "+49 30 123456", email: "anna@example.de" },
+    consent: true as const, consentText: "x",
+  };
+  await api.requestQuotes("scan1", "tok", input);
+  await api.offers("r1", "tok");
+  await api.book("o1", "tok", "2026-12-16");
+  await api.firm("umzuege-nord");
+  const calls = f.mock.calls as unknown as [string, RequestInit][];
+  expect(calls.map(([u, i]) => `${i.method} ${u}`)).toEqual([
+    "POST https://api.test/api/scans/scan1/quote-requests",
+    "GET https://api.test/api/quote-requests/r1/offers",
+    "POST https://api.test/api/offers/o1/book",
+    "GET https://api.test/api/firms/umzuege-nord",
+  ]);
+  expect(JSON.parse(calls[0]![1].body as string)).toEqual(input);
+  expect(JSON.parse(calls[2]![1].body as string)).toEqual({ moveDate: "2026-12-16" });
+  expect((calls[1]![1].headers as Record<string, string>).authorization).toBe("Bearer tok");
+});
+
+test("create forwards the firm slug of a customer link", async () => {
+  const f = vi.fn(async () => json(200, { scanId: "a", shareSlug: "b", editToken: "c", uploadUrls: [] }));
+  await make(f as unknown as typeof fetch).api.create({ turnstileToken: "t", locale: "de", frameCount: 1, firmSlug: "umzuege-nord" });
+  const [, init] = f.mock.calls[0] as unknown as [string, RequestInit];
+  expect(JSON.parse(init.body as string)).toMatchObject({ firmSlug: "umzuege-nord" });
+});

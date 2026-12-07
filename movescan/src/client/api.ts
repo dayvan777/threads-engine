@@ -1,6 +1,10 @@
 import type { Item, PriceGuide, Totals } from "@/domain/inventory";
 import type { Locale } from "@/domain/funFacts";
 import type { FailReason } from "@/server/store/types";
+import type { BookingResult, FirmPublic, OffersResponse, QuoteRequestCreated, QuoteRequestInput } from "./marketTypes";
+
+export type * from "./marketTypes";
+export { CONSENT_TEXT_DE, CONSENT_TEXT_EN, consentTextFor } from "@/server/market/consent";
 
 export type Outcome =
   | { status: "done"; items: Item[]; totals: Totals; priceGuide?: PriceGuide }
@@ -36,7 +40,7 @@ async function call<T>(url: string, init: RequestInit & { token?: string } = {})
 export type Created = { scanId: string; shareSlug: string; editToken: string; uploadUrls: string[] };
 
 export const api = {
-  create: (b: { turnstileToken: string; locale: Locale; frameCount: number; frameRooms?: (string | null)[] }) =>
+  create: (b: { turnstileToken: string; locale: Locale; frameCount: number; frameRooms?: (string | null)[]; firmSlug?: string }) =>
     call<Created>("/api/scans", { method: "POST", body: JSON.stringify(b) }),
 
   async upload(urls: string[], blobs: Blob[], onProgress: (done: number) => void) {
@@ -72,6 +76,13 @@ export const api = {
   notify: (id: string, token: string, email: string) =>
     call<{ ok: true }>(`/api/scans/${id}`, { method: "PATCH", token, body: JSON.stringify({ notifyEmail: email }) }),
   share: (id: string) => call<{ ok: true }>(`/api/scans/${id}/share`, { method: "POST" }),
+
+  requestQuotes: (scanId: string, token: string, input: QuoteRequestInput) =>
+    call<QuoteRequestCreated>(`/api/scans/${scanId}/quote-requests`, { method: "POST", token, body: JSON.stringify(input) }),
+  offers: (requestId: string, token: string) => call<OffersResponse>(`/api/quote-requests/${requestId}/offers`, { token }),
+  book: (offerId: string, token: string, moveDate: string) =>
+    call<BookingResult>(`/api/offers/${offerId}/book`, { method: "POST", token, body: JSON.stringify({ moveDate }) }),
+  firm: (slug: string) => call<FirmPublic>(`/api/firms/${encodeURIComponent(slug)}`),
 };
 
 export type Session = { scanId: string; editToken: string; shareSlug: string };

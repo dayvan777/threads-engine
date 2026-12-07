@@ -2,8 +2,10 @@ import type { Item, PriceGuide, Totals } from "@/domain/inventory";
 import type { Locale } from "@/domain/funFacts";
 import type { WaitlistInput } from "@/domain/forms";
 import type { Created, Outcome } from "@/client/api";
+import type { BookingResult, FirmPublic, OffersResponse, QuoteRequestCreated, QuoteRequestInput } from "@/client/marketTypes";
 
 export type { Created, Outcome };
+export type * from "@/client/marketTypes";
 
 /** Uploads one local file to a signed URL and returns the HTTP status. */
 export type Uploader = (url: string, fileUri: string) => Promise<number>;
@@ -49,7 +51,7 @@ export function createApi(o: {
 
   return {
     /** `frameRooms`: the room tagged for each frame (null where none), sent only when the user tagged rooms. */
-    create: (b: { turnstileToken: string; locale: Locale; frameCount: number; frameRooms?: (string | null)[] }) =>
+    create: (b: { turnstileToken: string; locale: Locale; frameCount: number; frameRooms?: (string | null)[]; firmSlug?: string }) =>
       call<Created>("/api/scans", { method: "POST", body: b }),
 
     async upload(urls: string[], fileUris: string[], onProgress: (done: number) => void): Promise<void> {
@@ -102,6 +104,12 @@ export function createApi(o: {
     async share(id: string): Promise<void> {
       await call(`/api/scans/${id}/share`, { method: "POST" });
     },
+    requestQuotes: (scanId: string, token: string, input: QuoteRequestInput) =>
+      call<QuoteRequestCreated>(`/api/scans/${scanId}/quote-requests`, { method: "POST", token, body: input }),
+    offers: (requestId: string, token: string) => call<OffersResponse>(`/api/quote-requests/${requestId}/offers`, { token }),
+    book: (offerId: string, token: string, moveDate: string) =>
+      call<BookingResult>(`/api/offers/${offerId}/book`, { method: "POST", token, body: { moveDate } }),
+    firm: (slug: string) => call<FirmPublic>(`/api/firms/${encodeURIComponent(slug)}`),
     /** The server checks Turnstile on every form post. */
     async waitlist(b: WaitlistInput & { turnstileToken: string }): Promise<void> {
       await call("/api/waitlist", { method: "POST", body: b });

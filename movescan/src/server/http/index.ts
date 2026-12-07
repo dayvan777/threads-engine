@@ -6,7 +6,7 @@ import { ServiceError, hashIp, type ServiceErrorCode } from "@/server/scans/serv
 export const DEVICE_COOKIE = "msd";
 
 const STATUS: Record<ServiceErrorCode, number> = {
-  invalid: 400, captcha: 403, unauthorized: 401, not_found: 404, conflict: 409, device_limit: 429, ip_limit: 429,
+  invalid: 400, captcha: 403, unauthorized: 401, forbidden: 403, not_found: 404, conflict: 409, device_limit: 429, ip_limit: 429,
 };
 
 export function errorResponse(e: unknown): Response {

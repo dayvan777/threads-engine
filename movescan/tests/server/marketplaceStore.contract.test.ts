@@ -131,4 +131,29 @@ describe("MemoryStore marketplace contract", () => {
     expect((await s.getBookingByOffer(o.id))!.moveDate).toBe("2027-01-12");
     expect(await s.getBookingByOffer(crypto.randomUUID())).toBeNull();
   });
+
+  it("leaves fields untouched when a patch key is undefined (like Supabase)", async () => {
+    const s = new MemoryStore();
+    const f = await s.insertFirm(newFirm({ name: "Keep" }));
+    await s.updateFirm(f.id, { name: undefined, autoSend: false });
+    expect((await s.getFirmById(f.id))!.name).toBe("Keep");
+    const scan = await s.insertScan(newScan());
+    const r = await s.insertQuoteRequest(newRequest(scan.id));
+    const o = await s.upsertOffer(offerOf(r.id, f.id, { status: "sent", earliestDate: "2027-01-12" }));
+    await s.updateOffer(o.id, { status: undefined, earliestDate: undefined, totalCents: 1 });
+    const got = (await s.getOffer(o.id))!;
+    expect(got.status).toBe("sent");
+    expect(got.earliestDate).toBe("2027-01-12");
+    expect(got.totalCents).toBe(1);
+  });
+
+  it("updates the status of a quote request", async () => {
+    const s = new MemoryStore();
+    const scan = await s.insertScan(newScan());
+    const r = await s.insertQuoteRequest(newRequest(scan.id));
+    await s.updateQuoteRequest(r.id, { status: undefined });
+    expect((await s.getQuoteRequest(r.id))!.status).toBe("open");
+    await s.updateQuoteRequest(r.id, { status: "booked" });
+    expect((await s.getQuoteRequest(r.id))!.status).toBe("booked");
+  });
 });

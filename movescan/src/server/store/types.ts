@@ -112,6 +112,8 @@ export type NewQuoteRequest = Omit<QuoteRequestRow, "id" | "createdAt" | "status
   status?: RequestStatus;
 };
 
+export type QuoteRequestPatch = Partial<Pick<QuoteRequestRow, "status">>;
+
 export const OFFER_STATUSES = ["draft", "sent", "accepted", "declined", "expired"] as const;
 export type OfferStatus = (typeof OFFER_STATUSES)[number];
 export type OfferRow = {
@@ -173,6 +175,7 @@ export interface Store {
 
   insertQuoteRequest(r: NewQuoteRequest): Promise<QuoteRequestRow>;
   getQuoteRequest(id: string): Promise<QuoteRequestRow | null>;
+  updateQuoteRequest(id: string, patch: QuoteRequestPatch): Promise<void>;
   /** Requests that have an offer from this firm or came via its link; newest first. */
   listQuoteRequestsForFirm(firmId: string, opts?: { status?: RequestStatus }): Promise<QuoteRequestRow[]>;
 

@@ -33,3 +33,14 @@ export function supabaseFrameStorage(db: SupabaseClient): FrameStorage {
     },
   };
 }
+
+/** Short-lived read URLs for a scan's frames (firm dashboard). Fails when any frame is gone. */
+export async function signedFrameUrls(db: SupabaseClient, scanId: string, count: number, ttlSeconds = 900): Promise<string[]> {
+  const paths = Array.from({ length: count }, (_, i) => path(scanId, i));
+  const { data, error } = await db.storage.from(FRAMES_BUCKET).createSignedUrls(paths, ttlSeconds);
+  if (error || !data) throw error ?? new Error("signed urls failed");
+  return data.map((d) => {
+    if (!d.signedUrl) throw new Error("frame missing");
+    return d.signedUrl;
+  });
+}

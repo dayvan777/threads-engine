@@ -7,7 +7,7 @@ import {
 } from "@/server/scans/service";
 import { CreateScanBodySchema } from "@/server/scans/frameRooms";
 import { computeTotals } from "@/domain/totals";
-import { FIXTURE } from "../fixtures";
+import { FIXTURE, newFirm } from "../fixtures";
 
 const NOW = new Date("2026-12-03T12:00:00Z");
 
@@ -43,6 +43,21 @@ const input = { turnstileToken: "t", deviceId: "dev-a", ipHash: "ip-x", locale: 
 async function created(d: ScanDeps) {
   return createScan(d, input);
 }
+
+describe("createScan firmSlug", () => {
+  it("tags the scan with the firm of the customer link", async () => {
+    const d = deps();
+    const f = await d.store.insertFirm(newFirm({ slug: "mueller" }));
+    const c = await createScan(d, { ...input, firmSlug: "mueller" });
+    expect((await d.store.getScanById(c.scanId))!.firmId).toBe(f.id);
+  });
+
+  it("ignores an unknown slug", async () => {
+    const d = deps();
+    const c = await createScan(d, { ...input, firmSlug: "nope" });
+    expect((await d.store.getScanById(c.scanId))!.firmId).toBeNull();
+  });
+});
 
 describe("createScan frameRooms", () => {
   it("stores trimmed hints on the scan", async () => {

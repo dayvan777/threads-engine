@@ -5,6 +5,8 @@ import { CreateScanBodySchema as Body } from "@/server/scans/frameRooms";
 import { cleanupFrames } from "@/server/scans/jobs";
 import { clientIp, country, deviceId, errorResponse, parseBody } from "@/server/http";
 import { hashIp } from "@/server/scans/service";
+import { ensureDemoFirms } from "@/server/market";
+import { isDemoMode } from "@/server/deps";
 
 
 export async function POST(req: Request) {
@@ -12,6 +14,7 @@ export async function POST(req: Request) {
     const body = await parseBody(req, Body);
     const d = appDeps();
     const ip = await clientIp();
+    if (body.firmSlug && isDemoMode()) await ensureDemoFirms(d.store);
     const r = await createScan(
       { ...d, verifyCaptcha: (t) => d.verifyCaptcha(t, ip) },
       {
@@ -22,6 +25,7 @@ export async function POST(req: Request) {
         country: (await country()) ?? (process.env.DEFAULT_COUNTRY || null),
         frameCount: body.frameCount,
         ...(body.frameRooms ? { frameRooms: body.frameRooms } : {}),
+        ...(body.firmSlug ? { firmSlug: body.firmSlug } : {}),
       },
     );
     // The free Vercel plan runs crons once a day; sweeping expired frames on every new scan keeps

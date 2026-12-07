@@ -23,6 +23,8 @@ export const CreateScanBodySchema = z
     locale: z.enum(["de", "en"]),
     frameCount: z.number().int().min(1).max(MAX_FRAMES),
     frameRooms: FrameRoomsSchema.optional(),
+    /** slug of the firm whose customer link started this scan */
+    firmSlug: z.string().max(60).optional(),
   })
   .refine((b) => b.frameRooms === undefined || b.frameRooms.length === b.frameCount, {
     path: ["frameRooms"],

@@ -90,6 +90,14 @@ describe("SupabaseStore marketplace mapping", () => {
     expect(op(calls[1], "order")).toEqual(["created_at", { ascending: false }]);
   });
 
+  it("updates the status of a quote request", async () => {
+    const { SupabaseStore } = await import("@/server/store/supabase");
+    const { db, calls } = fakeDb({ quote_requests: [{ data: null, error: null }] });
+    await new SupabaseStore(db).updateQuoteRequest("r1", { status: "booked" });
+    expect(op(calls[0], "update")).toEqual([{ status: "booked" }]);
+    expect(op(calls[0], "eq")).toEqual(["id", "r1"]);
+  });
+
   it("lists by own link only when the firm has no offers", async () => {
     const { SupabaseStore } = await import("@/server/store/supabase");
     const { db, calls } = fakeDb({ offers: [{ data: [], error: null }], quote_requests: [{ data: [], error: null }] });

@@ -2,7 +2,7 @@ import "server-only";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import type {
   AdminSnapshot, BookingRow, FirmPatch, FirmRow, NewBooking, NewFirm, NewOffer, NewQuoteRequest, NewScan, OfferPatch, OfferRow,
-  ProviderInterest, QuoteRequestRow, RequestStatus, ScanPatch, ScanRow, Store, WaitlistEntry,
+  ProviderInterest, QuoteRequestPatch, QuoteRequestRow, RequestStatus, ScanPatch, ScanRow, Store, WaitlistEntry,
 } from "./types";
 
 type DbScan = {
@@ -241,6 +241,10 @@ export class SupabaseStore implements Store {
   async getQuoteRequest(id: string) {
     const r = check(await this.db.from("quote_requests").select().eq("id", id).maybeSingle());
     return r ? requestFromDb(r as DbQuoteRequest) : null;
+  }
+  async updateQuoteRequest(id: string, patch: QuoteRequestPatch) {
+    if (patch.status === undefined) return;
+    check(await this.db.from("quote_requests").update({ status: patch.status }).eq("id", id));
   }
   async listQuoteRequestsForFirm(firmId: string, opts: { status?: RequestStatus } = {}) {
     const offered = (check(await this.db.from("offers").select("request_id").eq("firm_id", firmId)) as { request_id: string }[])

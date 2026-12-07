@@ -22,7 +22,7 @@ export async function supabaseAuthServer() {
   });
 }
 
-async function sessionUserId(): Promise<string | null> {
+export async function sessionUserId(): Promise<string | null> {
   if (isDemoMode()) return "demo-admin";
   const { data } = await (await supabaseAuthServer()).auth.getUser();
   return data.user?.id ?? null;

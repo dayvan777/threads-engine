@@ -1,7 +1,11 @@
 import type {
   AdminSnapshot, BookingRow, FirmPatch, FirmRow, NewBooking, NewFirm, NewOffer, NewQuoteRequest, NewScan, OfferPatch, OfferRow,
-  ProviderInterest, QuoteRequestRow, RequestStatus, ScanPatch, ScanRow, Store, WaitlistEntry,
+  ProviderInterest, QuoteRequestPatch, QuoteRequestRow, RequestStatus, ScanPatch, ScanRow, Store, WaitlistEntry,
 } from "./types";
+
+/** Clone of a patch without `undefined` keys: like Supabase, an omitted field stays untouched. */
+const definedOnly = <T extends object>(patch: T): Partial<T> =>
+  structuredClone(Object.fromEntries(Object.entries(patch).filter(([, v]) => v !== undefined)) as Partial<T>);
 
 /** In-memory Store for tests and local fake mode. Single-threaded JS makes each method atomic. */
 export class MemoryStore implements Store {
@@ -150,7 +154,7 @@ export class MemoryStore implements Store {
   async updateFirm(id: string, patch: FirmPatch) {
     const r = this.firms.get(id);
     if (!r) return;
-    Object.assign(r, structuredClone(patch), { updatedAt: this.now() });
+    Object.assign(r, definedOnly(patch), { updatedAt: this.now() });
   }
   async listFirmsForMatching() {
     return [...this.firms.values()].map((r) => structuredClone(r));
@@ -164,6 +168,10 @@ export class MemoryStore implements Store {
   async getQuoteRequest(id: string) {
     const r = this.quoteRequests.get(id);
     return r ? structuredClone(r) : null;
+  }
+  async updateQuoteRequest(id: string, patch: QuoteRequestPatch) {
+    const r = this.quoteRequests.get(id);
+    if (r) Object.assign(r, definedOnly(patch));
   }
   async listQuoteRequestsForFirm(firmId: string, opts: { status?: RequestStatus } = {}) {
     const offered = new Set([...this.offers.values()].filter((o) => o.firmId === firmId).map((o) => o.requestId));
@@ -199,7 +207,7 @@ export class MemoryStore implements Store {
   }
   async updateOffer(id: string, patch: OfferPatch) {
     const r = this.offers.get(id);
-    if (r) Object.assign(r, structuredClone(patch));
+    if (r) Object.assign(r, definedOnly(patch));
   }
 
   async insertBooking(b: NewBooking) {

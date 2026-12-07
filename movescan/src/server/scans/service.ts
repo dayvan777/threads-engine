@@ -11,7 +11,7 @@ import { checkScanQuota } from "@/server/guards/quota";
 import type { FailReason, ScanRow, Store } from "@/server/store/types";
 
 export type ServiceErrorCode =
-  | "captcha" | "device_limit" | "ip_limit" | "not_found" | "unauthorized" | "invalid" | "conflict";
+  | "captcha" | "device_limit" | "ip_limit" | "not_found" | "unauthorized" | "forbidden" | "invalid" | "conflict";
 
 export class ServiceError extends Error {
   constructor(public readonly code: ServiceErrorCode) {
@@ -46,7 +46,7 @@ export { MAX_FRAMES } from "./frameRooms";
 const sha256 = (s: string) => createHash("sha256").update(s).digest("hex");
 const token = (bytes: number) => randomBytes(bytes).toString("base64url");
 
-function tokenMatches(row: ScanRow, editToken: string) {
+export function tokenMatches(row: ScanRow, editToken: string) {
   const a = Buffer.from(sha256(editToken), "hex");
   const b = Buffer.from(row.editTokenHash, "hex");
   return a.length === b.length && timingSafeEqual(a, b);
@@ -74,6 +74,8 @@ export async function createScan(
     country: string | null;
     frameCount: number;
     frameRooms?: (string | null)[];
+    /** customer link of a firm; an unknown slug is ignored */
+    firmSlug?: string;
   },
 ) {
   if (!Number.isInteger(input.frameCount) || input.frameCount < 1 || input.frameCount > MAX_FRAMES) {
@@ -91,6 +93,7 @@ export async function createScan(
   );
   if (!quota.ok) throw new ServiceError(quota.reason);
 
+  const firm = input.firmSlug ? await deps.store.getFirmBySlug(input.firmSlug) : null;
   const editToken = token(32);
   const row = await deps.store.insertScan({
     shareSlug: token(8).slice(0, 10),
@@ -101,6 +104,7 @@ export async function createScan(
     country: input.country,
     frameCount: input.frameCount,
     frameRooms: rooms?.success ? rooms.data : null,
+    firmId: firm?.id ?? null,
   });
   const uploadUrls = await deps.storage.createUploadUrls(row.id, input.frameCount);
   return { scanId: row.id, shareSlug: row.shareSlug, editToken, uploadUrls };
