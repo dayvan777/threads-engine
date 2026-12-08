@@ -251,6 +251,43 @@
     }
   };
 
+  Object.assign(en, {
+    search: 'Search plate, booking, supplier', 'search.none': 'No match.', alerts: 'Alerts', role: 'Shift lead',
+    'nav.g.ops': 'Operations', 'nav.g.plan': 'Planning', live: 'Live', feeds: 'Data feeds', 'feed.tel': 'Telematics ETA', 'feed.asn': 'ASN (DESADV)', 'feed.wms': 'WMS',
+    'map.title': 'Yard and docks, live', 'map.hall': 'Hall', 'map.yard': 'Yard', 'map.gate': 'Gate', 'map.road': 'Access road',
+    'map.atDoors': 'at doors', 'map.inYard': 'in the yard', 'map.next15': 'at the gate in 15 min', 'map.free': 'free doors', 'map.more': '+{n} more',
+    'map.hint': 'Click a truck for details.',
+    'kpi.trend': 'Trend since 06:00', 'kpi.vsEu': '{d} min below the EU average',
+    'ai.label': 'Assistant', 'ai.sub': 'Tests a delay before it happens and shows the cheapest fix.',
+    'yard.fee': 'Fee clock', 'yard.feeNow': 'Fee running',
+    'board.sub': 'Plan against actual for all 36 doors. Dashed frame = original slot.',
+    'book.step1': 'Load', 'book.step2': 'Forecast', 'book.step3': 'Slot', 'book.step4': 'Confirm',
+    'book.trailer': 'Trailer load, seen from above', 'book.trailerNote': '13.6 m trailer, 33 EUR pallet places.',
+    'book.partners': 'Partners', 'book.flags': 'Handling', 'slot.window': 'Door {n} around this slot', 'slot.fit': 'Fit',
+    'lab.heat': 'Staff coverage by zone and hour', 'lab.heatNote': 'Share of the needed crew that is on shift. Red means trucks will wait.',
+    'lab.cov': 'coverage', 'ins.grade': 'Grade', 'ins.share': 'share of extra minutes',
+    'lab.short': 'Short of staff', 'lab.worstAt': 'Tightest at {h}:00, short by {n} people', 'lab.covered': 'Covered all day',
+    'ins.hero': 'hours of unloading today could be avoided', 'drv.msg': 'What the driver receives', 'drv.msgVia': 'SMS or WhatsApp · {lang}'
+  });
+  Object.assign(de, {
+    search: 'Kennzeichen, Buchung, Lieferant suchen', 'search.none': 'Kein Treffer.', alerts: 'Meldungen', role: 'Schichtleitung',
+    'nav.g.ops': 'Betrieb', 'nav.g.plan': 'Planung', live: 'Live', feeds: 'Datenquellen', 'feed.tel': 'Telematik-ETA', 'feed.asn': 'Avis (DESADV)', 'feed.wms': 'LVS',
+    'map.title': 'Hof und Tore, live', 'map.hall': 'Halle', 'map.yard': 'Hof', 'map.gate': 'Pforte', 'map.road': 'Zufahrt',
+    'map.atDoors': 'an Toren', 'map.inYard': 'auf dem Hof', 'map.next15': 'an der Pforte in 15 Min.', 'map.free': 'freie Tore', 'map.more': '+{n} weitere',
+    'map.hint': 'Lkw anklicken für Details.',
+    'kpi.trend': 'Verlauf seit 06:00', 'kpi.vsEu': '{d} Min. unter dem EU-Schnitt',
+    'ai.label': 'Assistent', 'ai.sub': 'Testet eine Verspätung, bevor sie passiert, und zeigt die günstigste Lösung.',
+    'yard.fee': 'Standgeld-Uhr', 'yard.feeNow': 'Standgeld läuft',
+    'board.sub': 'Plan gegen Ist für alle 36 Tore. Gestrichelt = ursprünglicher Slot.',
+    'book.step1': 'Ladung', 'book.step2': 'Prognose', 'book.step3': 'Slot', 'book.step4': 'Bestätigen',
+    'book.trailer': 'Ladung im Auflieger, von oben', 'book.trailerNote': '13,6-m-Auflieger, 33 Europaletten-Stellplätze.',
+    'book.partners': 'Partner', 'book.flags': 'Handling', 'slot.window': 'Tor {n} rund um diesen Slot', 'slot.fit': 'Passung',
+    'lab.heat': 'Personaldeckung nach Zone und Stunde', 'lab.heatNote': 'Anteil der benötigten Crew, die im Dienst ist. Rot heißt: Lkw warten.',
+    'lab.cov': 'Deckung', 'ins.grade': 'Note', 'ins.share': 'Anteil der Mehrminuten',
+    'lab.short': 'Unterbesetzt', 'lab.worstAt': 'Am knappsten um {h}:00, es fehlen {n} Personen', 'lab.covered': 'Ganztägig gedeckt',
+    'ins.hero': 'Stunden Entladezeit wären heute vermeidbar', 'drv.msg': 'Was der Fahrer bekommt', 'drv.msgVia': 'SMS oder WhatsApp · {lang}'
+  });
+
   root.RampaI18n = {
     ui: { en, de },
     driver,

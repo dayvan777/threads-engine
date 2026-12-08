@@ -4,15 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RAMPA dock control</title>
-<meta name="claude:search" content="RAMPA is a clickable prototype of a dock appointment and inbound yard platform for large distribution centres. A live door timeline shows 36 loading doors and hundreds of trucks; you can book unloading slots with a predicted unloading time, re-plan when a truck runs late, follow the driver's phone flow, balance forklift and unloader staffing and read supplier and waiting-fee analytics. It looks like an industrial operations console with a dark top strip, signal-yellow now-line and status-coloured blocks, in English and German. Also called time slot management, dock scheduling or Zeitfenstermanagement.">
+<meta name="claude:search" content="RAMPA is a clickable prototype of a dock appointment and inbound yard platform for large distribution centres. A live top-down map of the hall, 36 dock doors, yard and gate sits above a plan-versus-actual door timeline; you can book unloading slots with a predicted unloading time and a trailer load plan, re-plan when a truck runs late, follow the driver's phone flow, balance forklift and unloader staffing on a coverage heatmap and read supplier grades and waiting-fee analytics. It looks like enterprise operations software with a dark navy sidebar, white cards and electric-blue accents, in English and German. Also called time slot management, yard management, dock scheduling or Zeitfenstermanagement.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@600;650;700&display=swap">
 <link rel="stylesheet" href="styles.css">
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
-<header id="top"><span class="brand">RAMPA</span></header>
-<main id="view"><section class="band"><p class="mut">Loading the simulated day…</p></section></main>
+<div class="app">
+  <aside class="side" id="side" aria-label="RAMPA"></aside>
+  <div class="main">
+    <header class="top" id="top"></header>
+    <main id="view"><div class="page"><p class="mut">Loading the simulated day…</p></div></main>
+  </div>
+</div>
 <div id="toast"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js" async></script>
 <script src="engine.js"></script>
