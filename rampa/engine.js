@@ -441,6 +441,7 @@
         day: d, without, moves, newEta: bw.arr,
         extraWithout: Math.max(0, wWithout - wBase),
         extraWith: Math.max(0, wWith - wBase),
+        waitWithout: wWithout, waitWith: wWith, doors: [...doors].sort((a, b) => a - b),
         savedWaitMin: Math.max(0, wWithout - wWith),
         feeWithout: localFee(without, doors), feeWith: localFee(d, doors),
         affectedWithout: without.bookings.filter((b) => {
