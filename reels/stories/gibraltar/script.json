@@ -1,0 +1,63 @@
+{
+ "title": "Gibraltar",
+ "voice": "af_heart",
+ "speed": 0.94,
+ "lines": [
+  {
+   "text": "This rock is smaller than three square miles. Two countries have fought over it for three hundred years.",
+   "pause": 0.4,
+   "cap": "This rock is smaller than 3 square miles. Two countries have fought over it for 300 years."
+  },
+  {
+   "text": "Gibraltar. The gate to the Mediterranean.",
+   "pause": 0.4
+  },
+  {
+   "text": "The strait here is just nine miles wide.",
+   "pause": 0.3,
+   "cap": "The strait here is just 9 miles wide."
+  },
+  {
+   "text": "Every ship sailing from the Atlantic into the Mediterranean passes this rock.",
+   "pause": 0.5
+  },
+  {
+   "text": "In seventeen-oh-four, an Anglo-Dutch fleet captured it from Spain.",
+   "pause": 0.4,
+   "cap": "In 1704, an Anglo-Dutch fleet captured it from Spain."
+  },
+  {
+   "text": "In seventeen thirteen, Spain signed it over to Britain. Forever.",
+   "pause": 0.5,
+   "cap": "In 1713, Spain signed it over to Britain. Forever."
+  },
+  {
+   "text": "Then spent the next seventy years trying to take it back.",
+   "pause": 0.4,
+   "cap": "Then spent the next 70 years trying to take it back."
+  },
+  {
+   "text": "The Great Siege lasted almost four years. It failed.",
+   "pause": 0.6,
+   "cap": "The Great Siege lasted almost 4 years. It failed."
+  },
+  {
+   "text": "In nineteen sixty-seven, Gibraltar held a vote. Twelve thousand one hundred thirty-eight chose Britain. Just forty-four chose Spain.",
+   "pause": 0.5,
+   "cap": "In 1967, Gibraltar held a vote. 12,138 chose Britain. Just 44 chose Spain."
+  },
+  {
+   "text": "Two years later, Spain sealed the border. For thirteen years.",
+   "pause": 0.6,
+   "cap": "Two years later, Spain sealed the border. For 13 years."
+  },
+  {
+   "text": "Three centuries on, the rock is still British.",
+   "pause": 0.4
+  },
+  {
+   "text": "And Spain still wants it back.",
+   "pause": 0
+  }
+ ]
+}

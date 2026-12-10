@@ -1,0 +1,30 @@
+{
+  "bpm": 104,
+  "sections": [
+    {"t": 0.0,  "style": "pulse",   "chords": ["Gm", "Eb", "Bb", "F"], "level": 0.85},
+    {"t": 5.05, "style": "hush",    "chords": ["Gm"], "level": 0.8},
+    {"t": 7.05, "style": "wonder",  "chords": ["Gm", "Eb", "Bb", "D"]},
+    {"t": 15.75,"style": "hush",    "chords": ["Cm", "Gm"]},
+    {"t": 19.55,"style": "pulse",   "chords": ["Gm", "Cm", "D"], "level": 0.8},
+    {"t": 24.3, "style": "hush",    "chords": ["Eb", "Bb", "Cm", "D"]},
+    {"t": 28.95,"style": "triumph", "chords": ["Bb", "F", "Gm", "Eb"], "level": 0.85},
+    {"t": 33.35,"style": "tension", "chords": ["D"], "level": 0.9},
+    {"t": 36.1, "style": "tension", "chords": ["Gm", "Eb", "Cm", "D"]},
+    {"t": 41.4, "style": "triumph", "chords": ["Eb", "Bb", "F", "Gm"]},
+    {"t": 44.7, "style": "hush",    "chords": ["Eb", "D"], "level": 0.9}
+  ],
+  "accents": [
+    {"t": 3.55, "kind": "cymbal", "vel": 90},
+    {"t": 15.8, "kind": "timp", "note": 43},
+    {"t": 28.95, "kind": "gliss", "shift": -2},
+    {"t": 31.7, "kind": "revcym"},
+    {"t": 33.35, "kind": "stab"},
+    {"t": 39.6, "kind": "roll", "t2": 41.35},
+    {"t": 41.4, "kind": "revcym"},
+    {"t": 41.4, "kind": "taiko"},
+    {"t": 41.4, "kind": "gliss"}
+  ],
+  "motif": {"notes": [[0,67,1],[1,70,1],[2,74,1.5],[3.5,72,0.5],[4,70,1],[5,69,1],[6,67,2]], "at": [7.3, 44.9], "lead": 71, "vel": 66},
+  "end": 47.8,
+  "gain": 0.55
+}

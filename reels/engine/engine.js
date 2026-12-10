@@ -43,6 +43,19 @@
     import(`/stories/${story}/scene.js`).then(m => m.default),
     fetch(`/stories/${story}/timing.json`).then(r => r.json()),
   ]);
+  const SG = await fetch(`/stories/${story}/geo.json`).then(r => r.ok ? r.json() : {}).catch(() => ({}));
+  // high-zoom detail (10m land/borders or a story-supplied land layer)
+  let land10 = null, borders10 = null, countries10 = [];
+  if (S.detail) {
+    const [l10, c10] = await Promise.all([fetch('/node_modules/world-atlas/land-10m.json').then(r => r.json()),
+      fetch('/node_modules/world-atlas/countries-10m.json').then(r => r.json())]);
+    land10 = topojson.feature(l10, l10.objects.land);
+    // drop degenerate slivers whose inverted winding makes them cover the whole globe
+    for (const f of land10.features) if (f.geometry.type === 'MultiPolygon')
+      f.geometry.coordinates = f.geometry.coordinates.filter(p => d3.geoArea({ type: 'Polygon', coordinates: p }) < 2 * Math.PI);
+    countries10 = topojson.feature(c10, c10.objects.countries).features;
+    borders10 = topojson.mesh(c10, c10.objects.countries, (a, b) => a !== b);
+  }
   const land = topojson.feature(land50, land50.objects.land);
   // ring LOD: wide strokes on detailed coastlines are the main raster cost, so rings use coarser,
   // island-filtered geometry when zoomed out
@@ -61,7 +74,19 @@
     states: names => ({ type: 'FeatureCollection', features: states.filter(s => names.includes(s.properties.name)) }),
     state: name => states.find(s => s.properties.name === name),
   };
-  const resolve = g => typeof g === 'string' ? GEO[g] : g.country ? GEO.country(g.country) : g.states ? GEO.states(g.states) : g;
+  // move a shape across the globe without distorting it (equal-area projection keeps its true size)
+  const moveGeo = (f, to, spin = 0) => {
+    const from = d3.geoCentroid(f), rA = d3.geoRotation([-from[0], -from[1], spin]), rB = d3.geoRotation([-to[0], -to[1]]);
+    const mv = c => typeof c[0] === 'number' ? rB.invert(rA(c)) : c.map(mv);
+    const g = f.geometry || f; return { type: g.type, coordinates: mv(g.coordinates) };
+  };
+  const resolve = g => {
+    if (typeof g === 'string') return GEO[g] || SG[g];
+    let f = g.country ? GEO.country(g.country) : g.country10 ? countries10.find(c => c.id === g.country10) : g.states ? GEO.states(g.states)
+      : g.state ? GEO.state(g.state) : g.story ? SG[g.story] : g.geo ? resolve(g.geo) : g;
+    if (g.moveTo) f = moveGeo(f, g.moveTo, g.spin || 0);
+    return f;
+  };
 
   // ---------- projection / camera ----------
   const projection = d3.geoAzimuthalEqualArea().clipExtent([[-320, -320], [W + 320, H + 320]]);
@@ -77,6 +102,8 @@
     let shake = 0;
     for (const s of S.shakes || []) { const p = prog(t, s[0], s[0] + .35); if (p > 0 && p < 1) shake += Math.sin(p * 40) * (1 - p) * s[1]; }
     projection.rotate([-lon, -lat]).scale(sc * (1 + shake * .004)).translate([W / 2 + shake, S.focusY || 1000]);
+    // spherical clip just beyond the frame: avoids fill artifacts from far-away polygons at extreme zoom
+    projection.clipAngle(Math.min(179.9, Math.max(.3, 3000 / sc * 180 / Math.PI)));
     return { lon, lat, sc };
   }
 
@@ -195,16 +222,20 @@
 
   window.renderFrame = function (t) {
     const cam = camera(t);
-    const landD = path(land);
-    const ringGeo = ringLOD.find(([s]) => cam.sc < s)[1];
-    const ringD = ringGeo === land ? landD : path(ringGeo);
+    const det = S.detail && cam.sc >= S.detail.from;
+    let landGeo = det ? (S.detail.land === 'land10' ? land10 : SG[S.detail.land]) : land;
+    if (det && S.detail.extra) landGeo = { type: 'FeatureCollection', features: [...(landGeo.features || [landGeo]), ...S.detail.extra.map(k => SG[k])] };
+    const landD = path(landGeo);
+    const ringGeo = det ? null : ringLOD.find(([s]) => cam.sc < s)[1];
+    const ringD = det ? landD : path(ringGeo);
     for (const [a, b] of rings) { a.setAttribute('d', ringD); b.setAttribute('d', ringD); }
     landPath.setAttribute('d', landD); landClipPath.setAttribute('d', landD); coastPath.setAttribute('d', landD);
     lakesPath.setAttribute('d', path(GEO.lakes));
     gratPath.setAttribute('d', path(graticule));
-    bordersPath.setAttribute('d', path(borders));
-    riversPath.setAttribute('d', path(GEO.rivers));
+    bordersPath.setAttribute('d', det && S.detail.borders === false ? '' : path(det && borders10 ? borders10 : borders));
+    riversPath.setAttribute('d', S.rivers === false ? '' : path(GEO.rivers));
     riversPath.style.opacity = clamp((cam.sc - 700) / 500);
+    lakesPath.style.display = S.lakes === false ? 'none' : '';
 
     for (const h of highlights) {
       const v = vis(t, h.show, h.fade || .5);
@@ -274,6 +305,7 @@
       tg.n.style.display = '';
       const p = tg.screen ? tg.screen : P(tg.at); if (!p) { tg.n.style.display = 'none'; continue; }
       if (typeof tg.text === 'function') tg.n.textContent = tg.text(t);
+      if (tg.strike) tg.n.style.setProperty('--s', E.out(prog(t, tg.strike[0], tg.strike[1])));
       const k = E.back(prog(t, tg.show[0], tg.show[0] + .3));
       place(tg.n, p[0] + (tg.dx || 0), p[1] + (tg.dy || 0));
       tg.n.style.transform = `translateY(-50%) rotate(${tg.rot || -2}deg) scaleX(${.2 + .8 * k})`;
@@ -299,7 +331,7 @@
     if (!ch || t < (S.captionsFrom || 0)) capEl.innerHTML = '';
     else capEl.innerHTML = ch.map(w => `<span class="${t >= w.s - .05 ? 'on' : ''}">${fmtCaps(w.w)}</span>`).join(' ')
       .replace(/<\/span> <span class="on">/g, '</span> <span class="on">');
-    if (S.update) S.update(t, { projection, path, svg, overlay });
+    if (S.update) S.update(t, { projection, path, svg, overlay, el, div, E, prog, clamp, lerp, vis, cam });
     return true;
   };
 

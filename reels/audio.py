@@ -149,7 +149,7 @@ def sfx(kind):
     raise ValueError(kind)
 
 ORCH = os.path.exists(f"out/{name}/score.wav")
-SAMPLED = {'stamp', 'hit', 'drum', 'click', 'reveal', 'riser', 'swell'} if ORCH else set()
+SAMPLED = {'stamp', 'hit', 'drum', 'click', 'reveal', 'riser', 'swell', 'castanets'} if ORCH else set()
 fx = np.zeros((N, 2), np.float32)
 for (t, kind) in meta['cues']:
     if kind in SAMPLED: continue
