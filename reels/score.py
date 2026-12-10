@@ -16,6 +16,21 @@ OUT = f"out/{name}"; os.makedirs(OUT, exist_ok=True)
 SF2 = "/usr/share/sounds/sf2/FluidR3_GM.sf2"
 cfg = json.load(open(f"{story}/score.json"))
 meta = json.load(open(f"{OUT}/meta.json"))
+# scene/score authored against timing_authored.json? map those times onto the current voice timing
+if os.path.exists(f"{story}/timing_authored.json"):
+    TA, TN = json.load(open(f"{story}/timing_authored.json")), json.load(open(f"{story}/timing.json"))
+    XA = [0] + [x for l in TA["lines"] for x in (l["start"], l["end"])]; XN = [0] + [x for l in TN["lines"] for x in (l["start"], l["end"])]
+    XA.append(XA[-1] + 30); XN.append(XN[-1] + 30)
+    def warp(x):
+        i = 1
+        while i < len(XA) - 1 and x > XA[i]: i += 1
+        return XN[i - 1] + (x - XA[i - 1]) / ((XA[i] - XA[i - 1]) or 1) * (XN[i] - XN[i - 1])
+    for sec in cfg["sections"]: sec["t"] = warp(sec["t"])
+    for a in cfg.get("accents", []):
+        a["t"] = warp(a["t"])
+        if "t2" in a: a["t2"] = warp(a["t2"])
+    if "motif" in cfg: cfg["motif"]["at"] = [warp(x) for x in cfg["motif"]["at"]]
+    if "end" in cfg: cfg["end"] = warp(cfg["end"])
 BPM = cfg.get("bpm", 100); SPB = 60 / BPM; BAR = 4 * SPB; TPB = 480
 END = cfg.get("end", meta["duration"] + 1)
 

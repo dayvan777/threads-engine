@@ -1,7 +1,6 @@
 {
  "title": "Manhattan for $24",
- "voice": "af_heart",
- "speed": 0.94,
+ "voice": "onwK4e9ZLuTAKqWW03F9",
  "lines": [
   {
    "text": "In sixteen twenty-six, the Dutch bought Manhattan for twenty-four dollars.",
@@ -57,5 +56,6 @@
    "text": "So who really got the better deal?",
    "pause": 0
   }
- ]
+ ],
+ "engine": "elevenlabs:eleven_multilingual_v2"
 }

@@ -43,6 +43,15 @@
     import(`/stories/${story}/scene.js`).then(m => m.default),
     fetch(`/stories/${story}/timing.json`).then(r => r.json()),
   ]);
+  // optional time map: scene.js / score were authored against timing_authored.json; the voice now follows timing.json
+  const TA = await fetch(`/stories/${story}/timing_authored.json`).then(r => r.ok ? r.json() : null).catch(() => null);
+  const anchors = (tm, end) => [0, ...tm.lines.flatMap(l => [l.start, l.end]), end];
+  const AUTH_DUR = S.duration || (TA || timing).duration;
+  const NEW_DUR = TA ? AUTH_DUR + (timing.lines.at(-1).end - TA.lines.at(-1).end) : AUTH_DUR;
+  const XA = TA ? anchors(TA, AUTH_DUR) : null, XN = TA ? anchors(timing, NEW_DUR) : null;
+  const pw = (x, from, to) => { let i = 1; while (i < from.length - 1 && x > from[i]) i++;
+    const k = (x - from[i - 1]) / ((from[i] - from[i - 1]) || 1); return to[i - 1] + k * (to[i] - to[i - 1]); };
+  const toScene = (tv) => TA ? pw(tv, XN, XA) : tv, toVoice = (ts) => TA ? pw(ts, XA, XN) : ts;
   const SG = await fetch(`/stories/${story}/geo.json`).then(r => r.ok ? r.json() : {}).catch(() => ({}));
   // high-zoom detail (10m land/borders or a story-supplied land layer)
   let land10 = null, borders10 = null, countries10 = [];
@@ -220,7 +229,8 @@
   function place(n, x, y) { n.style.left = x + 'px'; n.style.top = y + 'px'; }
   const P = ll => projection(ll);
 
-  window.renderFrame = function (t) {
+  window.renderFrame = function (tv) {
+    const t = toScene(tv);
     const cam = camera(t);
     const det = S.detail && cam.sc >= S.detail.from;
     let landGeo = det ? (S.detail.land === 'land10' ? land10 : SG[S.detail.land]) : land;
@@ -327,15 +337,15 @@
       place(s.n, s.x, s.y); s.n.style.transform = `translate(-50%,-50%) rotate(${s.rot || -12}deg) scale(${2.4 - 1.4 * k})`;
     }
     // captions
-    const ch = capChunks.find(c => t >= c.start && t < c.end);
+    const ch = capChunks.find(c => tv >= c.start && tv < c.end);
     if (!ch || t < (S.captionsFrom || 0)) capEl.innerHTML = '';
-    else capEl.innerHTML = ch.map(w => `<span class="${t >= w.s - .05 ? 'on' : ''}">${fmtCaps(w.w)}</span>`).join(' ')
+    else capEl.innerHTML = ch.map(w => `<span class="${tv >= w.s - .05 ? 'on' : ''}">${fmtCaps(w.w)}</span>`).join(' ')
       .replace(/<\/span> <span class="on">/g, '</span> <span class="on">');
     if (S.update) S.update(t, { projection, path, svg, overlay, el, div, E, prog, clamp, lerp, vis, cam });
     return true;
   };
 
-  window.SCENE_META = { duration: S.duration || timing.duration, cues: S.cues || [], fps: 30 };
+  window.SCENE_META = { duration: NEW_DUR, cues: (S.cues || []).map(([c, k]) => [+toVoice(c).toFixed(3), k]), fps: 30 };
   await document.fonts.ready;
   window.renderFrame(+(qs.get('t') || 0));
   window.READY = true;
