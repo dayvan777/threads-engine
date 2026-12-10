@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<link rel="stylesheet" href="/node_modules/@fontsource/eb-garamond/600.css">
+<link rel="stylesheet" href="/node_modules/@fontsource/special-elite/400.css">
+<script src="/node_modules/d3-array/dist/d3-array.min.js"></script>
+<script src="/node_modules/d3-geo/dist/d3-geo.min.js"></script>
+<style>
+  html,body{margin:0;background:#111}
+  .av{position:relative;width:1080px;height:1080px;overflow:hidden;background:#e8e1d1}
+  .av svg{position:absolute;inset:0}
+  .av img{position:absolute;inset:0;width:1080px;height:1920px;top:-420px;mix-blend-mode:multiply}
+  .mono{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:600 600px/1 'EB Garamond',serif;color:#2a2620;padding-bottom:60px}
+  .tag{position:absolute;font:56px 'Special Elite',monospace;background:#d9a531;color:#2a2620;padding:12px 26px 6px;transform:rotate(-4deg)}
+</style></head>
+<body>
+<!-- A: gold territory as an island with coast rings -->
+<div class="av" id="a"><svg width="1080" height="1080"></svg><img src="/assets/paper_overlay.png"></div>
+<!-- B: serif monogram over a gold shape with rings -->
+<div class="av" id="b"><svg width="1080" height="1080"></svg><div class="mono">?</div><img src="/assets/paper_overlay.png"></div>
+<script>
+const defs = `<defs>
+  <pattern id="water" width="16" height="12" patternUnits="userSpaceOnUse"><rect width="16" height="12" fill="#e6dfcf"/><line x1="0" y1="6" x2="16" y2="6" stroke="#6d675a" stroke-width="2" stroke-opacity=".55"/></pattern>
+  <pattern id="gold" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><rect width="16" height="16" fill="#dca933"/><circle cx="8" cy="8" r="3" fill="#a5761b" fill-opacity=".75"/></pattern>
+  <filter id="rough"><feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="5"/></filter></defs>`;
+async function draw(id, scale, shift) {
+  const geo = await fetch('/data/geo.json').then(r => r.json());
+  let g = geo.purchase; if (d3.geoArea(g) > 2 * Math.PI) g = { ...g, coordinates: g.coordinates.map(r => r.slice().reverse()) };
+  const proj = d3.geoAzimuthalEqualArea().rotate([100.5, -39.5]).fitExtent([[shift[0], shift[1]], [1080 - shift[0], 1080 - shift[1]]], g);
+  proj.scale(proj.scale() * scale);
+  const d = d3.geoPath(proj)(g);
+  const rings = [150, 120, 92, 66, 42, 20].map((w, i) => {
+    const o = .25 + .5 * i / 5;
+    return `<path d="${d}" fill="none" stroke="rgba(70,64,52,${o})" stroke-width="${w + 3}" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="#e8e1d1" stroke-width="${w - 3}" stroke-linejoin="round"/>`;
+  }).join('');
+  document.querySelector(`#${id} svg`).innerHTML = defs + `<rect width="1080" height="1080" fill="url(#water)"/><g filter="url(#rough)">${rings}
+    <path d="${d}" fill="url(#gold)"/><path d="${d}" fill="none" stroke="#2a2620" stroke-width="7" stroke-linejoin="round"/></g>`;
+}
+Promise.all([draw('a', 1, [250, 230]), draw('b', 1, [190, 170])]).then(async () => { await document.fonts.ready; window.READY = true; });
+</script></body></html>
