@@ -2,7 +2,8 @@
 # One-time setup: npm deps, python deps, Kokoro TTS model, Natural Earth rivers/lakes, textures, geo bundle.
 set -euo pipefail; cd "$(dirname "$0")"
 npm install
-pip install kokoro-onnx soundfile numpy scipy pillow
+pip install kokoro-onnx soundfile numpy scipy pillow mido pedalboard
+sudo apt-get install -y fluidsynth fluid-soundfont-gm || apt-get install -y fluidsynth fluid-soundfont-gm
 mkdir -p models data
 R=https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0
 [ -f models/kokoro-v1.0.onnx ] || curl -L -o models/kokoro-v1.0.onnx $R/kokoro-v1.0.onnx

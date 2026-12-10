@@ -148,11 +148,30 @@ def sfx(kind):
         return norm(x, .12)
     raise ValueError(kind)
 
+ORCH = os.path.exists(f"out/{name}/score.wav")
+SAMPLED = {'stamp', 'hit', 'drum', 'click', 'reveal', 'riser', 'swell'} if ORCH else set()
 fx = np.zeros((N, 2), np.float32)
 for (t, kind) in meta['cues']:
+    if kind in SAMPLED: continue
     pan = {'tape': .25, 'pen': -.2, 'pen_long': -.15, 'click': rng.uniform(-.4, .4)}.get(kind, 0.0)
     place(fx, sfx(kind).astype(np.float32), t, 1.0, pan)
 fx = reverb(fx, .18).astype(np.float32)
+
+def load(p):
+    x, sr = sf.read(p, dtype='float32')
+    if x.ndim == 1: x = np.stack([x, x], 1)
+    if sr != SR: x = resample_poly(x, SR, sr, axis=0).astype(np.float32)
+    out = np.zeros((N, 2), np.float32); out[: min(N, len(x))] = x[:N]; return out
+if ORCH:
+    music = norm(load(f"out/{name}/score.wav"), .5)        # replaces the synth score
+    fx += norm(load(f"out/{name}/hits.wav"), .75)
+
+# ---------------- voice polish (broadcast chain) ----------------
+from pedalboard import Pedalboard, HighpassFilter, PeakFilter, HighShelfFilter, Compressor, Reverb, Limiter, Gain
+vchain = Pedalboard([HighpassFilter(85), PeakFilter(220, -2.0, .9), PeakFilter(3200, 2.5, 1.0), HighShelfFilter(9000, 1.5),
+                     Compressor(threshold_db=-22, ratio=3.2, attack_ms=4, release_ms=90), Gain(4),
+                     Reverb(room_size=.12, wet_level=.05, dry_level=.95, width=.6), Limiter(-1.0)])
+voice = vchain(voice.reshape(1, -1), SR).reshape(-1).astype(np.float32)
 
 # ---------------- mix ----------------
 v = np.zeros((N, 2), np.float32); v[: len(voice), 0] = voice[:N]; v[: len(voice), 1] = voice[:N]
@@ -161,10 +180,11 @@ v = norm(v, .9)
 ve = np.abs(v[:, 0]); win = int(.25 * SR)
 ve = np.convolve(ve, np.ones(win) / win, 'same'); ve = ve / (ve.max() + 1e-9)
 duck = 1 - .55 * np.clip(ve * 4, 0, 1)
-mix = v + music * duck[:, None] * .55 + fx * .55
+mix = v + music * duck[:, None] * (.85 if ORCH else .55) + fx * .55
 fade = np.minimum(1, (N - np.arange(N)) / (1.2 * SR)); mix *= fade[:, None]
 mix = np.tanh(mix * 1.1) / np.tanh(1.1)
 os.makedirs(f"out/{name}", exist_ok=True)
 sf.write(f"out/{name}/mix_raw.wav", mix, SR)
 sf.write(f"out/{name}/music_only.wav", music, SR)
+sf.write(f"out/{name}/stems_bed.wav", music * duck[:, None] * (.85 if ORCH else .55) + fx * .55, SR); sf.write(f"out/{name}/stems_voice.wav", v, SR)
 print("mixed", round(N / SR, 2), "s")
