@@ -1,0 +1,58 @@
+{
+ "title": "The Louisiana Purchase",
+ "voice": "af_heart",
+ "speed": 0.94,
+ "lines": [
+  {
+   "text": "In eighteen-oh-three, America made the best real estate deal in history.",
+   "pause": 0.45,
+   "cap": "In 1803, America made the best real estate deal in history."
+  },
+  {
+   "text": "And it only wanted one city.",
+   "pause": 0.7
+  },
+  {
+   "text": "New Orleans. Every farmer west of the Appalachians shipped their crops through this port.",
+   "pause": 0.35
+  },
+  {
+   "text": "So Jefferson sent envoys to Paris, with up to ten million dollars to buy it.",
+   "pause": 0.45,
+   "cap": "So Jefferson sent envoys to Paris, with up to $10 million to buy it."
+  },
+  {
+   "text": "But Napoleon had just lost an army in Haiti. And war with Britain was coming.",
+   "pause": 0.3
+  },
+  {
+   "text": "He needed cash. Fast.",
+   "pause": 0.6
+  },
+  {
+   "text": "So the French asked: what would you give for the whole of Louisiana?",
+   "pause": 0.5
+  },
+  {
+   "text": "Eight hundred and twenty-eight thousand square miles. For fifteen million dollars.",
+   "pause": 0.45,
+   "cap": "828,000 square miles. For $15 million."
+  },
+  {
+   "text": "About three cents an acre.",
+   "pause": 0.75
+  },
+  {
+   "text": "Overnight, the United States doubled in size.",
+   "pause": 0.4
+  },
+  {
+   "text": "Fifteen future states came out of that land.",
+   "pause": 0.55
+  },
+  {
+   "text": "They went to buy a city. They came back with the heart of a continent.",
+   "pause": 0.0
+  }
+ ]
+}

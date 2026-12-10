@@ -1,0 +1,54 @@
+:root {
+  --ink: #2a2620;
+  --ink-soft: rgba(42, 38, 32, .55);
+  --paper: #e8e1d1;
+  --land: #f2ede1;
+  --gold: #d9a531;
+  --gold-deep: #a8761a;
+  --red: #b23b2b;
+}
+html, body { margin: 0; padding: 0; background: #111; }
+#frame { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: var(--paper); }
+#map { position: absolute; inset: 0; }
+#overlay { position: absolute; inset: 0; }
+#paper { position: absolute; inset: 0; width: 1080px; height: 1920px; mix-blend-mode: multiply; pointer-events: none; }
+
+/* map typography */
+.lbl { font-family: 'EB Garamond', serif; font-weight: 500; fill: var(--ink); letter-spacing: .32em; text-anchor: middle; dominant-baseline: middle; }
+.lbl.sea { font-style: italic; letter-spacing: .22em; fill: rgba(42, 38, 32, .7); }
+.lbl.big { font-weight: 600; }
+
+/* title card, Vox-ish: torn paper with a FIG tag */
+.card { position: absolute; left: 56px; top: 236px; padding: 54px 50px 40px 46px; min-width: 330px; max-width: 760px;
+  background: url(/assets/card_paper.png) center/cover; box-shadow: 0 10px 26px rgba(30, 24, 12, .28), 0 1px 2px rgba(30, 24, 12, .3);
+  transform-origin: 0 0; clip-path: polygon(0 2%, 7% 0, 30% 1.2%, 55% 0, 82% 1%, 100% 0, 99% 30%, 100% 62%, 98.8% 100%, 70% 98.8%, 41% 100%, 12% 98.6%, 0 100%, 1% 55%); }
+.card .fig { position: absolute; left: 0; top: 0; background: var(--gold); color: var(--ink); font: 26px 'Special Elite', monospace; padding: 5px 12px 3px; letter-spacing: .04em; }
+.card .main { font: 500 104px/0.98 'EB Garamond', serif; color: var(--ink); letter-spacing: -.01em; white-space: nowrap; }
+.card .main .l2 { display: block; }
+.card .sub { margin-top: 18px; font: 30px/1.3 'Special Elite', monospace; color: var(--ink-soft); letter-spacing: .08em; text-transform: uppercase; max-width: 600px; }
+
+.quote { position: absolute; left: 70px; right: 140px; top: 300px; padding: 60px 56px 46px; background: url(/assets/card_paper.png) center/cover;
+  box-shadow: 0 12px 30px rgba(30, 24, 12, .3); }
+.quote .q { font: italic 500 76px/1.06 'EB Garamond', serif; color: var(--ink); }
+.quote .q b { font-weight: 600; font-style: italic; background: linear-gradient(transparent 58%, rgba(217, 165, 49, .75) 58%); }
+.quote .who { margin-top: 26px; font: 25px 'Special Elite', monospace; color: var(--ink-soft); letter-spacing: .08em; }
+
+/* tape tags pinned to map points */
+.tag { position: absolute; font: 30px/1 'Special Elite', monospace; color: var(--ink); background: var(--gold); padding: 8px 13px 5px; white-space: nowrap; letter-spacing: .05em;
+  box-shadow: 0 2px 4px rgba(30, 24, 12, .25); transform-origin: 0 50%; }
+.tag.paper { background: #f4f0e6; }
+.tag.red { background: var(--red); color: #f6efe2; }
+.tag.xl { font-size: 46px; padding: 12px 18px 8px; }
+.tag.huge { font-size: 96px; padding: 16px 26px 8px; }
+
+/* rubber stamp */
+.stamp { position: absolute; color: var(--red); border: 7px solid var(--red); border-radius: 14px; padding: 18px 30px 10px; text-align: center;
+  font: 700 190px/0.86 'Playfair Display', serif; outline: 4px solid var(--red); outline-offset: 7px; filter: url(#distress); }
+.stamp small { display: block; font: 600 44px 'IBM Plex Mono', monospace; letter-spacing: .3em; margin-top: 8px; }
+
+/* captions */
+.cap { position: absolute; left: 70px; right: 150px; top: 1352px; text-align: center; font: 600 50px/1.28 'IBM Plex Mono', monospace; color: var(--ink); letter-spacing: -.01em; }
+.cap span { padding: 2px 6px 0; margin: 0 -2px; box-decoration-break: clone; -webkit-box-decoration-break: clone; background: rgba(246, 242, 232, .92); }
+.cap span.on { background: var(--gold); }
+
+.safe { position: absolute; border: 3px dashed rgba(255, 0, 80, .7); pointer-events: none; }

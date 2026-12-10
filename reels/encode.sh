@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Mux rendered frames + mixed audio into an Instagram Reels-ready MP4.
+set -euo pipefail
+S=${1:-louisiana}; cd "$(dirname "$0")"
+ffmpeg -hide_banner -loglevel error -y -framerate 30 -i "out/$S/frames/%05d.jpg" -i "out/$S/mix_raw.wav" \
+  -c:v libx264 -preset slow -crf 17 -pix_fmt yuv420p -profile:v high -level 4.2 -movflags +faststart \
+  -af "loudnorm=I=-14:TP=-1.0:LRA=11" -c:a aac -b:a 192k -ar 48000 -shortest "out/$S/$S.mp4"
+ffprobe -v error -show_entries format=duration,size -show_entries stream=codec_name,width,height,r_frame_rate -of compact "out/$S/$S.mp4"
