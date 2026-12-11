@@ -1,0 +1,59 @@
+{
+ "title": "Treaty of Tordesillas",
+ "lines": [
+  {
+   "text": "In fourteen ninety-four, two countries split the entire world in half. With one line.",
+   "pause": 0.45,
+   "cap": "In 1494, two countries split the entire world in half. With one line."
+  },
+  {
+   "text": "Spain and Portugal were racing to claim new lands.",
+   "pause": 0.35
+  },
+  {
+   "text": "Columbus had just come back from the Americas.",
+   "pause": 0.35
+  },
+  {
+   "text": "So they signed a treaty, at Tordesillas, in Spain.",
+   "pause": 0.4
+  },
+  {
+   "text": "A line, three hundred seventy leagues west of Cape Verde.",
+   "pause": 0.35,
+   "cap": "A line, 370 leagues west of Cape Verde."
+  },
+  {
+   "text": "Everything west of it? Spain's. Everything east? Portugal's.",
+   "pause": 0.4
+  },
+  {
+   "text": "Nobody asked the millions of people already living there.",
+   "pause": 0.45
+  },
+  {
+   "text": "But the line had a catch. South America bulged east, across it.",
+   "pause": 0.35
+  },
+  {
+   "text": "In fifteen hundred, a Portuguese fleet landed right there.",
+   "pause": 0.4,
+   "cap": "In 1500, a Portuguese fleet landed right there."
+  },
+  {
+   "text": "That bulge became Brazil.",
+   "pause": 0.45
+  },
+  {
+   "text": "Today, Brazil is bigger than the continental United States. And it speaks Portuguese.",
+   "pause": 0.4
+  },
+  {
+   "text": "All because of one line, drawn in fourteen ninety-four.",
+   "pause": 0.3,
+   "cap": "All because of one line, drawn in 1494."
+  }
+ ],
+ "voice": "onwK4e9ZLuTAKqWW03F9",
+ "engine": "elevenlabs:eleven_multilingual_v2"
+}

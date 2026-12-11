@@ -1,0 +1,233 @@
+{
+ "bpm": 100,
+ "sections": [
+  {
+   "t": 0,
+   "style": "tension",
+   "chords": [
+    "Dm",
+    "Bb",
+    "C",
+    "Dm"
+   ],
+   "level": 0.9
+  },
+  {
+   "t": 4.5,
+   "style": "pulse",
+   "chords": [
+    "Dm",
+    "C",
+    "Bb",
+    "C"
+   ],
+   "level": 0.8
+  },
+  {
+   "t": 10.06,
+   "style": "wonder",
+   "chords": [
+    "D",
+    "C",
+    "G",
+    "D"
+   ]
+  },
+  {
+   "t": 14.05,
+   "style": "wonder",
+   "chords": [
+    "G",
+    "D",
+    "C",
+    "D"
+   ]
+  },
+  {
+   "t": 18.84,
+   "style": "triumph",
+   "chords": [
+    "D",
+    "C",
+    "G",
+    "D"
+   ],
+   "level": 0.9
+  },
+  {
+   "t": 26.44,
+   "style": "triumph",
+   "chords": [
+    "G",
+    "D",
+    "C",
+    "D"
+   ]
+  },
+  {
+   "t": 30.72,
+   "style": "tension",
+   "chords": [
+    "Dm",
+    "Bb",
+    "A"
+   ]
+  },
+  {
+   "t": 37.08,
+   "style": "tension",
+   "chords": [
+    "Dm",
+    "A"
+   ],
+   "level": 1.1
+  },
+  {
+   "t": 38.91,
+   "style": "hush",
+   "chords": [
+    "Dm",
+    "Bb"
+   ]
+  },
+  {
+   "t": 44.36,
+   "style": "hush",
+   "chords": [
+    "Dm"
+   ]
+  },
+  {
+   "t": 46.32,
+   "style": "resolve",
+   "chords": [
+    "G",
+    "A",
+    "D"
+   ]
+  },
+  {
+   "t": 50.78,
+   "style": "pulse",
+   "chords": [
+    "D",
+    "G",
+    "A",
+    "D"
+   ],
+   "level": 0.8
+  },
+  {
+   "t": 54.29,
+   "style": "triumph",
+   "chords": [
+    "G",
+    "A",
+    "D"
+   ]
+  }
+ ],
+ "accents": [
+  {
+   "t": 3.3,
+   "kind": "stab"
+  },
+  {
+   "t": 14.1,
+   "kind": "timp"
+  },
+  {
+   "t": 22.9,
+   "kind": "cymbal",
+   "vel": 90
+  },
+  {
+   "t": 35.0,
+   "kind": "taiko"
+  },
+  {
+   "t": 37.3,
+   "kind": "stab"
+  },
+  {
+   "t": 44.6,
+   "kind": "timp",
+   "note": 40
+  },
+  {
+   "t": 46.4,
+   "kind": "gliss"
+  },
+  {
+   "t": 46.4,
+   "kind": "revcym"
+  },
+  {
+   "t": 55.0,
+   "kind": "cymbal",
+   "vel": 85
+  }
+ ],
+ "motif": {
+  "notes": [
+   [
+    0,
+    74,
+    0.75
+   ],
+   [
+    0.75,
+    76,
+    0.25
+   ],
+   [
+    1,
+    78,
+    1
+   ],
+   [
+    2,
+    81,
+    1
+   ],
+   [
+    3,
+    79,
+    0.5
+   ],
+   [
+    3.5,
+    78,
+    0.5
+   ],
+   [
+    4,
+    76,
+    1
+   ],
+   [
+    5,
+    74,
+    1
+   ],
+   [
+    6,
+    72,
+    1
+   ],
+   [
+    7,
+    74,
+    1
+   ]
+  ],
+  "at": [
+   10.3,
+   54.5
+  ],
+  "lead": 109,
+  "vel": 58
+ },
+ "end": 59.1,
+ "gain": 0.55
+}

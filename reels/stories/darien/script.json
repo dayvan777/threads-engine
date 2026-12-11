@@ -1,0 +1,63 @@
+{
+ "title": "The Darien Scheme",
+ "lines": [
+  {
+   "text": "One bad investment cost Scotland its independence.",
+   "pause": 0.45
+  },
+  {
+   "text": "In the sixteen nineties, Scotland was poor, and jealous of England's colonies.",
+   "pause": 0.35,
+   "cap": "In the 1690s, Scotland was poor, and jealous of England's colonies."
+  },
+  {
+   "text": "So it bet everything on a colony of its own. In Panama.",
+   "pause": 0.4
+  },
+  {
+   "text": "The idea: control the shortcut between two oceans.",
+   "pause": 0.4
+  },
+  {
+   "text": "Scots poured in their savings. Four hundred thousand pounds. A huge share of the nation's wealth.",
+   "pause": 0.4,
+   "cap": "Scots poured in their savings. £400,000. A huge share of the nation's wealth."
+  },
+  {
+   "text": "In sixteen ninety-eight, five ships sailed for Darien.",
+   "pause": 0.4,
+   "cap": "In 1698, five ships sailed for Darien."
+  },
+  {
+   "text": "It was a disaster. Jungle. Disease. No trade. Then Spain attacked.",
+   "pause": 0.35
+  },
+  {
+   "text": "England refused to help.",
+   "pause": 0.4
+  },
+  {
+   "text": "Within two years, the colony was gone. Most of the settlers were dead.",
+   "pause": 0.45
+  },
+  {
+   "text": "Scotland was nearly broke.",
+   "pause": 0.4
+  },
+  {
+   "text": "In seventeen-oh-seven, it signed the Act of Union with England.",
+   "pause": 0.35,
+   "cap": "In 1707, it signed the Act of Union with England."
+  },
+  {
+   "text": "The deal included a payout to Darien's investors.",
+   "pause": 0.4
+  },
+  {
+   "text": "That's how one failed startup helped create the United Kingdom.",
+   "pause": 0.3
+  }
+ ],
+ "voice": "onwK4e9ZLuTAKqWW03F9",
+ "engine": "elevenlabs:eleven_multilingual_v2"
+}

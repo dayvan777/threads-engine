@@ -1,0 +1,62 @@
+{
+ "title": "Bir Tawil",
+ "lines": [
+  {
+   "text": "This is the only land on Earth that no country wants.",
+   "pause": 0.45
+  },
+  {
+   "text": "Bir Tawil. Eight hundred square miles of desert, between Egypt and Sudan.",
+   "pause": 0.4,
+   "cap": "Bir Tawil. 800 square miles of desert, between Egypt and Sudan."
+  },
+  {
+   "text": "The problem? Two different borders.",
+   "pause": 0.35
+  },
+  {
+   "text": "In eighteen ninety-nine, Britain drew a straight line along the twenty-second parallel.",
+   "pause": 0.35,
+   "cap": "In 1899, Britain drew a straight line along the 22nd parallel."
+  },
+  {
+   "text": "Three years later, it redrew the line, around local tribal lands.",
+   "pause": 0.4
+  },
+  {
+   "text": "That swapped two pieces of land. Bir Tawil went to Egypt. The Hala'ib Triangle went to Sudan.",
+   "pause": 0.4
+  },
+  {
+   "text": "But Hala'ib is ten times bigger. And it sits on the Red Sea.",
+   "pause": 0.4
+  },
+  {
+   "text": "So Egypt claims the old line. Sudan claims the new one.",
+   "pause": 0.35
+  },
+  {
+   "text": "Whoever claims Bir Tawil has to give up Hala'ib.",
+   "pause": 0.35
+  },
+  {
+   "text": "So nobody claims it.",
+   "pause": 0.5
+  },
+  {
+   "text": "In twenty fourteen, an American planted a flag here, to make his daughter a princess.",
+   "pause": 0.35,
+   "cap": "In 2014, an American planted a flag here, to make his daughter a princess."
+  },
+  {
+   "text": "No country recognized it.",
+   "pause": 0.45
+  },
+  {
+   "text": "So, would you move to the only land on Earth with no country?",
+   "pause": 0.3
+  }
+ ],
+ "voice": "onwK4e9ZLuTAKqWW03F9",
+ "engine": "elevenlabs:eleven_multilingual_v2"
+}

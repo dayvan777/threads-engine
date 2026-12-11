@@ -13,7 +13,15 @@ story, voice_id = sys.argv[1], sys.argv[2]
 model = sys.argv[3] if len(sys.argv) > 3 else "eleven_multilingual_v2"
 SR, TEMPO = 24000, float(os.environ.get("TEMPO", "1.06"))  # gentle pace-up for Reels
 cfg = json.load(open(f"{story}/script.json"))
-timing = json.load(open(f"{story}/timing.json"))
+FRESH = not os.path.exists(f"{story}/timing.json")  # new story: timing comes straight from this voice
+if FRESH:  # pseudo-authored timing: zero-length lines at the script's pauses, so no warp file is written
+    items = [l if isinstance(l, dict) else {"text": l} for l in cfg["lines"]]
+    timing = {"duration": 0.35 + sum(l.get("pause", .35) for l in items) + .55,
+              "lines": [{"i": i, "text": l["text"], "cap": l.get("cap", l["text"]), "start": 0.35, "end": 0.35} for i, l in enumerate(items)]}
+    t0 = 0.35
+    for i, l in enumerate(items): timing["lines"][i]["start"] = timing["lines"][i]["end"] = round(t0, 3); t0 += l.get("pause", .35)
+else:
+    timing = json.load(open(f"{story}/timing.json"))
 texts = [l["text"] if isinstance(l, dict) else l for l in cfg["lines"]]
 cache = f"{story}/audio/el"; os.makedirs(cache, exist_ok=True)
 
@@ -37,9 +45,9 @@ def decode(path, tempo=1.0):
     nz = np.where(np.abs(a) > 0.01 * np.abs(a).max())[0]
     return a[max(0, nz[0] - 480): nz[-1] + 1440]
 
-if not os.path.exists(f"{story}/timing_authored.json"):
+if not FRESH and not os.path.exists(f"{story}/timing_authored.json"):
     json.dump(timing, open(f"{story}/timing_authored.json", "w"), indent=1)
-auth = json.load(open(f"{story}/timing_authored.json")); A = auth["lines"]
+auth = timing if FRESH else json.load(open(f"{story}/timing_authored.json")); A = auth["lines"]
 clips, t, lines = [], A[0]["start"], []
 for i, ln in enumerate(A):
     a = decode(fetch(i), TEMPO); d = len(a) / SR

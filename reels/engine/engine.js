@@ -161,7 +161,7 @@
   // ---------- scene objects ----------
   let clipN = 0;
   const highlights = (S.highlights || []).map(h => {
-    const g = el('g', {}, fills);
+    const g = el('g', {}, h.noclip ? layerTop : fills);  // noclip: ghost shapes drawn over sea too
     let clip = null;
     if (h.reveal) {
       const cp = el('clipPath', { id: 'rv' + (++clipN) }, defs);
@@ -249,7 +249,7 @@
 
     for (const h of highlights) {
       const v = vis(t, h.show, h.fade || .5);
-      h.g.style.opacity = v; if (!v) continue;
+      h.g.style.opacity = v * (h.noclip ? (h.opacity || .8) : 1); if (!v) continue;
       const d = path(h.geo); h.p.setAttribute('d', d); if (h.edge) h.edge.setAttribute('d', d);
       if (h.clip) {
         const c = P(h.reveal.from) || [W / 2, H / 2];
