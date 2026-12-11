@@ -78,7 +78,7 @@ export default {
     { text: 'LOWER 48 · 8.1M KM²', at: [-53, -11], dx: -220, dy: -170, cls: 'paper xl', rot: -3, show: [45.0, 48.9] },
     { text: 'BRAZIL · 8.5M KM²', at: [-53, -11], dx: -200, dy: 150, cls: 'xl', rot: 2, show: [45.8, 48.9] },
     { text: 'PORTUGUESE', at: [-53, -11], dx: -170, dy: 260, cls: 'red xl', rot: -3, show: [47.2, 48.9] },
-    { text: 'ONE LINE · 1494', at: [LINE, 34], dx: 24, dy: 0, cls: 'huge', rot: -4, show: [50.6, 53.5] },
+    { text: 'ONE LINE · 1494', at: [LINE, 34], dx: -330, dy: -40, cls: 'huge', rot: -4, show: [50.6, 53.5] },
   ],
   cards: [
     { fig: 'FIG. 01', text: '1494.', sub: 'The world, split in two', show: [0.25, 7.2] },

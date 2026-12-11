@@ -1,4 +1,4 @@
-// usage: node render.js <story> frames|sheet [--workers 4] [--safe]
+// usage: node render.js <story> frames|sheet [--workers 4] [--safe] [--from <sec>]
 // frames: renders every frame to out/<story>/frames/*.jpg ; sheet: renders keyframes into a contact sheet
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
@@ -45,10 +45,12 @@ async function openPage(browser, port) {
     }
     execFileSync('python3', [path.join(ROOT, 'contact_sheet.py'), dir, path.join(OUT, safe ? 'contact_sheet_safe.jpg' : 'contact_sheet.jpg')], { stdio: 'inherit' });
   } else {
-    const dir = path.join(OUT, 'frames'); fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true });
+    // --from <sec> keeps the frames already rendered before that time and redraws the rest
+    const from = args.includes('--from') ? +args[args.indexOf('--from') + 1] : 0;
+    const dir = path.join(OUT, 'frames'); if (!from) fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true });
     const N = Math.ceil(meta.duration * meta.fps);
     const pages = [first, ...await Promise.all(Array.from({ length: workers - 1 }, () => openPage(browser, port)))];
-    let next = 0, done = 0; const t0 = Date.now();
+    let next = Math.floor(from * meta.fps), done = 0; const t0 = Date.now();
     await Promise.all(pages.map(async page => {
       const loc = page.locator('#frame');
       while (next < N) {
