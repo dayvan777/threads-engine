@@ -1,0 +1,50 @@
+{
+ "title": "Half of humanity",
+ "lines": [
+  {
+   "text": "More people live inside this circle than outside it.",
+   "pause": 0.5
+  },
+  {
+   "text": "Over four billion people. More than half of humanity.",
+   "pause": 0.4,
+   "cap": "Over 4 billion people. More than half of humanity."
+  },
+  {
+   "text": "Its center is a small town in Myanmar, called Mong Khet.",
+   "pause": 0.35
+  },
+  {
+   "text": "Its radius? About two thousand miles.",
+   "pause": 0.4,
+   "cap": "Its radius? About 2,000 miles."
+  },
+  {
+   "text": "Inside: most of China and India. Bangladesh. Vietnam. The Philippines.",
+   "pause": 0.4
+  },
+  {
+   "text": "Outside: Europe. Africa. The Americas. Russia. Australia.",
+   "pause": 0.45
+  },
+  {
+   "text": "And yet the circle covers less than seven percent of the planet.",
+   "pause": 0.45,
+   "cap": "And yet the circle covers less than 7% of the planet."
+  },
+  {
+   "text": "Why so crowded?",
+   "pause": 0.3
+  },
+  {
+   "text": "Great rivers. Monsoon rain. And thousands of years of rice farming.",
+   "pause": 0.45
+  },
+  {
+   "text": "So, are you inside the circle, or outside? Tell me where you're watching from.",
+   "pause": 0.3
+  }
+ ],
+ "voice": "onwK4e9ZLuTAKqWW03F9",
+ "engine": "elevenlabs:eleven_multilingual_v2"
+}

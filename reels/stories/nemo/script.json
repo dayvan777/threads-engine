@@ -1,0 +1,58 @@
+{
+ "title": "Point Nemo",
+ "lines": [
+  {
+   "text": "If you stood right here, the closest humans to you would be in space.",
+   "pause": 0.5
+  },
+  {
+   "text": "This is Point Nemo. The farthest place from land on Earth.",
+   "pause": 0.4
+  },
+  {
+   "text": "The nearest shore is sixteen hundred and seventy miles away.",
+   "pause": 0.35,
+   "cap": "The nearest shore is 1,670 miles away."
+  },
+  {
+   "text": "A tiny island to the north. Easter Island to the east. And Antarctica to the south.",
+   "pause": 0.4
+  },
+  {
+   "text": "But the Space Station flies just two hundred and fifty miles overhead.",
+   "pause": 0.35,
+   "cap": "But the Space Station flies just 250 miles overhead."
+  },
+  {
+   "text": "So when it passes, astronauts are your nearest neighbors.",
+   "pause": 0.5
+  },
+  {
+   "text": "And that makes this spot perfect for one thing.",
+   "pause": 0.35
+  },
+  {
+   "text": "Crashing spaceships.",
+   "pause": 0.45
+  },
+  {
+   "text": "Nobody lives close enough to get hit. So hundreds of spacecraft rest down here.",
+   "pause": 0.35
+  },
+  {
+   "text": "Including Russia's Mir space station.",
+   "pause": 0.4
+  },
+  {
+   "text": "And in the early twenty-thirties, the International Space Station will join them.",
+   "pause": 0.45,
+   "cap": "And in the early 2030s, the International Space Station will join them."
+  },
+  {
+   "text": "So, would you sail to the loneliest place on Earth?",
+   "pause": 0.3
+  }
+ ],
+ "voice": "onwK4e9ZLuTAKqWW03F9",
+ "engine": "elevenlabs:eleven_multilingual_v2"
+}

@@ -1,0 +1,75 @@
+{
+ "duration": 45.0,
+ "lines": [
+  {
+   "i": 0,
+   "text": "More people live inside this circle than outside it.",
+   "cap": "More people live inside this circle than outside it.",
+   "start": 0.35,
+   "end": 3.477
+  },
+  {
+   "i": 1,
+   "text": "Over four billion people. More than half of humanity.",
+   "cap": "Over 4 billion people. More than half of humanity.",
+   "start": 3.977,
+   "end": 8.525
+  },
+  {
+   "i": 2,
+   "text": "Its center is a small town in Myanmar, called Mong Khet.",
+   "cap": "Its center is a small town in Myanmar, called Mong Khet.",
+   "start": 8.925,
+   "end": 12.981
+  },
+  {
+   "i": 3,
+   "text": "Its radius? About two thousand miles.",
+   "cap": "Its radius? About 2,000 miles.",
+   "start": 13.331,
+   "end": 15.833
+  },
+  {
+   "i": 4,
+   "text": "Inside: most of China and India. Bangladesh. Vietnam. The Philippines.",
+   "cap": "Inside: most of China and India. Bangladesh. Vietnam. The Philippines.",
+   "start": 16.233,
+   "end": 22.785
+  },
+  {
+   "i": 5,
+   "text": "Outside: Europe. Africa. The Americas. Russia. Australia.",
+   "cap": "Outside: Europe. Africa. The Americas. Russia. Australia.",
+   "start": 23.185,
+   "end": 28.883
+  },
+  {
+   "i": 6,
+   "text": "And yet the circle covers less than seven percent of the planet.",
+   "cap": "And yet the circle covers less than 7% of the planet.",
+   "start": 29.333,
+   "end": 32.336
+  },
+  {
+   "i": 7,
+   "text": "Why so crowded?",
+   "cap": "Why so crowded?",
+   "start": 32.786,
+   "end": 33.849
+  },
+  {
+   "i": 8,
+   "text": "Great rivers. Monsoon rain. And thousands of years of rice farming.",
+   "cap": "Great rivers. Monsoon rain. And thousands of years of rice farming.",
+   "start": 34.149,
+   "end": 38.749
+  },
+  {
+   "i": 9,
+   "text": "So, are you inside the circle, or outside? Tell me where you're watching from.",
+   "cap": "So, are you inside the circle, or outside? Tell me where you're watching from.",
+   "start": 39.199,
+   "end": 44.15
+  }
+ ]
+}

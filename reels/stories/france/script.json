@@ -1,0 +1,61 @@
+{
+ "title": "France: 12 time zones",
+ "lines": [
+  {
+   "text": "The country with the most time zones isn't Russia. It's France.",
+   "pause": 0.45
+  },
+  {
+   "text": "Twelve time zones. Thirteen, if you count Antarctica.",
+   "pause": 0.4,
+   "cap": "12 time zones. 13, if you count Antarctica."
+  },
+  {
+   "text": "Because France isn't just here.",
+   "pause": 0.35
+  },
+  {
+   "text": "It's in the Caribbean.",
+   "pause": 0.25
+  },
+  {
+   "text": "The Indian Ocean.",
+   "pause": 0.25
+  },
+  {
+   "text": "Off the coast of Canada.",
+   "pause": 0.25
+  },
+  {
+   "text": "And all across the Pacific.",
+   "pause": 0.45
+  },
+  {
+   "text": "When it's breakfast in Tahiti, it's already dinner in Paris.",
+   "pause": 0.5
+  },
+  {
+   "text": "But here's the strangest part.",
+   "pause": 0.35
+  },
+  {
+   "text": "France's longest land border isn't with Spain. Or Germany.",
+   "pause": 0.3
+  },
+  {
+   "text": "It's with Brazil.",
+   "pause": 0.45
+  },
+  {
+   "text": "Seven hundred thirty kilometers of Amazon rainforest, along French Guiana.",
+   "pause": 0.45,
+   "cap": "730 km of Amazon rainforest, along French Guiana."
+  },
+  {
+   "text": "Send this to someone who thinks France is only in Europe.",
+   "pause": 0.3
+  }
+ ],
+ "voice": "onwK4e9ZLuTAKqWW03F9",
+ "engine": "elevenlabs:eleven_multilingual_v2"
+}
