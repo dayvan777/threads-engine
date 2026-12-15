@@ -87,3 +87,23 @@ html, body { margin: 0; padding: 0; background: #111; }
 .ichart.gauge { padding: 34px 40px; }
 .ichart.gauge .clock { position: absolute; left: 30px; bottom: 20px; font: 600 76px 'IBM Plex Mono', monospace; color: var(--ink); }
 .ichart.gauge .clock small { font-size: 40px; margin-left: 2px; }
+/* tally: big counter with a scrolling list of what was just counted */
+.ichart.tally .body { display: flex; align-items: center; gap: 36px; }
+.ichart .nb { width: 300px; flex: none; text-align: center; }
+.ichart .num { font: 600 200px/0.86 'EB Garamond', serif; color: var(--red); transform-origin: 50% 60%; letter-spacing: -.03em; }
+.ichart .unit { font: 24px/1.25 'Special Elite', monospace; letter-spacing: .1em; color: var(--ink-soft); text-transform: uppercase; margin-top: 10px; }
+.ichart .tick { position: relative; flex: 1; overflow: hidden; -webkit-mask-image: linear-gradient(transparent, #000 38%); mask-image: linear-gradient(transparent, #000 38%); }
+.ichart .tick .in { position: absolute; left: 0; right: 0; top: 0; }
+.ichart .tick .it { font: 600 40px 'IBM Plex Mono', monospace; color: var(--ink); white-space: nowrap; transform-origin: 0 50%; }
+.ichart .tick .it b { font: 24px 'Special Elite', monospace; color: var(--ink-soft); margin-right: 14px; }
+.ichart .tick .it span { padding: 3px 10px 1px; }
+.ichart .tick .it.new span { background: var(--gold); }
+.ichart .tick .it.red.new span { background: var(--red); color: #f6efe2; }
+/* isotype: one figure per person */
+.ichart .ppl { display: grid; gap: 9px 6px; }
+.ichart .pp svg { display: block; width: 100%; fill: #cdc3ac; }
+.ichart .pp.gold svg { fill: var(--gold); } .ichart .pp.red svg { fill: var(--red); } .ichart .pp.ink svg { fill: var(--ink); } .ichart .pp.blue svg { fill: #2f5a80; }
+.ichart .legend { display: flex; gap: 34px; margin-top: 22px; font: 600 30px 'IBM Plex Mono', monospace; color: var(--ink); }
+.ichart .lg i { display: inline-block; width: 26px; height: 26px; border-radius: 50%; background: var(--gold); margin-right: 10px; vertical-align: -3px; }
+.ichart .lg.red i { background: var(--red); } .ichart .lg.ink i { background: var(--ink); } .ichart .lg.blue i { background: #2f5a80; }
+.ichart .lg b { font-size: 38px; }

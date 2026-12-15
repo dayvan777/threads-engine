@@ -1,0 +1,61 @@
+{
+ "duration": 36.395,
+ "lines": [
+  {
+   "i": 0,
+   "text": "From this one spot, thirty-five countries are within a thousand kilometers.",
+   "cap": "From this one spot, 35 countries are within 1,000 km.",
+   "start": 0.35,
+   "end": 5.168
+  },
+  {
+   "i": 1,
+   "text": "I checked every point on Earth to find it.",
+   "cap": "I checked every point on Earth to find it.",
+   "start": 5.618,
+   "end": 8.245
+  },
+  {
+   "i": 2,
+   "text": "It's a quiet field in Czechia, an hour east of Prague.",
+   "cap": "It's a quiet field in Czechia, an hour east of Prague.",
+   "start": 8.645,
+   "end": 12.038
+  },
+  {
+   "i": 3,
+   "text": "Draw the circle, and start counting.",
+   "cap": "Draw the circle, and start counting.",
+   "start": 12.488,
+   "end": 14.78
+  },
+  {
+   "i": 4,
+   "text": "Thirty-five countries. Almost one in five on the planet.",
+   "cap": "35 countries. Almost 1 in 5 on the planet.",
+   "start": 19.38,
+   "end": 23.077
+  },
+  {
+   "i": 5,
+   "text": "Now try the same circle in the middle of the United States. One.",
+   "cap": "Now try the same circle in the middle of the United States. One.",
+   "start": 23.577,
+   "end": 28.077
+  },
+  {
+   "i": 6,
+   "text": "Sydney? One. Tokyo? Three.",
+   "cap": "Sydney? One. Tokyo? Three.",
+   "start": 28.527,
+   "end": 32.308
+  },
+  {
+   "i": 7,
+   "text": "How many countries are within a thousand kilometers of you?",
+   "cap": "How many countries are within 1,000 km of you?",
+   "start": 32.808,
+   "end": 35.445
+  }
+ ]
+}

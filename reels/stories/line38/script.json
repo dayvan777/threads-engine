@@ -1,0 +1,42 @@
+{
+ "title": "One straight line, 38 countries",
+ "lines": [
+  {
+   "text": "One straight line around the Earth crosses thirty-eight countries.",
+   "pause": 0.45,
+   "cap": "One straight line around the Earth crosses 38 countries."
+  },
+  {
+   "text": "I tested a hundred thousand lines to find it.",
+   "pause": 0.4,
+   "cap": "I tested 100,000 lines to find it."
+  },
+  {
+   "text": "It starts in Portugal, and cuts through Europe.",
+   "pause": 0.5
+  },
+  {
+   "text": "It crosses Central Asia, and clips the Himalayas.",
+   "pause": 0.5
+  },
+  {
+   "text": "It runs down through Southeast Asia, to Australia and New Zealand.",
+   "pause": 0.7
+  },
+  {
+   "text": "Then it crosses the Pacific, to Peru and Brazil.",
+   "pause": 0.6
+  },
+  {
+   "text": "Thirty-eight countries. One fifth of the world. One straight line.",
+   "pause": 0.5,
+   "cap": "38 countries. One fifth of the world. One straight line."
+  },
+  {
+   "text": "How many of them have you been to?",
+   "pause": 0.4
+  }
+ ],
+ "voice": "onwK4e9ZLuTAKqWW03F9",
+ "engine": "elevenlabs:eleven_multilingual_v2"
+}

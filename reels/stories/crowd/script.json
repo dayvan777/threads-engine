@@ -1,0 +1,42 @@
+{
+ "title": "35 countries within 1,000 km",
+ "lines": [
+  {
+   "text": "From this one spot, thirty-five countries are within a thousand kilometers.",
+   "pause": 0.45,
+   "cap": "From this one spot, 35 countries are within 1,000 km."
+  },
+  {
+   "text": "I checked every point on Earth to find it.",
+   "pause": 0.4
+  },
+  {
+   "text": "It's a quiet field in Czechia, an hour east of Prague.",
+   "pause": 0.45
+  },
+  {
+   "text": "Draw the circle, and start counting.",
+   "pause": 4.6
+  },
+  {
+   "text": "Thirty-five countries. Almost one in five on the planet.",
+   "pause": 0.5,
+   "cap": "35 countries. Almost 1 in 5 on the planet."
+  },
+  {
+   "text": "Now try the same circle in the middle of the United States. One.",
+   "pause": 0.45
+  },
+  {
+   "text": "Sydney? One. Tokyo? Three.",
+   "pause": 0.5
+  },
+  {
+   "text": "How many countries are within a thousand kilometers of you?",
+   "pause": 0.4,
+   "cap": "How many countries are within 1,000 km of you?"
+  }
+ ],
+ "voice": "onwK4e9ZLuTAKqWW03F9",
+ "engine": "elevenlabs:eleven_multilingual_v2"
+}

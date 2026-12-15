@@ -53,6 +53,7 @@
     const k = (x - from[i - 1]) / ((from[i] - from[i - 1]) || 1); return to[i - 1] + k * (to[i] - to[i - 1]); };
   const toScene = (tv) => TA ? pw(tv, XN, XA) : tv, toVoice = (ts) => TA ? pw(ts, XA, XN) : ts;
   const SG = await fetch(`/stories/${story}/geo.json`).then(r => r.ok ? r.json() : {}).catch(() => ({}));
+  const HEAT = S.heat ? await fetch(`/stories/${story}/heat.json`).then(r => r.json()) : {};
   // high-zoom detail (10m land/borders or a story-supplied land layer)
   let land10 = null, borders10 = null, countries10 = [];
   if (S.detail) {
@@ -129,11 +130,12 @@
       lon = lerp(a[1], b[1], k); lat = lerp(a[2], b[2], k);
       sc = Math.exp(lerp(Math.log(a[3]), Math.log(b[3]), k));
     }
+    if (S.cameraFn) { const o = S.cameraFn(t, { lon, lat, sc }); if (o) [lon, lat, sc] = o; }
     let shake = 0;
     for (const s of S.shakes || []) { const p = prog(t, s[0], s[0] + .35); if (p > 0 && p < 1) shake += Math.sin(p * 40) * (1 - p) * s[1]; }
     projection.rotate([-lon, -lat]).scale(sc * (1 + shake * .004)).translate([W / 2 + shake, S.focusY || 1000]);
     // spherical clip just beyond the frame: avoids fill artifacts from far-away polygons at extreme zoom
-    projection.clipAngle(Math.min(179.9, Math.max(.3, 3000 / sc * 180 / Math.PI)));
+    projection.clipAngle(Math.min(S.clipMax || 179.9, Math.max(.3, 3000 / sc * 180 / Math.PI)));
     return { lon, lat, sc };
   }
 
@@ -182,6 +184,21 @@
   const lakesPath = el('path', { fill: 'url(#water)', stroke: '#4a4538', 'stroke-width': 1.4 }, base);
   const gratPath = el('path', { fill: 'none', stroke: 'rgba(42,38,32,.32)', 'stroke-width': 1.2, 'stroke-dasharray': '7 6' });
   const fills = el('g', { 'clip-path': 'url(#landclip)' });
+  // halftone dot field: values on a lon/lat grid drawn as dots whose colour and size follow the value
+  const hex = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
+  const mix = (cols, k) => { const f = clamp(k) * (cols.length - 1), i = Math.min(cols.length - 2, Math.floor(f)), a = hex(cols[i]), b = hex(cols[i + 1]);
+    return `rgb(${a.map((x, j) => Math.round(lerp(x, b[j], f - i))).join(',')})`; };
+  const xyz = ([lon, lat]) => { const a = lon * Math.PI / 180, b = lat * Math.PI / 180; return [Math.cos(b) * Math.cos(a), Math.cos(b) * Math.sin(a), Math.sin(b)]; };
+  const heatG = el('g');
+  const heats = (S.heat || []).map(h => {
+    const d = HEAT[h.data], nb = h.buckets || 9, g = el('g', h.land ? { 'clip-path': 'url(#landclip)' } : {}, heatG);
+    const [v0, v1] = h.scale || d3.extent(d.pts, p => p[2]);
+    const paths = d3.range(nb).map(i => el('path', { fill: mix(h.colors || ['#dca933', '#b23b2b', '#2a2620'], i / (nb - 1)) }, g));
+    const o = h.sweep ? h.sweep.from : null;
+    const pts = d.pts.map(([lon, lat, v]) => { const k = clamp((v - v0) / (v1 - v0));
+      return { ll: [lon, lat], x: xyz([lon, lat]), k, b: Math.min(nb - 1, Math.floor(k * nb)), d: o ? d3.geoDistance(o, [lon, lat]) : 0 }; });
+    return { ...h, g, paths, pts, nb, step: d.step * Math.PI / 180, dmax: h.sweep ? (h.sweep.max ?? Math.max(...pts.map(p => p.d))) : 1 };
+  });
   const bordersPath = el('path', { fill: 'none', stroke: 'rgba(42,38,32,.55)', 'stroke-width': 1.6, 'stroke-dasharray': '10 5 2 5' });
   const coastPath = el('path', { fill: 'none', stroke: '#2a2620', 'stroke-width': 2.2, 'stroke-linejoin': 'round', ...(qs.has('norough') ? {} : { filter: 'url(#rough)' }) });
   const riversPath = el('path', { fill: 'none', stroke: 'rgba(52,62,74,.75)', 'stroke-width': 1.8, 'stroke-linecap': 'round' });
@@ -201,8 +218,8 @@
     const geo0 = resolve(h.geo);
     return { ...h, geo: geo0, geo0, c0: h.fly ? (h.fly.from || d3.geoCentroid(geo0)) : null, g, p, edge, clip };
   });
-  const outlines = (S.outlines || []).map(o => ({ ...o, geo: resolve(o.geo),
-    p: el('path', { fill: 'none', stroke: o.color || '#2a2620', 'stroke-width': o.width || 3.4, 'stroke-dasharray': o.dash || '14 8', 'stroke-linejoin': 'round' }, layerTop) }));
+  const outlines = (S.outlines || []).map(o => ({ ...o, geo: o.geo ? resolve(o.geo) : null,
+    p: el('path', { fill: o.fill || 'none', stroke: o.color || '#2a2620', 'stroke-width': o.width || 3.4, 'stroke-dasharray': o.dash || '14 8', 'stroke-linejoin': 'round' }, layerTop) }));
   const flows = (S.flows || []).map(f => ({ ...f, geo: resolve(f.geo),
     under: el('path', { fill: 'none', stroke: '#f2ede1', 'stroke-width': (f.width || 6) + 5, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, layerTop),
     p: el('path', { fill: 'none', stroke: f.color || '#24425e', 'stroke-width': f.width || 6, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'stroke-dasharray': '18 12' }, layerTop) }));
@@ -211,8 +228,8 @@
     p: el('path', { fill: 'none', stroke: '#2a2620', 'stroke-width': 2.4, 'stroke-dasharray': '3 5', 'stroke-linecap': 'round' }, stateGroup) })) : [];
   const ridges = (S.ridges || []).map(r => ({ ...r, g: el('g', {}, layerTop) }));
   const routes = (S.routes || []).map(r => ({ ...r,
-    p: el('path', { fill: 'none', stroke: r.color || '#2a2620', 'stroke-width': r.width || 4.5, 'stroke-dasharray': '16 10', 'stroke-linecap': 'round' }, layerTop),
-    head: el('circle', { r: 11, fill: r.color || '#2a2620', stroke: '#f2ede1', 'stroke-width': 4 }, layerTop) }));
+    p: el('path', { fill: 'none', stroke: r.color || '#2a2620', 'stroke-width': r.width || 4.5, 'stroke-dasharray': r.dash || '16 10', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, layerTop),
+    head: el('circle', { r: r.headR ?? 11, fill: r.color || '#2a2620', stroke: '#f2ede1', 'stroke-width': 4 }, layerTop) }));
   const marks = (S.marks || []).map(m => {
     const g = el('g', {}, layerTop);
     const col = m.kind === 'xred' ? '#b23b2b' : '#2a2620';
@@ -227,7 +244,8 @@
     const n = el('text', { class: 'lbl ' + (l.cls || '') }, layerTop);
     n.style.fontSize = (l.size || 34) + 'px'; n.textContent = l.text; return { ...l, n };
   });
-  const tags = (S.tags || []).map(tg => ({ ...tg, n: div('tag ' + (tg.cls || ''), typeof tg.text === 'string' ? tg.text : '') }));
+  const tags = (S.tags || []).map(tg => ({ ...tg, n: div('tag ' + (tg.cls || ''), typeof tg.text === 'string' ? tg.text : ''),
+    ln: tg.leader ? el('path', { fill: 'none', stroke: '#2a2620', 'stroke-width': 3.2, 'stroke-linecap': 'round' }, layerTop) : null }));
   const cards = (S.cards || []).map(c => {
     const n = div('card', `<div class="fig">${c.fig}</div><div class="main"></div>${c.sub ? `<div class="sub">${c.sub}</div>` : ''}`);
     return { ...c, n, main: n.querySelector('.main') };
@@ -244,6 +262,22 @@
       const track = div('track', '', body), tot = c.total ? div('total', `<span>${c.totalLabel || ''}</span>`, body) : null;
       const segs = c.items.map(it => ({ ...it, seg: div('seg ' + (it.cls || ''), '', track), lab: div('slab ' + (it.cls || ''), '', body) }));
       return { ...c, n, body, track, tot, segs };
+    }
+    if (c.type === 'tally') {
+      n.classList.add('tally'); const rh = c.rowH || 64, vr = c.rows || 4;
+      body.innerHTML = `<div class="nb"><div class="num">0</div><div class="unit">${c.unit || ''}</div></div><div class="tick" style="height:${rh * vr}px"><div class="in"></div></div>`;
+      const inn = body.querySelector('.in');
+      const its = c.items.map((it, i) => ({ ...it, n: div('it ' + (it.cls || ''), `<b>${String(i + 1).padStart(2, '0')}</b><span>${it.label}</span>`, inn) }));
+      for (const it of its) it.n.style.cssText += `height:${rh}px;line-height:${rh}px`;
+      return { ...c, n, body, num: body.querySelector('.num'), inn, its, rh, vr };
+    }
+    if (c.type === 'dots') {
+      const N = c.n || 100, cols = c.cols || 20;
+      body.innerHTML = `<div class="ppl" style="grid-template-columns:repeat(${cols},1fr)"></div><div class="legend"></div>`;
+      const g = body.querySelector('.ppl'), lg = body.querySelector('.legend');
+      const ps = d3.range(N).map(() => div('pp', '<svg viewBox="0 0 10 23"><circle cx="5" cy="3.3" r="3.3"/><path d="M.8 8.2h8.4v7.6H7.7V23H2.3v-7.2H.8z"/></svg>', g));
+      let a = 0; const its = c.items.map(it => { const o = { ...it, a, b: a + it.value, lg: div('lg ' + (it.cls || ''), `<i></i><b></b> ${it.label}`, lg) }; a += it.value; return o; });
+      return { ...c, n, body, ps, its };
     }
     body.style.height = (c.items.length * rowH) + 'px';
     const rows = c.items.map(it => {
@@ -268,9 +302,29 @@
       if (c.tot) { const k = E.out(prog(t, c.totalAt ?? c.show[0], (c.totalAt ?? c.show[0]) + .6)); c.tot.style.opacity = k; c.tot.style.width = W_ * k + 'px'; }
       return;
     }
+    if (c.type === 'tally') {
+      const done = c.its.filter(it => t >= it.t), last = done[done.length - 1];
+      c.num.textContent = done.length + (c.plus && t >= c.plus[0] ? c.plus[1] : '');
+      const kp = last ? prog(t, last.t, last.t + .28) : 1; c.num.style.transform = `scale(${1 + .22 * (1 - E.out(kp))})`;
+      // scroll so the newest name sits on the bottom row
+      let f = 0; for (const it of c.its) f += E.out(prog(t, it.t, it.t + .22));
+      c.inn.style.transform = `translateY(${(c.vr - f) * c.rh}px)`;
+      for (const it of c.its) { const k = prog(t, it.t, it.t + .22), on = it === last;
+        it.n.style.opacity = k ? 1 : 0; it.n.classList.toggle('new', on); it.n.style.transform = `scale(${.7 + .3 * E.back(k)})`; }
+      return;
+    }
+    if (c.type === 'dots') {
+      for (const it of c.its) {
+        const k = prog(t, it.t, it.t + (c.fill || 1.2));
+        for (let i = it.a; i < it.b; i++) { const ki = clamp((k * (it.b - it.a + 6) - (i - it.a)) / 6), el_ = c.ps[i];
+          if (ki > 0) el_.className = 'pp ' + (it.cls || 'gold'); el_.style.transform = ki > 0 && ki < 1 ? `scale(${1 + .5 * Math.sin(ki * Math.PI)})` : ''; }
+        it.lg.style.opacity = clamp(k * 4); it.lg.querySelector('b').textContent = Math.round(it.value * E.out(k)) + (c.suffix ?? '');
+      }
+      return;
+    }
     const m = c.morph ? E.io(prog(t, c.morph[0], c.morph[1])) : 0;
     const val = r => (r.to == null ? r.from ?? r.value : lerp(r.from, r.to, m));
-    const rank = key => [...c.rows].sort((a, b) => key(b) - key(a));
+    const rank = key => c.sort === false ? c.rows : [...c.rows].sort((a, b) => key(b) - key(a));
     const r0 = rank(r => r.from ?? r.value), r1 = rank(r => r.to ?? r.from ?? r.value);
     const max = c.max || Math.max(...c.rows.map(r => Math.max(r.from ?? r.value, r.to ?? 0)));
     if (c.yr) c.yr.textContent = Math.round(lerp(c.year[0], c.year[1], m));
@@ -325,6 +379,20 @@
     riversPath.style.opacity = clamp((cam.sc - 700) / 500);
     lakesPath.style.display = S.lakes === false ? 'none' : '';
 
+    for (const h of heats) {
+      const v = vis(t, h.show, h.fade || .5); h.g.style.opacity = v * (h.opacity || .92); h.g.style.display = v ? '' : 'none'; if (!v) continue;
+      const c = xyz([cam.lon, cam.lat]), cosMax = Math.cos(Math.min(projection.clipAngle(), 150) * Math.PI / 180);
+      const ks = h.sweep ? prog(t, h.sweep.t[0], h.sweep.t[1]) * h.dmax * 1.1 : Infinity, [r0, r1] = h.r || [.2, .5], unit = h.step * cam.sc;
+      const ds = new Array(h.nb).fill('');
+      for (const p of h.pts) {
+        if (p.x[0] * c[0] + p.x[1] * c[1] + p.x[2] * c[2] < cosMax) continue;
+        let pop = 1; if (h.sweep) { const e = (ks - p.d) / .1; if (e <= 0) continue; if (e < 1) pop = E.back(e); }
+        const q = projection(p.ll); if (!q || q[0] < -30 || q[0] > W + 30 || q[1] < -30 || q[1] > H + 30) continue;
+        const r = unit * lerp(r0, r1, h.sizeBy === false ? 1 : h.invert ? 1 - p.k : p.k) * pop; if (r < .5) continue;
+        ds[p.b] += `M${(q[0] - r).toFixed(1)},${q[1].toFixed(1)}a${r.toFixed(1)},${r.toFixed(1)} 0 1,0 ${(2 * r).toFixed(1)},0a${r.toFixed(1)},${r.toFixed(1)} 0 1,0 ${(-2 * r).toFixed(1)},0`;
+      }
+      h.paths.forEach((p, i) => p.setAttribute('d', ds[i]));
+    }
     for (const h of highlights) {
       const v = vis(t, h.show, h.fade || .5);
       h.g.style.opacity = v * (h.noclip ? (h.opacity || .8) : 1); if (!v) continue;
@@ -339,6 +407,8 @@
     }
     for (const o of outlines) {
       const v = vis(t, o.show); o.p.style.opacity = v; if (!v) continue;
+      if (o.circle) { const k = o.circle.grow ? E.out(prog(t, o.circle.grow[0], o.circle.grow[1])) : 1;
+        o.geo = d3.geoCircle().center(typeof o.circle.center === 'function' ? o.circle.center(t) : o.circle.center).radius(Math.max(.01, o.circle.km / 6371 * 180 / Math.PI * k)).precision(1)(); }
       o.p.setAttribute('d', path(o.geo));
       if (o.trace) { const len = o.p.getTotalLength(); const k = E.io(prog(t, o.trace[0], o.trace[1]));
         o.p.setAttribute('stroke-dasharray', `${len * k} ${len + 10}`); }
@@ -368,11 +438,13 @@
     }
     for (const r of routes) {
       const v = vis(t, r.show); r.p.style.opacity = r.head.style.opacity = v; if (!v) continue;
-      const k = E.io(prog(t, r.draw[0], r.draw[1]));
-      const interp = d3.geoInterpolate(r.from, r.to);
-      const pts = d3.range(0, 61).map(i => interp(i / 60 * k));
-      r.p.setAttribute('d', path({ type: 'LineString', coordinates: pts }));
-      const hp = P(interp(k)); if (hp) { r.head.setAttribute('cx', hp[0]); r.head.setAttribute('cy', hp[1]); }
+      const k = r.k ? clamp(r.k(t)) : E.io(prog(t, r.draw[0], r.draw[1]));
+      let pts, hd;
+      if (r.points) { const n = r.points.length - 1, f = k * n, i = Math.min(n, Math.floor(f));
+        pts = r.points.slice(0, i + 1); if (i < n) pts.push(d3.geoInterpolate(r.points[i], r.points[i + 1])(f - i)); hd = pts[pts.length - 1]; }
+      else { const interp = d3.geoInterpolate(r.from, r.to); pts = d3.range(0, 61).map(i => interp(i / 60 * k)); hd = interp(k); }
+      r.p.setAttribute('d', pts.length > 1 ? path({ type: 'LineString', coordinates: pts }) : '');
+      const hp = P(hd); if (hp) { r.head.setAttribute('cx', hp[0]); r.head.setAttribute('cy', hp[1]); }
     }
     for (const m of marks) {
       const v = vis(t, m.show, .05); m.g.style.opacity = v; if (!v) continue;
@@ -391,13 +463,15 @@
       l.n.setAttribute('transform', `translate(${p[0]},${p[1]}) rotate(${l.rotate || 0})`);
     }
     for (const tg of tags) {
-      const v = vis(t, tg.show, .2); tg.n.style.opacity = v; if (!v) { tg.n.style.display = 'none'; continue; }
+      const v = vis(t, tg.show, .2); tg.n.style.opacity = v; if (tg.ln) tg.ln.style.opacity = v; if (!v) { tg.n.style.display = 'none'; continue; }
       tg.n.style.display = '';
       const p = tg.screen ? tg.screen : P(typeof tg.at === 'function' ? tg.at(t) : tg.at); if (!p) { tg.n.style.display = 'none'; continue; }
       if (typeof tg.text === 'function') tg.n.textContent = tg.text(t);
       if (tg.strike) tg.n.style.setProperty('--s', E.out(prog(t, tg.strike[0], tg.strike[1])));
       const k = E.back(prog(t, tg.show[0], tg.show[0] + .3));
       place(tg.n, p[0] + (tg.dx || 0), p[1] + (tg.dy || 0));
+      if (tg.ln) { const q = P(typeof tg.at === 'function' ? tg.at(t) : tg.at) || p, kl = E.out(prog(t, tg.show[0], tg.show[0] + .35));
+        tg.ln.setAttribute('d', `M${q[0]},${q[1]}L${lerp(q[0], p[0] + (tg.dx || 0) + 6, kl)},${lerp(q[1], p[1] + (tg.dy || 0), kl)}`); }
       tg.n.style.transform = `translateY(-50%) rotate(${tg.rot || -2}deg) scaleX(${.2 + .8 * k})`;
     }
     for (const c of cards) {

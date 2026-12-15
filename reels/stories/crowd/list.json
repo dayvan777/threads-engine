@@ -1,0 +1,267 @@
+{
+ "pt": [
+  50.2249999999999,
+  15.395588235294152
+ ],
+ "list": [
+  {
+   "a3": "CZE",
+   "name": "Czechia",
+   "km": 0,
+   "id": "203",
+   "un": true
+  },
+  {
+   "a3": "POL",
+   "name": "Poland",
+   "km": 61,
+   "id": "616",
+   "un": true
+  },
+  {
+   "a3": "DEU",
+   "name": "Germany",
+   "km": 80,
+   "id": "276",
+   "un": true
+  },
+  {
+   "a3": "AUT",
+   "name": "Austria",
+   "km": 138,
+   "id": "040",
+   "un": true
+  },
+  {
+   "a3": "SVK",
+   "name": "Slovakia",
+   "km": 199,
+   "id": "703",
+   "un": true
+  },
+  {
+   "a3": "HUN",
+   "name": "Hungary",
+   "km": 278,
+   "id": "348",
+   "un": true
+  },
+  {
+   "a3": "SVN",
+   "name": "Slovenia",
+   "km": 377,
+   "id": "705",
+   "un": true
+  },
+  {
+   "a3": "HRV",
+   "name": "Croatia",
+   "km": 416,
+   "id": "191",
+   "un": true
+  },
+  {
+   "a3": "ITA",
+   "name": "Italy",
+   "km": 422,
+   "id": "380",
+   "un": true
+  },
+  {
+   "a3": "CHE",
+   "name": "Switzerland",
+   "km": 515,
+   "id": "756",
+   "un": true
+  },
+  {
+   "a3": "UKR",
+   "name": "Ukraine",
+   "km": 522,
+   "id": "804",
+   "un": true
+  },
+  {
+   "a3": "DNK",
+   "name": "Denmark",
+   "km": 532,
+   "id": "208",
+   "un": true
+  },
+  {
+   "a3": "FRA",
+   "name": "France",
+   "km": 541,
+   "id": "250",
+   "un": true
+  },
+  {
+   "a3": "LIE",
+   "name": "Liechtenstein",
+   "km": 541,
+   "id": "438",
+   "un": true
+  },
+  {
+   "a3": "SRB",
+   "name": "Republic of Serbia",
+   "km": 542,
+   "id": "688",
+   "un": true
+  },
+  {
+   "a3": "RUS",
+   "name": "Russia",
+   "km": 551,
+   "id": "643",
+   "un": true
+  },
+  {
+   "a3": "BIH",
+   "name": "Bosnia and Herzegovina",
+   "km": 558,
+   "id": "070",
+   "un": true
+  },
+  {
+   "a3": "ROU",
+   "name": "Romania",
+   "km": 570,
+   "id": "642",
+   "un": true
+  },
+  {
+   "a3": "SWE",
+   "name": "Sweden",
+   "km": 581,
+   "id": "752",
+   "un": true
+  },
+  {
+   "a3": "BLR",
+   "name": "Belarus",
+   "km": 588,
+   "id": "112",
+   "un": true
+  },
+  {
+   "a3": "NLD",
+   "name": "Netherlands",
+   "km": 625,
+   "id": "528",
+   "un": true
+  },
+  {
+   "a3": "LUX",
+   "name": "Luxembourg",
+   "km": 638,
+   "id": "442",
+   "un": true
+  },
+  {
+   "a3": "BEL",
+   "name": "Belgium",
+   "km": 642,
+   "id": "056",
+   "un": true
+  },
+  {
+   "a3": "LTU",
+   "name": "Lithuania",
+   "km": 673,
+   "id": "440",
+   "un": true
+  },
+  {
+   "a3": "SMR",
+   "name": "San Marino",
+   "km": 727,
+   "id": "674",
+   "un": true
+  },
+  {
+   "a3": "LVA",
+   "name": "Latvia",
+   "km": 751,
+   "id": "428",
+   "un": true
+  },
+  {
+   "a3": "MNE",
+   "name": "Montenegro",
+   "km": 791,
+   "id": "499",
+   "un": true
+  },
+  {
+   "a3": "MDA",
+   "name": "Moldova",
+   "km": 843,
+   "id": "498",
+   "un": true
+  },
+  {
+   "a3": "BGR",
+   "name": "Bulgaria",
+   "km": 864,
+   "id": "100",
+   "un": true
+  },
+  {
+   "a3": "KOS",
+   "name": "Kosovo",
+   "km": 875,
+   "id": null,
+   "un": false
+  },
+  {
+   "a3": "ALB",
+   "name": "Albania",
+   "km": 904,
+   "id": "008",
+   "un": true
+  },
+  {
+   "a3": "MCO",
+   "name": "Monaco",
+   "km": 937,
+   "id": "492",
+   "un": true
+  },
+  {
+   "a3": "VAT",
+   "name": "Vatican",
+   "km": 953,
+   "id": "336",
+   "un": false
+  },
+  {
+   "a3": "EST",
+   "name": "Estonia",
+   "km": 958,
+   "id": "233",
+   "un": true
+  },
+  {
+   "a3": "GBR",
+   "name": "United Kingdom",
+   "km": 979,
+   "id": "826",
+   "un": true
+  },
+  {
+   "a3": "MKD",
+   "name": "North Macedonia",
+   "km": 995,
+   "id": "807",
+   "un": true
+  },
+  {
+   "a3": "NOR",
+   "name": "Norway",
+   "km": 995,
+   "id": "578",
+   "un": true
+  }
+ ]
+}

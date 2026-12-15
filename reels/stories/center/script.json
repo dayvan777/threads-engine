@@ -1,0 +1,42 @@
+{
+ "title": "The closest place to every human",
+ "lines": [
+  {
+   "text": "There is one spot on Earth that is closest to every human alive.",
+   "pause": 0.45
+  },
+  {
+   "text": "I measured the distance from every point on the planet to all eight billion of us.",
+   "pause": 0.4
+  },
+  {
+   "text": "The winner is here. Punjab, on the border of India and Pakistan.",
+   "pause": 0.45
+  },
+  {
+   "text": "From this spot, the average human is fifty-two hundred kilometers away.",
+   "pause": 0.4,
+   "cap": "From this spot, the average human is 5,200 km away."
+  },
+  {
+   "text": "Six out of ten people live within five thousand kilometers of it.",
+   "pause": 0.5,
+   "cap": "6 out of 10 people live within 5,000 km of it."
+  },
+  {
+   "text": "From London, seven thousand. New York, ten thousand. Sydney, eleven.",
+   "pause": 0.45,
+   "cap": "From London, 7,000. New York, 10,000. Sydney, 11,000."
+  },
+  {
+   "text": "And the loneliest place on Earth? The ocean near Easter Island.",
+   "pause": 0.5
+  },
+  {
+   "text": "Comment your city. I'll tell you its number.",
+   "pause": 0.4
+  }
+ ],
+ "voice": "onwK4e9ZLuTAKqWW03F9",
+ "engine": "elevenlabs:eleven_multilingual_v2"
+}

@@ -1,0 +1,61 @@
+{
+ "duration": 33.107,
+ "lines": [
+  {
+   "i": 0,
+   "text": "One straight line around the Earth crosses thirty-eight countries.",
+   "cap": "One straight line around the Earth crosses 38 countries.",
+   "start": 0.35,
+   "end": 4.01
+  },
+  {
+   "i": 1,
+   "text": "I tested a hundred thousand lines to find it.",
+   "cap": "I tested 100,000 lines to find it.",
+   "start": 4.46,
+   "end": 7.052
+  },
+  {
+   "i": 2,
+   "text": "It starts in Portugal, and cuts through Europe.",
+   "cap": "It starts in Portugal, and cuts through Europe.",
+   "start": 7.452,
+   "end": 10.276
+  },
+  {
+   "i": 3,
+   "text": "It crosses Central Asia, and clips the Himalayas.",
+   "cap": "It crosses Central Asia, and clips the Himalayas.",
+   "start": 10.776,
+   "end": 14.345
+  },
+  {
+   "i": 4,
+   "text": "It runs down through Southeast Asia, to Australia and New Zealand.",
+   "cap": "It runs down through Southeast Asia, to Australia and New Zealand.",
+   "start": 14.845,
+   "end": 19.277
+  },
+  {
+   "i": 5,
+   "text": "Then it crosses the Pacific, to Peru and Brazil.",
+   "cap": "Then it crosses the Pacific, to Peru and Brazil.",
+   "start": 19.977,
+   "end": 23.869
+  },
+  {
+   "i": 6,
+   "text": "Thirty-eight countries. One fifth of the world. One straight line.",
+   "cap": "38 countries. One fifth of the world. One straight line.",
+   "start": 24.469,
+   "end": 29.681
+  },
+  {
+   "i": 7,
+   "text": "How many of them have you been to?",
+   "cap": "How many of them have you been to?",
+   "start": 30.181,
+   "end": 32.157
+  }
+ ]
+}
