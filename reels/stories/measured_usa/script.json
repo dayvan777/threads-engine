@@ -1,0 +1,38 @@
+{
+ "title": "The United States, measured",
+ "lines": [
+  {
+   "text": "The United States, measured. Five numbers you have never seen.",
+   "pause": 0.45
+  },
+  {
+   "text": "One. Put it on Europe, at true size. It runs from Portugal to Kazakhstan.",
+   "pause": 0.5
+  },
+  {
+   "text": "Two. The most remote spot is in Kansas: eleven hundred kilometers from any border or coast.",
+   "pause": 0.5,
+   "cap": "Two. The most remote spot is in Kansas: 1,100 km from any border or coast."
+  },
+  {
+   "text": "Three. Only three percent of humanity lives within two thousand kilometers of Washington.",
+   "pause": 0.5,
+   "cap": "Three. Only 3% of humanity lives within 2,000 km of Washington."
+  },
+  {
+   "text": "Four. The average human is ten thousand kilometers away.",
+   "pause": 0.5,
+   "cap": "Four. The average human is 10,000 km away."
+  },
+  {
+   "text": "Five. Dig straight down, and you don't reach China. You hit the Indian Ocean.",
+   "pause": 0.5
+  },
+  {
+   "text": "Which country should I measure next?",
+   "pause": 0.4
+  }
+ ],
+ "voice": "onwK4e9ZLuTAKqWW03F9",
+ "engine": "elevenlabs:eleven_multilingual_v2"
+}

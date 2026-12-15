@@ -1,0 +1,15 @@
+{
+ "no": "02", "title": "The USA.", "geo": "usa", "center": [-97, 39], "sc": 640,
+ "label": { "text": "UNITED STATES", "at": [-98, 39.5], "size": 44 },
+ "overlay": { "to": [20, 49], "cam": [20, 49, 700], "sub": "The USA, placed on Europe",
+  "tag": { "text": "USA · TRUE SIZE", "dx": -230, "dy": 330 },
+  "labels": [ { "text": "PORTUGAL", "at": [-8.2, 39.6], "dx": -40, "dy": 150 }, { "text": "KAZAKHSTAN", "at": [50.5, 48.5], "dx": -330, "dy": -210 } ] },
+ "remote": { "at": [-98.07, 39.18], "km": 1090, "cam": [-98.07, 38.6, 1450], "where": "NEAR SALINA, KANSAS", "kmTag": { "text": "1,090 KM" } },
+ "capital": { "name": "WASHINGTON", "short": "Washington", "at": [-77.04, 38.9] },
+ "people": { "pct": 3, "tag": "270 MILLION PEOPLE", "ratio": "ONLY 3% OF HUMANITY", "cam": [-80, 37, 880], "tagPos": { "dx": -520, "dy": 170 } },
+ "avg": { "tag": "TWICE AS FAR AS DELHI",
+  "bars": [ { "label": "DELHI", "value": 5190 }, { "label": "LONDON", "value": 7090, "cls": "blue" }, { "label": "WASHINGTON", "value": 10450, "cls": "red" }, { "label": "SYDNEY", "value": 11170, "cls": "ink" } ] },
+ "anti": { "at": [102.96, -38.9], "via": [15, -10], "cam": [108, -34, 600],
+  "tags": [ { "text": "NOT CHINA", "dx": -300, "dy": 120 }, { "text": "INDIAN OCEAN · 1,250 KM TO LAND", "dx": -330, "dy": 225, "cls": "paper" } ],
+  "labels": [ { "text": "AUSTRALIA", "at": [124, -25.5], "size": 44, "cls": "big" }, { "text": "INDIAN OCEAN", "at": [96, -46], "size": 38 } ] }
+}
