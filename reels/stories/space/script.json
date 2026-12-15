@@ -1,0 +1,41 @@
+{
+ "title": "Space is closer than you think",
+ "lines": [
+  {
+   "text": "If you could drive straight up, you'd reach space in about an hour.",
+   "pause": 0.45
+  },
+  {
+   "text": "Space begins about one hundred kilometers up.",
+   "pause": 0.3,
+   "cap": "Space begins about 100 km up."
+  },
+  {
+   "text": "That's closer than London is to Paris.",
+   "pause": 0.45
+  },
+  {
+   "text": "The Space Station? Four hundred kilometers. About four hours by car.",
+   "pause": 0.5,
+   "cap": "The Space Station? 400 km. About 4 hours by car."
+  },
+  {
+   "text": "Now, the Moon. It's narrower than Australia.",
+   "pause": 0.45
+  },
+  {
+   "text": "Its entire surface is smaller than Asia.",
+   "pause": 0.45
+  },
+  {
+   "text": "And Pluto? Its whole surface is only a little bigger than Russia.",
+   "pause": 0.45
+  },
+  {
+   "text": "Which one surprised you the most?",
+   "pause": 0.3
+  }
+ ],
+ "voice": "onwK4e9ZLuTAKqWW03F9",
+ "engine": "elevenlabs:eleven_multilingual_v2"
+}

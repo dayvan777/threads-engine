@@ -1,0 +1,56 @@
+{
+ "title": "The true size of Africa",
+ "lines": [
+  {
+   "text": "The map you grew up with lied to you about Africa.",
+   "pause": 0.45
+  },
+  {
+   "text": "On most maps, Greenland looks about as big as Africa.",
+   "pause": 0.4
+  },
+  {
+   "text": "Now watch. This is Greenland, at its true size.",
+   "pause": 0.45
+  },
+  {
+   "text": "Africa is fourteen times bigger.",
+   "pause": 0.5,
+   "cap": "Africa is 14 times bigger."
+  },
+  {
+   "text": "The classic map stretches land near the poles, to keep shapes right for sailors.",
+   "pause": 0.45
+  },
+  {
+   "text": "So let's move real countries, at true size.",
+   "pause": 0.35
+  },
+  {
+   "text": "The United States.",
+   "pause": 0.25
+  },
+  {
+   "text": "China.",
+   "pause": 0.25
+  },
+  {
+   "text": "India.",
+   "pause": 0.25
+  },
+  {
+   "text": "And the entire European Union.",
+   "pause": 0.45
+  },
+  {
+   "text": "Add them all up, and Africa is still bigger.",
+   "pause": 0.45
+  },
+  {
+   "text": "Did your school map lie to you too?",
+   "pause": 0.3
+  }
+ ],
+ "voice": "onwK4e9ZLuTAKqWW03F9",
+ "engine": "elevenlabs:eleven_multilingual_v2"
+}

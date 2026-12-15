@@ -1,0 +1,96 @@
+// The true size of Africa. Times in seconds of voice.wav (timing.json).
+// Shapes: Natural Earth 50m map subunits (public domain). The projection is equal-area, so shapes moved
+// across the globe keep their true size. Areas (M km²): Africa 30.37, Greenland 2.17, contiguous US 8.08,
+// China 9.6, India 3.29, EU 4.23. Placement inside Africa found by a small search (overlap + overhang).
+const AF = [18, 3], GRL = [-41.5, 74.5];
+const PLACE = { usa: [[30, 10], 10], china: [[25, -15], 50], india: [[0, 14], -60], eu: [[6, 31], -120] };
+const io = k => (k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
+const cl = x => Math.max(0, Math.min(1, x));
+
+export default {
+  duration: 33.71,
+  fps: 60,
+  focusY: 650,
+  rivers: false,
+  camera: [
+    [0, 18, 3, 430],
+    [2.9, 18, 3, 470, 'lin'],
+    [4.3, -40, 70, 600, 'fly'],
+    [7.2, -40, 70, 640, 'lin'],
+    [8.6, -8, 40, 300, 'fly'],
+    [11.0, 18, 4, 440, 'fly'],
+    [14.1, 18, 4, 455, 'lin'],
+    [15.4, -12, 42, 320, 'fly'],
+    [19.4, -12, 42, 330, 'lin'],
+    [20.7, 18, 3, 425, 'fly'],
+    [28.0, 18, 3, 440, 'lin'],
+    [33.71, 18, 3, 430, 'lin'],
+  ],
+  shakes: [[1.4, 6], [11.7, 8], [28.3, 6]],
+  highlights: [
+    { geo: 'africa', style: 'gold', show: [0.3, 3.4], reveal: { from: AF, dur: 1.0 }, edgeWidth: 2.4 },
+    { geo: 'greenland', style: 'red', show: [3.6, 8.2], edgeWidth: 2.4 },
+    { geo: 'africa', style: 'goldhatch', show: [3.6, 33.71], edgeWidth: 2.4 },
+    { geo: 'greenland', style: 'red', noclip: true, opacity: .92, show: [8.1, 15.2], fly: { to: AF, t: [8.3, 10.9] }, edgeWidth: 2.4 },
+    { geo: { geo: 'greenland', moveTo: AF }, style: 'red', noclip: true, opacity: .92, show: [15.1, 19.4], fly: { from: AF, to: GRL, t: [15.3, 18.2] }, edgeWidth: 2.4 },
+    { geo: 'usa', style: 'blue', noclip: true, opacity: .9, show: [22.6, 33.71], fly: { to: PLACE.usa[0], spin: PLACE.usa[1], t: [22.7, 24.0] }, edgeWidth: 2.2 },
+    { geo: 'china', style: 'red', noclip: true, opacity: .9, show: [23.9, 33.71], fly: { to: PLACE.china[0], spin: PLACE.china[1], t: [24.0, 25.1] }, edgeWidth: 2.2 },
+    { geo: 'india', style: 'gold', noclip: true, opacity: .95, show: [24.7, 33.71], fly: { to: PLACE.india[0], spin: PLACE.india[1], t: [24.8, 25.9] }, edgeWidth: 2.2 },
+    { geo: 'eu', style: 'ink', noclip: true, opacity: .9, show: [25.6, 33.71], fly: { to: PLACE.eu[0], spin: PLACE.eu[1], t: [25.7, 27.3] }, edgeWidth: 2.2 },
+  ],
+  marks: [],
+  labels: [
+    { text: 'AFRICA', at: [19, 8], size: 60, cls: 'big', show: [0.6, 3.3] },
+    { text: 'GREENLAND', at: [-41, 73], size: 46, cls: 'big', show: [4.2, 8.1] },
+    { text: 'GREENLAND', at: t => (t < 11 ? GRL : AF), size: 40, cls: 'big', show: [10.9, 14.2] },
+    { text: 'USA', at: PLACE.usa[0], size: 40, cls: 'big', show: [24.0, 33.71] },
+    { text: 'CHINA', at: PLACE.china[0], size: 40, cls: 'big', show: [25.1, 33.71] },
+    { text: 'INDIA', at: PLACE.india[0], size: 34, cls: 'big', show: [25.9, 33.71] },
+    { text: 'EU', at: PLACE.eu[0], size: 40, cls: 'big', show: [27.3, 33.71] },
+  ],
+  tags: [
+    { text: 'LIES', at: AF, dx: -160, dy: -80, cls: 'red huge', rot: -7, show: [1.4, 3.3] },
+    { text: 'LOOKS THIS BIG…', at: GRL, dx: -280, dy: 170, cls: 'paper xl', rot: -3, show: [4.8, 8.1] },
+    { text: 'TRUE SIZE →', at: AF, dx: -330, dy: -240, cls: 'dark xl', rot: -3, show: [9.0, 11.4] },
+    { text: '×14', at: AF, dx: 60, dy: -110, cls: 'huge', rot: -6, show: [11.8, 14.3] },
+    { text: 'MERCATOR · 1569', at: [-12, 42], dx: -250, dy: -120, cls: 'paper xl', rot: -3, show: [14.6, 19.4] },
+    { text: 'BUILT FOR SAILORS', at: [-12, 42], dx: -230, dy: -30, cls: 'xl', rot: 2, show: [15.6, 19.4] },
+    { text: 'POLES STRETCHED', at: [-12, 42], dx: -200, dy: 330, cls: 'red', rot: -2, show: [16.8, 19.4] },
+    { text: 'STILL ROOM', at: [44, 6], dx: -120, dy: -90, cls: 'red xl', rot: -4, show: [29.0, 33.71] },
+  ],
+  charts: [
+    { type: 'bars', show: [4.6, 14.4], x: 60, y: 960, w: 880, rowH: 86, barW: 470, title: 'How big it looks → real area', note: 'MILLION KM² · MERCATOR VS. TRUE SIZE',
+      morph: [11.7, 13.2], fmt: v => v.toFixed(1) + 'M', max: 31,
+      items: [{ label: 'AFRICA', from: 30.4, to: 30.4, t: 4.7 }, { label: 'GREENLAND', from: 28.0, to: 2.17, cls: 'red', t: 5.0 }] },
+    { type: 'stack', show: [21.0, 33.71], x: 60, y: 925, w: 880, h: 270, total: 30.37, totalAt: 21.2, totalLabel: 'AFRICA · 30.4M KM²',
+      title: 'Area, million km²', fmt: v => v.toFixed(1) + 'M',
+      items: [
+        { label: 'USA*', value: 8.08, cls: 'blue', t: 22.8 },
+        { label: 'CHINA', value: 9.6, cls: 'red', t: 24.1, row: 1 },
+        { label: 'INDIA', value: 3.29, t: 24.9 },
+        { label: 'EU', value: 4.23, cls: 'ink', t: 25.8, row: 1 },
+      ] },
+  ],
+  cards: [
+    { fig: 'FIG. 01', text: 'The map lied.', show: [0.25, 3.35] },
+    { fig: 'FIG. 02', text: 'Greenland?', sub: 'As big as Africa?', show: [3.4, 7.25] },
+    { fig: 'FIG. 03', text: 'True size.', show: [7.3, 11.55] },
+    { fig: 'FIG. 04', text: '14× bigger.', show: [11.6, 14.35] },
+    { fig: 'FIG. 05', text: 'Why?', sub: 'Mercator stretches the poles', show: [14.4, 19.6] },
+    { fig: 'FIG. 06', text: 'Move them in.', sub: 'At true size', show: [19.65, 28.1] },
+    { fig: 'FIG. 07', text: 'Still bigger.', sub: '*USA = lower 48 states', show: [28.15, 31.0] },
+    { fig: 'FIG. 08', text: 'Lied to you?', show: [31.05, 33.71] },
+  ],
+  stamps: [],
+  cues: [
+    [0.25, 'card'], [0.3, 'riser'], [0.4, 'reveal'], [1.4, 'stamp'],
+    [3.4, 'card'], [3.3, 'whoosh'], [4.7, 'tape'], [4.8, 'tape'],
+    [7.3, 'card'], [8.3, 'whoosh'], [9.0, 'tape'], [10.9, 'hit'],
+    [11.6, 'card'], [11.8, 'stamp'], [11.7, 'counter'],
+    [14.4, 'card'], [15.3, 'whoosh'], [14.6, 'tape'], [15.6, 'tape'], [16.8, 'tape'],
+    [19.65, 'card'], [20.0, 'whoosh'], [21.2, 'pen'],
+    [22.7, 'whoosh_s'], [24.0, 'hit'], [24.0, 'whoosh_s'], [25.1, 'hit'], [24.8, 'whoosh_s'], [25.9, 'hit'], [25.7, 'whoosh_s'], [27.3, 'hit'],
+    [28.15, 'card'], [28.3, 'drum'], [29.0, 'tape'],
+    [31.05, 'card'], [31.2, 'swell'],
+  ],
+};

@@ -60,3 +60,30 @@ html, body { margin: 0; padding: 0; background: #111; }
 .chart svg { position: absolute; inset: 0; }
 .chart .ax { font: 26px 'Special Elite', monospace; fill: rgba(42, 38, 32, .7); }
 .chart .big { font: 600 72px 'EB Garamond', serif; fill: var(--ink); }
+
+/* kinetic captions */
+.cap span.k { display: inline-block; margin: 0 1px; transform-origin: 50% 80%; }
+/* infographic panels */
+.ichart { position: absolute; padding: 40px 40px 34px; background: url(/assets/card_paper.png) center/cover;
+  box-shadow: 0 14px 34px rgba(30, 24, 12, .32), 0 1px 2px rgba(30, 24, 12, .3); transform-origin: 0 0; }
+.ichart .ttl { font: 30px 'Special Elite', monospace; letter-spacing: .1em; color: var(--ink-soft); text-transform: uppercase; margin-bottom: 22px; }
+.ichart .yr { position: absolute; right: 40px; top: 26px; font: 600 64px 'IBM Plex Mono', monospace; color: var(--red); }
+.ichart .body { position: relative; }
+.ichart .note { margin-top: 18px; font: 22px 'Special Elite', monospace; color: var(--ink-soft); letter-spacing: .06em; }
+.ichart .row { position: absolute; left: 0; right: 0; top: 0; height: 78px; display: flex; align-items: center; gap: 18px; }
+.ichart .lab { width: 210px; font: 600 34px 'IBM Plex Mono', monospace; color: var(--ink); text-align: right; letter-spacing: -.01em; }
+.ichart .bar { height: 58px; background: var(--gold); box-shadow: inset 0 -6px 0 rgba(0, 0, 0, .12); border-radius: 2px; }
+.ichart .bar.red, .ichart .seg.red { background: var(--red); }
+.ichart .bar.ink, .ichart .seg.ink { background: var(--ink); }
+.ichart .bar.blue, .ichart .seg.blue { background: #2f5a80; }
+.ichart .bar.paper, .ichart .seg.paper { background: #cfc4ab; }
+.ichart .val { font: 600 40px 'IBM Plex Mono', monospace; color: var(--ink); white-space: nowrap; }
+.ichart .track { position: absolute; left: 0; top: 56px; height: 92px; right: 0; }
+.ichart .seg { position: absolute; top: 0; height: 92px; background: var(--gold); border-right: 4px solid #f4f0e6; box-sizing: border-box; }
+.ichart .slab { position: absolute; top: 196px; font: 600 26px 'IBM Plex Mono', monospace; color: var(--ink); white-space: nowrap; }
+.ichart .slab b { display: block; font-size: 30px; }
+.ichart .total { position: absolute; left: 0; top: 18px; height: 148px; border: 5px dashed var(--red); border-radius: 4px; box-sizing: border-box; }
+.ichart .total span { position: absolute; right: 8px; top: -44px; font: 600 30px 'IBM Plex Mono', monospace; color: var(--red); white-space: nowrap; }
+.ichart.gauge { padding: 34px 40px; }
+.ichart.gauge .clock { position: absolute; left: 30px; bottom: 20px; font: 600 76px 'IBM Plex Mono', monospace; color: var(--ink); }
+.ichart.gauge .clock small { font-size: 40px; margin-left: 2px; }

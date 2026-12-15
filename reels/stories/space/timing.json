@@ -1,0 +1,61 @@
+{
+ "duration": 30.052,
+ "lines": [
+  {
+   "i": 0,
+   "text": "If you could drive straight up, you'd reach space in about an hour.",
+   "cap": "If you could drive straight up, you'd reach space in about an hour.",
+   "start": 0.35,
+   "end": 4.673
+  },
+  {
+   "i": 1,
+   "text": "Space begins about one hundred kilometers up.",
+   "cap": "Space begins about 100 km up.",
+   "start": 5.123,
+   "end": 7.764
+  },
+  {
+   "i": 2,
+   "text": "That's closer than London is to Paris.",
+   "cap": "That's closer than London is to Paris.",
+   "start": 8.064,
+   "end": 10.169
+  },
+  {
+   "i": 3,
+   "text": "The Space Station? Four hundred kilometers. About four hours by car.",
+   "cap": "The Space Station? 400 km. About 4 hours by car.",
+   "start": 10.619,
+   "end": 15.908
+  },
+  {
+   "i": 4,
+   "text": "Now, the Moon. It's narrower than Australia.",
+   "cap": "Now, the Moon. It's narrower than Australia.",
+   "start": 16.408,
+   "end": 19.049
+  },
+  {
+   "i": 5,
+   "text": "Its entire surface is smaller than Asia.",
+   "cap": "Its entire surface is smaller than Asia.",
+   "start": 19.499,
+   "end": 22.071
+  },
+  {
+   "i": 6,
+   "text": "And Pluto? Its whole surface is only a little bigger than Russia.",
+   "cap": "And Pluto? Its whole surface is only a little bigger than Russia.",
+   "start": 22.521,
+   "end": 27.146
+  },
+  {
+   "i": 7,
+   "text": "Which one surprised you the most?",
+   "cap": "Which one surprised you the most?",
+   "start": 27.596,
+   "end": 29.202
+  }
+ ]
+}

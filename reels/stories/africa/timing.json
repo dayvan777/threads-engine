@@ -1,0 +1,89 @@
+{
+ "duration": 33.71,
+ "lines": [
+  {
+   "i": 0,
+   "text": "The map you grew up with lied to you about Africa.",
+   "cap": "The map you grew up with lied to you about Africa.",
+   "start": 0.35,
+   "end": 3.024
+  },
+  {
+   "i": 1,
+   "text": "On most maps, Greenland looks about as big as Africa.",
+   "cap": "On most maps, Greenland looks about as big as Africa.",
+   "start": 3.474,
+   "end": 6.94
+  },
+  {
+   "i": 2,
+   "text": "Now watch. This is Greenland, at its true size.",
+   "cap": "Now watch. This is Greenland, at its true size.",
+   "start": 7.34,
+   "end": 11.19
+  },
+  {
+   "i": 3,
+   "text": "Africa is fourteen times bigger.",
+   "cap": "Africa is 14 times bigger.",
+   "start": 11.64,
+   "end": 13.935
+  },
+  {
+   "i": 4,
+   "text": "The classic map stretches land near the poles, to keep shapes right for sailors.",
+   "cap": "The classic map stretches land near the poles, to keep shapes right for sailors.",
+   "start": 14.435,
+   "end": 19.213
+  },
+  {
+   "i": 5,
+   "text": "So let's move real countries, at true size.",
+   "cap": "So let's move real countries, at true size.",
+   "start": 19.663,
+   "end": 22.51
+  },
+  {
+   "i": 6,
+   "text": "The United States.",
+   "cap": "The United States.",
+   "start": 22.86,
+   "end": 23.962
+  },
+  {
+   "i": 7,
+   "text": "China.",
+   "cap": "China.",
+   "start": 24.212,
+   "end": 24.724
+  },
+  {
+   "i": 8,
+   "text": "India.",
+   "cap": "India.",
+   "start": 24.974,
+   "end": 25.545
+  },
+  {
+   "i": 9,
+   "text": "And the entire European Union.",
+   "cap": "And the entire European Union.",
+   "start": 25.795,
+   "end": 27.711
+  },
+  {
+   "i": 10,
+   "text": "Add them all up, and Africa is still bigger.",
+   "cap": "Add them all up, and Africa is still bigger.",
+   "start": 28.161,
+   "end": 30.616
+  },
+  {
+   "i": 11,
+   "text": "Did your school map lie to you too?",
+   "cap": "Did your school map lie to you too?",
+   "start": 31.066,
+   "end": 32.86
+  }
+ ]
+}

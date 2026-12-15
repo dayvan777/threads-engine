@@ -1,0 +1,46 @@
+{
+ "title": "The world in 2100",
+ "lines": [
+  {
+   "text": "By twenty one hundred, China could lose more than half its people.",
+   "pause": 0.45,
+   "cap": "By 2100, China could lose more than half its people."
+  },
+  {
+   "text": "From one point four billion, to around six hundred and thirty million.",
+   "pause": 0.4,
+   "cap": "From 1.4 billion, to around 630 million."
+  },
+  {
+   "text": "That's the UN's own forecast.",
+   "pause": 0.45
+  },
+  {
+   "text": "Meanwhile, Nigeria doubles.",
+   "pause": 0.3
+  },
+  {
+   "text": "Pakistan doubles.",
+   "pause": 0.3
+  },
+  {
+   "text": "And Congo nearly quadruples.",
+   "pause": 0.45
+  },
+  {
+   "text": "India stays number one. But the top six will look completely different.",
+   "pause": 0.45
+  },
+  {
+   "text": "In China, families now have about one child. In Nigeria, more than four.",
+   "pause": 0.45
+  },
+  {
+   "text": "Where will your country be in twenty one hundred?",
+   "pause": 0.3,
+   "cap": "Where will your country be in 2100?"
+  }
+ ],
+ "voice": "onwK4e9ZLuTAKqWW03F9",
+ "engine": "elevenlabs:eleven_multilingual_v2"
+}

@@ -101,13 +101,34 @@
   const projection = d3.geoAzimuthalEqualArea().clipExtent([[-320, -320], [W + 320, H + 320]]);
   const path = d3.geoPath(projection);
   const graticule = d3.geoGraticule().step([10, 10])();
+  // van Wijk & Nuij optimal zoom path: zooms out on long moves, so a flight never smears across the map
+  const zoomPath = (w0, w1, d) => {
+    const rho = 1.25, r2 = rho * rho, r4 = r2 * r2;
+    if (d < 1e-9) { const S_ = Math.log(w1 / w0) / rho; return k => [k, w0 * Math.exp(rho * k * S_)]; }
+    const b0 = (w1 * w1 - w0 * w0 + r4 * d * d) / (2 * w0 * r2 * d), b1 = (w1 * w1 - w0 * w0 - r4 * d * d) / (2 * w1 * r2 * d);
+    const z0 = Math.log(Math.sqrt(b0 * b0 + 1) - b0), z1 = Math.log(Math.sqrt(b1 * b1 + 1) - b1), S_ = (z1 - z0) / rho;
+    return k => { const s_ = k * S_, c0 = Math.cosh(z0);
+      return [w0 / (r2 * d) * (c0 * Math.tanh(rho * s_ + z0) - Math.sinh(z0)), w0 * c0 / Math.cosh(rho * s_ + z0)]; };
+  };
+  const flights = new Map();
   function camera(t) {
     const K = S.camera;
     let i = 0; while (i < K.length - 2 && t > K[i + 1][0]) i++;
     const a = K[i], b = K[i + 1];
-    const k = (E[b[4] || 'io'])(prog(t, a[0], b[0]));
-    const lon = lerp(a[1], b[1], k), lat = lerp(a[2], b[2], k);
-    const sc = Math.exp(lerp(Math.log(a[3]), Math.log(b[3]), k));
+    let lon, lat, sc;
+    if (b[4] === 'fly') {
+      if (!flights.has(i)) {
+        const gi = d3.geoInterpolate([a[1], a[2]], [b[1], b[2]]), d = d3.geoDistance([a[1], a[2]], [b[1], b[2]]);
+        flights.set(i, { gi, zp: zoomPath(W / a[3], W / b[3], d), d });
+      }
+      const f = flights.get(i), k = E.io(prog(t, a[0], b[0])), [u, w] = f.zp(k);
+      [lon, lat] = f.gi(f.d < 1e-9 ? k : clamp(u)); sc = Math.min(W / w, 1e6);
+      if (Math.abs(lon - a[1]) > 180) lon += lon < a[1] ? 360 : -360;
+    } else {
+      const k = (E[b[4] || 'io'])(prog(t, a[0], b[0]));
+      lon = lerp(a[1], b[1], k); lat = lerp(a[2], b[2], k);
+      sc = Math.exp(lerp(Math.log(a[3]), Math.log(b[3]), k));
+    }
     let shake = 0;
     for (const s of S.shakes || []) { const p = prog(t, s[0], s[0] + .35); if (p > 0 && p < 1) shake += Math.sin(p * 40) * (1 - p) * s[1]; }
     projection.rotate([-lon, -lat]).scale(sc * (1 + shake * .004)).translate([W / 2 + shake, S.focusY || 1000]);
@@ -129,6 +150,14 @@
       <rect width="9" height="9" fill="#e7c3b5"/><line x1="0" y1="0" x2="0" y2="9" stroke="#b23b2b" stroke-width="3"/></pattern>
     <pattern id="goldhatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
       <rect width="9" height="9" fill="#f0dcae"/><line x1="0" y1="0" x2="0" y2="9" stroke="#a5761b" stroke-width="2.4"/></pattern>
+    <pattern id="blue" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(30)">
+      <rect width="9" height="9" fill="#2f5a80"/><circle cx="4.5" cy="4.5" r="1.6" fill="#1d3b57" fill-opacity=".8"/></pattern>
+    <pattern id="red" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(30)">
+      <rect width="9" height="9" fill="#b23b2b"/><circle cx="4.5" cy="4.5" r="1.6" fill="#7e2418" fill-opacity=".8"/></pattern>
+    <pattern id="ink" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="10" height="10" fill="#3a352d"/><line x1="0" y1="0" x2="0" y2="10" stroke="#6b6354" stroke-width="2.4"/></pattern>
+    <pattern id="moon" width="12" height="12" patternUnits="userSpaceOnUse">
+      <rect width="12" height="12" fill="#bdb6a6"/><circle cx="3" cy="4" r="1.4" fill="#8f897b"/><circle cx="9" cy="9" r="2" fill="#a29b8c"/></pattern>
     <filter id="rough" x="-5%" y="-5%" width="110%" height="110%">
       <feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="2" seed="3"/>
       <feDisplacementMap in="SourceGraphic" scale="3.2"/></filter>
@@ -169,7 +198,8 @@
     }
     const p = el('path', { fill: `url(#${h.style || 'gold'})` }, g);
     const edge = h.edge === false ? null : el('path', { fill: 'none', stroke: h.edgeColor || '#2a2620', 'stroke-width': h.edgeWidth || 2.6 }, g);
-    return { ...h, geo: resolve(h.geo), g, p, edge, clip };
+    const geo0 = resolve(h.geo);
+    return { ...h, geo: geo0, geo0, c0: h.fly ? (h.fly.from || d3.geoCentroid(geo0)) : null, g, p, edge, clip };
   });
   const outlines = (S.outlines || []).map(o => ({ ...o, geo: resolve(o.geo),
     p: el('path', { fill: 'none', stroke: o.color || '#2a2620', 'stroke-width': o.width || 3.4, 'stroke-dasharray': o.dash || '14 8', 'stroke-linejoin': 'round' }, layerTop) }));
@@ -204,6 +234,54 @@
   });
   const quotes = (S.quotes || []).map(q => ({ ...q, n: div('quote', `<div class="q">${q.html}</div><div class="who">${q.who}</div>`) }));
   const stamps = (S.stamps || []).map(s => ({ ...s, n: div('stamp', s.html) }));
+  const charts = (S.charts || []).map(c => {
+    const n = div('ichart ' + (c.cls || ''), `${c.title ? `<div class="ttl">${c.title}</div>` : ''}${c.year ? '<div class="yr"></div>' : ''}<div class="body"></div>${c.note ? `<div class="note">${c.note}</div>` : ''}`);
+    n.style.left = (c.x ?? 60) + 'px'; n.style.top = (c.y ?? 560) + 'px'; n.style.width = (c.w ?? 880) + 'px';
+    const body = n.querySelector('.body'), yr = n.querySelector('.yr');
+    const rowH = c.rowH || 92;
+    if (c.type === 'stack') {
+      body.style.height = (c.h || 300) + 'px';
+      const track = div('track', '', body), tot = c.total ? div('total', `<span>${c.totalLabel || ''}</span>`, body) : null;
+      const segs = c.items.map(it => ({ ...it, seg: div('seg ' + (it.cls || ''), '', track), lab: div('slab ' + (it.cls || ''), '', body) }));
+      return { ...c, n, body, track, tot, segs };
+    }
+    body.style.height = (c.items.length * rowH) + 'px';
+    const rows = c.items.map(it => {
+      const r = div('row', `<div class="lab">${it.label}</div><div class="bar ${it.cls || ''}"></div><div class="val"></div>`, body);
+      return { ...it, r, bar: r.querySelector('.bar'), val: r.querySelector('.val') };
+    });
+    return { ...c, n, body, yr, rows, rowH };
+  });
+  const drawChart = (c, t) => {
+    const v = vis(t, c.show, .35, .3); c.n.style.opacity = v; c.n.style.display = v ? '' : 'none'; if (!v) return;
+    const kin = E.out(prog(t, c.show[0], c.show[0] + .45));
+    c.n.style.transform = `translateY(${(1 - kin) * 60}px) rotate(${(c.rot || -.6) - (1 - kin) * 2}deg)`;
+    const fmt = c.fmt || (x => x.toFixed(1));
+    if (c.type === 'stack') {
+      const W_ = c.w - 80; let x = 0;
+      for (const sgm of c.segs) {
+        const k = E.io(prog(t, sgm.t, sgm.t + (c.grow || .8))), w = sgm.value / c.total * W_ * k;
+        sgm.seg.style.left = x + 'px'; sgm.seg.style.width = w + 'px'; sgm.seg.style.opacity = k > 0 ? 1 : 0;
+        sgm.lab.style.left = (x + 4) + 'px'; sgm.lab.style.top = (162 + (sgm.row || 0) * 60) + 'px'; sgm.lab.style.opacity = E.out(prog(t, sgm.t + .3, sgm.t + .7));
+        sgm.lab.innerHTML = `${sgm.label}<b>${fmt(sgm.value * k)}</b>`; x += w;
+      }
+      if (c.tot) { const k = E.out(prog(t, c.totalAt ?? c.show[0], (c.totalAt ?? c.show[0]) + .6)); c.tot.style.opacity = k; c.tot.style.width = W_ * k + 'px'; }
+      return;
+    }
+    const m = c.morph ? E.io(prog(t, c.morph[0], c.morph[1])) : 0;
+    const val = r => (r.to == null ? r.from ?? r.value : lerp(r.from, r.to, m));
+    const rank = key => [...c.rows].sort((a, b) => key(b) - key(a));
+    const r0 = rank(r => r.from ?? r.value), r1 = rank(r => r.to ?? r.from ?? r.value);
+    const max = c.max || Math.max(...c.rows.map(r => Math.max(r.from ?? r.value, r.to ?? 0)));
+    if (c.yr) c.yr.textContent = Math.round(lerp(c.year[0], c.year[1], m));
+    for (const r of c.rows) {
+      const kin2 = E.out(prog(t, r.t ?? c.show[0], (r.t ?? c.show[0]) + (c.grow || .7)));
+      const y = lerp(r0.indexOf(r), r1.indexOf(r), m) * c.rowH;
+      r.r.style.transform = `translateY(${y}px)`; r.r.style.opacity = clamp(kin2 * 3);
+      const x = val(r) * kin2; r.bar.style.width = Math.max(4, x / max * (c.barW || 500)) + 'px';
+      r.val.textContent = fmt(x);
+    }
+  };
   const capEl = div('cap');
   if (SAFE) {
     div('safe').style.cssText = 'left:0;top:0;width:1080px;height:220px;background:rgba(255,0,80,.12)';
@@ -250,6 +328,8 @@
     for (const h of highlights) {
       const v = vis(t, h.show, h.fade || .5);
       h.g.style.opacity = v * (h.noclip ? (h.opacity || .8) : 1); if (!v) continue;
+      if (h.fly) { const k = E.io(prog(t, h.fly.t[0], h.fly.t[1]));
+        h.geo = moveGeo(h.geo0, d3.geoInterpolate(h.c0, h.fly.to)(k), (h.fly.spin || 0) * k); }
       const d = path(h.geo); h.p.setAttribute('d', d); if (h.edge) h.edge.setAttribute('d', d);
       if (h.clip) {
         const c = P(h.reveal.from) || [W / 2, H / 2];
@@ -307,13 +387,13 @@
       if (l.minSc) v *= clamp((cam.sc - l.minSc) / (l.minSc * .25));
       if (l.maxSc) v *= clamp((l.maxSc - cam.sc) / (l.maxSc * .2));
       l.n.style.opacity = v; if (!v) continue;
-      const p = P(l.at); if (!p) { l.n.style.opacity = 0; continue; }
+      const p = P(typeof l.at === 'function' ? l.at(t) : l.at); if (!p) { l.n.style.opacity = 0; continue; }
       l.n.setAttribute('transform', `translate(${p[0]},${p[1]}) rotate(${l.rotate || 0})`);
     }
     for (const tg of tags) {
       const v = vis(t, tg.show, .2); tg.n.style.opacity = v; if (!v) { tg.n.style.display = 'none'; continue; }
       tg.n.style.display = '';
-      const p = tg.screen ? tg.screen : P(tg.at); if (!p) { tg.n.style.display = 'none'; continue; }
+      const p = tg.screen ? tg.screen : P(typeof tg.at === 'function' ? tg.at(t) : tg.at); if (!p) { tg.n.style.display = 'none'; continue; }
       if (typeof tg.text === 'function') tg.n.textContent = tg.text(t);
       if (tg.strike) tg.n.style.setProperty('--s', E.out(prog(t, tg.strike[0], tg.strike[1])));
       const k = E.back(prog(t, tg.show[0], tg.show[0] + .3));
@@ -339,13 +419,20 @@
     // captions
     const ch = capChunks.find(c => tv >= c.start && tv < c.end);
     if (!ch || t < (S.captionsFrom || 0)) capEl.innerHTML = '';
-    else capEl.innerHTML = ch.map(w => `<span class="${tv >= w.s - .05 ? 'on' : ''}">${fmtCaps(w.w)}</span>`).join(' ')
-      .replace(/<\/span> <span class="on">/g, '</span> <span class="on">');
+    else if (S.kinetic === false) capEl.innerHTML = ch.map(w => `<span class="${tv >= w.s - .05 ? 'on' : ''}">${fmtCaps(w.w)}</span>`).join(' ');
+    else {
+      const ke = E.out(prog(tv, ch.start, ch.start + .18));
+      capEl.style.transform = `translateY(${(1 - ke) * 26}px)`; capEl.style.opacity = ke;
+      capEl.innerHTML = ch.map(w => { const k = prog(tv, w.s - .06, w.s + .16), on = tv >= w.s - .06;
+        const sc = on ? .86 + .14 * E.back(k) : .94;
+        return `<span class="k ${on ? 'on' : ''}" style="transform:scale(${sc.toFixed(3)}) rotate(${on ? (1 - k) * -3 : 0}deg)">${fmtCaps(w.w)}</span>`; }).join(' ');
+    }
+    for (const c of charts) drawChart(c, t);
     if (S.update) S.update(t, { projection, path, svg, overlay, el, div, E, prog, clamp, lerp, vis, cam });
     return true;
   };
 
-  window.SCENE_META = { duration: NEW_DUR, cues: (S.cues || []).map(([c, k]) => [+toVoice(c).toFixed(3), k]), fps: 30 };
+  window.SCENE_META = { duration: NEW_DUR, cues: (S.cues || []).map(([c, k]) => [+toVoice(c).toFixed(3), k]), fps: S.fps || 30 };
   await document.fonts.ready;
   window.renderFrame(+(qs.get('t') || 0));
   window.READY = true;
