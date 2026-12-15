@@ -1,0 +1,37 @@
+{
+ "title": "India, measured",
+ "lines": [
+  {
+   "text": "India, measured. Five numbers you have never seen.",
+   "pause": 0.45
+  },
+  {
+   "text": "One. Put India on Europe, at true size. It runs from Norway to North Africa.",
+   "pause": 0.5
+  },
+  {
+   "text": "Two. The most remote spot in India is six hundred and fifty kilometers from any border or coast.",
+   "pause": 0.5,
+   "cap": "Two. The most remote spot in India is 650 km from any border or coast."
+  },
+  {
+   "text": "Three. Almost two billion people live within two thousand kilometers of Delhi. Nearly one in four humans.",
+   "pause": 0.5,
+   "cap": "Three. Almost 2 billion people live within 2,000 km of Delhi. Nearly 1 in 4 humans."
+  },
+  {
+   "text": "Four. Almost no city on Earth is closer to the average human than Delhi.",
+   "pause": 0.5
+  },
+  {
+   "text": "Five. Dig straight down from Delhi, and you come out in the loneliest ocean on Earth.",
+   "pause": 0.5
+  },
+  {
+   "text": "Which country should I measure next?",
+   "pause": 0.4
+  }
+ ],
+ "voice": "onwK4e9ZLuTAKqWW03F9",
+ "engine": "elevenlabs:eleven_multilingual_v2"
+}

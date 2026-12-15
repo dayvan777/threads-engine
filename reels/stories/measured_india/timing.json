@@ -1,0 +1,54 @@
+{
+ "duration": 42.793,
+ "lines": [
+  {
+   "i": 0,
+   "text": "India, measured. Five numbers you have never seen.",
+   "cap": "India, measured. Five numbers you have never seen.",
+   "start": 0.35,
+   "end": 4.412
+  },
+  {
+   "i": 1,
+   "text": "One. Put India on Europe, at true size. It runs from Norway to North Africa.",
+   "cap": "One. Put India on Europe, at true size. It runs from Norway to North Africa.",
+   "start": 4.862,
+   "end": 10.978
+  },
+  {
+   "i": 2,
+   "text": "Two. The most remote spot in India is six hundred and fifty kilometers from any border or coast.",
+   "cap": "Two. The most remote spot in India is 650 km from any border or coast.",
+   "start": 11.478,
+   "end": 17.65
+  },
+  {
+   "i": 3,
+   "text": "Three. Almost two billion people live within two thousand kilometers of Delhi. Nearly one in four humans.",
+   "cap": "Three. Almost 2 billion people live within 2,000 km of Delhi. Nearly 1 in 4 humans.",
+   "start": 18.15,
+   "end": 27.127
+  },
+  {
+   "i": 4,
+   "text": "Four. Almost no city on Earth is closer to the average human than Delhi.",
+   "cap": "Four. Almost no city on Earth is closer to the average human than Delhi.",
+   "start": 27.627,
+   "end": 33.468
+  },
+  {
+   "i": 5,
+   "text": "Five. Dig straight down from Delhi, and you come out in the loneliest ocean on Earth.",
+   "cap": "Five. Dig straight down from Delhi, and you come out in the loneliest ocean on Earth.",
+   "start": 33.968,
+   "end": 39.452
+  },
+  {
+   "i": 6,
+   "text": "Which country should I measure next?",
+   "cap": "Which country should I measure next?",
+   "start": 39.952,
+   "end": 41.843
+  }
+ ]
+}
