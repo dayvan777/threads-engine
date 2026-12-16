@@ -407,7 +407,8 @@
     }
     for (const o of outlines) {
       const v = vis(t, o.show); o.p.style.opacity = v; if (!v) continue;
-      if (o.circle) { const k = o.circle.grow ? E.out(prog(t, o.circle.grow[0], o.circle.grow[1])) : 1;
+      if (o.circle) { const ez = o.circle.ease === 'lin' ? (x => x) : typeof o.circle.ease === 'function' ? o.circle.ease : E[o.circle.ease || 'out'];
+        const k = o.circle.grow ? ez(prog(t, o.circle.grow[0], o.circle.grow[1])) : 1;
         o.geo = d3.geoCircle().center(typeof o.circle.center === 'function' ? o.circle.center(t) : o.circle.center).radius(Math.max(.01, o.circle.km / 6371 * 180 / Math.PI * k)).precision(1)(); }
       o.p.setAttribute('d', path(o.geo));
       if (o.trace) { const len = o.p.getTotalLength(); const k = E.io(prog(t, o.trace[0], o.trace[1]));

@@ -1,0 +1,370 @@
+{
+"europe": [
+{
+"a3": "CZE",
+"name": "Czechia",
+"km": 0,
+"id": "203"
+},
+{
+"a3": "POL",
+"name": "Poland",
+"km": 61,
+"id": "616"
+},
+{
+"a3": "DEU",
+"name": "Germany",
+"km": 80,
+"id": "276"
+},
+{
+"a3": "AUT",
+"name": "Austria",
+"km": 138,
+"id": "040"
+},
+{
+"a3": "SVK",
+"name": "Slovakia",
+"km": 199,
+"id": "703"
+},
+{
+"a3": "HUN",
+"name": "Hungary",
+"km": 278,
+"id": "348"
+},
+{
+"a3": "SVN",
+"name": "Slovenia",
+"km": 377,
+"id": "705"
+},
+{
+"a3": "HRV",
+"name": "Croatia",
+"km": 416,
+"id": "191"
+},
+{
+"a3": "ITA",
+"name": "Italy",
+"km": 422,
+"id": "380"
+},
+{
+"a3": "CHE",
+"name": "Switzerland",
+"km": 515,
+"id": "756"
+},
+{
+"a3": "UKR",
+"name": "Ukraine",
+"km": 522,
+"id": "804"
+},
+{
+"a3": "DNK",
+"name": "Denmark",
+"km": 532,
+"id": "208"
+},
+{
+"a3": "LIE",
+"name": "Liechtenstein",
+"km": 541,
+"id": "438"
+},
+{
+"a3": "FRA",
+"name": "France",
+"km": 541,
+"id": "250"
+},
+{
+"a3": "SRB",
+"name": "Republic of Serbia",
+"km": 542,
+"id": "688"
+},
+{
+"a3": "RUS",
+"name": "Russia",
+"km": 551,
+"id": "643"
+},
+{
+"a3": "BIH",
+"name": "Bosnia and Herzegovina",
+"km": 558,
+"id": "070"
+},
+{
+"a3": "ROU",
+"name": "Romania",
+"km": 570,
+"id": "642"
+},
+{
+"a3": "SWE",
+"name": "Sweden",
+"km": 581,
+"id": "752"
+},
+{
+"a3": "BLR",
+"name": "Belarus",
+"km": 588,
+"id": "112"
+},
+{
+"a3": "NLD",
+"name": "Netherlands",
+"km": 625,
+"id": "528"
+},
+{
+"a3": "LUX",
+"name": "Luxembourg",
+"km": 638,
+"id": "442"
+},
+{
+"a3": "BEL",
+"name": "Belgium",
+"km": 642,
+"id": "056"
+},
+{
+"a3": "LTU",
+"name": "Lithuania",
+"km": 673,
+"id": "440"
+},
+{
+"a3": "SMR",
+"name": "San Marino",
+"km": 727,
+"id": "674"
+},
+{
+"a3": "LVA",
+"name": "Latvia",
+"km": 751,
+"id": "428"
+},
+{
+"a3": "MNE",
+"name": "Montenegro",
+"km": 791,
+"id": "499"
+},
+{
+"a3": "MDA",
+"name": "Moldova",
+"km": 843,
+"id": "498"
+},
+{
+"a3": "BGR",
+"name": "Bulgaria",
+"km": 864,
+"id": "100"
+},
+{
+"a3": "ALB",
+"name": "Albania",
+"km": 904,
+"id": "008"
+},
+{
+"a3": "MCO",
+"name": "Monaco",
+"km": 938,
+"id": "492"
+},
+{
+"a3": "EST",
+"name": "Estonia",
+"km": 958,
+"id": "233"
+},
+{
+"a3": "GBR",
+"name": "United Kingdom",
+"km": 979,
+"id": "826"
+},
+{
+"a3": "MKD",
+"name": "North Macedonia",
+"km": 995,
+"id": "807"
+},
+{
+"a3": "NOR",
+"name": "Norway",
+"km": 995,
+"id": "578"
+},
+{
+"a3": "GRC",
+"name": "Greece",
+"km": 1128,
+"id": "300"
+},
+{
+"a3": "FIN",
+"name": "Finland",
+"km": 1164,
+"id": "246"
+},
+{
+"a3": "TUR",
+"name": "Turkey",
+"km": 1259,
+"id": "792"
+},
+{
+"a3": "ESP",
+"name": "Spain",
+"km": 1272,
+"id": "724"
+},
+{
+"a3": "AND",
+"name": "Andorra",
+"km": 1345,
+"id": "020"
+},
+{
+"a3": "TUN",
+"name": "Tunisia",
+"km": 1502,
+"id": "788"
+},
+{
+"a3": "IRL",
+"name": "Ireland",
+"km": 1505,
+"id": "372"
+},
+{
+"a3": "DZA",
+"name": "Algeria",
+"km": 1575,
+"id": "012"
+},
+{
+"a3": "MLT",
+"name": "Malta",
+"km": 1576,
+"id": "470"
+},
+{
+"a3": "PRT",
+"name": "Portugal",
+"km": 1919,
+"id": "620"
+},
+{
+"a3": "LBY",
+"name": "Libya",
+"km": 1922,
+"id": "434"
+},
+{
+"a3": "GEO",
+"name": "Georgia",
+"km": 2005,
+"id": "268"
+},
+{
+"a3": "CYP",
+"name": "Cyprus",
+"km": 2168,
+"id": "196"
+},
+{
+"a3": "MAR",
+"name": "Morocco",
+"km": 2203,
+"id": "504"
+},
+{
+"a3": "EGY",
+"name": "Egypt",
+"km": 2217,
+"id": "818"
+},
+{
+"a3": "KAZ",
+"name": "Kazakhstan",
+"km": 2237,
+"id": "398"
+},
+{
+"a3": "SYR",
+"name": "Syria",
+"km": 2259,
+"id": "760"
+},
+{
+"a3": "ISL",
+"name": "Iceland",
+"km": 2347,
+"id": "352"
+},
+{
+"a3": "ARM",
+"name": "Armenia",
+"km": 2385,
+"id": "051"
+},
+{
+"a3": "LBN",
+"name": "Lebanon",
+"km": 2405,
+"id": "422"
+},
+{
+"a3": "AZE",
+"name": "Azerbaijan",
+"km": 2481,
+"id": "031"
+},
+{
+"a3": "ISR",
+"name": "Israel",
+"km": 2497,
+"id": "376"
+},
+{
+"a3": "IRN",
+"name": "Iran",
+"km": 2538,
+"id": "364"
+},
+{
+"a3": "JOR",
+"name": "Jordan",
+"km": 2560,
+"id": "400"
+},
+{
+"a3": "IRQ",
+"name": "Iraq",
+"km": 2576,
+"id": "368"
+},
+{
+"a3": "SAU",
+"name": "Saudi Arabia",
+"km": 2741,
+"id": "682"
+}
+]
+}
