@@ -1,0 +1,46 @@
+{
+ "title": "The Phoenix Lights",
+ "lines": [
+  {
+   "text": "In nineteen ninety-seven, hundreds of people in Arizona saw the same thing.",
+   "pause": 0.45,
+   "cap": "In 1997, hundreds of people in Arizona saw the same thing."
+  },
+  {
+   "text": "A giant V of lights, gliding in total silence.",
+   "pause": 0.4
+  },
+  {
+   "text": "UFO reports that day jumped to sixty-nine. A normal day had three.",
+   "pause": 0.5,
+   "cap": "UFO reports that day jumped to 69. A normal day had 3."
+  },
+  {
+   "text": "Put every report on the map, by the time it was seen.",
+   "pause": 4.4
+  },
+  {
+   "text": "Kingman, eight o'clock. Prescott, eight fifteen. Phoenix, eight thirty.",
+   "pause": 0.5,
+   "cap": "Kingman, 8:00. Prescott, 8:15. Phoenix, 8:30."
+  },
+  {
+   "text": "Two hours later, more lights. The military said: flares, from A-10 jets.",
+   "pause": 0.5
+  },
+  {
+   "text": "The governor mocked it on TV, with an aide dressed as an alien.",
+   "pause": 0.45
+  },
+  {
+   "text": "Ten years later, he admitted he had seen it too.",
+   "pause": 0.6
+  },
+  {
+   "text": "So what flew over Phoenix that night?",
+   "pause": 0.4
+  }
+ ],
+ "voice": "onwK4e9ZLuTAKqWW03F9",
+ "engine": "elevenlabs:eleven_multilingual_v2"
+}
