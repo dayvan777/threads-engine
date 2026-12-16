@@ -89,7 +89,7 @@ export default {
     { text: 'NEW ZEALAND 2,890', at: NZ, dx: -420, dy: -70, cls: 'paper', rot: -2, show: [26.0, 28.8], leader: true },
     { text: 'PAPUA NEW GUINEA 2,892', at: PNG, dx: 30, dy: -90, cls: 'paper', rot: 2, show: [26.6, 28.8], leader: true },
     { text: 'INDONESIA 2,900', at: IDN, dx: -400, dy: -40, cls: 'paper', rot: -2, show: [27.3, 28.8], leader: true },
-    { text: 'SAME CIRCLE', screen: [90, 1180], at: CZ, cls: 'dark xl', rot: -2, show: [30.4, 33.5] },
+    { text: 'SAME CIRCLE', screen: [90, 1262], at: CZ, cls: 'dark xl', rot: -2, show: [30.4, 33.5] },
     { text: '61 COUNTRIES', screen: [90, 1100], at: CZ, cls: 'red huge', rot: -4, show: [32.5, 33.5] },
     { text: 'HOW FAR IS YOURS?', screen: [90, 1262], at: SPOT, cls: 'red xl', rot: -3, show: [35.0, 37.8] },
   ],

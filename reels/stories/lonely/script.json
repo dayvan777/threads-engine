@@ -1,16 +1,42 @@
 {
  "title": "The loneliest spot on land",
  "lines": [
-  {"text": "From this spot, the nearest other country is almost three thousand kilometers away.", "pause": 0.45, "cap": "From this spot, the nearest other country is almost 3,000 km away."},
-  {"text": "Last time, I found the most crowded spot on Earth. This time, the opposite.", "pause": 0.4},
-  {"text": "It's a beach near Coffin Bay, in South Australia.", "pause": 0.45},
-  {"text": "Draw a circle, and keep growing it.", "pause": 4.2},
-  {"text": "Two thousand eight hundred and ninety kilometers. Then three countries at once.", "pause": 0.4, "cap": "2,890 km. Then three countries at once."},
-  {"text": "New Zealand, Papua New Guinea, and Indonesia.", "pause": 0.5},
-  {"text": "Put the same circle over Europe, and it holds sixty-one countries.", "pause": 0.5, "cap": "Put the same circle over Europe, and it holds 61 countries."},
-  {"text": "How far is the nearest other country from you?", "pause": 0.4}
+  {
+   "text": "From this spot, the nearest other country is almost three thousand kilometers away.",
+   "pause": 0.45,
+   "cap": "From this spot, the nearest other country is almost 3,000 km away."
+  },
+  {
+   "text": "Last time, I found the most crowded spot on Earth. This time, the opposite.",
+   "pause": 0.4
+  },
+  {
+   "text": "It's a beach near Coffin Bay, in South Australia.",
+   "pause": 0.45
+  },
+  {
+   "text": "Draw a circle, and keep growing it.",
+   "pause": 4.2
+  },
+  {
+   "text": "Two thousand eight hundred and ninety kilometers. Then three countries at once.",
+   "pause": 0.4,
+   "cap": "2,890 km. Then three countries at once."
+  },
+  {
+   "text": "New Zealand, Papua New Guinea, and Indonesia.",
+   "pause": 0.5
+  },
+  {
+   "text": "Put the same circle over Europe, and it holds sixty-one countries.",
+   "pause": 0.5,
+   "cap": "Put the same circle over Europe, and it holds 61 countries."
+  },
+  {
+   "text": "How far is the nearest other country from you?",
+   "pause": 0.4
+  }
  ],
- "voice": "bm_george",
- "speed": 1.1,
- "voice_final": "onwK4e9ZLuTAKqWW03F9"
+ "voice": "onwK4e9ZLuTAKqWW03F9",
+ "engine": "elevenlabs:eleven_multilingual_v2"
 }

@@ -1,16 +1,42 @@
 {
  "title": "Half the world in one circle",
  "lines": [
-  {"text": "This one circle holds half of all the countries on Earth.", "pause": 0.45},
-  {"text": "I searched the whole planet for the smallest circle that could do it.", "pause": 0.4},
-  {"text": "Its center is an empty patch of the Sahara, in southern Libya.", "pause": 0.45},
-  {"text": "Now grow the circle, and count.", "pause": 5.4},
-  {"text": "Ninety-seven countries. Exactly half of all one hundred ninety-three.", "pause": 0.5, "cap": "97 countries. Exactly half of all 193."},
-  {"text": "And it covers less than eight percent of the planet.", "pause": 0.45, "cap": "And it covers less than 8% of the planet."},
-  {"text": "The other ninety-six countries share everything else.", "pause": 0.5, "cap": "The other 96 countries share everything else."},
-  {"text": "Is your country inside the circle?", "pause": 0.4}
+  {
+   "text": "This one circle holds half of all the countries on Earth.",
+   "pause": 0.45
+  },
+  {
+   "text": "I searched the whole planet for the smallest circle that could do it.",
+   "pause": 0.4
+  },
+  {
+   "text": "Its center is an empty patch of the Sahara, in southern Libya.",
+   "pause": 0.45
+  },
+  {
+   "text": "Now grow the circle, and count.",
+   "pause": 5.4
+  },
+  {
+   "text": "Ninety-seven countries. Exactly half of all one hundred ninety-three.",
+   "pause": 0.5,
+   "cap": "97 countries. Exactly half of all 193."
+  },
+  {
+   "text": "And it covers less than eight percent of the planet.",
+   "pause": 0.45,
+   "cap": "And it covers less than 8% of the planet."
+  },
+  {
+   "text": "The other ninety-six countries share everything else.",
+   "pause": 0.5,
+   "cap": "The other 96 countries share everything else."
+  },
+  {
+   "text": "Is your country inside the circle?",
+   "pause": 0.4
+  }
  ],
- "voice": "bm_george",
- "speed": 1.1,
- "voice_final": "onwK4e9ZLuTAKqWW03F9"
+ "voice": "onwK4e9ZLuTAKqWW03F9",
+ "engine": "elevenlabs:eleven_multilingual_v2"
 }

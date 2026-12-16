@@ -1,61 +1,61 @@
 {
- "duration": 37.797,
+ "duration": 38.75,
  "lines": [
   {
    "i": 0,
    "text": "From this spot, the nearest other country is almost three thousand kilometers away.",
    "cap": "From this spot, the nearest other country is almost 3,000 km away.",
    "start": 0.35,
-   "end": 5.295
+   "end": 5.738
   },
   {
    "i": 1,
    "text": "Last time, I found the most crowded spot on Earth. This time, the opposite.",
    "cap": "Last time, I found the most crowded spot on Earth. This time, the opposite.",
-   "start": 5.745,
-   "end": 10.509
+   "start": 6.188,
+   "end": 11.524
   },
   {
    "i": 2,
    "text": "It's a beach near Coffin Bay, in South Australia.",
    "cap": "It's a beach near Coffin Bay, in South Australia.",
-   "start": 10.909,
-   "end": 14.042
+   "start": 11.924,
+   "end": 14.921
   },
   {
    "i": 3,
    "text": "Draw a circle, and keep growing it.",
    "cap": "Draw a circle, and keep growing it.",
-   "start": 14.492,
-   "end": 16.638
+   "start": 15.371,
+   "end": 17.406
   },
   {
    "i": 4,
    "text": "Two thousand eight hundred and ninety kilometers. Then three countries at once.",
    "cap": "2,890 km. Then three countries at once.",
-   "start": 20.838,
-   "end": 25.592
+   "start": 21.606,
+   "end": 26.992
   },
   {
    "i": 5,
    "text": "New Zealand, Papua New Guinea, and Indonesia.",
    "cap": "New Zealand, Papua New Guinea, and Indonesia.",
-   "start": 25.992,
-   "end": 28.804
+   "start": 27.392,
+   "end": 30.322
   },
   {
    "i": 6,
    "text": "Put the same circle over Europe, and it holds sixty-one countries.",
    "cap": "Put the same circle over Europe, and it holds 61 countries.",
-   "start": 29.304,
-   "end": 33.255
+   "start": 30.822,
+   "end": 34.758
   },
   {
    "i": 7,
    "text": "How far is the nearest other country from you?",
    "cap": "How far is the nearest other country from you?",
-   "start": 33.755,
-   "end": 36.597
+   "start": 35.258,
+   "end": 37.55
   }
  ]
 }
