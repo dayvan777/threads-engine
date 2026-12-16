@@ -1,0 +1,46 @@
+{
+ "title": "Aliens keep redesigning their spaceships",
+ "lines": [
+  {
+   "text": "Aliens keep changing the design of their spaceships.",
+   "pause": 0.45
+  },
+  {
+   "text": "I went through eighty thousand UFO reports to prove it.",
+   "pause": 0.5,
+   "cap": "I went through 80,000 UFO reports to prove it."
+  },
+  {
+   "text": "In the fifties, almost a third of all UFOs were flying saucers.",
+   "pause": 0.4
+  },
+  {
+   "text": "Today? Fewer than four in a hundred. The saucer is practically extinct.",
+   "pause": 0.6,
+   "cap": "Today? Fewer than 4 in 100. The saucer is practically extinct."
+  },
+  {
+   "text": "In the eighties, triangles took over. The same decade America was secretly flying stealth jets.",
+   "pause": 0.6
+  },
+  {
+   "text": "Then, around twenty twelve, fireballs more than doubled. Right when Chinese sky lanterns became a craze.",
+   "pause": 0.6,
+   "cap": "Then, around 2012, fireballs more than doubled. Right when Chinese sky lanterns became a craze."
+  },
+  {
+   "text": "And the busiest night for UFOs in history? The Fourth of July.",
+   "pause": 0.6
+  },
+  {
+   "text": "Turns out, aliens look a lot like whatever is in our sky.",
+   "pause": 0.45
+  },
+  {
+   "text": "Have you ever seen one? What shape was it?",
+   "pause": 0.4
+  }
+ ],
+ "voice": "onwK4e9ZLuTAKqWW03F9",
+ "engine": "elevenlabs:eleven_multilingual_v2"
+}

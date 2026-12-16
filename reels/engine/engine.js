@@ -195,8 +195,8 @@
     const [v0, v1] = h.scale || d3.extent(d.pts, p => p[2]);
     const paths = d3.range(nb).map(i => el('path', { fill: mix(h.colors || ['#dca933', '#b23b2b', '#2a2620'], i / (nb - 1)) }, g));
     const o = h.sweep ? h.sweep.from : null;
-    const pts = d.pts.map(([lon, lat, v]) => { const k = clamp((v - v0) / (v1 - v0));
-      return { ll: [lon, lat], x: xyz([lon, lat]), k, b: Math.min(nb - 1, Math.floor(k * nb)), d: o ? d3.geoDistance(o, [lon, lat]) : 0 }; });
+    const pts = d.pts.map(([lon, lat, v, yr]) => { const k = h.log ? clamp(Math.log(Math.max(v, v0) / v0) / Math.log(v1 / v0)) : clamp((v - v0) / (v1 - v0));
+      return { ll: [lon, lat], x: xyz([lon, lat]), k, b: Math.min(nb - 1, Math.floor(k * nb)), d: o ? d3.geoDistance(o, [lon, lat]) : 0, yr }; });
     return { ...h, g, paths, pts, nb, step: d.step * Math.PI / 180, dmax: h.sweep ? (h.sweep.max ?? Math.max(...pts.map(p => p.d))) : 1 };
   });
   const bordersPath = el('path', { fill: 'none', stroke: 'rgba(42,38,32,.55)', 'stroke-width': 1.6, 'stroke-dasharray': '10 5 2 5' });
@@ -271,6 +271,23 @@
       for (const it of its) it.n.style.cssText += `height:${rh}px;line-height:${rh}px`;
       return { ...c, n, body, num: body.querySelector('.num'), inn, its, rh, vr };
     }
+    if (c.type === 'line') {
+      // multi-series line chart drawn up to a moving year cursor: c.cursor(t) -> x value
+      n.classList.add('line'); const Wc = c.w - 80, Hc = c.h || 420, PL = 70, PB = 46, iw = Wc - PL - 150, ih = Hc - PB;
+      body.style.height = Hc + 'px';
+      const sv = document.createElementNS(NS, 'svg'); sv.setAttribute('width', Wc); sv.setAttribute('height', Hc); sv.style.overflow = 'visible'; body.appendChild(sv);
+      const [x0, x1] = c.xr, [y0, y1] = c.yr, X = v => PL + (v - x0) / (x1 - x0) * iw, Y = v => ih - (v - y0) / (y1 - y0) * ih;
+      for (const v of c.yTicks || []) { el('line', { x1: PL, x2: PL + iw, y1: Y(v), y2: Y(v), stroke: 'rgba(42,38,32,.25)', 'stroke-width': 2, 'stroke-dasharray': '6 6' }, sv);
+        const tx = el('text', { x: PL - 12, y: Y(v) + 9, 'text-anchor': 'end', class: 'ltick' }, sv); tx.textContent = (c.fmtY || (v => v))(v); }
+      for (const v of c.xTicks || []) { const tx = el('text', { x: X(v), y: ih + 38, 'text-anchor': 'middle', class: 'ltick' }, sv); tx.textContent = v; }
+      el('line', { x1: PL, x2: PL + iw, y1: ih, y2: ih, stroke: '#2a2620', 'stroke-width': 3 }, sv);
+      const cur = el('line', { y1: 0, y2: ih, stroke: '#b23b2b', 'stroke-width': 2.5, 'stroke-dasharray': '4 6' }, sv);
+      const ser = c.series.map(se => ({ ...se, p: el('path', { fill: 'none', stroke: se.color, 'stroke-width': 7, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }, sv),
+        dot: el('circle', { r: 10, fill: se.color, stroke: '#f4f0e6', 'stroke-width': 3 }, sv),
+        lab: div('llab', `${se.icon || ''}<span>${se.label}</span><b></b>`, body) }));
+      for (const se of ser) se.lab.style.color = se.color;
+      return { ...c, n, body, yr, sv, X, Y, cur, ser, ih };
+    }
     if (c.type === 'dots') {
       const N = c.n || 100, cols = c.cols || 20;
       body.innerHTML = `<div class="ppl" style="grid-template-columns:repeat(${cols},1fr)"></div><div class="legend"></div>`;
@@ -311,6 +328,26 @@
       c.inn.style.transform = `translateY(${(c.vr - f) * c.rh}px)`;
       for (const it of c.its) { const k = prog(t, it.t, it.t + .22), on = it === last;
         it.n.style.opacity = k ? 1 : 0; it.n.classList.toggle('new', on); it.n.style.transform = `scale(${.7 + .3 * E.back(k)})`; }
+      return;
+    }
+    if (c.type === 'line') {
+      const cx = c.cursor(t), anyHi = c.ser.some(se => se.hi && t >= se.hi[0] && t <= se.hi[1]);
+      c.cur.setAttribute('x1', c.X(cx)); c.cur.setAttribute('x2', c.X(cx));
+      if (c.yr) c.yr.textContent = Math.floor(cx);
+      for (const se of c.ser) {
+        const v = vis(t, se.show || c.show, .4), hi = se.hi && t >= se.hi[0] && t <= se.hi[1];
+        const op = v * (anyHi && !hi ? .22 : 1); se.p.style.opacity = se.dot.style.opacity = se.lab.style.opacity = op;
+        se.p.setAttribute('stroke-width', hi ? 10 : 7);
+        const pts = se.data.filter(d => d[0] <= cx); let last = pts[pts.length - 1];
+        const nx = se.data.find(d => d[0] > cx);
+        if (last && nx) last = [cx, lerp(last[1], nx[1], (cx - last[0]) / (nx[0] - last[0]))];
+        if (!last) { se.p.setAttribute('d', ''); continue; }
+        const all = [...pts, last];
+        se.p.setAttribute('d', 'M' + all.map(d => `${c.X(d[0]).toFixed(1)},${c.Y(d[1]).toFixed(1)}`).join('L'));
+        se.dot.setAttribute('cx', c.X(last[0])); se.dot.setAttribute('cy', c.Y(last[1]));
+        se.lab.style.transform = `translate(${c.X(last[0]) + 18}px, ${c.Y(last[1]) - 24 + (se.dy || 0)}px)`;
+        se.lab.querySelector('b').textContent = (c.fmtV || (x => x.toFixed(0) + '%'))(last[1]);
+      }
       return;
     }
     if (c.type === 'dots') {
@@ -387,6 +424,7 @@
       for (const p of h.pts) {
         if (p.x[0] * c[0] + p.x[1] * c[1] + p.x[2] * c[2] < cosMax) continue;
         let pop = 1; if (h.sweep) { const e = (ks - p.d) / .1; if (e <= 0) continue; if (e < 1) pop = E.back(e); }
+        if (h.year) { const e = (h.year(t) - p.yr) / (h.popYears || 1.5); if (e <= 0) continue; if (e < 1) pop *= E.back(e); }
         const q = projection(p.ll); if (!q || q[0] < -30 || q[0] > W + 30 || q[1] < -30 || q[1] > H + 30) continue;
         const r = unit * lerp(r0, r1, h.sizeBy === false ? 1 : h.invert ? 1 - p.k : p.k) * pop; if (r < .5) continue;
         ds[p.b] += `M${(q[0] - r).toFixed(1)},${q[1].toFixed(1)}a${r.toFixed(1)},${r.toFixed(1)} 0 1,0 ${(2 * r).toFixed(1)},0a${r.toFixed(1)},${r.toFixed(1)} 0 1,0 ${(-2 * r).toFixed(1)},0`;

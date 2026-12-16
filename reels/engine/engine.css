@@ -107,3 +107,9 @@ html, body { margin: 0; padding: 0; background: #111; }
 .ichart .lg i { display: inline-block; width: 26px; height: 26px; border-radius: 50%; background: var(--gold); margin-right: 10px; vertical-align: -3px; }
 .ichart .lg.red i { background: var(--red); } .ichart .lg.ink i { background: var(--ink); } .ichart .lg.blue i { background: #2f5a80; }
 .ichart .lg b { font-size: 38px; }
+
+.ichart.line .body { position: relative; }
+.ichart .ltick { font: 24px 'Special Elite', monospace; fill: var(--ink-soft); }
+.ichart .llab { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 10px; font: 600 30px 'IBM Plex Mono', monospace; white-space: nowrap; }
+.ichart .llab svg { width: 46px; height: 46px; flex: none; }
+.ichart .llab b { font-size: 34px; margin-left: 4px; }
