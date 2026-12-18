@@ -269,6 +269,8 @@
       const inn = body.querySelector('.in');
       const its = c.items.map((it, i) => ({ ...it, n: div('it ' + (it.cls || ''), `<b>${String(i + 1).padStart(2, '0')}</b><span>${it.label}</span>`, inn) }));
       for (const it of its) it.n.style.cssText += `height:${rh}px;line-height:${rh}px`;
+      if (c.nbW) body.querySelector('.nb').style.width = c.nbW + 'px';
+      if (c.numSize) body.querySelector('.num').style.fontSize = c.numSize + 'px';
       return { ...c, n, body, num: body.querySelector('.num'), inn, its, rh, vr };
     }
     if (c.type === 'line') {
@@ -321,7 +323,7 @@
     }
     if (c.type === 'tally') {
       const done = c.its.filter(it => t >= it.t), last = done[done.length - 1];
-      c.num.textContent = done.length + (c.plus && t >= c.plus[0] ? c.plus[1] : '');
+      c.num.textContent = c.value ? c.value(t) : done.length + (c.plus && t >= c.plus[0] ? c.plus[1] : '');
       const kp = last ? prog(t, last.t, last.t + .28) : 1; c.num.style.transform = `scale(${1 + .22 * (1 - E.out(kp))})`;
       // scroll so the newest name sits on the bottom row
       let f = 0; for (const it of c.its) f += E.out(prog(t, it.t, it.t + .22));
@@ -423,7 +425,7 @@
       const ds = new Array(h.nb).fill('');
       for (const p of h.pts) {
         if (p.x[0] * c[0] + p.x[1] * c[1] + p.x[2] * c[2] < cosMax) continue;
-        let pop = 1; if (h.sweep) { const e = (ks - p.d) / .1; if (e <= 0) continue; if (e < 1) pop = E.back(e); }
+        let pop = 1; if (h.sweep) { const e = (ks - p.d) / (h.sweep.soft || .1); if (e <= 0) continue; if (e < 1) pop = E.back(e); }
         if (h.year) { const e = (h.year(t) - p.yr) / (h.popYears || 1.5); if (e <= 0) continue; if (e < 1) pop *= E.back(e); }
         const q = projection(p.ll); if (!q || q[0] < -30 || q[0] > W + 30 || q[1] < -30 || q[1] > H + 30) continue;
         const r = unit * lerp(r0, r1, h.sizeBy === false ? 1 : h.invert ? 1 - p.k : p.k) * pop; if (r < .5) continue;

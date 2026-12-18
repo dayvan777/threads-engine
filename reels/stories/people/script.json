@@ -1,0 +1,49 @@
+{
+ "title": "1 in 6 humans within 1,000 km",
+ "lines": [
+  {
+   "text": "From this one spot, one in six people on Earth lives within a thousand kilometers.",
+   "pause": 0.45,
+   "cap": "From this one spot, 1 in 6 people on Earth lives within 1,000 km."
+  },
+  {
+   "text": "I checked every point on the planet to find it.",
+   "pause": 0.4
+  },
+  {
+   "text": "It's in central India, near the temples of Khajuraho.",
+   "pause": 0.45
+  },
+  {
+   "text": "Draw the circle, and start counting.",
+   "pause": 5.2
+  },
+  {
+   "text": "One point three billion people. More than North and South America combined.",
+   "pause": 0.5,
+   "cap": "1.3 billion people. More than North and South America combined."
+  },
+  {
+   "text": "On less than one percent of the planet.",
+   "pause": 0.5,
+   "cap": "On less than 1% of the planet."
+  },
+  {
+   "text": "The same circle in the heart of Europe holds three hundred and forty million.",
+   "pause": 0.4,
+   "cap": "The same circle in the heart of Europe holds 340 million."
+  },
+  {
+   "text": "Around New York, a hundred and forty. Around Perth, two.",
+   "pause": 0.5,
+   "cap": "Around New York, 140. Around Perth, 2."
+  },
+  {
+   "text": "How many people live within a thousand kilometers of you?",
+   "pause": 0.4,
+   "cap": "How many people live within 1,000 km of you?"
+  }
+ ],
+ "voice": "onwK4e9ZLuTAKqWW03F9",
+ "engine": "elevenlabs:eleven_multilingual_v2"
+}
