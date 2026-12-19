@@ -1,0 +1,41 @@
+{
+ "title": "Dig through the Earth: where do you come out?",
+ "lines": [
+  {
+   "text": "Dig straight through the Earth from the United States, and you won't come out in China.",
+   "pause": 0.4
+  },
+  {
+   "text": "You come out here: the middle of the Indian Ocean.",
+   "pause": 0.45
+  },
+  {
+   "text": "So I flipped the whole planet, to see where everyone comes out.",
+   "pause": 0.45
+  },
+  {
+   "text": "Only four percent of the Earth has land on both sides. From London, Lagos or Delhi, it's open ocean.",
+   "pause": 0.45,
+   "cap": "Only 4% of the Earth has land on both sides. From London, Lagos or Delhi, it's open ocean."
+  },
+  {
+   "text": "The jackpot is China. Nine hundred million people there live exactly opposite Argentina.",
+   "pause": 0.45,
+   "cap": "The jackpot is China. 900 million people there live exactly opposite Argentina."
+  },
+  {
+   "text": "New Zealand sits on Spain. Indonesia on Colombia. The Philippines on Brazil.",
+   "pause": 0.45
+  },
+  {
+   "text": "So you can dig a hole to China. You just have to start in Argentina.",
+   "pause": 0.5
+  },
+  {
+   "text": "Where would you come out? Comment your city.",
+   "pause": 0.4
+  }
+ ],
+ "voice": "onwK4e9ZLuTAKqWW03F9",
+ "engine": "elevenlabs:eleven_multilingual_v2"
+}

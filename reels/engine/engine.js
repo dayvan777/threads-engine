@@ -507,7 +507,7 @@
       const v = vis(t, tg.show, .2); tg.n.style.opacity = v; if (tg.ln) tg.ln.style.opacity = v; if (!v) { tg.n.style.display = 'none'; continue; }
       tg.n.style.display = '';
       const p = tg.screen ? tg.screen : P(typeof tg.at === 'function' ? tg.at(t) : tg.at); if (!p) { tg.n.style.display = 'none'; continue; }
-      if (typeof tg.text === 'function') tg.n.textContent = tg.text(t);
+      if (typeof tg.text === 'function') { if (tg.html) tg.n.innerHTML = tg.text(t); else tg.n.textContent = tg.text(t); }
       if (tg.strike) tg.n.style.setProperty('--s', E.out(prog(t, tg.strike[0], tg.strike[1])));
       const k = E.back(prog(t, tg.show[0], tg.show[0] + .3));
       place(tg.n, p[0] + (tg.dx || 0), p[1] + (tg.dy || 0));
