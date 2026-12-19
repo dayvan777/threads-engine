@@ -1,0 +1,44 @@
+{
+ "title": "73 million people within 100 km",
+ "lines": [
+  {
+   "text": "More people live inside this circle than in Canada and Australia combined.",
+   "pause": 0.45
+  },
+  {
+   "text": "It's just a hundred kilometers in radius. I checked the whole planet to find it.",
+   "pause": 0.4,
+   "cap": "It's just 100 km in radius. I checked the whole planet to find it."
+  },
+  {
+   "text": "It's in southern China: Dongguan, a city most people have never heard of.",
+   "pause": 0.45
+  },
+  {
+   "text": "Draw the circle, and count.",
+   "pause": 4.9
+  },
+  {
+   "text": "Seventy-three million people. One in every hundred and ten humans, inside a two-hour drive.",
+   "pause": 0.5,
+   "cap": "73 million people. 1 in every 110 humans, inside a two-hour drive."
+  },
+  {
+   "text": "Next comes Shanghai's delta, with sixty-six. Dhaka, sixty-three. Delhi, sixty-two.",
+   "pause": 0.45,
+   "cap": "Next comes Shanghai's delta, with 66. Dhaka, 63. Delhi, 62."
+  },
+  {
+   "text": "Tokyo has forty-four. New York and London, twenty-two.",
+   "pause": 0.45,
+   "cap": "Tokyo has 44. New York and London, 22."
+  },
+  {
+   "text": "How many people live within a hundred kilometers of you?",
+   "pause": 0.4,
+   "cap": "How many people live within 100 km of you?"
+  }
+ ],
+ "voice": "onwK4e9ZLuTAKqWW03F9",
+ "engine": "elevenlabs:eleven_multilingual_v2"
+}

@@ -3,3 +3,5 @@ models/
 out/
 data/ne_*.geojson
 data/nyc_boroughs.geojson
+calc/hundred_fine.npy
+calc/hundred_p100.npy

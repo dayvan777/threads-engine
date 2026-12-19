@@ -300,7 +300,7 @@
     }
     body.style.height = (c.items.length * rowH) + 'px';
     const rows = c.items.map(it => {
-      const r = div('row', `<div class="lab">${it.label}</div><div class="bar ${it.cls || ''}"></div><div class="val"></div>`, body);
+      const r = div('row', `<div class="lab"${c.labW ? ` style="width:${c.labW}px;white-space:nowrap"` : ''}>${it.label}</div><div class="bar ${it.cls || ''}"></div><div class="val"></div>`, body);
       return { ...it, r, bar: r.querySelector('.bar'), val: r.querySelector('.val') };
     });
     return { ...c, n, body, yr, rows, rowH };

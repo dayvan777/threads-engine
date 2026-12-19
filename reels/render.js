@@ -1,4 +1,4 @@
-// usage: node render.js <story> frames|sheet [--workers 4] [--safe] [--from <sec>]
+// usage: node render.js <story> frames|sheet [--workers 4] [--safe] [--from <sec>] [--to <sec>]
 // frames: renders every frame to out/<story>/frames/*.jpg ; sheet: renders keyframes into a contact sheet
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
@@ -48,7 +48,8 @@ async function openPage(browser, port) {
     // --from <sec> keeps the frames already rendered before that time and redraws the rest
     const from = args.includes('--from') ? +args[args.indexOf('--from') + 1] : 0;
     const dir = path.join(OUT, 'frames'); if (!from) fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true });
-    const N = Math.ceil(meta.duration * meta.fps);
+    // --to <sec> stops there, so one changed scene can be redrawn without the rest
+    const N = args.includes('--to') ? Math.min(Math.ceil(meta.duration * meta.fps), Math.ceil(+args[args.indexOf('--to') + 1] * meta.fps)) : Math.ceil(meta.duration * meta.fps);
     const pages = [first, ...await Promise.all(Array.from({ length: workers - 1 }, () => openPage(browser, port)))];
     let next = Math.floor(from * meta.fps), done = 0; const t0 = Date.now();
     await Promise.all(pages.map(async page => {
