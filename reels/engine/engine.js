@@ -123,7 +123,7 @@
         flights.set(i, { gi, zp: zoomPath(W / a[3], W / b[3], d), d });
       }
       const f = flights.get(i), k = E.io(prog(t, a[0], b[0])), [u, w] = f.zp(k);
-      [lon, lat] = f.gi(f.d < 1e-9 ? k : clamp(u)); sc = Math.min(W / w, 1e6);
+      [lon, lat] = f.gi(f.d < 1e-9 ? k : clamp(u)); sc = Math.min(W / w, S.maxSc || 1e6);
       if (Math.abs(lon - a[1]) > 180) lon += lon < a[1] ? 360 : -360;
     } else {
       const k = (E[b[4] || 'io'])(prog(t, a[0], b[0]));

@@ -55,6 +55,7 @@ html, body { margin: 0; padding: 0; background: #111; }
 
 .tag.strike::after { content: ''; position: absolute; left: -8px; right: -8px; top: 46%; height: 7px; background: var(--red); transform: scaleX(var(--s, 0)) rotate(-4deg); transform-origin: 0 50%; }
 .tag.dark { background: var(--ink); color: #f4f0e6; }
+.tag.blue { background: #2f5a80; color: #f6efe2; }
 /* hand-drawn chart card */
 .chart { position: absolute; left: 60px; right: 140px; top: 640px; height: 640px; background: url(/assets/card_paper.png) center/cover; box-shadow: 0 12px 30px rgba(30, 24, 12, .3); }
 .chart svg { position: absolute; inset: 0; }

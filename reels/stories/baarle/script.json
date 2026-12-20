@@ -1,0 +1,44 @@
+{
+ "title": "Baarle: 22 pieces of Belgium inside the Netherlands, and 7 pieces of the Netherlands inside those",
+ "lines": [
+  {
+   "text": "This town is in the Netherlands. But twenty-two pieces of it are Belgium.",
+   "pause": 0.35,
+   "cap": "This town is in the Netherlands. But 22 pieces of it are Belgium."
+  },
+  {
+   "text": "And inside those, seven pieces are the Netherlands again.",
+   "pause": 0.45,
+   "cap": "And inside those, 7 pieces are the Netherlands again."
+  },
+  {
+   "text": "It began around eleven ninety-eight, when a duke gave this land away, but kept every field that paid him rent.",
+   "pause": 0.45,
+   "cap": "It began around 1198, when a duke gave this land away, but kept every field that paid him rent."
+  },
+  {
+   "text": "Today, that is thirty-five kilometres of border in one small town, cutting through ninety-eight buildings.",
+   "pause": 0.45,
+   "cap": "Today, that is 35 kilometres of border in one small town, cutting through 98 buildings."
+  },
+  {
+   "text": "So which country do you live in? Wherever your front door is.",
+   "pause": 0.45
+  },
+  {
+   "text": "This house has the border through the door itself. So it has two addresses, and two doorbells.",
+   "pause": 0.45
+  },
+  {
+   "text": "In twenty twenty, lockdown closed the Belgian half of this shop. The Dutch half stayed open.",
+   "pause": 0.5,
+   "cap": "In 2020, lockdown closed the Belgian half of this shop. The Dutch half stayed open."
+  },
+  {
+   "text": "Which side would you live on?",
+   "pause": 0.4
+  }
+ ],
+ "voice": "onwK4e9ZLuTAKqWW03F9",
+ "engine": "elevenlabs:eleven_multilingual_v2"
+}
