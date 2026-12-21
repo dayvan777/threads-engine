@@ -1,0 +1,61 @@
+{
+ "duration": 44.131,
+ "lines": [
+  {
+   "i": 0,
+   "text": "Somebody drew these borders with a ruler.",
+   "cap": "Somebody drew these borders with a ruler.",
+   "start": 0.35,
+   "end": 2.356
+  },
+  {
+   "i": 1,
+   "text": "So I measured every land border on Earth. Two hundred and thirty-three thousand kilometres.",
+   "cap": "So I measured every land border on Earth. 233,000 kilometres.",
+   "start": 2.806,
+   "end": 8.383
+  },
+  {
+   "i": 2,
+   "text": "Almost one kilometre in five is a dead-straight line.",
+   "cap": "Almost 1 kilometre in 5 is a dead-straight line.",
+   "start": 8.783,
+   "end": 12.216
+  },
+  {
+   "i": 3,
+   "text": "And more than half of all those straight lines are in Africa.",
+   "cap": "And more than half of all those straight lines are in Africa.",
+   "start": 12.666,
+   "end": 15.516
+  },
+  {
+   "i": 4,
+   "text": "Egypt's borders are eighty percent straight lines. Libya's and Mauritania's, seventy.",
+   "cap": "Egypt's borders are 80% straight lines. Libya's and Mauritania's, 70%.",
+   "start": 15.966,
+   "end": 21.84
+  },
+  {
+   "i": 5,
+   "text": "Most of them were drawn by European empires, along lines of latitude and longitude, through deserts they had barely mapped.",
+   "cap": "Most of them were drawn by European empires, along lines of latitude and longitude, through deserts they had barely mapped.",
+   "start": 22.29,
+   "end": 29.375
+  },
+  {
+   "i": 6,
+   "text": "But the longest straight border on Earth isn't in Africa. It's two thousand kilometres of the forty-ninth parallel, between the US and Canada.",
+   "cap": "But the longest straight border on Earth isn't in Africa. It's 2,000 kilometres of the 49th parallel, between the US and Canada.",
+   "start": 29.875,
+   "end": 38.733
+  },
+  {
+   "i": 7,
+   "text": "Is your country drawn with a ruler? Tell me in the comments, and I'll check.",
+   "cap": "Is your country drawn with a ruler? Tell me in the comments, and I'll check.",
+   "start": 39.233,
+   "end": 43.181
+  }
+ ]
+}

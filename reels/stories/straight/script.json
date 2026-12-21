@@ -1,0 +1,43 @@
+{
+ "title": "Borders drawn with a ruler",
+ "lines": [
+  {
+   "text": "Somebody drew these borders with a ruler.",
+   "pause": 0.45
+  },
+  {
+   "text": "So I measured every land border on Earth. Two hundred and thirty-three thousand kilometres.",
+   "pause": 0.4,
+   "cap": "So I measured every land border on Earth. 233,000 kilometres."
+  },
+  {
+   "text": "Almost one kilometre in five is a dead-straight line.",
+   "pause": 0.45,
+   "cap": "Almost 1 kilometre in 5 is a dead-straight line."
+  },
+  {
+   "text": "And more than half of all those straight lines are in Africa.",
+   "pause": 0.45
+  },
+  {
+   "text": "Egypt's borders are eighty percent straight lines. Libya's and Mauritania's, seventy.",
+   "pause": 0.45,
+   "cap": "Egypt's borders are 80% straight lines. Libya's and Mauritania's, 70%."
+  },
+  {
+   "text": "Most of them were drawn by European empires, along lines of latitude and longitude, through deserts they had barely mapped.",
+   "pause": 0.5
+  },
+  {
+   "text": "But the longest straight border on Earth isn't in Africa. It's two thousand kilometres of the forty-ninth parallel, between the US and Canada.",
+   "pause": 0.5,
+   "cap": "But the longest straight border on Earth isn't in Africa. It's 2,000 kilometres of the 49th parallel, between the US and Canada."
+  },
+  {
+   "text": "Is your country drawn with a ruler? Tell me in the comments, and I'll check.",
+   "pause": 0.4
+  }
+ ],
+ "voice": "onwK4e9ZLuTAKqWW03F9",
+ "engine": "elevenlabs:eleven_multilingual_v2"
+}
