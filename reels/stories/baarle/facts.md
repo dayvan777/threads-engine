@@ -12,6 +12,7 @@
 | Length of the enclave borders | 35.2 km (H1 alone, with its six holes: 16.7 km) |
 | Buildings cut by the border, at least 10 m² on each side | 98 (140 with at least 1 m²) |
 | Times a street crosses the border | 210 (Tommel 22, Gierlestraat 18, Visweg 16) |
+| Walking the first 800 m of Visweg from its south end | 14 border crossings (`calc/baarle_walk.py`; stretches under 3 m merged) |
 | The house Loveren 2 / Loveren 19 | 161 m², 80 m² in Belgium |
 | The Zeeman shop footprint | 202 m², 141 m² in Belgium |
 

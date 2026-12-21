@@ -1,5 +1,5 @@
 {
- "duration": 42.741,
+ "duration": 48.688,
  "lines": [
   {
    "i": 0,
@@ -31,31 +31,38 @@
   },
   {
    "i": 4,
-   "text": "So which country do you live in? Wherever your front door is.",
-   "cap": "So which country do you live in? Wherever your front door is.",
+   "text": "Walk eight hundred metres down one street, and you cross the border fourteen times.",
+   "cap": "Walk 800 metres down one street, and you cross the border 14 times.",
    "start": 23.747,
-   "end": 26.84
+   "end": 29.244
   },
   {
    "i": 5,
-   "text": "This house has the border through the door itself. So it has two addresses, and two doorbells.",
-   "cap": "This house has the border through the door itself. So it has two addresses, and two doorbells.",
-   "start": 27.29,
-   "end": 33.702
+   "text": "So which country do you live in? Wherever your front door is.",
+   "cap": "So which country do you live in? Wherever your front door is.",
+   "start": 29.694,
+   "end": 32.787
   },
   {
    "i": 6,
-   "text": "In twenty twenty, lockdown closed the Belgian half of this shop. The Dutch half stayed open.",
-   "cap": "In 2020, lockdown closed the Belgian half of this shop. The Dutch half stayed open.",
-   "start": 34.152,
-   "end": 39.888
+   "text": "This house has the border through the door itself. So it has two addresses, and two doorbells.",
+   "cap": "This house has the border through the door itself. So it has two addresses, and two doorbells.",
+   "start": 33.237,
+   "end": 39.649
   },
   {
    "i": 7,
+   "text": "In twenty twenty, lockdown closed the Belgian half of this shop. The Dutch half stayed open.",
+   "cap": "In 2020, lockdown closed the Belgian half of this shop. The Dutch half stayed open.",
+   "start": 40.099,
+   "end": 45.835
+  },
+  {
+   "i": 8,
    "text": "Which side would you live on?",
    "cap": "Which side would you live on?",
-   "start": 40.388,
-   "end": 41.791
+   "start": 46.335,
+   "end": 47.738
   }
  ]
 }
