@@ -1,0 +1,17 @@
+#frame { background: radial-gradient(ellipse 900px 900px at 50% 44%, #f1ead9 0, #e4dbc5 55%, #c9bc9f 100%); }
+#gl { position: absolute; inset: 0; width: 1080px; height: 1920px; }
+.lb { position: absolute; font: 600 34px 'EB Garamond', serif; letter-spacing: .3em; color: #2a2620; transform: translate(-50%, -50%); white-space: nowrap; text-shadow: 0 0 8px rgba(244, 238, 222, .95), 0 0 3px rgba(244, 238, 222, .95); }
+.lb.sea { font-style: italic; font-weight: 500; letter-spacing: .2em; color: #eaf0ee; text-shadow: 0 1px 6px rgba(16, 40, 58, .8); }
+.pin { position: absolute; width: 0; height: 0; }
+.pin i { position: absolute; left: -2px; bottom: 0; width: 4px; background: #2a2620; transform-origin: 50% 100%; }
+.pin u { position: absolute; left: -11px; top: -11px; width: 14px; height: 14px; border-radius: 50%; background: #b23b2b; border: 4px solid #f6efe2; box-shadow: 0 3px 6px rgba(20, 14, 6, .45); }
+.pin b { position: absolute; left: 0; font: 34px/1 'Special Elite', monospace; font-weight: 400; background: #f4f0e6; color: #2a2620; padding: 11px 15px 7px; white-space: nowrap; letter-spacing: .05em; box-shadow: 0 6px 14px rgba(30, 24, 12, .35); transform-origin: 0 100%; }
+.pin.dark b { background: #2a2620; color: #f4f0e6; } .pin.red b { background: #b23b2b; color: #f6efe2; } .pin.gold b { background: #d9a531; }
+/* sea level read-out: a paper card with a live number */
+.level { position: absolute; left: 56px; top: 236px; padding: 50px 44px 26px 40px; min-width: 470px; background: url(/assets/card_paper.png) center/cover; box-shadow: 0 14px 34px rgba(30, 24, 12, .34); transform-origin: 0 0;
+  clip-path: polygon(0 2%, 7% 0, 30% 1.2%, 55% 0, 82% 1%, 100% 0, 99.3% 30%, 100% 62%, 99.2% 100%, 70% 98.8%, 41% 100%, 12% 98.6%, 0 100%, .6% 55%); }
+.level .fig { position: absolute; left: 0; top: 0; background: #d9a531; font: 26px 'Special Elite', monospace; padding: 6px 12px 3px; letter-spacing: .04em; color: #2a2620; }
+.level .n { font: 600 132px/1 'EB Garamond', serif; color: #2a2620; letter-spacing: -.02em; white-space: nowrap; font-variant-numeric: lining-nums tabular-nums; } .level .n small { font-size: 60px; margin-left: 12px; }
+.level .s { font: 28px/1.25 'Special Elite', monospace; color: rgba(42, 38, 32, .68); letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
+.level .bar { height: 12px; margin-top: 14px; background: #d6cbb0; } .level .bar i { display: block; height: 12px; background: #b23b2b; }
+.panel { position: absolute; background: url(/assets/card_paper.png) center/cover; box-shadow: 0 14px 34px rgba(30, 24, 12, .34); }

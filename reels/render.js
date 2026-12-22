@@ -8,6 +8,8 @@ const args = process.argv.slice(2);
 const workers = +(args[args.indexOf('--workers') + 1] || 4) || 4;
 const safe = args.includes('--safe');
 const ROOT = __dirname, OUT = path.join(ROOT, 'out', story);
+// stories drawn by the 3D relief engine name their own player page
+const PLAYER = fs.readFileSync(path.join(__dirname, 'stories', story, 'scene.js'), 'utf8').includes("engine: 'relief'") ? 'relief.html' : 'player.html';
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.woff2': 'font/woff2', '.woff': 'font/woff' };
 
 function serve() {
@@ -22,14 +24,16 @@ function serve() {
 }
 async function openPage(browser, port) {
   const page = await browser.newPage({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: 1 });
+  page.on('console', m => { if (m.type() === 'error') console.error('CONSOLE', m.text().slice(0, 1500)); });
   page.on('pageerror', e => console.error('PAGE ERROR', e.message));
-  await page.goto(`http://localhost:${port}/engine/player.html?story=${story}${safe ? '&safe' : ''}`);
+  await page.goto(`http://localhost:${port}/engine/${PLAYER}?story=${story}${safe ? '&safe' : ''}`);
   await page.waitForFunction('window.READY === true', null, { timeout: 60000 });
   return page;
 }
 (async () => {
   const server = await serve(); const port = server.address().port;
-  const browser = await chromium.launch();
+  const launch = () => chromium.launch(PLAYER === 'relief.html' ? { args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] } : {});
+  const browser = await launch(), extra = [];
   const first = await openPage(browser, port);
   const meta = await first.evaluate(() => window.SCENE_META);
   fs.mkdirSync(OUT, { recursive: true });
@@ -50,7 +54,10 @@ async function openPage(browser, port) {
     const dir = path.join(OUT, 'frames'); if (!from) fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true });
     // --to <sec> stops there, so one changed scene can be redrawn without the rest
     const N = args.includes('--to') ? Math.min(Math.ceil(meta.duration * meta.fps), Math.ceil(+args[args.indexOf('--to') + 1] * meta.fps)) : Math.ceil(meta.duration * meta.fps);
-    const pages = [first, ...await Promise.all(Array.from({ length: workers - 1 }, () => openPage(browser, port)))];
+    const pages = [first, ...await Promise.all(Array.from({ length: workers - 1 }, async () => {
+      if (PLAYER !== 'relief.html') return openPage(browser, port);
+      const b = await launch(); extra.push(b); return openPage(b, port); // pages of one browser share a single GPU process, so 3D workers get their own
+    }))];
     let next = Math.floor(from * meta.fps), done = 0; const t0 = Date.now();
     await Promise.all(pages.map(async page => {
       const loc = page.locator('#frame');
@@ -63,5 +70,5 @@ async function openPage(browser, port) {
     }));
     console.log('frames done', N);
   }
-  await browser.close(); server.close();
+  await Promise.all([browser, ...extra].map(b => b.close())); server.close();
 })();

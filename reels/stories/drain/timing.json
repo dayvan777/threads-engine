@@ -1,0 +1,68 @@
+{
+ "duration": 50.606,
+ "lines": [
+  {
+   "i": 0,
+   "text": "How much ocean would you have to drain, to walk from London to New York?",
+   "cap": "How much ocean would you have to drain, to walk from London to New York?",
+   "start": 0.35,
+   "end": 3.988
+  },
+  {
+   "i": 1,
+   "text": "The Atlantic is almost four kilometres deep. So I pulled the plug.",
+   "cap": "The Atlantic is almost 4 kilometres deep. So I pulled the plug.",
+   "start": 4.388,
+   "end": 8.693
+  },
+  {
+   "i": 2,
+   "text": "Thirty-five metres down, and you can walk to Paris.",
+   "cap": "35 metres down, and you can walk to Paris.",
+   "start": 9.143,
+   "end": 12.298
+  },
+  {
+   "i": 3,
+   "text": "Around fifty metres, Asia touches America. And that's it. You can walk to New York.",
+   "cap": "Around 50 metres, Asia touches America. And that's it. You can walk to New York.",
+   "start": 12.698,
+   "end": 18.067
+  },
+  {
+   "i": 4,
+   "text": "You only drained one percent of the ocean. But you're going the long way: sixteen thousand kilometres, through Siberia and Alaska.",
+   "cap": "You only drained 1% of the ocean. But you're going the long way: 16,000 kilometres, through Siberia and Alaska.",
+   "start": 18.517,
+   "end": 27.235
+  },
+  {
+   "i": 5,
+   "text": "Straight across the Atlantic? Eight hundred and twenty-nine metres. Over Iceland, and Greenland.",
+   "cap": "Straight across the Atlantic? 829 metres. Over Iceland, and Greenland.",
+   "start": 27.685,
+   "end": 33.673
+  },
+  {
+   "i": 6,
+   "text": "Australia joins at thirteen hundred. Antarctica, at thirty-three hundred. Now every continent is one.",
+   "cap": "Australia joins at 1,300. Antarctica, at 3,300. Now every continent is one.",
+   "start": 34.123,
+   "end": 41.403
+  },
+  {
+   "i": 7,
+   "text": "But Hawaii is still an island. Until five thousand, one hundred and ninety-six metres.",
+   "cap": "But Hawaii is still an island. Until 5,196 metres.",
+   "start": 41.853,
+   "end": 47.111
+  },
+  {
+   "i": 8,
+   "text": "So, where would you walk first?",
+   "cap": "So, where would you walk first?",
+   "start": 47.611,
+   "end": 49.656
+  }
+ ]
+}

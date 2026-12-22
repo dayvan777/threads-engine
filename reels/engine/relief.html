@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>3D relief reel player</title>
+<link rel="stylesheet" href="/node_modules/@fontsource/eb-garamond/500.css">
+<link rel="stylesheet" href="/node_modules/@fontsource/eb-garamond/500-italic.css">
+<link rel="stylesheet" href="/node_modules/@fontsource/eb-garamond/600.css">
+<link rel="stylesheet" href="/node_modules/@fontsource/special-elite/400.css">
+<link rel="stylesheet" href="/node_modules/@fontsource/ibm-plex-mono/500.css">
+<link rel="stylesheet" href="/node_modules/@fontsource/ibm-plex-mono/600.css">
+<link rel="stylesheet" href="engine.css">
+<link rel="stylesheet" href="relief.css">
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+</head>
+<body>
+<div id="frame">
+  <canvas id="gl" width="1080" height="1920"></canvas>
+  <div id="overlay"></div>
+  <img id="paper" src="/assets/paper_overlay.png">
+</div>
+<script type="module" src="relief.js"></script>
+</body>
+</html>

@@ -1,0 +1,50 @@
+{
+ "title": "Drain the ocean: walk from London to New York",
+ "lines": [
+  {
+   "text": "How much ocean would you have to drain, to walk from London to New York?",
+   "pause": 0.4
+  },
+  {
+   "text": "The Atlantic is almost four kilometres deep. So I pulled the plug.",
+   "pause": 0.45,
+   "cap": "The Atlantic is almost 4 kilometres deep. So I pulled the plug."
+  },
+  {
+   "text": "Thirty-five metres down, and you can walk to Paris.",
+   "pause": 0.4,
+   "cap": "35 metres down, and you can walk to Paris."
+  },
+  {
+   "text": "Around fifty metres, Asia touches America. And that's it. You can walk to New York.",
+   "pause": 0.45,
+   "cap": "Around 50 metres, Asia touches America. And that's it. You can walk to New York."
+  },
+  {
+   "text": "You only drained one percent of the ocean. But you're going the long way: sixteen thousand kilometres, through Siberia and Alaska.",
+   "pause": 0.45,
+   "cap": "You only drained 1% of the ocean. But you're going the long way: 16,000 kilometres, through Siberia and Alaska."
+  },
+  {
+   "text": "Straight across the Atlantic? Eight hundred and twenty-nine metres. Over Iceland, and Greenland.",
+   "pause": 0.45,
+   "cap": "Straight across the Atlantic? 829 metres. Over Iceland, and Greenland."
+  },
+  {
+   "text": "Australia joins at thirteen hundred. Antarctica, at thirty-three hundred. Now every continent is one.",
+   "pause": 0.45,
+   "cap": "Australia joins at 1,300. Antarctica, at 3,300. Now every continent is one."
+  },
+  {
+   "text": "But Hawaii is still an island. Until five thousand, one hundred and ninety-six metres.",
+   "pause": 0.5,
+   "cap": "But Hawaii is still an island. Until 5,196 metres."
+  },
+  {
+   "text": "So, where would you walk first?",
+   "pause": 0.4
+  }
+ ],
+ "voice": "onwK4e9ZLuTAKqWW03F9",
+ "engine": "elevenlabs:eleven_multilingual_v2"
+}
