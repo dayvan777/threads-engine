@@ -43,7 +43,17 @@ def decode(path, tempo=1.0):
                          capture_output=True, check=True).stdout
     a = np.frombuffer(raw, np.float32)
     nz = np.where(np.abs(a) > 0.01 * np.abs(a).max())[0]
-    return a[max(0, nz[0] - 480): nz[-1] + 1440]
+    a = a[max(0, nz[0] - 480): nz[-1] + 1440]
+    gap = float(os.environ.get("MAXGAP", "0"))   # seconds: longer silences inside a line are shortened to this
+    if gap > 0:
+        h = SR // 100; env = np.array([np.abs(a[k:k + 3 * h]).max() for k in range(0, len(a), h)]); quiet = env < .012 * np.abs(a).max(); keep = np.ones(len(a), bool); k = 0
+        while k < len(quiet):
+            j = k
+            while j < len(quiet) and quiet[j]: j += 1
+            if j - k > gap * 100 and j < len(quiet) and k > 0: m = int(gap * 50); keep[(k + m) * h:(j - m) * h] = False
+            k = max(j, k + 1)
+        a = a[keep]
+    return a
 
 if not FRESH and not os.path.exists(f"{story}/timing_authored.json"):
     json.dump(timing, open(f"{story}/timing_authored.json", "w"), indent=1)

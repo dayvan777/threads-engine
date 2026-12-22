@@ -28,6 +28,8 @@ for (const n of Object.keys(META)) {
   const h = new THREE.DataTexture(buf, m.w, m.h, THREE.RedFormat, THREE.HalfFloatType), l = new THREE.Texture(await img(TEX + n + '.png'));
   for (const x of [h, l]) { x.flipY = false; x.wrapS = n === 'world' ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping; x.wrapT = THREE.ClampToEdgeWrapping; x.minFilter = THREE.LinearMipmapNearestFilter; x.magFilter = THREE.LinearFilter; x.generateMipmaps = true; x.needsUpdate = true; }
   l.colorSpace = THREE.NoColorSpace; T[n] = { ...m, th: h, tl: l, buf, ti: blank, ta: blank };
+  if (m.fake) { const fb = new Uint16Array(await (await fetch(TEX + n + '.fh.h16')).arrayBuffer()), fh = new THREE.DataTexture(fb, m.w, m.h, THREE.RedFormat, THREE.HalfFloatType), fl = new THREE.Texture(await img(TEX + n + '.fl.png'));
+    for (const x of [fh, fl]) { x.flipY = false; x.wrapS = x.wrapT = THREE.ClampToEdgeWrapping; x.minFilter = THREE.LinearMipmapNearestFilter; x.magFilter = THREE.LinearFilter; x.generateMipmaps = true; x.colorSpace = THREE.NoColorSpace; x.needsUpdate = true; } T[n].fh = fh; T[n].fl = fl; T[n].fb = fb; }
   if (HAS_ID) for (const [k, ext, near] of [['ti', '.id.png', 1], ['ta', '.ax.png', 0]]) { const x = T[n][k] = new THREE.Texture(await img(TEX + n + ext)); x.format = near ? THREE.RGBAFormat : THREE.RGFormat; x.flipY = false; x.colorSpace = THREE.NoColorSpace; x.wrapS = l.wrapS;
     x.minFilter = near ? THREE.NearestFilter : THREE.LinearMipmapNearestFilter; x.magFilter = near ? THREE.NearestFilter : THREE.LinearFilter; x.generateMipmaps = !near; x.needsUpdate = true; }
 }
@@ -54,13 +56,15 @@ const U = { uC: { value: new THREE.Vector3() }, uE: { value: new THREE.Vector3()
   uSun: { value: new THREE.Vector3() }, uT: { value: 0 }, uWh: { value: T.world.th }, uWl: { value: T.world.tl }, uRh: { value: T.world.th }, uRl: { value: T.world.tl }, uBox: { value: new THREE.Vector4(0, 0, 1, 1) }, uMix: { value: 0 }, uIso: { value: 1 }, uGlobe: { value: 1 }, uNew: { value: 1 }, uGlow: { value: 0 }, uAlpha: { value: 1 }, uVort: { value: new THREE.Vector4(1, 0, 0, 0) },
   uSS: { value: SS }, uWi: { value: T.world.ti }, uWa: { value: T.world.ta }, uRi: { value: T.world.ti }, uRa: { value: T.world.ta }, uLut: { value: null }, uLH: { value: 0 }, uSunT: { value: new THREE.Vector3() }, uBord: { value: 1 }, uSat: { value: S.sat || 0 },
   uSee: { value: new THREE.Vector4() }, uSeeA: { value: new THREE.Vector2(0, 1) },   // uSeeA: bearing the sweep starts from, direction (+1 clockwise)
-  uSeeP: { value: new THREE.Vector3(1, 0, 0) } };
+  uSeeP: { value: new THREE.Vector3(1, 0, 0) },
+  uFh: { value: blank }, uFl: { value: blank }, uFk: { value: new THREE.Vector4(0, 0, 1, 0) },   // S.fake(t) -> [strength, longitude of the growing end, softness in degrees, western start]
+  uBas: { value: new THREE.Vector4(0, 0, 0, 0) }, uBasL: { value: 0 } };   // S.basin = { box: [lon0, lon1, lat0, lat1], level: t => m }: water of its own inside a box
 // 256 x 2 look-up table by country id: row 0 = tint (rgb + strength), row 1 = lift
 const lut = new Uint8Array(256 * 2 * 4); U.uLut.value = new THREE.DataTexture(lut, 256, 2, THREE.RGBAFormat, THREE.UnsignedByteType); U.uLut.value.needsUpdate = true;
 const IDS = HAS_ID ? await json('/calc/ids.json') : [], idOf = n => IDS.findIndex(x => x[1] === n) + 1;
 const COMMON = `
   precision highp float; precision highp sampler2D;
-  uniform sampler2D uWh, uWl, uRh, uRl; uniform vec4 uBox; uniform float uMix, uX, uLevel, uT, uIso, uGlobe, uNew, uGlow, uAlpha; uniform vec3 uEye, uSun; uniform vec4 uVort, uSee; uniform float uSS, uLH, uBord, uSat; uniform sampler2D uWi, uWa, uRi, uRa, uLut; uniform vec3 uSunT, uSeeP; uniform vec2 uSeeA;
+  uniform sampler2D uWh, uWl, uRh, uRl; uniform vec4 uBox; uniform float uMix, uX, uLevel, uT, uIso, uGlobe, uNew, uGlow, uAlpha; uniform vec3 uEye, uSun; uniform vec4 uVort, uSee; uniform float uSS, uLH, uBord, uSat; uniform sampler2D uWi, uWa, uRi, uRa, uLut; uniform vec3 uSunT, uSeeP; uniform vec2 uSeeA; uniform sampler2D uFh, uFl; uniform vec4 uFk, uBas; uniform float uBasL;
   const float PI = 3.14159265;
   // QUAD/QEND: pixels that will be thrown away skip the body; decided for all four pixels of a block together, because slopes are taken across it
   // SwiftShader runs both sides of an if for every pixel; only a loop that starts with no pixel alive is really skipped
@@ -70,6 +74,8 @@ const COMMON = `
   vec2 wuv(vec2 q) { return vec2((q.x + 180.) / 360., (90. - q.y) / 180.); }
   vec2 ruv(vec2 q) { return vec2(mod(q.x - uBox.x + 720., 360.) / uBox.z, (uBox.y - q.y) / uBox.w); }
   float inside(vec2 u) { vec2 e = smoothstep(vec2(0.), vec2(.05), u) * smoothstep(vec2(0.), vec2(.05), 1. - u); return e.x * e.y * uMix; }
+  float fkAt(vec2 q) { return uFk.x * (1. - smoothstep(uFk.y - uFk.z, uFk.y + uFk.z, q.x)) * smoothstep(uFk.w - 1., uFk.w + 1., q.x); }
+  float lev(vec2 q) { return ${S.basin ? 'q.x > uBas.x && q.x < uBas.y && q.y > uBas.z && q.y < uBas.w ? uBasL : uLevel' : 'uLevel'}; }
   // smooth reading of a per-country value: four ids, four table look-ups
   ivec2 idq(ivec2 q, ivec2 n) { return ivec2((q.x + n.x) % n.x, clamp(q.y, 0, n.y - 1)); }
   float lutL(float id, float pick) { float L = texelFetch(uLut, ivec2(int(id * 255. + .5), 1), 0).r; return pick < 0. ? L : abs(L - pick) < .003 ? 1. : 0.; }
@@ -85,18 +91,19 @@ const VERT = (water, lift) => `${COMMON}
   void main() {
     float a = uA * pow(position.x, uG), z = position.y;
     vec3 p = normalize(uC * cos(a) + (uE * sin(z) + uN * cos(z)) * sin(a)); vP = p;
-    ${water ? 'float r = 1. + uX * F(uLevel);' : `vec2 q = ll(p); vec2 u = ruv(q); float k = inside(u), h = 0.; WHEN(k < 1.) { h = textureLod(uWh, wuv(q), uGlobe).r; } WHEN(k > 0.) h = mix(h, textureLod(uRh, u, 0.).r, k); ${lift ? 'float r = 1. + uX * F(max(h, 0.)) + uPick * uLH;' : 'float r = 1. + uX * F(h);'}`}
+    ${water ? 'float r = 1. + uX * F(lev(ll(p)));' : `vec2 q = ll(p); vec2 u = ruv(q); float k = inside(u), h = 0.; WHEN(k < 1.) { h = textureLod(uWh, wuv(q), uGlobe).r; } WHEN(k > 0.) { float hr = textureLod(uRh, u, 0.).r; ${S.fake ? 'float fk = fkAt(q); WHEN(fk > 0.) hr += fk * textureLod(uFh, u, 0.).r;' : ''} h = mix(h, hr, k); } ${lift ? 'float r = 1. + uX * F(max(h, 0.)) + uPick * uLH;' : 'float r = 1. + uX * F(h);'}`}
     vW = p * r; gl_Position = projectionMatrix * viewMatrix * vec4(vW, 1.);
   }`;
 // one height tap first; 'skip' lets the land pass drop everything under water before the costly part, so no pixel is shaded twice
+const FH = u => S.fake ? ` + fk * textureGrad(uFh, ${u}, rx, ry).r` : '';
 const SAMPLE = skip => `
   vec3 P = normalize(vP); vec2 q = ll(P), uw = wuv(q), dx = dFdx(uw), dy = dFdy(uw); dx.x -= floor(dx.x + .5); dy.x -= floor(dy.x + .5);
-  dx *= .72; dy *= .72; vec2 ur = ruv(q), sc = vec2(360. / uBox.z, 180. / uBox.w), rx = dx * sc, ry = dy * sc; float k = inside(ur), h = 0.; bool wo = k < .999, re = k > 0.;
-  WHEN(wo) { h = textureGrad(uWh, uw, dx, dy).r; } WHEN(re) h = mix(h, textureGrad(uRh, ur, rx, ry).r, k);
+  dx *= .72; dy *= .72; vec2 ur = ruv(q), sc = vec2(360. / uBox.z, 180. / uBox.w), rx = dx * sc, ry = dy * sc; float k = inside(ur), h = 0.; bool wo = k < .999, re = k > 0.; float LV = lev(q); ${S.fake ? 'float fk = fkAt(q);' : ''}
+  WHEN(wo) { h = textureGrad(uWh, uw, dx, dy).r; } WHEN(re) h = mix(h, textureGrad(uRh, ur, rx, ry).r${FH('ur')}, k);
   ${skip}
-  vec3 lt = vec3(0.); WHEN(wo) { lt = textureGrad(uWl, uw, dx, dy).rgb; } WHEN(re) lt = mix(lt, textureGrad(uRl, ur, rx, ry).rgb, k);
+  vec3 lt = vec3(0.); WHEN(wo) { lt = textureGrad(uWl, uw, dx, dy).rgb; } WHEN(re) lt = mix(lt, ${S.fake ? 'mix(textureGrad(uRl, ur, rx, ry).rgb, textureGrad(uFl, ur, rx, ry).rgb, clamp(fk, 0., 1.))' : 'textureGrad(uRl, ur, rx, ry).rgb'}, k);
   // screen-space slope from two extra taps: smooth per pixel, where fwidth() would show 2x2 blocks
-  float hx = 0., hy = 0.; WHEN(k > .5) { hx = textureGrad(uRh, ur + rx, rx, ry).r - h; hy = textureGrad(uRh, ur + ry, rx, ry).r - h; } WHEN(k <= .5) { hx = textureGrad(uWh, uw + dx, dx, dy).r - h; hy = textureGrad(uWh, uw + dy, dx, dy).r - h; }
+  float hx = 0., hy = 0.; WHEN(k > .5) { hx = textureGrad(uRh, ur + rx, rx, ry).r${FH('ur + rx')} - h; hy = textureGrad(uRh, ur + ry, rx, ry).r${FH('ur + ry')} - h; } WHEN(k <= .5) { hx = textureGrad(uWh, uw + dx, dx, dy).r - h; hy = textureGrad(uWh, uw + dy, dx, dy).r - h; }
   float wh = length(vec2(hx, hy)) / .72 * uSS;`;
 const QUAD = c => `float al = ${c} ? 1. : 0.; float a1 = al + abs(dFdx(al)) + abs(dFdy(al)); a1 += abs(dFdx(a1)) + abs(dFdy(a1)); WHEN(a1 > 0.) {`, QEND = '} if (al < .5) discard;';
 const mat = (frag, water, lift) => new THREE.ShaderMaterial({ uniforms: lift ? { ...U, uPick: { value: 0 } } : U, vertexShader: VERT(water, lift), fragmentShader: `${COMMON} varying vec3 vP; varying vec3 vW; ${lift ? 'uniform float uPick;' : ''} ${frag}`, transparent: !!water, depthWrite: !water, side: THREE.FrontSide });
@@ -104,11 +111,12 @@ const landFrag = lift => `
   vec3 ramp(float d) { // newly dry seabed: gold on the shelf, through ochre and rust, to dark umber in the deep
     vec3 c = mix(vec3(.925, .735, .335), vec3(.862, .612, .225), smoothstep(0., 160., d)); c = mix(c, vec3(.760, .455, .200), smoothstep(160., 1500., d));
     c = mix(c, vec3(.580, .275, .165), smoothstep(1500., 3600., d)); return mix(c, vec3(.300, .170, .140), smoothstep(3600., 6500., d)); }
-  void main() { gl_FragColor = vec4(0.); ${lift ? QUAD('liftAt(vP, uPick) >= .5') : ''} ${SAMPLE(lift ? 'h = max(h, 1.);' : QUAD('h >= uLevel - 1. - abs(uLevel) * .012'))}
+  void main() { gl_FragColor = vec4(0.); ${lift ? QUAD('liftAt(vP, uPick) >= .5') : ''} ${SAMPLE(lift ? 'h = max(h, 1.);' : QUAD('h >= LV - 1. - abs(LV) * .012'))}
     vec3 paper = mix(vec3(.965, .938, .872), vec3(.905, .860, .765), smoothstep(150., 1400., h)); paper = mix(paper, vec3(.800, .735, .625), smoothstep(1400., 3600., h));
     paper = mix(paper, mix(vec3(.800, .838, .640), mix(vec3(.945, .858, .640), vec3(.800, .690, .560), smoothstep(700., 2600., h)), smoothstep(40., 800., h)), uSat); paper = mix(paper, vec3(.975, .970, .955), uSat * smoothstep(2500., 4200., h));
+    ${S.fake ? 'WHEN(fk > 0.) { paper = mix(paper, vec3(.62, .555, .50), fk * smoothstep(700., 1700., h)); paper = mix(paper, vec3(1., 1., 1.), fk * smoothstep(2300., 3000., h)); }' : ''}
     float wl = max(wh, .35), dry = smoothstep(-wl * .5, wl * .5, h);
-    vec3 bed = mix(vec3(.80, .77, .69), ramp(max(-h, 0.)), uNew);
+    vec3 bed = mix(vec3(.80, .77, .69), ramp(max(-h, 0.)${S.basin ? ' * 9.' : ''}), uNew);
     vec3 c = mix(bed, paper, dry); float mk = 0.;
     ${HAS_ID ? `vec4 tn = vec4(0.); vec2 ax = vec2(0.); WHEN(k > .5) { tn = tint4(uRi, ur); ax = textureGrad(uRa, ur, rx, ry).rg; } WHEN(k <= .5) { tn = tint4(uWi, uw); ax = textureGrad(uWa, uw, dx, dy).rg; } mk = ax.g;
     c = mix(c, tn.rgb / max(tn.a, .001) * mix(1., dot(c, vec3(.4, .4, .2)) / .9, .55), tn.a * dry); c = mix(c, vec3(.24, .19, .15), ax.r * .78 * uBord * dry);` : ''}
@@ -116,19 +124,19 @@ const landFrag = lift => `
     float L = lt.r, sh = lt.b;
     c *= clamp(pow(L / .60, 1.25), .34, 1.13); c *= 1. - .30 * sh; c *= 1. - .42 * max(lt.g * 2. - 1., 0.) + .10 * max(1. - lt.g * 2., 0.);
     c = mix(c, c * vec3(.93, .95, 1.02), sh * .6);
-    float wet = (1. - smoothstep(0., 10. + abs(uLevel) * .07, h - uLevel)) * step(uLevel, h) * (1. - dry); c *= 1. - .22 * wet;
-    float ln = abs(h + .5) / wl; float coast = (1. - smoothstep(.6, 1.7, ln)) * step(uLevel, h + .6); c = mix(c, vec3(.165, .149, .125), coast * .85);
+    float wet = (1. - smoothstep(0., 10. + abs(LV) * .07, h - LV)) * step(LV, h) * (1. - dry); c *= 1. - .22 * wet;
+    float ln = abs(h + .5) / wl; float coast = (1. - smoothstep(.6, 1.7, ln)) * step(LV, h + .6); c = mix(c, vec3(.165, .149, .125), coast * .85);
     ${HAS_ID && !lift ? 'c *= slabShade(P);' : ''}
     WHEN(uSee.x > 0.) { vec3 N = normalize(vec3(0., 1., 0.) - uSeeP * uSeeP.y), Ea = cross(N, uSeeP); float an = mod((atan(dot(P, Ea), dot(P, N)) - uSeeA.x) * uSeeA.y + 12.5663706, 6.2831853), d = acos(clamp(dot(P, uSeeP), -1., 1.)), on = step(an, uSee.y), beam = on * exp(-(uSee.y - an) * 5.) * uSee.z * (1. - smoothstep(uSee.w * .9, uSee.w, d));
       c = mix(c, c * vec3(.60, .64, .74), uSee.x * (1. - mk * on)); c = mix(c, vec3(1., .80, .30) * clamp(L / .62, .55, 1.25), uSee.x * mk * on * .80); c += vec3(1., .85, .45) * beam * .30; }
-    c = mix(c, vec3(1., .86, .45), uGlow * (1. - dry) * step(uLevel, h) * .35);
+    c = mix(c, vec3(1., .86, .45), uGlow * (1. - dry) * step(LV, h) * .35);
     float sph = dot(P, uSun); c *= mix(1., mix(.56, 1.06, smoothstep(-.35, .75, sph)), uGlobe * .5);
     vec3 V = normalize(uEye - vW); float rim = 1. - max(dot(P, V), 0.); c = mix(c, vec3(.96, .92, .83), pow(rim, 5.) * .5 * uGlobe * .5);
     gl_FragColor = vec4(c, 1.); ${QEND} }`;
 const land = mat(landFrag(false));
 const sea = mat(`
-  void main() { gl_FragColor = vec4(0.); ${SAMPLE(`float d = uLevel - h; ${QUAD('d > 0. || dot(P, normalize(uEye - vW)) <= .22')} d = max(d, 0.);`)}
-    float s = sqrt(d); vec3 c = mix(vec3(.575, .735, .720), vec3(.225, .455, .560), smoothstep(0., 14., s)); c = mix(c, vec3(.105, .270, .390), smoothstep(12., 48., s)); c = mix(c, vec3(.060, .165, .265), smoothstep(48., 82., s));
+  void main() { gl_FragColor = vec4(0.); ${SAMPLE(`float d = LV - h; ${QUAD('d > 0. || dot(P, normalize(uEye - vW)) <= .22')} d = max(d, 0.);`)}
+    float s = sqrt(d${S.basin ? ' * (q.x > uBas.x && q.x < uBas.y && q.y > uBas.z && q.y < uBas.w ? 7. : 1.)' : ''}); vec3 c = mix(vec3(.575, .735, .720), vec3(.225, .455, .560), smoothstep(0., 14., s)); c = mix(c, vec3(.105, .270, .390), smoothstep(12., 48., s)); c = mix(c, vec3(.060, .165, .265), smoothstep(48., 82., s));
     c *= clamp(pow(lt.r / .60, .55), .78, 1.10);
     float fs = F(d), g = abs(fract(fs / 7.) - .5) * 7. / max(fwidth(fs), 1e-5); c = mix(c, c * 1.22 + .02, (1. - smoothstep(.4 * uSS, 1.3 * uSS, g)) * .30 * (1. - smoothstep(1.4, 4., fwidth(fs) * uSS)));
     float wv = sin(q.y * 900. / uAlpha + sin(q.x * 160. / uAlpha + uT * 1.7) * 1.4 + uT * 2.2) ; c += wv * .012;
@@ -235,7 +243,7 @@ window.DBG = { scene, renderer, U, slabs, walls, routes, cam3 }; window.CAMAT = 
 window.renderFrame = t => {
   const level = S.level(t); texNow = 'world'; for (const [a, n] of S.tex || []) if (t >= a) texNow = n;
   const c = setCam(camAt(t), t); ctx.cam = c; ctx.level = level;
-  const r = T[texNow]; U.uLevel.value = level; U.uRh.value = r.th; U.uRl.value = r.tl; U.uRi.value = r.ti; U.uRa.value = r.ta; if (S.paint) paint(t, c); U.uBox.value.set(r.lon0, r.lat1, r.dlon, r.dlat); U.uMix.value = texNow === 'world' ? 0 : 1 - .999 * clamp((c.w - 9000) / 4000); U.uNew.value = S.newLand ? S.newLand(t) : 1; U.uGlow.value = S.glow ? S.glow(t) : 0;
+  const r = T[texNow]; U.uLevel.value = level; U.uRh.value = r.th; U.uRl.value = r.tl; U.uRi.value = r.ti; U.uRa.value = r.ta; if (S.fake) { const f = S.fake(t); U.uFh.value = r.fh || blank; U.uFl.value = r.fl || blank; U.uFk.value.set(r.fh ? f[0] : 0, f[1], f[2], f[3]); } if (S.basin) { U.uBas.value.set(...S.basin.box); U.uBasL.value = S.basin.level(t); } if (S.paint) paint(t, c); U.uBox.value.set(r.lon0, r.lat1, r.dlon, r.dlat); U.uMix.value = texNow === 'world' ? 0 : 1 - .999 * clamp((c.w - 9000) / 4000); U.uNew.value = S.newLand ? S.newLand(t) : 1; U.uGlow.value = S.glow ? S.glow(t) : 0;
   for (const q of routes) {
     const v = vis(t, q.show, .4, .4), k = q.k(t), ls = [q.plan, q.under, q.line, q.ghost]; for (const l of ls) l.visible = v > 0; if (!v) continue;
     const pos = (a, b, over) => { const out = []; for (let i = 0; i < q.P.length; i++) if (q.L[i] >= a && q.L[i] <= b) { const hk = q.hs[texNow] || (q.hs[texNow] = []), h = q.hh ? q.hh[i] : hk[i] ?? (hk[i] = heightAt(...q.pts[i], texNow)); const s = 1 + U.uX.value * F(Math.max(h, level)) + over; out.push(q.P[i].x * s, q.P[i].y * s, q.P[i].z * s); } return out; };

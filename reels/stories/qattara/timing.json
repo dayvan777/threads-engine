@@ -1,0 +1,885 @@
+{
+ "duration": 63.028,
+ "lines": [
+  {
+   "i": 0,
+   "text": "Two hundred and thirteen nuclear bombs. In one line. In Egypt. This was a real plan.",
+   "cap": "213 nuclear bombs. In one line. In Egypt. This was a real plan.",
+   "start": 0.35,
+   "end": 6.311,
+   "words": [
+    {
+     "w": "213",
+     "s": 0.4,
+     "e": 1.44
+    },
+    {
+     "w": "nuclear",
+     "s": 1.52,
+     "e": 1.84
+    },
+    {
+     "w": "bombs.",
+     "s": 1.9,
+     "e": 2.32
+    },
+    {
+     "w": "In",
+     "s": 2.76,
+     "e": 2.86
+    },
+    {
+     "w": "one",
+     "s": 2.94,
+     "e": 3.06
+    },
+    {
+     "w": "line.",
+     "s": 3.14,
+     "e": 3.5
+    },
+    {
+     "w": "In",
+     "s": 3.92,
+     "e": 4.019
+    },
+    {
+     "w": "Egypt.",
+     "s": 4.1,
+     "e": 4.5
+    },
+    {
+     "w": "This",
+     "s": 4.92,
+     "e": 5.06
+    },
+    {
+     "w": "was",
+     "s": 5.12,
+     "e": 5.2
+    },
+    {
+     "w": "a",
+     "s": 5.26,
+     "e": 5.36
+    },
+    {
+     "w": "real",
+     "s": 5.42,
+     "e": 5.7
+    },
+    {
+     "w": "plan.",
+     "s": 5.8,
+     "e": 6.2
+    }
+   ]
+  },
+  {
+   "i": 1,
+   "text": "And it wasn't a war. They wanted to make a sea.",
+   "cap": "And it wasn't a war. They wanted to make a sea.",
+   "start": 6.811,
+   "end": 9.407,
+   "words": [
+    {
+     "w": "And",
+     "s": 6.84,
+     "e": 6.9
+    },
+    {
+     "w": "it",
+     "s": 6.94,
+     "e": 7.02
+    },
+    {
+     "w": "wasn't",
+     "s": 7.06,
+     "e": 7.32
+    },
+    {
+     "w": "a",
+     "s": 7.38,
+     "e": 7.44
+    },
+    {
+     "w": "war.",
+     "s": 7.5,
+     "e": 7.76
+    },
+    {
+     "w": "They",
+     "s": 8.16,
+     "e": 8.28
+    },
+    {
+     "w": "wanted",
+     "s": 8.34,
+     "e": 8.54
+    },
+    {
+     "w": "to",
+     "s": 8.6,
+     "e": 8.66
+    },
+    {
+     "w": "make",
+     "s": 8.7,
+     "e": 8.84
+    },
+    {
+     "w": "a",
+     "s": 8.88,
+     "e": 8.96
+    },
+    {
+     "w": "sea.",
+     "s": 9.06,
+     "e": 9.32
+    }
+   ]
+  },
+  {
+   "i": 2,
+   "text": "This is the Qattara Depression. A hole in the Sahara the size of New Jersey, a hundred and thirty-three metres below sea level.",
+   "cap": "This is the Qattara Depression. A hole in the Sahara the size of New Jersey, 133 metres below sea level.",
+   "start": 9.907,
+   "end": 16.6,
+   "words": [
+    {
+     "w": "This",
+     "s": 9.98,
+     "e": 10.2
+    },
+    {
+     "w": "is",
+     "s": 10.26,
+     "e": 10.34
+    },
+    {
+     "w": "the",
+     "s": 10.38,
+     "e": 10.42
+    },
+    {
+     "w": "Qattara",
+     "s": 10.48,
+     "e": 10.82
+    },
+    {
+     "w": "Depression.",
+     "s": 10.86,
+     "e": 11.36
+    },
+    {
+     "w": "A",
+     "s": 11.8,
+     "e": 11.84
+    },
+    {
+     "w": "hole",
+     "s": 11.9,
+     "e": 12.16
+    },
+    {
+     "w": "in",
+     "s": 12.2,
+     "e": 12.28
+    },
+    {
+     "w": "the",
+     "s": 12.3,
+     "e": 12.38
+    },
+    {
+     "w": "Sahara",
+     "s": 12.42,
+     "e": 12.82
+    },
+    {
+     "w": "the",
+     "s": 13.16,
+     "e": 13.26
+    },
+    {
+     "w": "size",
+     "s": 13.32,
+     "e": 13.58
+    },
+    {
+     "w": "of",
+     "s": 13.62,
+     "e": 13.68
+    },
+    {
+     "w": "New",
+     "s": 13.72,
+     "e": 13.84
+    },
+    {
+     "w": "Jersey,",
+     "s": 13.92,
+     "e": 14.28
+    },
+    {
+     "w": "133",
+     "s": 14.66,
+     "e": 15.42
+    },
+    {
+     "w": "metres",
+     "s": 15.46,
+     "e": 15.72
+    },
+    {
+     "w": "below",
+     "s": 15.76,
+     "e": 16.0
+    },
+    {
+     "w": "sea",
+     "s": 16.079,
+     "e": 16.2
+    },
+    {
+     "w": "level.",
+     "s": 16.26,
+     "e": 16.5
+    }
+   ]
+  },
+  {
+   "i": 3,
+   "text": "And the Mediterranean is right there.",
+   "cap": "And the Mediterranean is right there.",
+   "start": 17.05,
+   "end": 18.943,
+   "words": [
+    {
+     "w": "And",
+     "s": 17.08,
+     "e": 17.16
+    },
+    {
+     "w": "the",
+     "s": 17.18,
+     "e": 17.22
+    },
+    {
+     "w": "Mediterranean",
+     "s": 17.26,
+     "e": 18.04
+    },
+    {
+     "w": "is",
+     "s": 18.12,
+     "e": 18.26
+    },
+    {
+     "w": "right",
+     "s": 18.36,
+     "e": 18.56
+    },
+    {
+     "w": "there.",
+     "s": 18.62,
+     "e": 18.88
+    }
+   ]
+  },
+  {
+   "i": 4,
+   "text": "The only problem is the rock in between. Too expensive to dig. So a German engineer had an idea. Two hundred and thirteen holes. One bomb in each. Every one, a hundred times Hiroshima.",
+   "cap": "The only problem is the rock in between. Too expensive to dig. So a German engineer had an idea. 213 holes. One bomb in each. Every one, 100 times Hiroshima.",
+   "start": 19.343,
+   "end": 32.49,
+   "words": [
+    {
+     "w": "The",
+     "s": 19.36,
+     "e": 19.44
+    },
+    {
+     "w": "only",
+     "s": 19.5,
+     "e": 19.66
+    },
+    {
+     "w": "problem",
+     "s": 19.7,
+     "e": 20.0
+    },
+    {
+     "w": "is",
+     "s": 20.34,
+     "e": 20.42
+    },
+    {
+     "w": "the",
+     "s": 20.48,
+     "e": 20.56
+    },
+    {
+     "w": "rock",
+     "s": 20.62,
+     "e": 20.94
+    },
+    {
+     "w": "in",
+     "s": 21.0,
+     "e": 21.08
+    },
+    {
+     "w": "between.",
+     "s": 21.12,
+     "e": 21.6
+    },
+    {
+     "w": "Too",
+     "s": 22.02,
+     "e": 22.14
+    },
+    {
+     "w": "expensive",
+     "s": 22.2,
+     "e": 22.68
+    },
+    {
+     "w": "to",
+     "s": 22.72,
+     "e": 22.82
+    },
+    {
+     "w": "dig.",
+     "s": 22.88,
+     "e": 23.12
+    },
+    {
+     "w": "So",
+     "s": 23.54,
+     "e": 23.6
+    },
+    {
+     "w": "a",
+     "s": 23.66,
+     "e": 23.72
+    },
+    {
+     "w": "German",
+     "s": 23.8,
+     "e": 24.1
+    },
+    {
+     "w": "engineer",
+     "s": 24.16,
+     "e": 24.64
+    },
+    {
+     "w": "had",
+     "s": 25.06,
+     "e": 25.18
+    },
+    {
+     "w": "an",
+     "s": 25.2,
+     "e": 25.28
+    },
+    {
+     "w": "idea.",
+     "s": 25.36,
+     "e": 25.78
+    },
+    {
+     "w": "213",
+     "s": 26.18,
+     "e": 27.4
+    },
+    {
+     "w": "holes.",
+     "s": 27.48,
+     "e": 27.88
+    },
+    {
+     "w": "One",
+     "s": 28.38,
+     "e": 28.54
+    },
+    {
+     "w": "bomb",
+     "s": 28.64,
+     "e": 28.96
+    },
+    {
+     "w": "in",
+     "s": 29.02,
+     "e": 29.12
+    },
+    {
+     "w": "each.",
+     "s": 29.2,
+     "e": 29.52
+    },
+    {
+     "w": "Every",
+     "s": 29.94,
+     "e": 30.14
+    },
+    {
+     "w": "one,",
+     "s": 30.26,
+     "e": 30.42
+    },
+    {
+     "w": "100",
+     "s": 30.72,
+     "e": 31.08
+    },
+    {
+     "w": "times",
+     "s": 31.18,
+     "e": 31.52
+    },
+    {
+     "w": "Hiroshima.",
+     "s": 31.56,
+     "e": 32.119
+    }
+   ]
+  },
+  {
+   "i": 5,
+   "text": "Then, the sea pours in.",
+   "cap": "Then, the sea pours in.",
+   "start": 35.09,
+   "end": 36.72,
+   "words": [
+    {
+     "w": "Then,",
+     "s": 35.18,
+     "e": 35.38
+    },
+    {
+     "w": "the",
+     "s": 35.78,
+     "e": 35.88
+    },
+    {
+     "w": "sea",
+     "s": 35.94,
+     "e": 36.1
+    },
+    {
+     "w": "pours",
+     "s": 36.16,
+     "e": 36.4
+    },
+    {
+     "w": "in.",
+     "s": 36.46,
+     "e": 36.64
+    }
+   ]
+  },
+  {
+   "i": 6,
+   "text": "And here's the genius part. It never fills up. The desert sun dries it out as fast as the sea comes in. So the water runs forever, and so does the power plant.",
+   "cap": "And here's the genius part. It never fills up. The desert sun dries it out as fast as the sea comes in. So the water runs forever, and so does the power plant.",
+   "start": 38.72,
+   "end": 48.32,
+   "words": [
+    {
+     "w": "And",
+     "s": 38.74,
+     "e": 38.84
+    },
+    {
+     "w": "here's",
+     "s": 38.92,
+     "e": 39.22
+    },
+    {
+     "w": "the",
+     "s": 39.26,
+     "e": 39.32
+    },
+    {
+     "w": "genius",
+     "s": 39.38,
+     "e": 39.72
+    },
+    {
+     "w": "part.",
+     "s": 39.78,
+     "e": 40.04
+    },
+    {
+     "w": "It",
+     "s": 40.42,
+     "e": 40.54
+    },
+    {
+     "w": "never",
+     "s": 40.62,
+     "e": 40.82
+    },
+    {
+     "w": "fills",
+     "s": 40.88,
+     "e": 41.12
+    },
+    {
+     "w": "up.",
+     "s": 41.22,
+     "e": 41.36
+    },
+    {
+     "w": "The",
+     "s": 41.62,
+     "e": 41.68
+    },
+    {
+     "w": "desert",
+     "s": 41.74,
+     "e": 41.98
+    },
+    {
+     "w": "sun",
+     "s": 42.06,
+     "e": 42.3
+    },
+    {
+     "w": "dries",
+     "s": 42.38,
+     "e": 42.64
+    },
+    {
+     "w": "it",
+     "s": 42.68,
+     "e": 42.74
+    },
+    {
+     "w": "out",
+     "s": 42.8,
+     "e": 42.9
+    },
+    {
+     "w": "as",
+     "s": 42.94,
+     "e": 43.04
+    },
+    {
+     "w": "fast",
+     "s": 43.1,
+     "e": 43.36
+    },
+    {
+     "w": "as",
+     "s": 43.42,
+     "e": 43.48
+    },
+    {
+     "w": "the",
+     "s": 43.52,
+     "e": 43.6
+    },
+    {
+     "w": "sea",
+     "s": 43.66,
+     "e": 43.82
+    },
+    {
+     "w": "comes",
+     "s": 43.9,
+     "e": 44.12
+    },
+    {
+     "w": "in.",
+     "s": 44.2,
+     "e": 44.38
+    },
+    {
+     "w": "So",
+     "s": 44.94,
+     "e": 45.02
+    },
+    {
+     "w": "the",
+     "s": 45.06,
+     "e": 45.14
+    },
+    {
+     "w": "water",
+     "s": 45.2,
+     "e": 45.48
+    },
+    {
+     "w": "runs",
+     "s": 45.54,
+     "e": 45.84
+    },
+    {
+     "w": "forever,",
+     "s": 45.88,
+     "e": 46.28
+    },
+    {
+     "w": "and",
+     "s": 46.74,
+     "e": 46.84
+    },
+    {
+     "w": "so",
+     "s": 46.92,
+     "e": 47.04
+    },
+    {
+     "w": "does",
+     "s": 47.08,
+     "e": 47.18
+    },
+    {
+     "w": "the",
+     "s": 47.22,
+     "e": 47.28
+    },
+    {
+     "w": "power",
+     "s": 47.34,
+     "e": 47.54
+    },
+    {
+     "w": "plant.",
+     "s": 47.58,
+     "e": 47.94
+    }
+   ]
+  },
+  {
+   "i": 7,
+   "text": "Egypt looked at the bombs, and said no.",
+   "cap": "Egypt looked at the bombs, and said no.",
+   "start": 48.82,
+   "end": 51.166,
+   "words": [
+    {
+     "w": "Egypt",
+     "s": 48.92,
+     "e": 49.24
+    },
+    {
+     "w": "looked",
+     "s": 49.28,
+     "e": 49.42
+    },
+    {
+     "w": "at",
+     "s": 49.44,
+     "e": 49.5
+    },
+    {
+     "w": "the",
+     "s": 49.54,
+     "e": 49.6
+    },
+    {
+     "w": "bombs,",
+     "s": 49.64,
+     "e": 50.0
+    },
+    {
+     "w": "and",
+     "s": 50.4,
+     "e": 50.52
+    },
+    {
+     "w": "said",
+     "s": 50.58,
+     "e": 50.76
+    },
+    {
+     "w": "no.",
+     "s": 50.82,
+     "e": 51.08
+    }
+   ]
+  },
+  {
+   "i": 8,
+   "text": "But the idea refused to die. They only gave up on it in May twenty twenty-six.",
+   "cap": "But the idea refused to die. They only gave up on it in May 2026.",
+   "start": 51.616,
+   "end": 56.967,
+   "words": [
+    {
+     "w": "But",
+     "s": 51.62,
+     "e": 51.72
+    },
+    {
+     "w": "the",
+     "s": 51.74,
+     "e": 51.84
+    },
+    {
+     "w": "idea",
+     "s": 51.94,
+     "e": 52.26
+    },
+    {
+     "w": "refused",
+     "s": 52.58,
+     "e": 53.04
+    },
+    {
+     "w": "to",
+     "s": 53.08,
+     "e": 53.16
+    },
+    {
+     "w": "die.",
+     "s": 53.2,
+     "e": 53.52
+    },
+    {
+     "w": "They",
+     "s": 53.88,
+     "e": 54.08
+    },
+    {
+     "w": "only",
+     "s": 54.18,
+     "e": 54.42
+    },
+    {
+     "w": "gave",
+     "s": 54.48,
+     "e": 54.66
+    },
+    {
+     "w": "up",
+     "s": 54.7,
+     "e": 54.8
+    },
+    {
+     "w": "on",
+     "s": 54.84,
+     "e": 54.9
+    },
+    {
+     "w": "it",
+     "s": 54.94,
+     "e": 55.02
+    },
+    {
+     "w": "in",
+     "s": 55.36,
+     "e": 55.48
+    },
+    {
+     "w": "May",
+     "s": 55.54,
+     "e": 55.78
+    },
+    {
+     "w": "2026.",
+     "s": 55.86,
+     "e": 56.84
+    }
+   ]
+  },
+  {
+   "i": 9,
+   "text": "Would you have pressed the button? Yes, or no? And like and follow for the next one.",
+   "cap": "Would you have pressed the button? Yes, or no? And like and follow for the next one.",
+   "start": 57.467,
+   "end": 62.178,
+   "words": [
+    {
+     "w": "Would",
+     "s": 57.48,
+     "e": 57.6
+    },
+    {
+     "w": "you",
+     "s": 57.64,
+     "e": 57.7
+    },
+    {
+     "w": "have",
+     "s": 57.72,
+     "e": 57.82
+    },
+    {
+     "w": "pressed",
+     "s": 57.84,
+     "e": 58.04
+    },
+    {
+     "w": "the",
+     "s": 58.06,
+     "e": 58.12
+    },
+    {
+     "w": "button?",
+     "s": 58.16,
+     "e": 58.42
+    },
+    {
+     "w": "Yes,",
+     "s": 58.88,
+     "e": 59.14
+    },
+    {
+     "w": "or",
+     "s": 59.52,
+     "e": 59.6
+    },
+    {
+     "w": "no?",
+     "s": 59.7,
+     "e": 59.96
+    },
+    {
+     "w": "And",
+     "s": 60.4,
+     "e": 60.5
+    },
+    {
+     "w": "like",
+     "s": 60.56,
+     "e": 60.72
+    },
+    {
+     "w": "and",
+     "s": 60.74,
+     "e": 60.82
+    },
+    {
+     "w": "follow",
+     "s": 60.9,
+     "e": 61.14
+    },
+    {
+     "w": "for",
+     "s": 61.48,
+     "e": 61.54
+    },
+    {
+     "w": "the",
+     "s": 61.58,
+     "e": 61.62
+    },
+    {
+     "w": "next",
+     "s": 61.68,
+     "e": 61.88
+    },
+    {
+     "w": "one.",
+     "s": 61.94,
+     "e": 62.1
+    }
+   ]
+  }
+ ]
+}

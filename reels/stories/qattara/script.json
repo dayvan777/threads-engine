@@ -1,0 +1,51 @@
+{
+ "title": "213 bombs for a sea",
+ "lines": [
+  {
+   "text": "Two hundred and thirteen nuclear bombs. In one line. In Egypt. This was a real plan.",
+   "cap": "213 nuclear bombs. In one line. In Egypt. This was a real plan.",
+   "pause": 0.5
+  },
+  {
+   "text": "And it wasn't a war. They wanted to make a sea.",
+   "pause": 0.5
+  },
+  {
+   "text": "This is the Qattara Depression. A hole in the Sahara the size of New Jersey, a hundred and thirty-three metres below sea level.",
+   "cap": "This is the Qattara Depression. A hole in the Sahara the size of New Jersey, 133 metres below sea level.",
+   "pause": 0.45
+  },
+  {
+   "text": "And the Mediterranean is right there.",
+   "pause": 0.4
+  },
+  {
+   "text": "The only problem is the rock in between. Too expensive to dig. So a German engineer had an idea. Two hundred and thirteen holes. One bomb in each. Every one, a hundred times Hiroshima.",
+   "cap": "The only problem is the rock in between. Too expensive to dig. So a German engineer had an idea. 213 holes. One bomb in each. Every one, 100 times Hiroshima.",
+   "pause": 2.6
+  },
+  {
+   "text": "Then, the sea pours in.",
+   "pause": 2.0
+  },
+  {
+   "text": "And here's the genius part. It never fills up. The desert sun dries it out as fast as the sea comes in. So the water runs forever, and so does the power plant.",
+   "pause": 0.5
+  },
+  {
+   "text": "Egypt looked at the bombs, and said no.",
+   "pause": 0.45
+  },
+  {
+   "text": "But the idea refused to die. They only gave up on it in May twenty twenty-six.",
+   "pause": 0.5,
+   "cap": "But the idea refused to die. They only gave up on it in May 2026."
+  },
+  {
+   "text": "Would you have pressed the button? Yes, or no? And like and follow for the next one.",
+   "pause": 0.3
+  }
+ ],
+ "voice": "onwK4e9ZLuTAKqWW03F9",
+ "engine": "elevenlabs:eleven_multilingual_v2"
+}

@@ -1,0 +1,885 @@
+{
+ "duration": 62.12,
+ "lines": [
+  {
+   "i": 0,
+   "text": "For almost a hundred years, these mountains were on the maps of Africa. They never existed.",
+   "cap": "For almost a hundred years, these mountains were on the maps of Africa. They never existed.",
+   "start": 0.35,
+   "end": 5.795,
+   "words": [
+    {
+     "w": "For",
+     "s": 0.38,
+     "e": 0.46
+    },
+    {
+     "w": "almost",
+     "s": 0.5,
+     "e": 0.76
+    },
+    {
+     "w": "a",
+     "s": 0.78,
+     "e": 0.82
+    },
+    {
+     "w": "hundred",
+     "s": 0.86,
+     "e": 1.08
+    },
+    {
+     "w": "years,",
+     "s": 1.14,
+     "e": 1.44
+    },
+    {
+     "w": "these",
+     "s": 1.84,
+     "e": 2.0
+    },
+    {
+     "w": "mountains",
+     "s": 2.06,
+     "e": 2.52
+    },
+    {
+     "w": "were",
+     "s": 2.74,
+     "e": 2.82
+    },
+    {
+     "w": "on",
+     "s": 2.86,
+     "e": 2.94
+    },
+    {
+     "w": "the",
+     "s": 2.98,
+     "e": 3.04
+    },
+    {
+     "w": "maps",
+     "s": 3.08,
+     "e": 3.38
+    },
+    {
+     "w": "of",
+     "s": 3.54,
+     "e": 3.66
+    },
+    {
+     "w": "Africa.",
+     "s": 3.74,
+     "e": 4.12
+    },
+    {
+     "w": "They",
+     "s": 4.5,
+     "e": 4.64
+    },
+    {
+     "w": "never",
+     "s": 4.74,
+     "e": 4.92
+    },
+    {
+     "w": "existed.",
+     "s": 4.96,
+     "e": 5.4
+    }
+   ]
+  },
+  {
+   "i": 1,
+   "text": "Seventeen ninety-eight. An explorer is just back from the river Niger, with a rumour. Great mountains, in a kingdom called Kong.",
+   "cap": "1798. An explorer is just back from the river Niger, with a rumour. Great mountains, in a kingdom called Kong.",
+   "start": 6.295,
+   "end": 14.234,
+   "words": [
+    {
+     "w": "1798.",
+     "s": 6.4,
+     "e": 7.36
+    },
+    {
+     "w": "An",
+     "s": 7.76,
+     "e": 7.84
+    },
+    {
+     "w": "explorer",
+     "s": 7.88,
+     "e": 8.42
+    },
+    {
+     "w": "is",
+     "s": 8.78,
+     "e": 8.9
+    },
+    {
+     "w": "just",
+     "s": 8.98,
+     "e": 9.14
+    },
+    {
+     "w": "back",
+     "s": 9.2,
+     "e": 9.38
+    },
+    {
+     "w": "from",
+     "s": 9.42,
+     "e": 9.5
+    },
+    {
+     "w": "the",
+     "s": 9.54,
+     "e": 9.6
+    },
+    {
+     "w": "river",
+     "s": 9.64,
+     "e": 9.8
+    },
+    {
+     "w": "Niger,",
+     "s": 9.84,
+     "e": 10.14
+    },
+    {
+     "w": "with",
+     "s": 10.48,
+     "e": 10.56
+    },
+    {
+     "w": "a",
+     "s": 10.6,
+     "e": 10.66
+    },
+    {
+     "w": "rumour.",
+     "s": 10.7,
+     "e": 10.94
+    },
+    {
+     "w": "Great",
+     "s": 11.32,
+     "e": 11.52
+    },
+    {
+     "w": "mountains,",
+     "s": 11.6,
+     "e": 12.02
+    },
+    {
+     "w": "in",
+     "s": 12.42,
+     "e": 12.48
+    },
+    {
+     "w": "a",
+     "s": 12.52,
+     "e": 12.56
+    },
+    {
+     "w": "kingdom",
+     "s": 12.6,
+     "e": 12.92
+    },
+    {
+     "w": "called",
+     "s": 13.22,
+     "e": 13.46
+    },
+    {
+     "w": "Kong.",
+     "s": 13.52,
+     "e": 13.84
+    }
+   ]
+  },
+  {
+   "i": 2,
+   "text": "Nobody in London knew where the Niger ended. So a famous mapmaker drew a wall to stop it.",
+   "cap": "Nobody in London knew where the Niger ended. So a famous mapmaker drew a wall to stop it.",
+   "start": 14.684,
+   "end": 20.056,
+   "words": [
+    {
+     "w": "Nobody",
+     "s": 14.76,
+     "e": 15.08
+    },
+    {
+     "w": "in",
+     "s": 15.12,
+     "e": 15.22
+    },
+    {
+     "w": "London",
+     "s": 15.26,
+     "e": 15.56
+    },
+    {
+     "w": "knew",
+     "s": 15.86,
+     "e": 16.04
+    },
+    {
+     "w": "where",
+     "s": 16.079,
+     "e": 16.219
+    },
+    {
+     "w": "the",
+     "s": 16.26,
+     "e": 16.32
+    },
+    {
+     "w": "Niger",
+     "s": 16.379,
+     "e": 16.66
+    },
+    {
+     "w": "ended.",
+     "s": 16.74,
+     "e": 17.06
+    },
+    {
+     "w": "So",
+     "s": 17.46,
+     "e": 17.54
+    },
+    {
+     "w": "a",
+     "s": 17.6,
+     "e": 17.66
+    },
+    {
+     "w": "famous",
+     "s": 17.72,
+     "e": 18.0
+    },
+    {
+     "w": "mapmaker",
+     "s": 18.06,
+     "e": 18.46
+    },
+    {
+     "w": "drew",
+     "s": 18.82,
+     "e": 18.94
+    },
+    {
+     "w": "a",
+     "s": 19.0,
+     "e": 19.06
+    },
+    {
+     "w": "wall",
+     "s": 19.12,
+     "e": 19.36
+    },
+    {
+     "w": "to",
+     "s": 19.42,
+     "e": 19.54
+    },
+    {
+     "w": "stop",
+     "s": 19.64,
+     "e": 19.8
+    },
+    {
+     "w": "it.",
+     "s": 19.84,
+     "e": 19.96
+    }
+   ]
+  },
+  {
+   "i": 3,
+   "text": "Others copied him. And the mountains grew. Right across the continent. With snow on top, and gold below.",
+   "cap": "Others copied him. And the mountains grew. Right across the continent. With snow on top, and gold below.",
+   "start": 20.556,
+   "end": 27.301,
+   "words": [
+    {
+     "w": "Others",
+     "s": 20.62,
+     "e": 20.88
+    },
+    {
+     "w": "copied",
+     "s": 20.94,
+     "e": 21.2
+    },
+    {
+     "w": "him.",
+     "s": 21.24,
+     "e": 21.44
+    },
+    {
+     "w": "And",
+     "s": 21.82,
+     "e": 21.9
+    },
+    {
+     "w": "the",
+     "s": 21.94,
+     "e": 22.0
+    },
+    {
+     "w": "mountains",
+     "s": 22.04,
+     "e": 22.4
+    },
+    {
+     "w": "grew.",
+     "s": 22.5,
+     "e": 22.88
+    },
+    {
+     "w": "Right",
+     "s": 23.3,
+     "e": 23.44
+    },
+    {
+     "w": "across",
+     "s": 23.48,
+     "e": 23.72
+    },
+    {
+     "w": "the",
+     "s": 23.76,
+     "e": 23.82
+    },
+    {
+     "w": "continent.",
+     "s": 23.86,
+     "e": 24.28
+    },
+    {
+     "w": "With",
+     "s": 24.7,
+     "e": 24.84
+    },
+    {
+     "w": "snow",
+     "s": 24.92,
+     "e": 25.1
+    },
+    {
+     "w": "on",
+     "s": 25.16,
+     "e": 25.26
+    },
+    {
+     "w": "top,",
+     "s": 25.32,
+     "e": 25.52
+    },
+    {
+     "w": "and",
+     "s": 25.92,
+     "e": 26.02
+    },
+    {
+     "w": "gold",
+     "s": 26.1,
+     "e": 26.4
+    },
+    {
+     "w": "below.",
+     "s": 26.46,
+     "e": 26.84
+    }
+   ]
+  },
+  {
+   "i": 4,
+   "text": "Forty different maps. And nobody had ever climbed them.",
+   "cap": "40 different maps. And nobody had ever climbed them.",
+   "start": 27.801,
+   "end": 31.452,
+   "words": [
+    {
+     "w": "40",
+     "s": 27.94,
+     "e": 28.28
+    },
+    {
+     "w": "different",
+     "s": 28.48,
+     "e": 28.74
+    },
+    {
+     "w": "maps.",
+     "s": 28.82,
+     "e": 29.16
+    },
+    {
+     "w": "And",
+     "s": 29.58,
+     "e": 29.68
+    },
+    {
+     "w": "nobody",
+     "s": 29.74,
+     "e": 30.14
+    },
+    {
+     "w": "had",
+     "s": 30.46,
+     "e": 30.6
+    },
+    {
+     "w": "ever",
+     "s": 30.66,
+     "e": 30.86
+    },
+    {
+     "w": "climbed",
+     "s": 30.92,
+     "e": 31.18
+    },
+    {
+     "w": "them.",
+     "s": 31.22,
+     "e": 31.38
+    }
+   ]
+  },
+  {
+   "i": 5,
+   "text": "Then, in eighteen eighty-eight, a French officer finally walks to Kong. He finds the town. He finds mosques. He finds no mountains.",
+   "cap": "Then, in 1888, a French officer finally walks to Kong. He finds the town. He finds mosques. He finds no mountains.",
+   "start": 31.952,
+   "end": 41.726,
+   "words": [
+    {
+     "w": "Then,",
+     "s": 32.04,
+     "e": 32.24
+    },
+    {
+     "w": "in",
+     "s": 32.58,
+     "e": 32.74
+    },
+    {
+     "w": "1888,",
+     "s": 32.82,
+     "e": 33.68
+    },
+    {
+     "w": "a",
+     "s": 34.12,
+     "e": 34.16
+    },
+    {
+     "w": "French",
+     "s": 34.32,
+     "e": 34.56
+    },
+    {
+     "w": "officer",
+     "s": 34.68,
+     "e": 35.0
+    },
+    {
+     "w": "finally",
+     "s": 35.48,
+     "e": 35.84
+    },
+    {
+     "w": "walks",
+     "s": 35.98,
+     "e": 36.26
+    },
+    {
+     "w": "to",
+     "s": 36.3,
+     "e": 36.38
+    },
+    {
+     "w": "Kong.",
+     "s": 36.44,
+     "e": 36.76
+    },
+    {
+     "w": "He",
+     "s": 37.18,
+     "e": 37.26
+    },
+    {
+     "w": "finds",
+     "s": 37.44,
+     "e": 37.8
+    },
+    {
+     "w": "the",
+     "s": 37.84,
+     "e": 37.92
+    },
+    {
+     "w": "town.",
+     "s": 37.98,
+     "e": 38.34
+    },
+    {
+     "w": "He",
+     "s": 38.74,
+     "e": 38.84
+    },
+    {
+     "w": "finds",
+     "s": 38.92,
+     "e": 39.24
+    },
+    {
+     "w": "mosques.",
+     "s": 39.32,
+     "e": 39.68
+    },
+    {
+     "w": "He",
+     "s": 40.04,
+     "e": 40.16
+    },
+    {
+     "w": "finds",
+     "s": 40.22,
+     "e": 40.56
+    },
+    {
+     "w": "no",
+     "s": 40.62,
+     "e": 40.74
+    },
+    {
+     "w": "mountains.",
+     "s": 40.84,
+     "e": 41.36
+    }
+   ]
+  },
+  {
+   "i": 6,
+   "text": "This is what the maps showed. And this is the real ground.",
+   "cap": "This is what the maps showed. And this is the real ground.",
+   "start": 42.626,
+   "end": 45.86,
+   "words": [
+    {
+     "w": "This",
+     "s": 42.68,
+     "e": 42.96
+    },
+    {
+     "w": "is",
+     "s": 43.02,
+     "e": 43.1
+    },
+    {
+     "w": "what",
+     "s": 43.14,
+     "e": 43.24
+    },
+    {
+     "w": "the",
+     "s": 43.28,
+     "e": 43.34
+    },
+    {
+     "w": "maps",
+     "s": 43.4,
+     "e": 43.62
+    },
+    {
+     "w": "showed.",
+     "s": 43.68,
+     "e": 44.04
+    },
+    {
+     "w": "And",
+     "s": 44.42,
+     "e": 44.5
+    },
+    {
+     "w": "this",
+     "s": 44.56,
+     "e": 44.8
+    },
+    {
+     "w": "is",
+     "s": 44.86,
+     "e": 44.96
+    },
+    {
+     "w": "the",
+     "s": 45.0,
+     "e": 45.06
+    },
+    {
+     "w": "real",
+     "s": 45.12,
+     "e": 45.28
+    },
+    {
+     "w": "ground.",
+     "s": 45.36,
+     "e": 45.78
+    }
+   ]
+  },
+  {
+   "i": 7,
+   "text": "And the Niger? It does reach the sea. Straight through the mountains that were supposed to stop it.",
+   "cap": "And the Niger? It does reach the sea. Straight through the mountains that were supposed to stop it.",
+   "start": 46.46,
+   "end": 51.372,
+   "words": [
+    {
+     "w": "And",
+     "s": 46.5,
+     "e": 46.58
+    },
+    {
+     "w": "the",
+     "s": 46.62,
+     "e": 46.68
+    },
+    {
+     "w": "Niger?",
+     "s": 46.74,
+     "e": 47.1
+    },
+    {
+     "w": "It",
+     "s": 47.54,
+     "e": 47.64
+    },
+    {
+     "w": "does",
+     "s": 47.7,
+     "e": 47.96
+    },
+    {
+     "w": "reach",
+     "s": 48.02,
+     "e": 48.24
+    },
+    {
+     "w": "the",
+     "s": 48.28,
+     "e": 48.38
+    },
+    {
+     "w": "sea.",
+     "s": 48.44,
+     "e": 48.7
+    },
+    {
+     "w": "Straight",
+     "s": 49.14,
+     "e": 49.38
+    },
+    {
+     "w": "through",
+     "s": 49.4,
+     "e": 49.58
+    },
+    {
+     "w": "the",
+     "s": 49.62,
+     "e": 49.68
+    },
+    {
+     "w": "mountains",
+     "s": 49.72,
+     "e": 50.16
+    },
+    {
+     "w": "that",
+     "s": 50.22,
+     "e": 50.3
+    },
+    {
+     "w": "were",
+     "s": 50.32,
+     "e": 50.4
+    },
+    {
+     "w": "supposed",
+     "s": 50.46,
+     "e": 50.76
+    },
+    {
+     "w": "to",
+     "s": 50.78,
+     "e": 50.86
+    },
+    {
+     "w": "stop",
+     "s": 50.92,
+     "e": 51.08
+    },
+    {
+     "w": "it.",
+     "s": 51.12,
+     "e": 51.26
+    }
+   ]
+  },
+  {
+   "i": 8,
+   "text": "The best part? An atlas printed them again. In nineteen ninety-five.",
+   "cap": "The best part? An atlas printed them again. In 1995.",
+   "start": 51.972,
+   "end": 56.011,
+   "words": [
+    {
+     "w": "The",
+     "s": 52.0,
+     "e": 52.06
+    },
+    {
+     "w": "best",
+     "s": 52.1,
+     "e": 52.26
+    },
+    {
+     "w": "part?",
+     "s": 52.32,
+     "e": 52.54
+    },
+    {
+     "w": "An",
+     "s": 52.92,
+     "e": 53.02
+    },
+    {
+     "w": "atlas",
+     "s": 53.1,
+     "e": 53.42
+    },
+    {
+     "w": "printed",
+     "s": 53.52,
+     "e": 53.78
+    },
+    {
+     "w": "them",
+     "s": 53.82,
+     "e": 53.9
+    },
+    {
+     "w": "again.",
+     "s": 53.96,
+     "e": 54.3
+    },
+    {
+     "w": "In",
+     "s": 54.72,
+     "e": 54.82
+    },
+    {
+     "w": "1995.",
+     "s": 54.88,
+     "e": 55.96
+    }
+   ]
+  },
+  {
+   "i": 9,
+   "text": "So what's on your map that nobody ever checked? Like and follow for the next one.",
+   "cap": "So what's on your map that nobody ever checked? Like and follow for the next one.",
+   "start": 56.511,
+   "end": 61.27,
+   "words": [
+    {
+     "w": "So",
+     "s": 56.58,
+     "e": 56.68
+    },
+    {
+     "w": "what's",
+     "s": 56.74,
+     "e": 56.9
+    },
+    {
+     "w": "on",
+     "s": 56.94,
+     "e": 57.04
+    },
+    {
+     "w": "your",
+     "s": 57.08,
+     "e": 57.2
+    },
+    {
+     "w": "map",
+     "s": 57.26,
+     "e": 57.52
+    },
+    {
+     "w": "that",
+     "s": 57.82,
+     "e": 57.96
+    },
+    {
+     "w": "nobody",
+     "s": 58.06,
+     "e": 58.44
+    },
+    {
+     "w": "ever",
+     "s": 58.5,
+     "e": 58.66
+    },
+    {
+     "w": "checked?",
+     "s": 58.74,
+     "e": 59.06
+    },
+    {
+     "w": "Like",
+     "s": 59.5,
+     "e": 59.8
+    },
+    {
+     "w": "and",
+     "s": 59.84,
+     "e": 59.94
+    },
+    {
+     "w": "follow",
+     "s": 60.04,
+     "e": 60.28
+    },
+    {
+     "w": "for",
+     "s": 60.54,
+     "e": 60.6
+    },
+    {
+     "w": "the",
+     "s": 60.64,
+     "e": 60.7
+    },
+    {
+     "w": "next",
+     "s": 60.74,
+     "e": 60.96
+    },
+    {
+     "w": "one.",
+     "s": 61.02,
+     "e": 61.2
+    }
+   ]
+  }
+ ]
+}

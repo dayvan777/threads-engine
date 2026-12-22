@@ -1,0 +1,51 @@
+{
+ "title": "The island on no list",
+ "lines": [
+  {
+   "text": "This is an island. The second biggest on Earth. And almost every list leaves it out.",
+   "pause": 0.45,
+   "cap": "This is an island. The second biggest on Earth. And almost every list leaves it out."
+  },
+  {
+   "text": "Don't believe me? Follow the water.",
+   "pause": 0.4
+  },
+  {
+   "text": "Start in the Atlantic, and go up the Orinoco. Fifteen hundred kilometres in, the river does something rivers don't do.",
+   "cap": "Start in the Atlantic, and go up the Orinoco. 1,500 kilometres in, the river does something rivers don't do.",
+   "pause": 0.45
+  },
+  {
+   "text": "It splits in two. And a quarter of the water never comes back.",
+   "pause": 0.55
+  },
+  {
+   "text": "It wanders off through the jungle, joins the Rio Negro, then the Amazon, and comes out in the same ocean.",
+   "pause": 0.45
+  },
+  {
+   "text": "Water. All the way around.",
+   "pause": 0.6
+  },
+  {
+   "text": "In seventeen ninety-eight, a famous geographer in Paris said that was impossible. So he drew a mountain range right across it.",
+   "pause": 0.45,
+   "cap": "In 1798, a famous geographer in Paris said that was impossible. So he drew a mountain range right across it."
+  },
+  {
+   "text": "Two years later, Alexander von Humboldt paddled straight through his mountains.",
+   "pause": 0.7
+  },
+  {
+   "text": "One point seven million square kilometres. Bigger than New Guinea and Borneo put together. With two whole countries on it, and a piece of France.",
+   "cap": "1.7 million square kilometres. Bigger than New Guinea and Borneo put together. With 2 whole countries on it, and a piece of France.",
+   "pause": 0.5
+  },
+  {
+   "text": "So, does it count as an island? Tell me. And like and follow for the next one.",
+   "pause": 0.3
+  }
+ ],
+ "voice": "onwK4e9ZLuTAKqWW03F9",
+ "engine": "elevenlabs:eleven_multilingual_v2"
+}

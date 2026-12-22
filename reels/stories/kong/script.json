@@ -1,0 +1,51 @@
+{
+ "title": "The mountains that never were",
+ "lines": [
+  {
+   "text": "For almost a hundred years, these mountains were on the maps of Africa. They never existed.",
+   "pause": 0.5
+  },
+  {
+   "text": "Seventeen ninety-eight. An explorer is just back from the river Niger, with a rumour. Great mountains, in a kingdom called Kong.",
+   "pause": 0.45,
+   "cap": "1798. An explorer is just back from the river Niger, with a rumour. Great mountains, in a kingdom called Kong."
+  },
+  {
+   "text": "Nobody in London knew where the Niger ended. So a famous mapmaker drew a wall to stop it.",
+   "pause": 0.5
+  },
+  {
+   "text": "Others copied him. And the mountains grew. Right across the continent. With snow on top, and gold below.",
+   "pause": 0.5
+  },
+  {
+   "text": "Forty different maps. And nobody had ever climbed them.",
+   "cap": "40 different maps. And nobody had ever climbed them.",
+   "pause": 0.5
+  },
+  {
+   "text": "Then, in eighteen eighty-eight, a French officer finally walks to Kong. He finds the town. He finds mosques. He finds no mountains.",
+   "pause": 0.9,
+   "cap": "Then, in 1888, a French officer finally walks to Kong. He finds the town. He finds mosques. He finds no mountains."
+  },
+  {
+   "text": "This is what the maps showed. And this is the real ground.",
+   "pause": 0.6
+  },
+  {
+   "text": "And the Niger? It does reach the sea. Straight through the mountains that were supposed to stop it.",
+   "pause": 0.6
+  },
+  {
+   "text": "The best part? An atlas printed them again. In nineteen ninety-five.",
+   "pause": 0.5,
+   "cap": "The best part? An atlas printed them again. In 1995."
+  },
+  {
+   "text": "So what's on your map that nobody ever checked? Like and follow for the next one.",
+   "pause": 0.3
+  }
+ ],
+ "voice": "onwK4e9ZLuTAKqWW03F9",
+ "engine": "elevenlabs:eleven_multilingual_v2"
+}
