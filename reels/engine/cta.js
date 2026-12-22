@@ -1,0 +1,10 @@
+// closing call to action: a heart that gets tapped and a follow button that flips. cta(ctx, t0, y) -> update(t)
+const cl = x => Math.max(0, Math.min(1, x)), back = k => { const c = 1.9; return 1 + (c + 1) * Math.pow(k - 1, 3) + c * Math.pow(k - 1, 2); };
+export function cta(ctx, { t0, like, follow, y = 1180, end = 1e9 }) {
+  const n = ctx.div('', `<div class="ctah"><svg width="112" height="104" viewBox="0 0 112 104" style="overflow:visible"><g class="burst" stroke="#b23b2b" stroke-width="7" stroke-linecap="round">${[...Array(9)].map((_, i) => { const a = i / 9 * 2 * Math.PI, x = Math.cos(a), z = Math.sin(a); return `<path d="M${56 + x * 74},${50 + z * 70}L${56 + x * 92},${50 + z * 88}"/>`; }).join('')}</g><path class="hh" d="M56 98C10 66 4 44 6 30 9 10 40 0 56 26 72 0 103 10 106 30 108 44 102 66 56 98Z" fill="#f4f0e6" stroke="#2a2620" stroke-width="6" stroke-linejoin="round"/></svg></div>
+    <div class="ctaf"><img src="/brand/avatar_clean.png"><span class="h">@whythemapp</span><span class="b">Follow</span></div>`);
+  n.className = 'cta'; n.style.top = y + 'px'; const h = n.querySelector('.hh'), hw = n.querySelector('.ctah'), bu = n.querySelector('.burst'), f = n.querySelector('.ctaf'), b = n.querySelector('.b');
+  return t => { const k = back(cl((t - t0) / .4)), v = cl((t - t0) / .15) * (1 - cl((t - end + .25) / .25)); n.style.display = v ? '' : 'none'; if (!v) return; n.style.opacity = v; n.style.transform = `translateY(${(1 - k) * 70}px) rotate(-1deg)`;
+    const a = cl((t - like) / .35), p = t < like ? 1 : 1 + .42 * Math.sin(a * Math.PI) * (1 - a * .4); h.setAttribute('fill', t >= like ? '#b23b2b' : '#f4f0e6'); hw.style.transform = `scale(${p}) rotate(${Math.sin(a * 6.28) * 9}deg)`; const q = cl((t - like) / .5); bu.setAttribute('opacity', q > 0 && q < 1 ? 1 - q : 0); bu.style.transformOrigin = '56px 50px'; bu.style.transform = `scale(${.6 + q * .6})`;
+    const on = t >= follow, d = cl((t - follow) / .3); b.textContent = on ? 'Following' : 'Follow'; b.style.background = on ? '#2f6f5e' : '#b23b2b'; f.style.transform = `scale(${on ? 1 + .09 * Math.sin(d * Math.PI) : 1})`; };
+}

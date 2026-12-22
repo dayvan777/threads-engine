@@ -1,0 +1,51 @@
+{
+ "title": "Two raindrops",
+ "lines": [
+  {
+   "text": "Two raindrops land on the same hill in Germany.",
+   "pause": 0.35
+  },
+  {
+   "text": "One will cross three countries. The other one, ten.",
+   "pause": 0.45,
+   "cap": "One will cross 3 countries. The other one, 10."
+  },
+  {
+   "text": "The first drop rolls west, into the Rhine. Germany, France, the Netherlands. And it's in the North Sea.",
+   "pause": 0.45
+  },
+  {
+   "text": "The second one rolls east, into the Danube. No river on Earth touches more countries.",
+   "pause": 0.4
+  },
+  {
+   "text": "Germany. Austria. Slovakia. Hungary. Croatia. Serbia.",
+   "pause": 0.35
+  },
+  {
+   "text": "It passes four capitals on the way. Vienna, Bratislava, Budapest, Belgrade.",
+   "pause": 0.4,
+   "cap": "It passes 4 capitals on the way. Vienna, Bratislava, Budapest, Belgrade."
+  },
+  {
+   "text": "Then Romania, Bulgaria, and Moldova, which gets less than one kilometre of it.",
+   "pause": 0.35,
+   "cap": "Then Romania, Bulgaria, and Moldova, which gets less than 1 kilometre of it."
+  },
+  {
+   "text": "Ukraine is number ten. Twenty-eight hundred kilometres later, it reaches the Black Sea.",
+   "pause": 0.45,
+   "cap": "Ukraine is number 10. 2,800 kilometres later, it reaches the Black Sea."
+  },
+  {
+   "text": "Same hill. Same rain. A completely different life.",
+   "pause": 0.45
+  },
+  {
+   "text": "Which drop would you be? Like and follow for more maps like this.",
+   "pause": 0.4
+  }
+ ],
+ "voice": "onwK4e9ZLuTAKqWW03F9",
+ "engine": "elevenlabs:eleven_multilingual_v2"
+}

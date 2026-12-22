@@ -1,0 +1,665 @@
+{
+ "duration": 54.904,
+ "lines": [
+  {
+   "i": 0,
+   "text": "Two raindrops land on the same hill in Germany.",
+   "cap": "Two raindrops land on the same hill in Germany.",
+   "start": 0.35,
+   "end": 4.094,
+   "words": [
+    {
+     "w": "Two",
+     "s": 0.35,
+     "e": 0.677
+    },
+    {
+     "w": "raindrops",
+     "s": 0.677,
+     "e": 1.44
+    },
+    {
+     "w": "land",
+     "s": 1.44,
+     "e": 1.84
+    },
+    {
+     "w": "on",
+     "s": 1.84,
+     "e": 2.095
+    },
+    {
+     "w": "the",
+     "s": 2.095,
+     "e": 2.422
+    },
+    {
+     "w": "same",
+     "s": 2.422,
+     "e": 2.822
+    },
+    {
+     "w": "hill",
+     "s": 2.822,
+     "e": 3.222
+    },
+    {
+     "w": "in",
+     "s": 3.222,
+     "e": 3.476
+    },
+    {
+     "w": "Germany.",
+     "s": 3.476,
+     "e": 4.094
+    }
+   ]
+  },
+  {
+   "i": 1,
+   "text": "One will cross three countries. The other one, ten.",
+   "cap": "One will cross 3 countries. The other one, 10.",
+   "start": 4.444,
+   "end": 7.902,
+   "words": [
+    {
+     "w": "One",
+     "s": 4.444,
+     "e": 4.687
+    },
+    {
+     "w": "will",
+     "s": 4.687,
+     "e": 4.983
+    },
+    {
+     "w": "cross",
+     "s": 4.983,
+     "e": 5.333
+    },
+    {
+     "w": "3",
+     "s": 5.333,
+     "e": 5.468
+    },
+    {
+     "w": "countries.",
+     "s": 5.468,
+     "e": 6.034
+    },
+    {
+     "w": "The",
+     "s": 6.494,
+     "e": 6.654
+    },
+    {
+     "w": "other",
+     "s": 6.654,
+     "e": 6.884
+    },
+    {
+     "w": "one,",
+     "s": 6.884,
+     "e": 7.044
+    },
+    {
+     "w": "10.",
+     "s": 7.454,
+     "e": 7.902
+    }
+   ]
+  },
+  {
+   "i": 2,
+   "text": "The first drop rolls west, into the Rhine. Germany, France, the Netherlands. And it's in the North Sea.",
+   "cap": "The first drop rolls west, into the Rhine. Germany, France, the Netherlands. And it's in the North Sea.",
+   "start": 8.352,
+   "end": 15.441,
+   "words": [
+    {
+     "w": "The",
+     "s": 8.352,
+     "e": 8.606
+    },
+    {
+     "w": "first",
+     "s": 8.606,
+     "e": 8.973
+    },
+    {
+     "w": "drop",
+     "s": 8.973,
+     "e": 9.284
+    },
+    {
+     "w": "rolls",
+     "s": 9.284,
+     "e": 9.651
+    },
+    {
+     "w": "west,",
+     "s": 9.651,
+     "e": 9.962
+    },
+    {
+     "w": "into",
+     "s": 10.272,
+     "e": 10.509
+    },
+    {
+     "w": "the",
+     "s": 10.509,
+     "e": 10.702
+    },
+    {
+     "w": "Rhine.",
+     "s": 10.702,
+     "e": 10.982
+    },
+    {
+     "w": "Germany,",
+     "s": 11.472,
+     "e": 11.992
+    },
+    {
+     "w": "France,",
+     "s": 12.352,
+     "e": 12.852
+    },
+    {
+     "w": "the",
+     "s": 13.152,
+     "e": 13.324
+    },
+    {
+     "w": "Netherlands.",
+     "s": 13.324,
+     "e": 13.802
+    },
+    {
+     "w": "And",
+     "s": 14.252,
+     "e": 14.443
+    },
+    {
+     "w": "it's",
+     "s": 14.443,
+     "e": 14.634
+    },
+    {
+     "w": "in",
+     "s": 14.634,
+     "e": 14.783
+    },
+    {
+     "w": "the",
+     "s": 14.783,
+     "e": 14.974
+    },
+    {
+     "w": "North",
+     "s": 14.974,
+     "e": 15.25
+    },
+    {
+     "w": "Sea.",
+     "s": 15.25,
+     "e": 15.441
+    }
+   ]
+  },
+  {
+   "i": 3,
+   "text": "The second one rolls east, into the Danube. No river on Earth touches more countries.",
+   "cap": "The second one rolls east, into the Danube. No river on Earth touches more countries.",
+   "start": 15.891,
+   "end": 21.194,
+   "words": [
+    {
+     "w": "The",
+     "s": 15.891,
+     "e": 16.08
+    },
+    {
+     "w": "second",
+     "s": 16.08,
+     "e": 16.396
+    },
+    {
+     "w": "one",
+     "s": 16.396,
+     "e": 16.586
+    },
+    {
+     "w": "rolls",
+     "s": 16.586,
+     "e": 16.859
+    },
+    {
+     "w": "east,",
+     "s": 16.859,
+     "e": 17.091
+    },
+    {
+     "w": "into",
+     "s": 17.421,
+     "e": 17.691
+    },
+    {
+     "w": "the",
+     "s": 17.691,
+     "e": 17.912
+    },
+    {
+     "w": "Danube.",
+     "s": 17.912,
+     "e": 18.281
+    },
+    {
+     "w": "No",
+     "s": 18.711,
+     "e": 18.906
+    },
+    {
+     "w": "river",
+     "s": 18.906,
+     "e": 19.269
+    },
+    {
+     "w": "on",
+     "s": 19.269,
+     "e": 19.464
+    },
+    {
+     "w": "Earth",
+     "s": 19.464,
+     "e": 19.827
+    },
+    {
+     "w": "touches",
+     "s": 19.827,
+     "e": 20.301
+    },
+    {
+     "w": "more",
+     "s": 20.301,
+     "e": 20.608
+    },
+    {
+     "w": "countries.",
+     "s": 20.608,
+     "e": 21.194
+    }
+   ]
+  },
+  {
+   "i": 4,
+   "text": "Germany. Austria. Slovakia. Hungary. Croatia. Serbia.",
+   "cap": "Germany. Austria. Slovakia. Hungary. Croatia. Serbia.",
+   "start": 21.594,
+   "end": 26.528,
+   "words": [
+    {
+     "w": "Germany.",
+     "s": 21.594,
+     "e": 22.114
+    },
+    {
+     "w": "Austria.",
+     "s": 22.394,
+     "e": 22.934
+    },
+    {
+     "w": "Slovakia.",
+     "s": 23.204,
+     "e": 23.874
+    },
+    {
+     "w": "Hungary.",
+     "s": 24.144,
+     "e": 24.634
+    },
+    {
+     "w": "Croatia.",
+     "s": 24.944,
+     "e": 25.594
+    },
+    {
+     "w": "Serbia.",
+     "s": 25.824,
+     "e": 26.528
+    }
+   ]
+  },
+  {
+   "i": 5,
+   "text": "It passes four capitals on the way. Vienna, Bratislava, Budapest, Belgrade.",
+   "cap": "It passes 4 capitals on the way. Vienna, Bratislava, Budapest, Belgrade.",
+   "start": 26.878,
+   "end": 32.738,
+   "words": [
+    {
+     "w": "It",
+     "s": 26.878,
+     "e": 27.11
+    },
+    {
+     "w": "passes",
+     "s": 27.11,
+     "e": 27.606
+    },
+    {
+     "w": "4",
+     "s": 27.606,
+     "e": 27.772
+    },
+    {
+     "w": "capitals",
+     "s": 27.772,
+     "e": 28.401
+    },
+    {
+     "w": "on",
+     "s": 28.401,
+     "e": 28.632
+    },
+    {
+     "w": "the",
+     "s": 28.632,
+     "e": 28.93
+    },
+    {
+     "w": "way.",
+     "s": 28.93,
+     "e": 29.228
+    },
+    {
+     "w": "Vienna,",
+     "s": 29.648,
+     "e": 30.078
+    },
+    {
+     "w": "Bratislava,",
+     "s": 30.328,
+     "e": 31.018
+    },
+    {
+     "w": "Budapest,",
+     "s": 31.298,
+     "e": 31.868
+    },
+    {
+     "w": "Belgrade.",
+     "s": 32.128,
+     "e": 32.738
+    }
+   ]
+  },
+  {
+   "i": 6,
+   "text": "Then Romania, Bulgaria, and Moldova, which gets less than one kilometre of it.",
+   "cap": "Then Romania, Bulgaria, and Moldova, which gets less than 1 kilometre of it.",
+   "start": 33.138,
+   "end": 38.079,
+   "words": [
+    {
+     "w": "Then",
+     "s": 33.138,
+     "e": 33.441
+    },
+    {
+     "w": "Romania,",
+     "s": 33.441,
+     "e": 33.908
+    },
+    {
+     "w": "Bulgaria,",
+     "s": 34.068,
+     "e": 34.708
+    },
+    {
+     "w": "and",
+     "s": 34.948,
+     "e": 35.19
+    },
+    {
+     "w": "Moldova,",
+     "s": 35.19,
+     "e": 35.648
+    },
+    {
+     "w": "which",
+     "s": 35.878,
+     "e": 36.211
+    },
+    {
+     "w": "gets",
+     "s": 36.211,
+     "e": 36.492
+    },
+    {
+     "w": "less",
+     "s": 36.492,
+     "e": 36.774
+    },
+    {
+     "w": "than",
+     "s": 36.774,
+     "e": 37.055
+    },
+    {
+     "w": "1",
+     "s": 37.055,
+     "e": 37.183
+    },
+    {
+     "w": "kilometre",
+     "s": 37.183,
+     "e": 37.721
+    },
+    {
+     "w": "of",
+     "s": 37.721,
+     "e": 37.9
+    },
+    {
+     "w": "it.",
+     "s": 37.9,
+     "e": 38.079
+    }
+   ]
+  },
+  {
+   "i": 7,
+   "text": "Ukraine is number ten. Twenty-eight hundred kilometres later, it reaches the Black Sea.",
+   "cap": "Ukraine is number 10. 2,800 kilometres later, it reaches the Black Sea.",
+   "start": 38.429,
+   "end": 44.865,
+   "words": [
+    {
+     "w": "Ukraine",
+     "s": 38.429,
+     "e": 39.006
+    },
+    {
+     "w": "is",
+     "s": 39.006,
+     "e": 39.243
+    },
+    {
+     "w": "number",
+     "s": 39.243,
+     "e": 39.752
+    },
+    {
+     "w": "10.",
+     "s": 39.752,
+     "e": 39.989
+    },
+    {
+     "w": "2,800",
+     "s": 40.479,
+     "e": 40.907
+    },
+    {
+     "w": "kilometres",
+     "s": 40.907,
+     "e": 41.803
+    },
+    {
+     "w": "later,",
+     "s": 41.803,
+     "e": 42.309
+    },
+    {
+     "w": "it",
+     "s": 42.749,
+     "e": 43.018
+    },
+    {
+     "w": "reaches",
+     "s": 43.018,
+     "e": 43.672
+    },
+    {
+     "w": "the",
+     "s": 43.672,
+     "e": 44.019
+    },
+    {
+     "w": "Black",
+     "s": 44.019,
+     "e": 44.519
+    },
+    {
+     "w": "Sea.",
+     "s": 44.519,
+     "e": 44.865
+    }
+   ]
+  },
+  {
+   "i": 8,
+   "text": "Same hill. Same rain. A completely different life.",
+   "cap": "Same hill. Same rain. A completely different life.",
+   "start": 45.315,
+   "end": 49.063,
+   "words": [
+    {
+     "w": "Same",
+     "s": 45.315,
+     "e": 45.69
+    },
+    {
+     "w": "hill.",
+     "s": 45.69,
+     "e": 46.065
+    },
+    {
+     "w": "Same",
+     "s": 46.425,
+     "e": 46.855
+    },
+    {
+     "w": "rain.",
+     "s": 46.855,
+     "e": 47.285
+    },
+    {
+     "w": "A",
+     "s": 47.695,
+     "e": 47.809
+    },
+    {
+     "w": "completely",
+     "s": 47.809,
+     "e": 48.333
+    },
+    {
+     "w": "different",
+     "s": 48.333,
+     "e": 48.812
+    },
+    {
+     "w": "life.",
+     "s": 48.812,
+     "e": 49.063
+    }
+   ]
+  },
+  {
+   "i": 9,
+   "text": "Which drop would you be? Like and follow for more maps like this.",
+   "cap": "Which drop would you be? Like and follow for more maps like this.",
+   "start": 49.513,
+   "end": 53.954,
+   "words": [
+    {
+     "w": "Which",
+     "s": 49.513,
+     "e": 49.805
+    },
+    {
+     "w": "drop",
+     "s": 49.805,
+     "e": 50.052
+    },
+    {
+     "w": "would",
+     "s": 50.052,
+     "e": 50.344
+    },
+    {
+     "w": "you",
+     "s": 50.344,
+     "e": 50.546
+    },
+    {
+     "w": "be?",
+     "s": 50.546,
+     "e": 50.703
+    },
+    {
+     "w": "Like",
+     "s": 51.323,
+     "e": 51.652
+    },
+    {
+     "w": "and",
+     "s": 51.652,
+     "e": 51.921
+    },
+    {
+     "w": "follow",
+     "s": 51.921,
+     "e": 52.369
+    },
+    {
+     "w": "for",
+     "s": 52.369,
+     "e": 52.639
+    },
+    {
+     "w": "more",
+     "s": 52.639,
+     "e": 52.967
+    },
+    {
+     "w": "maps",
+     "s": 52.967,
+     "e": 53.296
+    },
+    {
+     "w": "like",
+     "s": 53.296,
+     "e": 53.625
+    },
+    {
+     "w": "this.",
+     "s": 53.625,
+     "e": 53.954
+    }
+   ]
+  }
+ ]
+}

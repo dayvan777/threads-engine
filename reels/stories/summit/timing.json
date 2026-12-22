@@ -1,0 +1,565 @@
+{
+ "duration": 42.192,
+ "lines": [
+  {
+   "i": 0,
+   "text": "From the top of this mountain, you can see seven countries.",
+   "cap": "From the top of this mountain, you can see 7 countries.",
+   "start": 0.35,
+   "end": 3.77,
+   "words": [
+    {
+     "w": "From",
+     "s": 0.35,
+     "e": 0.537
+    },
+    {
+     "w": "the",
+     "s": 0.537,
+     "e": 0.689
+    },
+    {
+     "w": "top",
+     "s": 0.689,
+     "e": 0.842
+    },
+    {
+     "w": "of",
+     "s": 0.842,
+     "e": 0.961
+    },
+    {
+     "w": "this",
+     "s": 0.961,
+     "e": 1.148
+    },
+    {
+     "w": "mountain,",
+     "s": 1.148,
+     "e": 1.47
+    },
+    {
+     "w": "you",
+     "s": 1.84,
+     "e": 2.168
+    },
+    {
+     "w": "can",
+     "s": 2.168,
+     "e": 2.495
+    },
+    {
+     "w": "see",
+     "s": 2.495,
+     "e": 2.823
+    },
+    {
+     "w": "7",
+     "s": 2.823,
+     "e": 3.005
+    },
+    {
+     "w": "countries.",
+     "s": 3.005,
+     "e": 3.77
+    }
+   ]
+  },
+  {
+   "i": 1,
+   "text": "I tested almost sixty thousand peaks. Nothing on Earth beats it.",
+   "cap": "I tested almost 60,000 peaks. Nothing on Earth beats it.",
+   "start": 4.17,
+   "end": 7.981,
+   "words": [
+    {
+     "w": "I",
+     "s": 4.17,
+     "e": 4.347
+    },
+    {
+     "w": "tested",
+     "s": 4.347,
+     "e": 4.878
+    },
+    {
+     "w": "almost",
+     "s": 4.878,
+     "e": 5.409
+    },
+    {
+     "w": "60,000",
+     "s": 5.409,
+     "e": 5.87
+    },
+    {
+     "w": "peaks.",
+     "s": 5.87,
+     "e": 6.33
+    },
+    {
+     "w": "Nothing",
+     "s": 6.72,
+     "e": 7.096
+    },
+    {
+     "w": "on",
+     "s": 7.096,
+     "e": 7.251
+    },
+    {
+     "w": "Earth",
+     "s": 7.251,
+     "e": 7.539
+    },
+    {
+     "w": "beats",
+     "s": 7.539,
+     "e": 7.826
+    },
+    {
+     "w": "it.",
+     "s": 7.826,
+     "e": 7.981
+    }
+   ]
+  },
+  {
+   "i": 2,
+   "text": "It's not in the Himalayas. It's Hochschwab, in Austria.",
+   "cap": "It's not in the Himalayas. It's Hochschwab, in Austria.",
+   "start": 8.431,
+   "end": 11.949,
+   "words": [
+    {
+     "w": "It's",
+     "s": 8.431,
+     "e": 8.654
+    },
+    {
+     "w": "not",
+     "s": 8.654,
+     "e": 8.876
+    },
+    {
+     "w": "in",
+     "s": 8.876,
+     "e": 9.049
+    },
+    {
+     "w": "the",
+     "s": 9.049,
+     "e": 9.272
+    },
+    {
+     "w": "Himalayas.",
+     "s": 9.272,
+     "e": 9.791
+    },
+    {
+     "w": "It's",
+     "s": 10.261,
+     "e": 10.483
+    },
+    {
+     "w": "Hochschwab,",
+     "s": 10.483,
+     "e": 11.051
+    },
+    {
+     "w": "in",
+     "s": 11.331,
+     "e": 11.511
+    },
+    {
+     "w": "Austria.",
+     "s": 11.511,
+     "e": 11.949
+    }
+   ]
+  },
+  {
+   "i": 3,
+   "text": "On a perfectly clear day, you look south. Slovenia. And Croatia, two hundred kilometres away.",
+   "cap": "On a perfectly clear day, you look south. Slovenia. And Croatia, 200 kilometres away.",
+   "start": 12.349,
+   "end": 18.648,
+   "words": [
+    {
+     "w": "On",
+     "s": 12.349,
+     "e": 12.512
+    },
+    {
+     "w": "a",
+     "s": 12.512,
+     "e": 12.628
+    },
+    {
+     "w": "perfectly",
+     "s": 12.628,
+     "e": 13.117
+    },
+    {
+     "w": "clear",
+     "s": 13.117,
+     "e": 13.42
+    },
+    {
+     "w": "day,",
+     "s": 13.42,
+     "e": 13.629
+    },
+    {
+     "w": "you",
+     "s": 13.989,
+     "e": 14.194
+    },
+    {
+     "w": "look",
+     "s": 14.194,
+     "e": 14.444
+    },
+    {
+     "w": "south.",
+     "s": 14.444,
+     "e": 14.739
+    },
+    {
+     "w": "Slovenia.",
+     "s": 15.129,
+     "e": 15.779
+    },
+    {
+     "w": "And",
+     "s": 16.169,
+     "e": 16.425
+    },
+    {
+     "w": "Croatia,",
+     "s": 16.425,
+     "e": 16.909
+    },
+    {
+     "w": "200",
+     "s": 17.279,
+     "e": 17.566
+    },
+    {
+     "w": "kilometres",
+     "s": 17.566,
+     "e": 18.298
+    },
+    {
+     "w": "away.",
+     "s": 18.298,
+     "e": 18.648
+    }
+   ]
+  },
+  {
+   "i": 4,
+   "text": "Turn east. Hungary, and Slovakia.",
+   "cap": "Turn east. Hungary, and Slovakia.",
+   "start": 18.998,
+   "end": 22.104,
+   "words": [
+    {
+     "w": "Turn",
+     "s": 18.998,
+     "e": 19.318
+    },
+    {
+     "w": "east.",
+     "s": 19.318,
+     "e": 19.638
+    },
+    {
+     "w": "Hungary,",
+     "s": 20.088,
+     "e": 20.558
+    },
+    {
+     "w": "and",
+     "s": 20.858,
+     "e": 21.259
+    },
+    {
+     "w": "Slovakia.",
+     "s": 21.259,
+     "e": 22.104
+    }
+   ]
+  },
+  {
+   "i": 5,
+   "text": "North. Czechia. And in the west, Germany.",
+   "cap": "North. Czechia. And in the west, Germany.",
+   "start": 22.454,
+   "end": 25.851,
+   "words": [
+    {
+     "w": "North.",
+     "s": 22.454,
+     "e": 22.854
+    },
+    {
+     "w": "Czechia.",
+     "s": 23.384,
+     "e": 23.844
+    },
+    {
+     "w": "And",
+     "s": 24.224,
+     "e": 24.381
+    },
+    {
+     "w": "in",
+     "s": 24.381,
+     "e": 24.504
+    },
+    {
+     "w": "the",
+     "s": 24.504,
+     "e": 24.662
+    },
+    {
+     "w": "west,",
+     "s": 24.662,
+     "e": 24.854
+    },
+    {
+     "w": "Germany.",
+     "s": 25.344,
+     "e": 25.851
+    }
+   ]
+  },
+  {
+   "i": 6,
+   "text": "With Austria, that's seven.",
+   "cap": "With Austria, that's 7.",
+   "start": 26.251,
+   "end": 28.006,
+   "words": [
+    {
+     "w": "With",
+     "s": 26.251,
+     "e": 26.514
+    },
+    {
+     "w": "Austria,",
+     "s": 26.514,
+     "e": 26.921
+    },
+    {
+     "w": "that's",
+     "s": 27.051,
+     "e": 27.741
+    },
+    {
+     "w": "7.",
+     "s": 27.741,
+     "e": 28.006
+    }
+   ]
+  },
+  {
+   "i": 7,
+   "text": "Now try Everest. Almost four times higher. And it only gets five.",
+   "cap": "Now try Everest. Almost 4 times higher. And it only gets 5.",
+   "start": 28.456,
+   "end": 33.2,
+   "words": [
+    {
+     "w": "Now",
+     "s": 28.456,
+     "e": 28.731
+    },
+    {
+     "w": "try",
+     "s": 28.731,
+     "e": 29.006
+    },
+    {
+     "w": "Everest.",
+     "s": 29.006,
+     "e": 29.526
+    },
+    {
+     "w": "Almost",
+     "s": 29.906,
+     "e": 30.356
+    },
+    {
+     "w": "4",
+     "s": 30.356,
+     "e": 30.506
+    },
+    {
+     "w": "times",
+     "s": 30.506,
+     "e": 30.896
+    },
+    {
+     "w": "higher.",
+     "s": 30.896,
+     "e": 31.346
+    },
+    {
+     "w": "And",
+     "s": 31.866,
+     "e": 32.145
+    },
+    {
+     "w": "it",
+     "s": 32.145,
+     "e": 32.362
+    },
+    {
+     "w": "only",
+     "s": 32.362,
+     "e": 32.704
+    },
+    {
+     "w": "gets",
+     "s": 32.704,
+     "e": 33.045
+    },
+    {
+     "w": "5.",
+     "s": 33.045,
+     "e": 33.2
+    }
+   ]
+  },
+  {
+   "i": 8,
+   "text": "Because height isn't the trick. Small countries are.",
+   "cap": "Because height isn't the trick. Small countries are.",
+   "start": 33.65,
+   "end": 36.753,
+   "words": [
+    {
+     "w": "Because",
+     "s": 33.65,
+     "e": 34.061
+    },
+    {
+     "w": "height",
+     "s": 34.061,
+     "e": 34.423
+    },
+    {
+     "w": "isn't",
+     "s": 34.423,
+     "e": 34.689
+    },
+    {
+     "w": "the",
+     "s": 34.689,
+     "e": 34.906
+    },
+    {
+     "w": "trick.",
+     "s": 34.906,
+     "e": 35.22
+    },
+    {
+     "w": "Small",
+     "s": 35.63,
+     "e": 35.97
+    },
+    {
+     "w": "countries",
+     "s": 35.97,
+     "e": 36.518
+    },
+    {
+     "w": "are.",
+     "s": 36.518,
+     "e": 36.753
+    }
+   ]
+  },
+  {
+   "i": 9,
+   "text": "How many countries have you seen from one spot? Like, follow, and tell me.",
+   "cap": "How many countries have you seen from one spot? Like, follow, and tell me.",
+   "start": 37.203,
+   "end": 41.242,
+   "words": [
+    {
+     "w": "How",
+     "s": 37.203,
+     "e": 37.436
+    },
+    {
+     "w": "many",
+     "s": 37.436,
+     "e": 37.721
+    },
+    {
+     "w": "countries",
+     "s": 37.721,
+     "e": 38.265
+    },
+    {
+     "w": "have",
+     "s": 38.265,
+     "e": 38.549
+    },
+    {
+     "w": "you",
+     "s": 38.549,
+     "e": 38.782
+    },
+    {
+     "w": "seen",
+     "s": 38.782,
+     "e": 39.067
+    },
+    {
+     "w": "from",
+     "s": 39.067,
+     "e": 39.352
+    },
+    {
+     "w": "one",
+     "s": 39.352,
+     "e": 39.585
+    },
+    {
+     "w": "spot?",
+     "s": 39.585,
+     "e": 39.87
+    },
+    {
+     "w": "Like,",
+     "s": 39.87,
+     "e": 40.155
+    },
+    {
+     "w": "follow,",
+     "s": 40.155,
+     "e": 40.543
+    },
+    {
+     "w": "and",
+     "s": 40.543,
+     "e": 40.776
+    },
+    {
+     "w": "tell",
+     "s": 40.776,
+     "e": 41.061
+    },
+    {
+     "w": "me.",
+     "s": 41.061,
+     "e": 41.242
+    }
+   ]
+  }
+ ]
+}

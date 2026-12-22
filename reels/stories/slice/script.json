@@ -1,0 +1,46 @@
+{
+ "title": "One line, 38 countries",
+ "lines": [
+  {
+   "text": "This one straight line crosses thirty-eight countries.",
+   "pause": 0.4,
+   "cap": "This one straight line crosses 38 countries."
+  },
+  {
+   "text": "I checked almost half a million lines around the Earth. Nothing beats it.",
+   "pause": 0.45
+  },
+  {
+   "text": "It leaves Brazil, crosses the Atlantic, and lands in Portugal.",
+   "pause": 0.35
+  },
+  {
+   "text": "And then it goes crazy. Spain, Andorra, France, Italy, Croatia, Bosnia, Serbia, Romania, Moldova, Ukraine.",
+   "pause": 0.4
+  },
+  {
+   "text": "Fourteen countries. And we haven't even left Europe.",
+   "pause": 0.4,
+   "cap": "14 countries. And we haven't even left Europe."
+  },
+  {
+   "text": "Across Russia and Kazakhstan, over Afghanistan, and straight through the Himalayas.",
+   "pause": 0.4
+  },
+  {
+   "text": "Thailand. Vietnam. Indonesia. Then three thousand kilometres of Australia.",
+   "pause": 0.4,
+   "cap": "Thailand. Vietnam. Indonesia. Then 3,000 kilometres of Australia."
+  },
+  {
+   "text": "New Zealand, the whole Pacific, Peru. And you're back in Brazil.",
+   "pause": 0.45
+  },
+  {
+   "text": "Is your country on the line? If it is, hit like. And follow, so you don't miss the next one.",
+   "pause": 0.4
+  }
+ ],
+ "voice": "onwK4e9ZLuTAKqWW03F9",
+ "engine": "elevenlabs:eleven_multilingual_v2"
+}

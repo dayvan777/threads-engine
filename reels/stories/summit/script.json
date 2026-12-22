@@ -1,0 +1,52 @@
+{
+ "title": "The mountain with a view of 7 countries",
+ "lines": [
+  {
+   "text": "From the top of this mountain, you can see seven countries.",
+   "pause": 0.4,
+   "cap": "From the top of this mountain, you can see 7 countries."
+  },
+  {
+   "text": "I tested almost sixty thousand peaks. Nothing on Earth beats it.",
+   "pause": 0.45,
+   "cap": "I tested almost 60,000 peaks. Nothing on Earth beats it."
+  },
+  {
+   "text": "It's not in the Himalayas. It's Hochschwab, in Austria.",
+   "pause": 0.4
+  },
+  {
+   "text": "On a perfectly clear day, you look south. Slovenia. And Croatia, two hundred kilometres away.",
+   "pause": 0.35,
+   "cap": "On a perfectly clear day, you look south. Slovenia. And Croatia, 200 kilometres away."
+  },
+  {
+   "text": "Turn east. Hungary, and Slovakia.",
+   "pause": 0.35
+  },
+  {
+   "text": "North. Czechia. And in the west, Germany.",
+   "pause": 0.4
+  },
+  {
+   "text": "With Austria, that's seven.",
+   "pause": 0.45,
+   "cap": "With Austria, that's 7."
+  },
+  {
+   "text": "Now try Everest. Almost four times higher. And it only gets five.",
+   "pause": 0.45,
+   "cap": "Now try Everest. Almost 4 times higher. And it only gets 5."
+  },
+  {
+   "text": "Because height isn't the trick. Small countries are.",
+   "pause": 0.45
+  },
+  {
+   "text": "How many countries have you seen from one spot? Like, follow, and tell me.",
+   "pause": 0.4
+  }
+ ],
+ "voice": "onwK4e9ZLuTAKqWW03F9",
+ "engine": "elevenlabs:eleven_multilingual_v2"
+}

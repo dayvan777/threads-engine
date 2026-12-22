@@ -1,4 +1,4 @@
-// usage: node render.js <story> frames|sheet [--workers 4] [--safe] [--from <sec>] [--to <sec>]
+// usage: node render.js <story> frames|sheet|cam [--workers 4] [--safe] [--from <sec>] [--to <sec>]
 // frames: renders every frame to out/<story>/frames/*.jpg ; sheet: renders keyframes into a contact sheet
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
@@ -27,7 +27,7 @@ async function openPage(browser, port) {
   page.on('console', m => { if (m.type() === 'error') console.error('CONSOLE', m.text().slice(0, 1500)); });
   page.on('pageerror', e => console.error('PAGE ERROR', e.message));
   await page.goto(`http://localhost:${port}/engine/${PLAYER}?story=${story}${safe ? '&safe' : ''}`);
-  await page.waitForFunction('window.READY === true', null, { timeout: 60000 });
+  await page.waitForFunction('window.READY === true', null, { timeout: 120000 });
   return page;
 }
 (async () => {
@@ -38,15 +38,21 @@ async function openPage(browser, port) {
   const meta = await first.evaluate(() => window.SCENE_META);
   fs.mkdirSync(OUT, { recursive: true });
   fs.writeFileSync(path.join(OUT, 'meta.json'), JSON.stringify(meta));
-  const frame = first.locator('#frame');
-  if (mode === 'sheet') {
+  if (mode === 'cam') {   // camera path of a 3D story without drawing it; judge it with cam_check.py
+    fs.writeFileSync(path.join(OUT, 'cam.json'), JSON.stringify(await first.evaluate(({ duration, fps }) => Array.from({ length: Math.ceil(duration * fps) }, (_, i) => { const c = window.CAMAT(i / fps); return [c.lon, c.lat, c.w, c.pitch, c.head, c.rel]; }), meta)));
+  } else if (mode === 'sheet') {
     const times = args.includes('--times') ? args[args.indexOf('--times') + 1].split(',').map(Number)
       : Array.from({ length: 24 }, (_, i) => +(0.5 + i * (meta.duration - 1) / 23).toFixed(2));
     const dir = path.join(OUT, 'sheet'); fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true });
-    for (const [i, t] of times.entries()) {
-      await first.evaluate(t => window.renderFrame(t), t);
-      await frame.screenshot({ path: path.join(dir, `${String(i).padStart(3, '0')}_${t.toFixed(2)}.png`) });
-    }
+    const pages = [first, ...await Promise.all(Array.from({ length: PLAYER === 'relief.html' ? Math.min(3, times.length - 1) : 0 }, async () => { const b = await launch(); extra.push(b); return openPage(b, port); }))];
+    let next = 0;
+    await Promise.all(pages.map(async page => {
+      while (next < times.length) {
+        const i = next++, t = times[i];
+        await page.evaluate(t => window.renderFrame(t), t);
+        await page.locator('#frame').screenshot({ path: path.join(dir, `${String(i).padStart(3, '0')}_${t.toFixed(2)}.png`) });
+      }
+    }));
     execFileSync('python3', [path.join(ROOT, 'contact_sheet.py'), dir, path.join(OUT, safe ? 'contact_sheet_safe.jpg' : 'contact_sheet.jpg')], { stdio: 'inherit' });
   } else {
     // --from <sec> keeps the frames already rendered before that time and redraws the rest
