@@ -12,7 +12,8 @@ const X = i => i / (G.prof.length - 1) * 770, Y0 = 118, Yz = z => Y0 - z * .42, 
 
 export default {
   engine: 'relief', duration: END, fps: 60, focusY: 900, ids: true, ss: 1.5, sat: .12,
-  level: () => 0, tex: [[0, 'can'], [52.3, 'egy'], [57.0, 'can']], basin: { box: [25.52, 29.58, 28.22, 30.61], level },
+  // the change back to 'can' was faded by hand over frames 3435-3461 (both versions rendered, then blended)
+  level: () => 0, tex: [[0, 'can'], [52.3, 'egy'], [57.2, 'can']], basin: { box: [25.52, 29.58, 28.22, 30.61], level },
   camera: [[0, 28.03, 30.72, 128, 60, 58, .17], [6.2, 28.0, 30.72, 118, 60, 80, .16, 'lin'], [8.0, 27.55, 30.0, 390, 48, 12, .42], [9.6, 27.55, 29.98, 370, 49, 6, .42, 'lin'], [11.4, 27.35, 29.85, 290, 53, -14, .40], [16.4, 27.3, 29.85, 262, 55, 8, .40, 'lin'], [18.3, 27.85, 30.45, 300, 52, 14, .40], [22.8, 27.95, 30.5, 270, 54, 26, .36, 'lin'],
     [25.6, 28.02, 30.74, 126, 60, 62, .17], [31.2, 28.0, 30.74, 116, 60, 86, .16, 'lin'], [32.6, 28.01, 30.80, 104, 62, 24, .15], [35.0, 28.0, 30.78, 112, 61, 10, .15, 'lin'], [37.2, 27.7, 30.15, 290, 52, 26, .38], [41.6, 27.45, 29.95, 300, 51, 2, .40, 'lin'], [48.4, 27.5, 29.95, 270, 54, -20, .40, 'lin'], [51.4, 27.55, 30.0, 290, 52, -10, .40, 'lin'], [53.3, 27.6, 30.35, 620, 46, 0, .62], [56.6, 27.6, 30.35, 580, 48, 6, .62, 'lin'], [58.2, 28.03, 30.72, 136, 60, 40, .17], [END, 28.03, 30.72, 128, 60, 57.5, .17, 'lin']],
   shakes: [...Array.from({ length: 10 }, (_, i) => [-.05 + i * .3, 5]), [T.real, 6], ...Array.from({ length: 9 }, (_, i) => [32.6 + i * .27, 9]), [T.no, 6]],
@@ -72,11 +73,11 @@ export default {
 function overlayBack(o, ...n) { for (const e of n.reverse()) o.insertBefore(e, o.firstChild); }
 // paper-cut mushroom clouds, one per bomb, farthest first
 function blasts(g, t, P) {
-  g.setTransform(1.5, 0, 0, 1.5, 0, 0); g.clearRect(0, 0, 1080, 1920); const hook = t < 7.5, dots = hook ? 1 - pr(t, 6.6, 7.2) : t < 35.6 ? pr(t, T.holes, T.holes + .1) * (1 - pr(t, 35.1, 35.6)) : t > 57.5 ? pr(t, 58.2, 58.8) : 0; if (!dots) return;
+  g.setTransform(1.5, 0, 0, 1.5, 0, 0); g.clearRect(0, 0, 1080, 1920); const hook = t < 7.5, dots = hook ? 1 - pr(t, 6.6, 7.2) : t < 35.6 ? pr(t, T.holes, T.holes + .1) * (1 - pr(t, 35.1, 35.6)) : t > 57.5 ? pr(t, 58.2, 58.8) : 0; if (!dots && !(t > 35 && t < 37.3)) return;
   const f = hook ? b1 : t < 40 ? b2 : () => 99, L = []; for (let i = 0; i < NB; i++) { if (!hook && t < 32 && t < T.holes + i / NB * 1.2) continue; const p = P(...hole(i)); const e = P(hole(i)[0] + .0209, hole(i)[1]); L.push([p[0], p[1], i, t - f(i), cl(Math.hypot(e[0] - p[0], e[1] - p[1]) / 17, .35, 1.7)]); }
   L.sort((a, b) => a[1] - b[1]); g.lineJoin = g.lineCap = 'round';
   for (const [x, y, i, u] of L) { g.globalAlpha = dots; g.beginPath(); g.ellipse(x, y, u > 0 ? 9 : 6.5, u > 0 ? 6 : 4.6, 0, 0, 7); g.fillStyle = u > 0 ? '#3a2a1e' : RED; g.fill(); g.lineWidth = 2; g.strokeStyle = PAPER; if (u <= 0) g.stroke(); }
-  for (const [x, y, i, u, z] of L) { if (u <= 0 || u > 2.3) continue; const s = (.95 + .55 * rnd(i)) * 1.25 * z, k = out(cl(u / 1.1)), a = 1 - pr(u, 1.2, 2.3), hgt = 205 * s * k, r = 46 * s * (.35 + .65 * k), hot = 1 - pr(u, .1, .75);
+  for (const [x, y, i, u, z] of L) { if (u <= 0 || u > 2.3) continue; const s = (.95 + .55 * rnd(i)) * 1.25 * z, k = out(cl(u / 1.1)), a = (1 - pr(u, 1.2, 2.3)) * (1 - pr(t, 35.7, 36.8) * (t > 35 ? 1 : 0)), hgt = 205 * s * k, r = 46 * s * (.35 + .65 * k), hot = 1 - pr(u, .1, .75);
     if (u < .3) { g.globalAlpha = (1 - u / .3) * .9; g.fillStyle = '#fff6d8'; g.beginPath(); g.ellipse(x, y, 30 + 330 * u, 18 + 190 * u, 0, 0, 7); g.fill(); }
     if (i % 6) continue;   // one cloud in six is drawn whole: 213 side by side would be a wall
     const mix = (c, d) => `rgb(${c.map((v, j) => Math.round(lerp(d[j], v, hot))).join(',')})`, body = mix([255, 190, 80], [214, 198, 170]), dark = mix([214, 92, 40], [150, 128, 102]);
