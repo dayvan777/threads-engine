@@ -44,7 +44,7 @@ async function openPage(browser, port) {
     const times = args.includes('--times') ? args[args.indexOf('--times') + 1].split(',').map(Number)
       : Array.from({ length: 24 }, (_, i) => +(0.5 + i * (meta.duration - 1) / 23).toFixed(2));
     const dir = path.join(OUT, 'sheet'); fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true });
-    const pages = [first, ...await Promise.all(Array.from({ length: PLAYER === 'relief.html' ? Math.min(3, times.length - 1) : 0 }, async () => { const b = await launch(); extra.push(b); return openPage(b, port); }))];
+    const pages = [first, ...await Promise.all(Array.from({ length: PLAYER === 'relief.html' ? Math.min(workers - 1, times.length - 1) : 0 }, async () => { const b = await launch(); extra.push(b); return openPage(b, port); }))];
     let next = 0;
     await Promise.all(pages.map(async page => {
       while (next < times.length) {

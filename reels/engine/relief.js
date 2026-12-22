@@ -53,13 +53,14 @@ const rings = (nr, ns) => { const geo = new THREE.BufferGeometry(), p = new Floa
 const U = { uC: { value: new THREE.Vector3() }, uE: { value: new THREE.Vector3() }, uN: { value: new THREE.Vector3() }, uA: { value: 1 }, uG: { value: 1.6 }, uX: { value: 1e-4 }, uLevel: { value: 0 }, uEye: { value: new THREE.Vector3() },
   uSun: { value: new THREE.Vector3() }, uT: { value: 0 }, uWh: { value: T.world.th }, uWl: { value: T.world.tl }, uRh: { value: T.world.th }, uRl: { value: T.world.tl }, uBox: { value: new THREE.Vector4(0, 0, 1, 1) }, uMix: { value: 0 }, uIso: { value: 1 }, uGlobe: { value: 1 }, uNew: { value: 1 }, uGlow: { value: 0 }, uAlpha: { value: 1 }, uVort: { value: new THREE.Vector4(1, 0, 0, 0) },
   uSS: { value: SS }, uWi: { value: T.world.ti }, uWa: { value: T.world.ta }, uRi: { value: T.world.ti }, uRa: { value: T.world.ta }, uLut: { value: null }, uLH: { value: 0 }, uSunT: { value: new THREE.Vector3() }, uBord: { value: 1 }, uSat: { value: S.sat || 0 },
-  uSee: { value: new THREE.Vector4() }, uSeeP: { value: new THREE.Vector3(1, 0, 0) } };
+  uSee: { value: new THREE.Vector4() }, uSeeA: { value: new THREE.Vector2(0, 1) },   // uSeeA: bearing the sweep starts from, direction (+1 clockwise)
+  uSeeP: { value: new THREE.Vector3(1, 0, 0) } };
 // 256 x 2 look-up table by country id: row 0 = tint (rgb + strength), row 1 = lift
 const lut = new Uint8Array(256 * 2 * 4); U.uLut.value = new THREE.DataTexture(lut, 256, 2, THREE.RGBAFormat, THREE.UnsignedByteType); U.uLut.value.needsUpdate = true;
 const IDS = HAS_ID ? await json('/calc/ids.json') : [], idOf = n => IDS.findIndex(x => x[1] === n) + 1;
 const COMMON = `
   precision highp float; precision highp sampler2D;
-  uniform sampler2D uWh, uWl, uRh, uRl; uniform vec4 uBox; uniform float uMix, uX, uLevel, uT, uIso, uGlobe, uNew, uGlow, uAlpha; uniform vec3 uEye, uSun; uniform vec4 uVort, uSee; uniform float uSS, uLH, uBord, uSat; uniform sampler2D uWi, uWa, uRi, uRa, uLut; uniform vec3 uSunT, uSeeP;
+  uniform sampler2D uWh, uWl, uRh, uRl; uniform vec4 uBox; uniform float uMix, uX, uLevel, uT, uIso, uGlobe, uNew, uGlow, uAlpha; uniform vec3 uEye, uSun; uniform vec4 uVort, uSee; uniform float uSS, uLH, uBord, uSat; uniform sampler2D uWi, uWa, uRi, uRa, uLut; uniform vec3 uSunT, uSeeP; uniform vec2 uSeeA;
   const float PI = 3.14159265;
   // QUAD/QEND: pixels that will be thrown away skip the body; decided for all four pixels of a block together, because slopes are taken across it
   // SwiftShader runs both sides of an if for every pixel; only a loop that starts with no pixel alive is really skipped
@@ -118,7 +119,7 @@ const landFrag = lift => `
     float wet = (1. - smoothstep(0., 10. + abs(uLevel) * .07, h - uLevel)) * step(uLevel, h) * (1. - dry); c *= 1. - .22 * wet;
     float ln = abs(h + .5) / wl; float coast = (1. - smoothstep(.6, 1.7, ln)) * step(uLevel, h + .6); c = mix(c, vec3(.165, .149, .125), coast * .85);
     ${HAS_ID && !lift ? 'c *= slabShade(P);' : ''}
-    WHEN(uSee.x > 0.) { vec3 N = normalize(vec3(0., 1., 0.) - uSeeP * uSeeP.y), Ea = cross(N, uSeeP); float an = mod(atan(dot(P, Ea), dot(P, N)) + 6.2831853, 6.2831853), d = acos(clamp(dot(P, uSeeP), -1., 1.)), on = step(an, uSee.y), beam = on * exp(-(uSee.y - an) * 5.) * uSee.z * (1. - smoothstep(uSee.w * .9, uSee.w, d));
+    WHEN(uSee.x > 0.) { vec3 N = normalize(vec3(0., 1., 0.) - uSeeP * uSeeP.y), Ea = cross(N, uSeeP); float an = mod((atan(dot(P, Ea), dot(P, N)) - uSeeA.x) * uSeeA.y + 12.5663706, 6.2831853), d = acos(clamp(dot(P, uSeeP), -1., 1.)), on = step(an, uSee.y), beam = on * exp(-(uSee.y - an) * 5.) * uSee.z * (1. - smoothstep(uSee.w * .9, uSee.w, d));
       c = mix(c, c * vec3(.60, .64, .74), uSee.x * (1. - mk * on)); c = mix(c, vec3(1., .80, .30) * clamp(L / .62, .55, 1.25), uSee.x * mk * on * .80); c += vec3(1., .85, .45) * beam * .30; }
     c = mix(c, vec3(1., .86, .45), uGlow * (1. - dry) * step(uLevel, h) * .35);
     float sph = dot(P, uSun); c *= mix(1., mix(.56, 1.06, smoothstep(-.35, .75, sph)), uGlobe * .5);

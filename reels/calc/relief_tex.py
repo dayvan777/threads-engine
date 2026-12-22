@@ -14,8 +14,8 @@ OUT = f'{ROOT}/out/{STORY}/tex'; os.makedirs(OUT, exist_ok=True)
 # name: (lon0, lon1, lat0, lat1, arc-seconds, km of height exaggeration in the light, mask file or None)
 REG = {'world': {'world': None},
   'slice': {'sa': (-85, -4, -25, 44, 60, .26, None), 'eu': (-20, 62, 18, 62, 60, .20, None), 'as': (46, 128, -14, 57, 60, .24, None), 'oz': (108, 180, -50, 6, 60, .22, None)},
-  'summit': {'alp': (9.5, 20.5, 44.6, 50.6, 15, .070, 'alp'), 'him': (81, 93, 22.5, 32.5, 15, .080, 'him')},
-  'drop': {'dan': (3, 31, 42.5, 54.5, 15, .075, None)}}[STORY]
+  'summit': {'alp': (2, 30, 37, 57, 15, .070, 'alp'), 'him': (78, 98, 18, 42, 15, .080, 'him')},
+  'drop': {'dan': (2, 36, 36, 56, 15, .072, None)}}[STORY]
 MASK = {'alp': (0, 60), 'him': (75, 45)}   # corner of the 7200x7200 visibility rasters written by viewmask.c into the 15" dir's parent
 F = lambda h: np.sign(h) * np.abs(h) ** .6
 GEO = [(k + 1, p) for k, (_, _, ps) in enumerate(ids.geoms()) for p in ps if len(p[0]) > 3]
@@ -72,4 +72,4 @@ for name, r in REG.items():
     if mk:
         cx, cy = MASK[mk]; q = np.fromfile(f'{os.path.dirname(D15)}/mask_{mk}.u8', 'uint8').reshape(7200, 7200); m = q[round((cy - la1) * 240):round((cy - la0) * 240), round((lo0 - cx) * 240):round((lo1 - cx) * 240)]
     bake(name, h, lo0, la1, st, ex, m)
-json.dump(META, open(f'{OUT}/tex.{"-".join(ONLY) or "all"}.json', 'w'), indent=1)
+J = f'{OUT}/tex.json'; json.dump({**(json.load(open(J)) if os.path.exists(J) else {}), **META}, open(J, 'w'), indent=1)
