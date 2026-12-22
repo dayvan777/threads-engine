@@ -178,7 +178,7 @@ v = np.zeros((N, 2), np.float32); v[: len(voice), 0] = voice[:N]; v[: len(voice)
 v = norm(v, .9)
 # duck the music under speech (smoothed voice envelope)
 ve = np.abs(v[:, 0]); win = int(.25 * SR)
-ve = np.convolve(ve, np.ones(win) / win, 'same'); ve = ve / (ve.max() + 1e-9)
+ve = fftconvolve(ve, np.ones(win) / win, 'same'); ve = ve / (ve.max() + 1e-9)
 duck = 1 - .55 * np.clip(ve * 4, 0, 1)
 mix = v + music * duck[:, None] * (.85 if ORCH else .55) + fx * .55
 fade = np.minimum(1, (N - np.arange(N)) / (1.2 * SR)); mix *= fade[:, None]
