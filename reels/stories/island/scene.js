@@ -30,8 +30,8 @@ export default {
     for (const [n, id] of Object.entries(PART)) { const own = { Guyana: '#c2432f', Suriname: '#2f7d74', France: '#36648b' }[n], k = own ? (n === 'France' ? pr(t, w0(8, /^piece/), w0(8, /^piece/) + .35) : n === 'Suriname' ? pr(t, T.two + .35, T.two + .7) : split) : 0; set(id, k > .5 ? own : GOLD, .8 * c * (own ? .55 + .45 * Math.abs(2 * k - 1) : 1), up); }
   },
   routes: [
-    ...LEG.map(([n, a, b, , c]) => ({ pts: L[n], show: [a ? 15 : 8.3, 31.2], raised: true, noGhost: true, k: t => cl((kR(t) - a) / (b - a)), planTo: () => 0, width: n === 'casiquiare' ? 11 : 10, color: c })),
-    { pts: L.casiquiare, show: [T.quart - .3, 20.6], noGhost: true, k: t => .8 * sine(pr(t, T.quart - .1, T.quart + 1.5)), planTo: () => 0, width: 12, color: RED }, { pts: L.upper, show: [T.split - .9, 21.6], noGhost: true, k: t => 1, planTo: () => 0, width: 8, color: BLU },
+    ...LEG.map(([n, a, b, , c]) => ({ pts: L[n], show: [a ? 15 : 8.3, 31.2], raised: true, noGhost: true, k: t => Math.max(cl((kR(t) - a) / (b - a)), n === 'casiquiare' ? .8 * sine(pr(t, T.quart - .1, T.quart + 1.5)) : 0), planTo: () => 0, width: n === 'casiquiare' ? 11 : 10, color: c })),
+    { pts: L.upper, show: [T.split - .9, 21.6], noGhost: true, k: t => 1, planTo: () => 0, width: 8, color: BLU },
     ...LEG.map(([n, , , , c]) => ({ pts: L[n], show: [31.4, 42.9], noGhost: true, k: () => 1, planTo: () => 0, width: 6, color: n === 'casiquiare' ? RED : BLU })),
     { pts: [...L.casiquiare].reverse(), show: [T.pad - .4, 43.0], noGhost: true, k: t => sine(pr(t, T.pad - .1, T.mts + .5)), planTo: () => 0, width: 12, color: GOLD },
     { pts: RING, show: [T.mil - .1, 99], raised: true, noGhost: true, k: () => 1, planTo: () => 0, width: 7, color: BLU },
