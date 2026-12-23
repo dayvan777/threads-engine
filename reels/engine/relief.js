@@ -53,7 +53,7 @@ const rings = (nr, ns) => { const geo = new THREE.BufferGeometry(), p = new Floa
   k = 0; for (let i = 0; i < nr; i++) for (let j = 0; j < ns; j++) { const a = i * (ns + 1) + j, b = a + ns + 1; ix.set([a, a + 1, b, a + 1, b + 1, b], k); k += 6; }
   geo.setAttribute('position', new THREE.BufferAttribute(p, 3)); geo.setIndex(new THREE.BufferAttribute(ix, 1)); return geo; };
 const U = { uC: { value: new THREE.Vector3() }, uE: { value: new THREE.Vector3() }, uN: { value: new THREE.Vector3() }, uA: { value: 1 }, uG: { value: 1.6 }, uX: { value: 1e-4 }, uLevel: { value: 0 }, uEye: { value: new THREE.Vector3() },
-  uSun: { value: new THREE.Vector3() }, uT: { value: 0 }, uWh: { value: T.world.th }, uWl: { value: T.world.tl }, uRh: { value: T.world.th }, uRl: { value: T.world.tl }, uBox: { value: new THREE.Vector4(0, 0, 1, 1) }, uMix: { value: 0 }, uIso: { value: 1 }, uGlobe: { value: 1 }, uNew: { value: 1 }, uGlow: { value: 0 }, uAlpha: { value: 1 }, uVort: { value: new THREE.Vector4(1, 0, 0, 0) },
+  uSun: { value: new THREE.Vector3() }, uT: { value: 0 }, uWh: { value: T.world.th }, uWl: { value: T.world.tl }, uRh: { value: T.world.th }, uRl: { value: T.world.tl }, uBox: { value: new THREE.Vector4(0, 0, 1, 1) }, uMix: { value: 0 }, uIso: { value: S.iso ?? 1 }, uGlobe: { value: 1 }, uNew: { value: 1 }, uGlow: { value: 0 }, uAlpha: { value: 1 }, uVort: { value: new THREE.Vector4(1, 0, 0, 0) },
   uSS: { value: SS }, uWi: { value: T.world.ti }, uWa: { value: T.world.ta }, uRi: { value: T.world.ti }, uRa: { value: T.world.ta }, uLut: { value: null }, uLH: { value: 0 }, uSunT: { value: new THREE.Vector3() }, uBord: { value: 1 }, uSat: { value: S.sat || 0 },
   uSee: { value: new THREE.Vector4() }, uSeeA: { value: new THREE.Vector2(0, 1) },   // uSeeA: bearing the sweep starts from, direction (+1 clockwise)
   uSeeP: { value: new THREE.Vector3(1, 0, 0) },
@@ -151,7 +151,37 @@ const sea = mat(`
     float rim = 1. - max(dot(P, V), 0.); c = mix(c, vec3(.80, .86, .84), pow(rim, 4.) * .55 * uGlobe * .5);
     vec3 bed = vec3(.80, .77, .69) * clamp(pow(lt.r / .60, 1.25), .4, 1.1);  // the seabed showing through the shallows
     c = mix(bed, c, max(mix(.62, 1., smoothstep(0., 26., s)), foam)); gl_FragColor = vec4(c, 1.); ${QEND} }`);
-const landGeo = rings(N_RING, N_SEC); for (const m of [land, sea]) { const o = new THREE.Mesh(m === sea ? rings(140, 360) : landGeo, m); o.frustumCulled = false; o.renderOrder = m === sea ? 2 : 1; scene.add(o); }
+// S.ground = 'grid': the land is a quadtree of lon/lat tiles nailed to the globe. The ring mesh above travels with the camera, so sharp
+// peaks change shape from frame to frame; here a vertex never moves, and detail fades between levels (each odd vertex slides to the coarse surface).
+const GRID = (qs.get('ground') || S.ground) === 'grid', TN = 32, TK = +(qs.get('tk') || S.gridK || 30), TMAX = 6000; let gridGeo = null, tiles = 0;
+if (GRID) {
+  gridGeo = new THREE.InstancedBufferGeometry(); const p = [], ix = []; for (let j = 0; j <= TN; j++) for (let i = 0; i <= TN; i++) p.push(i, j, 0);
+  for (let j = 0; j < TN; j++) for (let i = 0; i < TN; i++) { const a = j * (TN + 1) + i, b = a + 1, c = a + TN + 1, d = c + 1; ix.push(a, b, c, b, d, c); }
+  gridGeo.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); gridGeo.setIndex(ix); gridGeo.setAttribute('aT', new THREE.InstancedBufferAttribute(new Float32Array(TMAX * 3), 3).setUsage(THREE.DynamicDrawUsage));
+  land.vertexShader = `${COMMON}
+  attribute vec3 aT; varying vec3 vP; varying vec3 vW;
+  float hF(vec2 q) { vec2 u = ruv(q); float k = inside(u), h = 0.; WHEN(k < 1.) { h = textureLod(uWh, wuv(q), uGlobe).r; } WHEN(k > 0.) { float hr = textureLod(uRh, u, 0.).r; ${S.fake ? 'float fk = fkAt(q); WHEN(fk > 0.) hr += fk * textureLod(uFh, u, 0.).r;' : ''} h = mix(h, hr, k); } return F(h); }
+  vec3 pt(vec2 q) { vec2 r = q * PI / 180.; return vec3(cos(r.y) * cos(r.x), sin(r.y), -cos(r.y) * sin(r.x)); }
+  void main() {
+    float c = aT.z / ${TN}.; vec2 q = aT.xy + position.xy * c, o = mod(position.xy, 2.); vec3 p = pt(q); vP = p;
+    float Rp = ${TK}. * aT.z * 2. * PI / 180., k = smoothstep(.70, .97, distance(p, uEye) / Rp), f = hF(q);
+    WHEN(k > 0. && o.x + o.y > 0.) { vec2 e = vec2(o.x, -o.y) * c; f = mix(f, .5 * (hF(q + e) + hF(q - e)), k); }
+    vW = p * (1. + uX * f); gl_Position = projectionMatrix * viewMatrix * vec4(vW, 1.);
+  }`;
+}
+const fru = new THREE.Frustum(), frM = new THREE.Matrix4(), sph3 = new THREE.Sphere();
+function layTiles() {
+  frM.multiplyMatrices(cam3.projectionMatrix, cam3.matrixWorldInverse); fru.setFromProjectionMatrix(frM); const A = gridGeo.attributes.aT, up = U.uX.value * F(7000), D = eye.length(), dir = eye.clone().normalize(), hor = Math.acos(clamp(1 / D, 0, 1)) + Math.acos(1 / (1 + up)); tiles = 0; const out = [];
+  const walk = (lon, lat, s) => {
+    const c = vec(lon + s / 2, lat + s / 2), la = Math.min(Math.abs(lat), Math.abs(lat + s)) * (lat < 0 && lat + s > 0 ? 0 : 1), r = 2 * Math.sin(Math.min(s * .5 * D2R * Math.hypot(1, Math.cos(la * D2R)), Math.PI) / 2);   // no point of the tile is further than r from c
+    if (dir.angleTo(c) - 2 * Math.asin(Math.min(1, r / 2)) > hor) return; sph3.center.copy(c); sph3.radius = r + up; if (!fru.intersectsSphere(sph3)) return;
+    if (s > .1 && eye.distanceTo(c) - r < TK * s * D2R) { const h = s / 2; for (const [a, b] of [[0, 0], [h, 0], [0, h], [h, h]]) walk(lon + a, lat + b, h); return; }
+    out.push([lon, lat, s, eye.distanceToSquared(c)]); };
+  for (let a = -180; a < 180; a += 45) for (let b = -90; b < 90; b += 45) walk(a, b, 45);
+  out.sort((a, b) => a[3] - b[3]); if (out.length > TMAX) console.error('too many ground tiles', out.length); for (const o of out.slice(0, TMAX)) A.setXYZ(tiles++, o[0], o[1], o[2]);   // nearest first: hidden slopes are not shaded
+  A.needsUpdate = true; gridGeo.instanceCount = tiles; window.TILES = tiles;
+}
+const landGeo = rings(N_RING, N_SEC); for (const m of [land, sea]) { const o = new THREE.Mesh(m === sea ? rings(140, 360) : GRID ? gridGeo : landGeo, m); o.frustumCulled = false; o.renderOrder = m === sea ? 2 : 1; scene.add(o); }
 // countries that rise out of the map: the same relief drawn again, raised, for the ids whose lift matches, plus walls along their outlines
 const slabs = [], walls = {};
 if (S.outlines) {
@@ -253,6 +283,7 @@ window.renderFrame = t => {
     put(q.plan, all); q.plan.material.opacity = .8 * v; q.under.material.opacity = .95 * v; q.line.material.opacity = v; q.ghost.material.opacity = .25 * v; if (q.noGhost) q.ghost.visible = false; q.head = hd;
   }
   if (S.pre) S.pre(t, ctx);   // anything that feeds the shaders has to be set before the draw
+  if (GRID) layTiles();
   renderer.clear(); renderer.render(scene, cam3);
   for (const l of labels) { const v0 = vis(t, l.show, .5, .4), p3 = v0 && surf(l.at[0], l.at[1], level), v = v0 && v0 * facing(p3); l.n.style.display = v > .01 ? '' : 'none'; if (v <= .01) continue; const p = project(p3); l.n.style.opacity = v * (l.opacity || 1); l.n.style.left = p[0] + 'px'; l.n.style.top = p[1] + 'px'; l.n.style.transform = `translate(-50%,-50%) rotate(${l.rot || 0}deg)`; }
   for (const p of pins) {

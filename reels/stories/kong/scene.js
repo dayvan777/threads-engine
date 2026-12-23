@@ -12,7 +12,7 @@ const S_ = {}; let title, who, grid, check, prof, ends, line, ask, cta_, mosque;
 const map = i => `<g transform="translate(${(i % 20) * 38},${Math.floor(i / 20) * 50}) rotate(${(i * 37 % 7) - 3})"><rect width="33" height="42" fill="#fbf3e4" stroke="${INK}" stroke-width="2"/><path d="M8,12C12,6 24,7 27,13C30,18 25,22 24,27C22,34 18,38 16,37C13,33 15,27 13,23C10,21 6,18 8,12Z" fill="#d9c79d"/><path d="M8,19l3,-4l3,4l3,-4l3,4l3,-4l3,4" fill="none" stroke="${RED}" stroke-width="2.4"/></g>`;
 
 export default {
-  engine: 'relief', duration: END, fps: 60, focusY: 880, ids: true, ss: 1.5, sat: .55,
+  engine: 'relief', duration: END, fps: 60, focusY: 880, ids: true, ss: 1.5, sat: .55, ground: 'grid', iso: 0,
   // the change back to 'kon' was faded by hand over frames 1514-1541 (both versions rendered, then blended)
   level: () => 0, tex: [[0, 'kon'], [22.1, 'afw'], [25.2, 'kon']],
   camera: [[0, -5.8, 11.0, 520, 62, -30, .80], [5.9, -3.0, 11.0, 600, 60, 6, .85, 'lin'], [7.6, -8.3, 14.2, 2050, 42, 4, .95], [14.3, -7.2, 13.4, 1850, 46, -4, .9, 'lin'], [16.4, -3.4, 14.0, 2400, 43, -8, 1.5], [20.6, -3.0, 13.4, 2250, 48, 0, 1.7, 'lin'],

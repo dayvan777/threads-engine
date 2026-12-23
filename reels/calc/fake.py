@@ -11,11 +11,12 @@ def noise(X, Y, cell, seed):   # smooth value noise on a lattice fixed to the gl
     r = np.random.RandomState(seed).rand(400, 1400).astype('f4'); return ndi.map_coordinates(r, [((Y + 40) / cell) % 390 + 4, ((X + 90) / cell) % 1390 + 4], order=3, mode='wrap', prefilter=True)
 def added(story, name, h, lon0, lat1, step):
     if story not in RANGE or name == 'world': return None
-    P, w, top = RANGE[story]; c = spline(P); n, m = h.shape; out = np.zeros((n, m), 'f4'); pad = w * 3.2
+    P, w, top = RANGE[story]; c = spline(P, 400); n, m = h.shape; out = np.zeros((n, m), 'f4'); pad = w * 3.2
     r0, r1 = max(0, int((lat1 - c[:, 1].max() - pad) / step)), min(n, int((lat1 - c[:, 1].min() + pad) / step)); c0, c1 = max(0, int((c[:, 0].min() - pad - lon0) / step)), min(m, int((c[:, 0].max() + pad - lon0) / step))
     from scipy.spatial import cKDTree; f = max(1, round(.04 / step)); ys, xs = np.arange(r0, r1, f), np.arange(c0, c1, f)
     G = np.stack(np.meshgrid(lon0 + (xs + .5) * step, lat1 - (ys + .5) * step), -1); d, i = cKDTree(c).query(G); u = i / (len(c) - 1)
-    z = lambda a: ndi.zoom(a.astype('f4'), (( r1 - r0) / a.shape[0], (c1 - c0) / a.shape[1]), order=1, grid_mode=True, mode='nearest')
+    # smoothed and enlarged with cubic pieces: straight ones left a visible net of creases on the slopes
+    z = lambda a: ndi.zoom(ndi.gaussian_filter(a.astype('f4'), 1.2, mode='nearest'), (( r1 - r0) / a.shape[0], (c1 - c0) / a.shape[1]), order=3, grid_mode=True, mode='nearest')
     d, u = z(d), z(u); X = (lon0 + (np.arange(c0, c1) + .5) * step)[None, :].repeat(r1 - r0, 0); Y = (lat1 - (np.arange(r0, r1) + .5) * step)[:, None].repeat(c1 - c0, 1)
     wx, wy = X + .16 * (noise(X, Y, .5, 1) - .5), Y + .16 * (noise(X, Y, .5, 2) - .5); a = 0; amp = 1; prev = 1
     for k, cell in enumerate((.62, .31, .15, .075, .037, .018)):
