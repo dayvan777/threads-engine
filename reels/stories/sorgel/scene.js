@@ -14,7 +14,7 @@ const S_ = {}; let D1, D2, FL, title, man, bal, gauge, land, pow, life, ask, cta
 const VEN = [12.34, 45.44], SHORE = [9.68, 44.06];
 
 export default {
-  engine: 'relief', duration: END, fps: 60, focusY: 900, ids: true, ss: 1.5, sat: .62, ground: 'grid', iso: 0,
+  engine: 'relief', duration: END, fps: 60, focusY: 900, ids: true, ss: 1.5, sat: .62, ground: 'grid', iso: 0, tileMin: .03,
   level: () => 0, tex: [[0, 'med'], [16.45, 'gib'], [23.88, 'med'], [28.45, 'ita'], [36.05, 'med']],
   levGL: `float x = q.x, y = q.y; if (x < -5.9 || x > 36.6 || y < 30. || y > 46.1) return uLevel; if (x < 0. && x < (${glsl(GX, 'y')})) return uLevel; if (y > 42.9 && x < 1.) return uLevel; if (y < 30.4 && x > 32.2) return uLevel; if (y > 40. && x > 26.15 + min(y - 40., .5) * 1.5) return uLevel; return x > (${glsl(XY, 'y')}) ? uBasL : uBas.x;`,
   levU: t => { const [w, e] = lv(t); return [w, 0, 0, 0, e]; },

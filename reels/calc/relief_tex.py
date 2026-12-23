@@ -44,7 +44,9 @@ def light_of(h, lat1, step, ex):
     return np.stack([light * 255, (hollow * .5 + .5) * 255, sh * 255], 2).clip(0, 255).astype('uint8')
 def bake(name, h, lon0, lat1, step, ex, mask=None):
     n, m = h.shape
-    if not IDS: Image.fromarray(light_of(h, lat1, step, ex)).save(f'{OUT}/{name}.png', compress_level=2)
+    L = None if IDS else light_of(h, lat1, step, ex)
+    if name == 'str' and not IDS: L = (.42 * L + .58 * light_of(ndi.gaussian_filter(h, 5), lat1, step, .19)).astype('uint8')   # a close map of low hills: the big forms are kept as strong as on the wide map around it
+    if not IDS: Image.fromarray(L).save(f'{OUT}/{name}.png', compress_level=2)
     if not IDS: h.astype('<f2').tofile(f'{OUT}/{name}.h16')
     fk = fake.added(STORY, name, h, lon0, lat1, step)   # mountains that only ever existed on maps
     if fk is not None and not IDS: fk.astype('<f2').tofile(f'{OUT}/{name}.fh.h16'); Image.fromarray(light_of(h + fk, lat1, step, ex)).save(f'{OUT}/{name}.fl.png', compress_level=2)
@@ -88,6 +90,7 @@ for name, r in REG.items():
     lo0, lo1, la0, la1, sec, ex, mk = r; st = sec / 3600
     if sec < 15:   # finer than the data: smooth interpolation plus invented small dunes and gullies, so close-ups stay crisp; heights near a shore are left alone
         k = round(15 / sec); h = ndi.zoom(tiles15(lo0, lo1, la0, la1), k, order=3, grid_mode=True, mode='nearest').astype('float32'); n, m = h.shape; X = (lo0 + (np.arange(m) + .5) * st)[None, :].repeat(n, 0); Y = (la1 - (np.arange(n) + .5) * st)[:, None].repeat(m, 1)
+        if STORY == 'cut': w = np.clip((np.abs(h) - 8) / 60, 0, 1); h = h * w + ndi.gaussian_filter(h, 7) * (1 - w)   # low shores are smoothed: stretched, their one-cell steps stand up as teeth
         gr = np.hypot(*np.gradient(ndi.gaussian_filter(h, 6))); amp = 1.2 + 9 * np.clip(gr / 3, 0, 1); v = 0
         for i, c in enumerate((.03, .015, .0075, .004)): v = v + (.62 ** i) * (1 - 2 * np.abs(2 * fake.noise(X * 1.3 + Y * .5, Y - X * .4, c, 40 + i) - 1))
         h = np.where(h > .5, np.maximum(h + v * amp * np.clip(np.abs(h) / 12, 0, 1), .6), h + v * amp * .5 * np.clip(-h / 12, 0, 1) * (h < -2)); inland = ndi.binary_erosion(idmap(h.shape, lo0, la1, st) > 0, iterations=24); a = np.zeros(h.shape, bool)

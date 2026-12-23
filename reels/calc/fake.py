@@ -14,8 +14,9 @@ CANAL = [(-77.70, 8.985), (-77.80, 8.915), (-77.92, 8.835), (-78.03, 8.74), (-78
 def canal(h, lon0, lat1, step):   # what the blasts take away (negative), with a low rim of thrown-out earth
     from scipy.spatial import cKDTree; c = spline(CANAL, 400); kx = 111.2 * np.cos(np.radians(8.65)); n, m = h.shape; out = np.zeros((n, m), 'f4'); r0, r1, c0, c1 = [round(v / step) for v in (lat1 - 9.1, lat1 - 8.24, -78.34 - lon0, -77.58 - lon0)]
     X = (lon0 + (np.arange(c0, c1) + .5) * step)[None, :].repeat(r1 - r0, 0); Y = (lat1 - (np.arange(r0, r1) + .5) * step)[:, None].repeat(c1 - c0, 1); d, i = cKDTree(c * [kx, 111.2]).query(np.stack([X * kx, Y * 111.2], -1)); u = i / (len(c) - 1); q = h[r0:r1, c0:c1]
-    e = d + .22 * (noise(X, Y, .012, 5) - .5) + .10 * np.cos(u * 2 * np.pi * 42); cut = np.where(e < .95, -20, -20 + (e - .95) * 420); rim = 60 * np.exp(-((e - 1.7) / .45) ** 2) * (q > 3); w = np.clip(np.minimum(u, 1 - u) * 25, 0, 1); z = np.minimum(q + rim, np.maximum(cut, -20)); z = np.where(q < 0, np.minimum(q, z), z)
-    out[r0:r1, c0:c1] = (z - q) * w * (e < 3); print('  canal cut', name_max(out), flush=True); return out
+    e = d + .22 * (noise(X, Y, .012, 5) - .5) + .05 * np.cos(u * 2 * np.pi * 42); w = np.clip((e - 1.1) / 2.2, 0, 1); w = w * w * (3 - 2 * w); q0, q = q, ndi.gaussian_filter(q, 12) * (1 - w) + q * w;   # calm banks
+    cut = np.where(e < .95, -20, -20 + (e - .95) * 110); rim = 45 * np.exp(-((e - 1.9) / .5) ** 2) * (q > 3); w = np.clip(np.minimum(u, 1 - u) * 25, 0, 1); z = np.minimum(q + rim, np.maximum(cut, -20)); z = np.where(q0 < 0, np.minimum(q0, z), z)
+    out[r0:r1, c0:c1] = (z - q0) * w * (e < 3.3) * np.clip((q0 + 5) / 5, 0, 1); print('  canal cut', name_max(out), flush=True); return out
 name_max = lambda a: (round(float(a.min())), round(float(a.max())))
 def added(story, name, h, lon0, lat1, step):
     if story == 'cut' and name == 'dar': return canal(h, lon0, lat1, step)

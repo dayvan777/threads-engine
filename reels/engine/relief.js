@@ -176,7 +176,7 @@ function layTiles() {
   const walk = (lon, lat, s) => {
     const c = vec(lon + s / 2, lat + s / 2), la = Math.min(Math.abs(lat), Math.abs(lat + s)) * (lat < 0 && lat + s > 0 ? 0 : 1), r = 2 * Math.sin(Math.min(s * .5 * D2R * Math.hypot(1, Math.cos(la * D2R)), Math.PI) / 2);   // no point of the tile is further than r from c
     if (dir.angleTo(c) - 2 * Math.asin(Math.min(1, r / 2)) > hor) return; sph3.center.copy(c); sph3.radius = r + up; if (!fru.intersectsSphere(sph3)) return;
-    if (s > .1 && eye.distanceTo(c) - r < TK * s * D2R) { const h = s / 2; for (const [a, b] of [[0, 0], [h, 0], [0, h], [h, h]]) walk(lon + a, lat + b, h); return; }
+    if (s > (S.tileMin || .1) && eye.distanceTo(c) - r < TK * s * D2R) { const h = s / 2; for (const [a, b] of [[0, 0], [h, 0], [0, h], [h, h]]) walk(lon + a, lat + b, h); return; }
     out.push([lon, lat, s, eye.distanceToSquared(c)]); };
   for (let a = -180; a < 180; a += 45) for (let b = -90; b < 90; b += 45) walk(a, b, 45);
   out.sort((a, b) => a[3] - b[3]); if (out.length > TMAX) console.error('too many ground tiles', out.length); for (const o of out.slice(0, TMAX)) A.setXYZ(tiles++, o[0], o[1], o[2]);   // nearest first: hidden slopes are not shaded
