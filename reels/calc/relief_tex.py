@@ -19,12 +19,18 @@ REG = {'world': {'world': None},
   'drop': {'dan': (2, 36, 36, 56, 15, .072, None)},
   'island': {'gui': (-75, -45, -6, 12, 15, .075, None), 'sa': (-100, -20, -34, 28, 60, .24, None)},
   'kong': {'kon': (-15, 16, 1, 19, 15, .080, None), 'afw': (-30, 52, -30, 38, 60, .24, None)},
-  'qattara': {'egy': (22, 34, 25, 34, 15, .060, None), 'can': (25.5, 29.9, 26.4, 32.0, 3.75, .040, None)}}[STORY]
+  'qattara': {'egy': (22, 34, 25, 34, 15, .060, None), 'can': (25.5, 29.9, 26.4, 32.0, 3.75, .040, None)},
+  'cut': {'dar': (-80.8, -76.2, 6.6, 11.0, 3.75, .040, None), 'cam': (-125, -55, -8, 44, 60, .24, None)},
+  'dam': {'str': (184, 198, 62.5, 69, 7.5, .045, None)},
+  'sorgel': {'med': (-14, 40, 27, 49, 30, .13, None), 'gib': (-9.5, -.5, 33.5, 38.5, 15, .070, None), 'ita': (6, 21, 33.5, 47.5, 15, .075, None)}}[STORY]
 RAW = {'qattara': (25.5, 29.6, 28.2, 30.62)}.get(STORY)   # dry land below sea level that must keep its true depth
 MASK = {'alp': (0, 60), 'him': (75, 45)}   # corner of the 7200x7200 visibility rasters written by viewmask.c into the 15" dir's parent
 F = lambda h: np.sign(h) * np.abs(h) ** .6
 GEO = [(k + 1, p) for k, (_, _, ps) in enumerate(ids.geoms()) for p in ps if len(p[0]) > 3]
-def idmap(shape, lon0, lat1, step): return rasterize([({'type': 'Polygon', 'coordinates': [r for r in p if len(r) > 3]}, k) for k, p in GEO], shape, transform=from_origin(lon0, lat1, step, step), dtype='uint8')
+def idmap(shape, lon0, lat1, step):
+    k = round((180 - lon0) / step)   # a picture may run on past the date line
+    if 0 < k < shape[1]: return np.concatenate([idmap((shape[0], k), lon0, lat1, step), idmap((shape[0], shape[1] - k), -180, lat1, step)], 1)
+    return rasterize([({'type': 'Polygon', 'coordinates': [r for r in p if len(r) > 3]}, k) for k, p in GEO], shape, transform=from_origin(lon0, lat1, step, step), dtype='uint8')
 def light_of(h, lat1, step, ex):
     n, m = h.shape; e = F(h); km = step * 111.2; lat = np.radians(lat1 - (np.arange(n) + .5) * step); kx = km * np.maximum(np.cos(lat), .15)[:, None]
     z = e * ex; gx = (np.roll(z, -1, 1) - np.roll(z, 1, 1)) / (2 * kx); gy = np.gradient(z, axis=0) / km; light = 0
@@ -69,7 +75,7 @@ def glob():
 def tiles15(lo0, lo1, la0, la1):
     rows = []
     for top in range(int(np.ceil(la1 / 15)) * 15, int(np.floor(la0 / 15)) * 15, -15):
-        rows.append(np.concatenate([rasterio.open(f"{D15}/N{top:02d}{'W' if lon < 0 else 'E'}{abs(lon):03d}.tif").read(1) for lon in range(int(np.floor(lo0 / 15)) * 15, int(np.ceil(lo1 / 15)) * 15, 15)], 1))
+        rows.append(np.concatenate([rasterio.open(f"{D15}/N{top:02d}{'W' if lon < 0 else 'E'}{abs(lon):03d}.tif").read(1) for lon in ((x + 180) % 360 - 180 for x in range(int(np.floor(lo0 / 15)) * 15, int(np.ceil(lo1 / 15)) * 15, 15))], 1))
     q = np.concatenate(rows, 0).astype('float32'); r, c = round((np.ceil(la1 / 15) * 15 - la1) * 240), round((lo0 - np.floor(lo0 / 15) * 15) * 240)
     return q[r:r + round((la1 - la0) * 240), c:c + round((lo1 - lo0) * 240)]
 for name, r in REG.items():
@@ -82,15 +88,18 @@ for name, r in REG.items():
     lo0, lo1, la0, la1, sec, ex, mk = r; st = sec / 3600
     if sec < 15:   # finer than the data: smooth interpolation plus invented small dunes and gullies, so close-ups stay crisp; heights near a shore are left alone
         k = round(15 / sec); h = ndi.zoom(tiles15(lo0, lo1, la0, la1), k, order=3, grid_mode=True, mode='nearest').astype('float32'); n, m = h.shape; X = (lo0 + (np.arange(m) + .5) * st)[None, :].repeat(n, 0); Y = (la1 - (np.arange(n) + .5) * st)[:, None].repeat(m, 1)
-        g = np.hypot(*np.gradient(ndi.gaussian_filter(h, 6))); amp = 1.2 + 9 * np.clip(g / 3, 0, 1); v = 0
+        gr = np.hypot(*np.gradient(ndi.gaussian_filter(h, 6))); amp = 1.2 + 9 * np.clip(gr / 3, 0, 1); v = 0
         for i, c in enumerate((.03, .015, .0075, .004)): v = v + (.62 ** i) * (1 - 2 * np.abs(2 * fake.noise(X * 1.3 + Y * .5, Y - X * .4, c, 40 + i) - 1))
         h = np.where(h > .5, np.maximum(h + v * amp * np.clip(np.abs(h) / 12, 0, 1), .6), h + v * amp * .5 * np.clip(-h / 12, 0, 1) * (h < -2)); inland = ndi.binary_erosion(idmap(h.shape, lo0, la1, st) > 0, iterations=24); a = np.zeros(h.shape, bool)
-        a[max(0, round((la1 - RAW[3]) / st)):round((la1 - RAW[2]) / st), max(0, round((RAW[0] - lo0) / st)):round((RAW[1] - lo0) / st)] = True; h = np.where((h <= 0) & inland & ~a, 1, h)
+        if RAW: a[max(0, round((la1 - RAW[3]) / st)):round((la1 - RAW[2]) / st), max(0, round((RAW[0] - lo0) / st)):round((RAW[1] - lo0) / st)] = True
+        h = np.where((h <= 0) & inland & ~a, 1, h)
     elif sec == 60:
         h = glob()[round((90 - la1) * 60):round((90 - la0) * 60), round((lo0 + 180) * 60):round((lo1 + 180) * 60)].copy()
         if RAW: w = (slice(round((90 - RAW[3]) * 60), round((90 - RAW[2]) * 60)), slice(round((RAW[0] + 180) * 60), round((RAW[1] + 180) * 60))); q = rasterio.open(SRC).read(1, window=((w[0].start, w[0].stop), (w[1].start, w[1].stop))); r0, c0 = round((90 - la1) * 60), round((lo0 + 180) * 60); h[w[0].start - r0:w[0].stop - r0, w[1].start - c0:w[1].stop - c0] = q
     else:
-        h = tiles15(lo0, lo1, la0, la1); inland = ndi.binary_erosion(idmap(h.shape, lo0, la1, st) > 0, iterations=6); h0 = h; h = np.where((h <= 0) & inland, 1, h)
+        h = tiles15(lo0, lo1, la0, la1); k = round(sec / 15)
+        if k > 1: h = h.reshape(h.shape[0] // k, k, h.shape[1] // k, k).mean((1, 3))
+        inland = ndi.binary_erosion(idmap(h.shape, lo0, la1, st) > 0, iterations=6); h0 = h; h = np.where((h <= 0) & inland, 1, h)
         if RAW: a, b, c, d = round((la1 - RAW[3]) / st), round((la1 - RAW[2]) / st), round((RAW[0] - lo0) / st), round((RAW[1] - lo0) / st); h[a:b, c:d] = h0[a:b, c:d]
     m = None
     if mk:

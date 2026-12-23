@@ -1,0 +1,43 @@
+{
+ "title": "294 bombs through Panama",
+ "lines": [
+  {
+   "text": "Two hundred and ninety-four nuclear bombs. To cut a continent in half. America spent five years planning this.",
+   "pause": 0.5,
+   "cap": "294 nuclear bombs. To cut a continent in half. America spent 5 years planning this."
+  },
+  {
+   "text": "The Panama Canal was getting too small. The biggest ships didn't fit in its locks. So they wanted a new one. No locks. Just ocean, from side to side.",
+   "pause": 0.5
+  },
+  {
+   "text": "But there's a wall of mountains in the way. Digging would cost billions. Bombs were cheaper.",
+   "pause": 0.5
+  },
+  {
+   "text": "So they drew a line through the jungle. Two hundred and ninety-four bombs. Fourteen giant blasts. Together, eleven thousand Hiroshimas.",
+   "pause": 2.8,
+   "cap": "So they drew a line through the jungle. 294 bombs. 14 giant blasts. Together, 11,000 Hiroshimas."
+  },
+  {
+   "text": "And they were serious. In nineteen sixty-two, they tested one in Nevada. One bomb. Twelve million tons of earth, gone. The hole is still there.",
+   "pause": 0.6,
+   "cap": "And they were serious. In 1962, they tested one in Nevada. One bomb. 12 million tons of earth, gone. The hole is still there."
+  },
+  {
+   "text": "So where's the canal? The ground was wet clay. It would just slide back in. And the fallout would cross borders, which a treaty had banned.",
+   "pause": 0.5
+  },
+  {
+   "text": "In nineteen seventy, they gave up. Today, there isn't even a road here. It's the only gap between Alaska and Argentina.",
+   "pause": 0.5,
+   "cap": "In 1970, they gave up. Today, there isn't even a road here. It's the only gap between Alaska and Argentina."
+  },
+  {
+   "text": "Would you have pressed the button? Yes, or no? Like and follow. The next plan is even crazier.",
+   "pause": 0.3
+  }
+ ],
+ "voice": "onwK4e9ZLuTAKqWW03F9",
+ "engine": "elevenlabs:eleven_multilingual_v2"
+}

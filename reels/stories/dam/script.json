@@ -1,0 +1,46 @@
+{
+ "title": "The dam to melt the North Pole",
+ "lines": [
+  {
+   "text": "A Soviet engineer had a plan to melt the North Pole. On purpose.",
+   "pause": 0.5
+  },
+  {
+   "text": "This is the Bering Strait. Russia. America. And only eighty kilometres of water in between.",
+   "pause": 0.45,
+   "cap": "This is the Bering Strait. Russia. America. And only 80 kilometres of water in between."
+  },
+  {
+   "text": "In nineteen fifty-nine, Petr Borisov said: build a wall. Right across. Then pump the cold Arctic water out, into the Pacific. And warm Atlantic water will flow in, to replace it.",
+   "pause": 0.6,
+   "cap": "In 1959, Petr Borisov said: build a wall. Right across. Then pump the cold Arctic water out, into the Pacific. And warm Atlantic water will flow in, to replace it."
+  },
+  {
+   "text": "No more ice. No more frozen Siberia.",
+   "pause": 0.6
+  },
+  {
+   "text": "And America? One senator said the idea was certainly worth exploring. His name was John F. Kennedy.",
+   "pause": 0.5
+  },
+  {
+   "text": "Nobody built it. And the ice started melting anyway.",
+   "pause": 0.7
+  },
+  {
+   "text": "But here's the twist. In April twenty twenty-six, scientists tested the same dam again, in a computer. Same place. Three walls, jumping between two tiny islands. This time, to save the climate.",
+   "pause": 0.5,
+   "cap": "But here's the twist. In April 2026, scientists tested the same dam again, in a computer. Same place. 3 walls, jumping between 2 tiny islands. This time, to save the climate."
+  },
+  {
+   "text": "They think it could keep the Atlantic current from collapsing. The current that keeps Europe warm.",
+   "pause": 0.5
+  },
+  {
+   "text": "One wall. To melt the Arctic, or to save the planet. Would you build it? Yes, or no? Like and follow for the next one.",
+   "pause": 0.3
+  }
+ ],
+ "voice": "onwK4e9ZLuTAKqWW03F9",
+ "engine": "elevenlabs:eleven_multilingual_v2"
+}

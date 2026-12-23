@@ -74,8 +74,8 @@ const COMMON = `
   vec2 wuv(vec2 q) { return vec2((q.x + 180.) / 360., (90. - q.y) / 180.); }
   vec2 ruv(vec2 q) { return vec2(mod(q.x - uBox.x + 720., 360.) / uBox.z, (uBox.y - q.y) / uBox.w); }
   float inside(vec2 u) { vec2 e = smoothstep(vec2(0.), vec2(.05), u) * smoothstep(vec2(0.), vec2(.05), 1. - u); return e.x * e.y * uMix; }
-  float fkAt(vec2 q) { return uFk.x * (1. - smoothstep(uFk.y - uFk.z, uFk.y + uFk.z, q.x)) * smoothstep(uFk.w - 1., uFk.w + 1., q.x); }
-  float lev(vec2 q) { return ${S.basin ? 'q.x > uBas.x && q.x < uBas.y && q.y > uBas.z && q.y < uBas.w ? uBasL : uLevel' : 'uLevel'}; }
+  ${S.fkGL ? `float fkAt(vec2 q) { ${S.fkGL} }` : `float fkAt(vec2 q) { return uFk.x * (1. - smoothstep(uFk.y - uFk.z, uFk.y + uFk.z, q.x)) * smoothstep(uFk.w - 1., uFk.w + 1., q.x); }`}
+  ${S.levGL ? `float lev(vec2 q) { ${S.levGL} }` : `float lev(vec2 q) { return ${S.basin ? 'q.x > uBas.x && q.x < uBas.y && q.y > uBas.z && q.y < uBas.w ? uBasL : uLevel' : 'uLevel'}; }`}   // S.levGL: a water level that differs from place to place, GLSL body; S.levU(t) feeds uBas and uBasL
   // smooth reading of a per-country value: four ids, four table look-ups
   ivec2 idq(ivec2 q, ivec2 n) { return ivec2((q.x + n.x) % n.x, clamp(q.y, 0, n.y - 1)); }
   float lutL(float id, float pick) { float L = texelFetch(uLut, ivec2(int(id * 255. + .5), 1), 0).r; return pick < 0. ? L : abs(L - pick) < .003 ? 1. : 0.; }
@@ -114,7 +114,7 @@ const landFrag = lift => `
   void main() { gl_FragColor = vec4(0.); ${lift ? QUAD('liftAt(vP, uPick) >= .5') : ''} ${SAMPLE(lift ? 'h = max(h, 1.);' : QUAD('h >= LV - 1. - abs(LV) * .012'))}
     vec3 paper = mix(vec3(.965, .938, .872), vec3(.905, .860, .765), smoothstep(150., 1400., h)); paper = mix(paper, vec3(.800, .735, .625), smoothstep(1400., 3600., h));
     paper = mix(paper, mix(vec3(.800, .838, .640), mix(vec3(.945, .858, .640), vec3(.800, .690, .560), smoothstep(700., 2600., h)), smoothstep(40., 800., h)), uSat); paper = mix(paper, vec3(.975, .970, .955), uSat * smoothstep(2500., 4200., h));
-    ${S.fake ? 'WHEN(fk > 0.) { paper = mix(paper, vec3(.62, .555, .50), fk * smoothstep(700., 1700., h)); paper = mix(paper, vec3(1., 1., 1.), fk * smoothstep(2300., 3000., h)); }' : ''}
+    ${S.cut ? 'WHEN(k * fk > .01) { float fd = textureGrad(uFh, ur, rx, ry).r; paper = mix(paper, vec3(.72, .44, .27), fk * smoothstep(-1., -14., fd)); paper = mix(paper, vec3(.80, .60, .42), fk * smoothstep(4., 30., fd) * .8); }' : S.fake ? 'WHEN(fk > 0.) { paper = mix(paper, vec3(.62, .555, .50), fk * smoothstep(700., 1700., h)); paper = mix(paper, vec3(1., 1., 1.), fk * smoothstep(2300., 3000., h)); }' : ''}
     float wl = max(wh, .35), dry = smoothstep(-wl * .5, wl * .5, h);
     vec3 bed = mix(vec3(.80, .77, .69), ramp(max(-h, 0.)${S.basin ? ' * 9.' : ''}), uNew);
     vec3 c = mix(bed, paper, dry); float mk = 0.;
@@ -136,7 +136,8 @@ const landFrag = lift => `
 const land = mat(landFrag(false));
 const sea = mat(`
   void main() { gl_FragColor = vec4(0.); ${SAMPLE(`float d = LV - h; ${QUAD('d > 0. || dot(P, normalize(uEye - vW)) <= .22')} d = max(d, 0.);`)}
-    float s = sqrt(d${S.basin ? ' * (q.x > uBas.x && q.x < uBas.y && q.y > uBas.z && q.y < uBas.w ? 7. : 1.)' : ''}); vec3 c = mix(vec3(.575, .735, .720), vec3(.225, .455, .560), smoothstep(0., 14., s)); c = mix(c, vec3(.105, .270, .390), smoothstep(12., 48., s)); c = mix(c, vec3(.060, .165, .265), smoothstep(48., 82., s));
+    ${S.cut ? 'float fw = 0.; WHEN(k * fk > .01) { fw = fk * smoothstep(-2., -12., textureGrad(uFh, ur, rx, ry).r); }' : ''}
+    float s = sqrt(d${S.basin ? ' * (q.x > uBas.x && q.x < uBas.y && q.y > uBas.z && q.y < uBas.w ? 7. : 1.)' : S.cut ? ' * (1. + 22. * fw)' : ''}); vec3 c = mix(vec3(.575, .735, .720), vec3(.225, .455, .560), smoothstep(0., 14., s)); c = mix(c, vec3(.105, .270, .390), smoothstep(12., 48., s)); c = mix(c, vec3(.060, .165, .265), smoothstep(48., 82., s));
     c *= clamp(pow(lt.r / .60, .55), .78, 1.10);
     float fs = F(d), g = abs(fract(fs / 7.) - .5) * 7. / max(fwidth(fs), 1e-5); c = mix(c, c * 1.22 + .02, (1. - smoothstep(.4 * uSS, 1.3 * uSS, g)) * .30 * (1. - smoothstep(1.4, 4., fwidth(fs) * uSS)));
     float wv = sin(q.y * 900. / uAlpha + sin(q.x * 160. / uAlpha + uT * 1.7) * 1.4 + uT * 2.2) ; c += wv * .012;
@@ -273,7 +274,7 @@ window.DBG = { scene, renderer, U, slabs, walls, routes, cam3 }; window.CAMAT = 
 window.renderFrame = t => {
   const level = S.level(t); texNow = 'world'; for (const [a, n] of S.tex || []) if (t >= a) texNow = n;
   const c = setCam(camAt(t), t); ctx.cam = c; ctx.level = level;
-  const r = T[texNow]; U.uLevel.value = level; U.uRh.value = r.th; U.uRl.value = r.tl; U.uRi.value = r.ti; U.uRa.value = r.ta; if (S.fake) { const f = S.fake(t); U.uFh.value = r.fh || blank; U.uFl.value = r.fl || blank; U.uFk.value.set(r.fh ? f[0] : 0, f[1], f[2], f[3]); } if (S.basin) { U.uBas.value.set(...S.basin.box); U.uBasL.value = S.basin.level(t); } if (S.paint) paint(t, c); U.uBox.value.set(r.lon0, r.lat1, r.dlon, r.dlat); U.uMix.value = texNow === 'world' ? 0 : 1 - .999 * clamp((c.w - 9000) / 4000); U.uNew.value = S.newLand ? S.newLand(t) : 1; U.uGlow.value = S.glow ? S.glow(t) : 0;
+  const r = T[texNow]; U.uLevel.value = level; U.uRh.value = r.th; U.uRl.value = r.tl; U.uRi.value = r.ti; U.uRa.value = r.ta; if (S.fake) { const f = S.fake(t); U.uFh.value = r.fh || blank; U.uFl.value = r.fl || blank; U.uFk.value.set(r.fh ? f[0] : 0, f[1], f[2], f[3]); } if (S.basin) { U.uBas.value.set(...S.basin.box); U.uBasL.value = S.basin.level(t); } if (S.levU) { const u = S.levU(t); U.uBas.value.set(u[0], u[1], u[2], u[3]); U.uBasL.value = u[4]; } if (S.paint) paint(t, c); U.uBox.value.set(r.lon0, r.lat1, r.dlon, r.dlat); U.uMix.value = texNow === 'world' ? 0 : 1 - .999 * clamp((c.w - 9000) / 4000); U.uNew.value = S.newLand ? S.newLand(t) : 1; U.uGlow.value = S.glow ? S.glow(t) : 0;
   for (const q of routes) {
     const v = vis(t, q.show, .4, .4), k = q.k(t), ls = [q.plan, q.under, q.line, q.ghost]; for (const l of ls) l.visible = v > 0; if (!v) continue;
     const pos = (a, b, over) => { const out = []; for (let i = 0; i < q.P.length; i++) if (q.L[i] >= a && q.L[i] <= b) { const hk = q.hs[texNow] || (q.hs[texNow] = []), h = q.hh ? q.hh[i] : hk[i] ?? (hk[i] = heightAt(...q.pts[i], texNow)); const s = 1 + U.uX.value * F(Math.max(h, level)) + over; out.push(q.P[i].x * s, q.P[i].y * s, q.P[i].z * s); } return out; };

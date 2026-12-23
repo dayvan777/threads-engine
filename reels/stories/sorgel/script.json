@@ -1,0 +1,47 @@
+{
+ "title": "The man who wanted to drain the Mediterranean",
+ "lines": [
+  {
+   "text": "One man wanted to drain the Mediterranean. And join Europe to Africa.",
+   "pause": 0.5
+  },
+  {
+   "text": "Herman Sörgel. A German architect. In nineteen twenty-eight, he noticed something. The sun takes more water from this sea than its rivers bring. It only stays full because the Atlantic pours in. Right here.",
+   "pause": 0.5,
+   "cap": "Herman Sörgel. A German architect. In 1928, he noticed something. The sun takes more water from this sea than its rivers bring. It only stays full because the Atlantic pours in. Right here."
+  },
+  {
+   "text": "So, shut the door. One giant dam at Gibraltar. And the sea starts to sink.",
+   "pause": 1.6
+  },
+  {
+   "text": "A hundred metres down in the west. Two hundred in the east.",
+   "pause": 0.6,
+   "cap": "100 metres down in the west. 200 in the east."
+  },
+  {
+   "text": "Sicily becomes part of Italy. Most of the Adriatic is gone. And Venice? It's nowhere near the sea.",
+   "pause": 0.5
+  },
+  {
+   "text": "He promised new land, bigger than France. And one dam, with more power than any dam on Earth today.",
+   "pause": 0.5
+  },
+  {
+   "text": "He worked on it for twenty-five years. Until nineteen fifty-two, when a car hit him on his bicycle.",
+   "pause": 0.6,
+   "cap": "He worked on it for 25 years. Until 1952, when a car hit him on his bicycle."
+  },
+  {
+   "text": "His institute kept going until nineteen sixty. The sea is still there.",
+   "pause": 0.5,
+   "cap": "His institute kept going until 1960. The sea is still there."
+  },
+  {
+   "text": "Would you have let him do it? Yes, or no? Like and follow for the next one.",
+   "pause": 0.3
+  }
+ ],
+ "voice": "onwK4e9ZLuTAKqWW03F9",
+ "engine": "elevenlabs:eleven_multilingual_v2"
+}

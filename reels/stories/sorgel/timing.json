@@ -1,0 +1,846 @@
+{
+ "duration": 58.347,
+ "lines": [
+  {
+   "i": 0,
+   "text": "One man wanted to drain the Mediterranean. And join Europe to Africa.",
+   "cap": "One man wanted to drain the Mediterranean. And join Europe to Africa.",
+   "start": 0.35,
+   "end": 3.86,
+   "words": [
+    {
+     "w": "One",
+     "s": 0.4,
+     "e": 0.52
+    },
+    {
+     "w": "man",
+     "s": 0.58,
+     "e": 0.78
+    },
+    {
+     "w": "wanted",
+     "s": 0.82,
+     "e": 1.0
+    },
+    {
+     "w": "to",
+     "s": 1.04,
+     "e": 1.1
+    },
+    {
+     "w": "drain",
+     "s": 1.16,
+     "e": 1.4
+    },
+    {
+     "w": "the",
+     "s": 1.44,
+     "e": 1.48
+    },
+    {
+     "w": "Mediterranean.",
+     "s": 1.52,
+     "e": 2.16
+    },
+    {
+     "w": "And",
+     "s": 2.54,
+     "e": 2.64
+    },
+    {
+     "w": "join",
+     "s": 2.7,
+     "e": 2.94
+    },
+    {
+     "w": "Europe",
+     "s": 3.0,
+     "e": 3.22
+    },
+    {
+     "w": "to",
+     "s": 3.28,
+     "e": 3.38
+    },
+    {
+     "w": "Africa.",
+     "s": 3.44,
+     "e": 3.78
+    }
+   ]
+  },
+  {
+   "i": 1,
+   "text": "Herman Sörgel. A German architect. In nineteen twenty-eight, he noticed something. The sun takes more water from this sea than its rivers bring. It only stays full because the Atlantic pours in. Right here.",
+   "cap": "Herman Sörgel. A German architect. In 1928, he noticed something. The sun takes more water from this sea than its rivers bring. It only stays full because the Atlantic pours in. Right here.",
+   "start": 4.36,
+   "end": 16.636,
+   "words": [
+    {
+     "w": "Herman",
+     "s": 4.42,
+     "e": 4.7
+    },
+    {
+     "w": "Sörgel.",
+     "s": 4.82,
+     "e": 5.18
+    },
+    {
+     "w": "A",
+     "s": 5.6,
+     "e": 5.66
+    },
+    {
+     "w": "German",
+     "s": 5.72,
+     "e": 6.0
+    },
+    {
+     "w": "architect.",
+     "s": 6.08,
+     "e": 6.56
+    },
+    {
+     "w": "In",
+     "s": 6.98,
+     "e": 7.06
+    },
+    {
+     "w": "1928,",
+     "s": 7.1,
+     "e": 8.0
+    },
+    {
+     "w": "he",
+     "s": 8.42,
+     "e": 8.5
+    },
+    {
+     "w": "noticed",
+     "s": 8.54,
+     "e": 8.8
+    },
+    {
+     "w": "something.",
+     "s": 8.84,
+     "e": 9.2
+    },
+    {
+     "w": "The",
+     "s": 9.58,
+     "e": 9.66
+    },
+    {
+     "w": "sun",
+     "s": 9.74,
+     "e": 9.98
+    },
+    {
+     "w": "takes",
+     "s": 10.04,
+     "e": 10.26
+    },
+    {
+     "w": "more",
+     "s": 10.32,
+     "e": 10.48
+    },
+    {
+     "w": "water",
+     "s": 10.54,
+     "e": 10.76
+    },
+    {
+     "w": "from",
+     "s": 10.8,
+     "e": 10.92
+    },
+    {
+     "w": "this",
+     "s": 10.96,
+     "e": 11.12
+    },
+    {
+     "w": "sea",
+     "s": 11.18,
+     "e": 11.42
+    },
+    {
+     "w": "than",
+     "s": 11.74,
+     "e": 11.82
+    },
+    {
+     "w": "its",
+     "s": 11.86,
+     "e": 12.0
+    },
+    {
+     "w": "rivers",
+     "s": 12.06,
+     "e": 12.32
+    },
+    {
+     "w": "bring.",
+     "s": 12.38,
+     "e": 12.66
+    },
+    {
+     "w": "It",
+     "s": 13.06,
+     "e": 13.16
+    },
+    {
+     "w": "only",
+     "s": 13.24,
+     "e": 13.44
+    },
+    {
+     "w": "stays",
+     "s": 13.5,
+     "e": 13.76
+    },
+    {
+     "w": "full",
+     "s": 13.82,
+     "e": 14.04
+    },
+    {
+     "w": "because",
+     "s": 14.38,
+     "e": 14.62
+    },
+    {
+     "w": "the",
+     "s": 14.66,
+     "e": 14.72
+    },
+    {
+     "w": "Atlantic",
+     "s": 14.76,
+     "e": 15.18
+    },
+    {
+     "w": "pours",
+     "s": 15.28,
+     "e": 15.54
+    },
+    {
+     "w": "in.",
+     "s": 15.62,
+     "e": 15.8
+    },
+    {
+     "w": "Right",
+     "s": 16.219,
+     "e": 16.36
+    },
+    {
+     "w": "here.",
+     "s": 16.4,
+     "e": 16.62
+    }
+   ]
+  },
+  {
+   "i": 2,
+   "text": "So, shut the door. One giant dam at Gibraltar. And the sea starts to sink.",
+   "cap": "So, shut the door. One giant dam at Gibraltar. And the sea starts to sink.",
+   "start": 17.136,
+   "end": 22.549,
+   "words": [
+    {
+     "w": "So,",
+     "s": 17.26,
+     "e": 17.44
+    },
+    {
+     "w": "shut",
+     "s": 17.8,
+     "e": 17.94
+    },
+    {
+     "w": "the",
+     "s": 17.96,
+     "e": 18.02
+    },
+    {
+     "w": "door.",
+     "s": 18.08,
+     "e": 18.32
+    },
+    {
+     "w": "One",
+     "s": 18.8,
+     "e": 19.12
+    },
+    {
+     "w": "giant",
+     "s": 19.22,
+     "e": 19.54
+    },
+    {
+     "w": "dam",
+     "s": 19.62,
+     "e": 19.94
+    },
+    {
+     "w": "at",
+     "s": 19.98,
+     "e": 20.08
+    },
+    {
+     "w": "Gibraltar.",
+     "s": 20.14,
+     "e": 20.64
+    },
+    {
+     "w": "And",
+     "s": 21.02,
+     "e": 21.1
+    },
+    {
+     "w": "the",
+     "s": 21.14,
+     "e": 21.22
+    },
+    {
+     "w": "sea",
+     "s": 21.32,
+     "e": 21.6
+    },
+    {
+     "w": "starts",
+     "s": 21.7,
+     "e": 21.98
+    },
+    {
+     "w": "to",
+     "s": 22.04,
+     "e": 22.14
+    },
+    {
+     "w": "sink.",
+     "s": 22.22,
+     "e": 22.48
+    }
+   ]
+  },
+  {
+   "i": 3,
+   "text": "A hundred metres down in the west. Two hundred in the east.",
+   "cap": "100 metres down in the west. 200 in the east.",
+   "start": 24.149,
+   "end": 28.227,
+   "words": [
+    {
+     "w": "100",
+     "s": 24.2,
+     "e": 24.56
+    },
+    {
+     "w": "metres",
+     "s": 24.62,
+     "e": 24.88
+    },
+    {
+     "w": "down",
+     "s": 24.94,
+     "e": 25.54
+    },
+    {
+     "w": "in",
+     "s": 25.62,
+     "e": 25.68
+    },
+    {
+     "w": "the",
+     "s": 25.72,
+     "e": 25.78
+    },
+    {
+     "w": "west.",
+     "s": 25.84,
+     "e": 26.18
+    },
+    {
+     "w": "200",
+     "s": 26.6,
+     "e": 27.14
+    },
+    {
+     "w": "in",
+     "s": 27.2,
+     "e": 27.26
+    },
+    {
+     "w": "the",
+     "s": 27.3,
+     "e": 27.38
+    },
+    {
+     "w": "east.",
+     "s": 27.46,
+     "e": 27.8
+    }
+   ]
+  },
+  {
+   "i": 4,
+   "text": "Sicily becomes part of Italy. Most of the Adriatic is gone. And Venice? It's nowhere near the sea.",
+   "cap": "Sicily becomes part of Italy. Most of the Adriatic is gone. And Venice? It's nowhere near the sea.",
+   "start": 28.827,
+   "end": 34.865,
+   "words": [
+    {
+     "w": "Sicily",
+     "s": 28.94,
+     "e": 29.22
+    },
+    {
+     "w": "becomes",
+     "s": 29.26,
+     "e": 29.58
+    },
+    {
+     "w": "part",
+     "s": 29.64,
+     "e": 29.8
+    },
+    {
+     "w": "of",
+     "s": 29.86,
+     "e": 29.92
+    },
+    {
+     "w": "Italy.",
+     "s": 30.0,
+     "e": 30.3
+    },
+    {
+     "w": "Most",
+     "s": 30.72,
+     "e": 30.9
+    },
+    {
+     "w": "of",
+     "s": 30.94,
+     "e": 30.98
+    },
+    {
+     "w": "the",
+     "s": 31.02,
+     "e": 31.1
+    },
+    {
+     "w": "Adriatic",
+     "s": 31.18,
+     "e": 31.66
+    },
+    {
+     "w": "is",
+     "s": 32.0,
+     "e": 32.1
+    },
+    {
+     "w": "gone.",
+     "s": 32.18,
+     "e": 32.479
+    },
+    {
+     "w": "And",
+     "s": 32.86,
+     "e": 32.94
+    },
+    {
+     "w": "Venice?",
+     "s": 32.98,
+     "e": 33.3
+    },
+    {
+     "w": "It's",
+     "s": 33.74,
+     "e": 33.86
+    },
+    {
+     "w": "nowhere",
+     "s": 33.92,
+     "e": 34.16
+    },
+    {
+     "w": "near",
+     "s": 34.2,
+     "e": 34.34
+    },
+    {
+     "w": "the",
+     "s": 34.36,
+     "e": 34.46
+    },
+    {
+     "w": "sea.",
+     "s": 34.54,
+     "e": 34.78
+    }
+   ]
+  },
+  {
+   "i": 5,
+   "text": "He promised new land, bigger than France. And one dam, with more power than any dam on Earth today.",
+   "cap": "He promised new land, bigger than France. And one dam, with more power than any dam on Earth today.",
+   "start": 35.365,
+   "end": 41.805,
+   "words": [
+    {
+     "w": "He",
+     "s": 35.4,
+     "e": 35.5
+    },
+    {
+     "w": "promised",
+     "s": 35.56,
+     "e": 35.84
+    },
+    {
+     "w": "new",
+     "s": 35.92,
+     "e": 36.08
+    },
+    {
+     "w": "land,",
+     "s": 36.16,
+     "e": 36.48
+    },
+    {
+     "w": "bigger",
+     "s": 36.84,
+     "e": 37.04
+    },
+    {
+     "w": "than",
+     "s": 37.06,
+     "e": 37.22
+    },
+    {
+     "w": "France.",
+     "s": 37.3,
+     "e": 37.74
+    },
+    {
+     "w": "And",
+     "s": 38.12,
+     "e": 38.22
+    },
+    {
+     "w": "one",
+     "s": 38.32,
+     "e": 38.46
+    },
+    {
+     "w": "dam,",
+     "s": 38.56,
+     "e": 38.82
+    },
+    {
+     "w": "with",
+     "s": 39.18,
+     "e": 39.32
+    },
+    {
+     "w": "more",
+     "s": 39.36,
+     "e": 39.54
+    },
+    {
+     "w": "power",
+     "s": 39.6,
+     "e": 39.88
+    },
+    {
+     "w": "than",
+     "s": 40.22,
+     "e": 40.36
+    },
+    {
+     "w": "any",
+     "s": 40.44,
+     "e": 40.58
+    },
+    {
+     "w": "dam",
+     "s": 40.64,
+     "e": 40.8
+    },
+    {
+     "w": "on",
+     "s": 40.84,
+     "e": 40.96
+    },
+    {
+     "w": "Earth",
+     "s": 41.04,
+     "e": 41.24
+    },
+    {
+     "w": "today.",
+     "s": 41.3,
+     "e": 41.72
+    }
+   ]
+  },
+  {
+   "i": 6,
+   "text": "He worked on it for twenty-five years. Until nineteen fifty-two, when a car hit him on his bicycle.",
+   "cap": "He worked on it for 25 years. Until 1952, when a car hit him on his bicycle.",
+   "start": 42.305,
+   "end": 48.239,
+   "words": [
+    {
+     "w": "He",
+     "s": 42.34,
+     "e": 42.44
+    },
+    {
+     "w": "worked",
+     "s": 42.5,
+     "e": 42.68
+    },
+    {
+     "w": "on",
+     "s": 42.72,
+     "e": 42.78
+    },
+    {
+     "w": "it",
+     "s": 42.82,
+     "e": 43.14
+    },
+    {
+     "w": "for",
+     "s": 43.2,
+     "e": 43.3
+    },
+    {
+     "w": "25",
+     "s": 43.38,
+     "e": 43.94
+    },
+    {
+     "w": "years.",
+     "s": 44.04,
+     "e": 44.4
+    },
+    {
+     "w": "Until",
+     "s": 44.8,
+     "e": 45.04
+    },
+    {
+     "w": "1952,",
+     "s": 45.1,
+     "e": 45.94
+    },
+    {
+     "w": "when",
+     "s": 46.36,
+     "e": 46.44
+    },
+    {
+     "w": "a",
+     "s": 46.48,
+     "e": 46.54
+    },
+    {
+     "w": "car",
+     "s": 46.6,
+     "e": 46.88
+    },
+    {
+     "w": "hit",
+     "s": 47.12,
+     "e": 47.22
+    },
+    {
+     "w": "him",
+     "s": 47.26,
+     "e": 47.42
+    },
+    {
+     "w": "on",
+     "s": 47.48,
+     "e": 47.54
+    },
+    {
+     "w": "his",
+     "s": 47.58,
+     "e": 47.7
+    },
+    {
+     "w": "bicycle.",
+     "s": 47.74,
+     "e": 48.16
+    }
+   ]
+  },
+  {
+   "i": 7,
+   "text": "His institute kept going until nineteen sixty. The sea is still there.",
+   "cap": "His institute kept going until 1960. The sea is still there.",
+   "start": 48.839,
+   "end": 52.447,
+   "words": [
+    {
+     "w": "His",
+     "s": 48.86,
+     "e": 48.98
+    },
+    {
+     "w": "institute",
+     "s": 49.04,
+     "e": 49.42
+    },
+    {
+     "w": "kept",
+     "s": 49.48,
+     "e": 49.62
+    },
+    {
+     "w": "going",
+     "s": 49.68,
+     "e": 49.88
+    },
+    {
+     "w": "until",
+     "s": 49.9,
+     "e": 50.14
+    },
+    {
+     "w": "1960.",
+     "s": 50.2,
+     "e": 50.96
+    },
+    {
+     "w": "The",
+     "s": 51.36,
+     "e": 51.44
+    },
+    {
+     "w": "sea",
+     "s": 51.5,
+     "e": 51.7
+    },
+    {
+     "w": "is",
+     "s": 51.74,
+     "e": 51.84
+    },
+    {
+     "w": "still",
+     "s": 51.9,
+     "e": 52.08
+    },
+    {
+     "w": "there.",
+     "s": 52.14,
+     "e": 52.38
+    }
+   ]
+  },
+  {
+   "i": 8,
+   "text": "Would you have let him do it? Yes, or no? Like and follow for the next one.",
+   "cap": "Would you have let him do it? Yes, or no? Like and follow for the next one.",
+   "start": 52.947,
+   "end": 57.497,
+   "words": [
+    {
+     "w": "Would",
+     "s": 52.98,
+     "e": 53.1
+    },
+    {
+     "w": "you",
+     "s": 53.14,
+     "e": 53.2
+    },
+    {
+     "w": "have",
+     "s": 53.22,
+     "e": 53.3
+    },
+    {
+     "w": "let",
+     "s": 53.34,
+     "e": 53.44
+    },
+    {
+     "w": "him",
+     "s": 53.46,
+     "e": 53.56
+    },
+    {
+     "w": "do",
+     "s": 53.6,
+     "e": 53.68
+    },
+    {
+     "w": "it?",
+     "s": 53.72,
+     "e": 53.82
+    },
+    {
+     "w": "Yes,",
+     "s": 54.24,
+     "e": 54.48
+    },
+    {
+     "w": "or",
+     "s": 54.8,
+     "e": 54.92
+    },
+    {
+     "w": "no?",
+     "s": 54.98,
+     "e": 55.22
+    },
+    {
+     "w": "Like",
+     "s": 55.68,
+     "e": 56.02
+    },
+    {
+     "w": "and",
+     "s": 56.06,
+     "e": 56.16
+    },
+    {
+     "w": "follow",
+     "s": 56.24,
+     "e": 56.5
+    },
+    {
+     "w": "for",
+     "s": 56.8,
+     "e": 56.88
+    },
+    {
+     "w": "the",
+     "s": 56.92,
+     "e": 56.96
+    },
+    {
+     "w": "next",
+     "s": 57.02,
+     "e": 57.2
+    },
+    {
+     "w": "one.",
+     "s": 57.26,
+     "e": 57.42
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,897 @@
+{
+ "duration": 68.031,
+ "lines": [
+  {
+   "i": 0,
+   "text": "Two hundred and ninety-four nuclear bombs. To cut a continent in half. America spent five years planning this.",
+   "cap": "294 nuclear bombs. To cut a continent in half. America spent 5 years planning this.",
+   "start": 0.35,
+   "end": 7.121,
+   "words": [
+    {
+     "w": "294",
+     "s": 0.4,
+     "e": 1.7
+    },
+    {
+     "w": "nuclear",
+     "s": 1.82,
+     "e": 2.16
+    },
+    {
+     "w": "bombs.",
+     "s": 2.22,
+     "e": 2.62
+    },
+    {
+     "w": "To",
+     "s": 3.0,
+     "e": 3.08
+    },
+    {
+     "w": "cut",
+     "s": 3.14,
+     "e": 3.26
+    },
+    {
+     "w": "a",
+     "s": 3.3,
+     "e": 3.34
+    },
+    {
+     "w": "continent",
+     "s": 3.38,
+     "e": 3.78
+    },
+    {
+     "w": "in",
+     "s": 3.84,
+     "e": 3.94
+    },
+    {
+     "w": "half.",
+     "s": 4.019,
+     "e": 4.38
+    },
+    {
+     "w": "America",
+     "s": 4.8,
+     "e": 5.18
+    },
+    {
+     "w": "spent",
+     "s": 5.28,
+     "e": 5.48
+    },
+    {
+     "w": "5",
+     "s": 5.64,
+     "e": 5.94
+    },
+    {
+     "w": "years",
+     "s": 6.04,
+     "e": 6.36
+    },
+    {
+     "w": "planning",
+     "s": 6.42,
+     "e": 6.7
+    },
+    {
+     "w": "this.",
+     "s": 6.76,
+     "e": 7.0
+    }
+   ]
+  },
+  {
+   "i": 1,
+   "text": "The Panama Canal was getting too small. The biggest ships didn't fit in its locks. So they wanted a new one. No locks. Just ocean, from side to side.",
+   "cap": "The Panama Canal was getting too small. The biggest ships didn't fit in its locks. So they wanted a new one. No locks. Just ocean, from side to side.",
+   "start": 7.621,
+   "end": 16.23,
+   "words": [
+    {
+     "w": "The",
+     "s": 7.64,
+     "e": 7.7
+    },
+    {
+     "w": "Panama",
+     "s": 7.76,
+     "e": 8.039
+    },
+    {
+     "w": "Canal",
+     "s": 8.1,
+     "e": 8.34
+    },
+    {
+     "w": "was",
+     "s": 8.4,
+     "e": 8.5
+    },
+    {
+     "w": "getting",
+     "s": 8.54,
+     "e": 8.76
+    },
+    {
+     "w": "too",
+     "s": 8.82,
+     "e": 8.94
+    },
+    {
+     "w": "small.",
+     "s": 9.08,
+     "e": 9.42
+    },
+    {
+     "w": "The",
+     "s": 9.8,
+     "e": 9.86
+    },
+    {
+     "w": "biggest",
+     "s": 9.9,
+     "e": 10.12
+    },
+    {
+     "w": "ships",
+     "s": 10.16,
+     "e": 10.38
+    },
+    {
+     "w": "didn't",
+     "s": 10.4,
+     "e": 10.62
+    },
+    {
+     "w": "fit",
+     "s": 10.66,
+     "e": 10.78
+    },
+    {
+     "w": "in",
+     "s": 10.8,
+     "e": 10.86
+    },
+    {
+     "w": "its",
+     "s": 10.88,
+     "e": 11.04
+    },
+    {
+     "w": "locks.",
+     "s": 11.1,
+     "e": 11.44
+    },
+    {
+     "w": "So",
+     "s": 11.92,
+     "e": 12.0
+    },
+    {
+     "w": "they",
+     "s": 12.04,
+     "e": 12.16
+    },
+    {
+     "w": "wanted",
+     "s": 12.2,
+     "e": 12.4
+    },
+    {
+     "w": "a",
+     "s": 12.46,
+     "e": 12.5
+    },
+    {
+     "w": "new",
+     "s": 12.58,
+     "e": 12.7
+    },
+    {
+     "w": "one.",
+     "s": 12.8,
+     "e": 12.96
+    },
+    {
+     "w": "No",
+     "s": 13.38,
+     "e": 13.48
+    },
+    {
+     "w": "locks.",
+     "s": 13.56,
+     "e": 13.92
+    },
+    {
+     "w": "Just",
+     "s": 14.36,
+     "e": 14.54
+    },
+    {
+     "w": "ocean,",
+     "s": 14.64,
+     "e": 14.94
+    },
+    {
+     "w": "from",
+     "s": 15.26,
+     "e": 15.42
+    },
+    {
+     "w": "side",
+     "s": 15.46,
+     "e": 15.64
+    },
+    {
+     "w": "to",
+     "s": 15.68,
+     "e": 15.78
+    },
+    {
+     "w": "side.",
+     "s": 15.84,
+     "e": 16.14
+    }
+   ]
+  },
+  {
+   "i": 2,
+   "text": "But there's a wall of mountains in the way. Digging would cost billions. Bombs were cheaper.",
+   "cap": "But there's a wall of mountains in the way. Digging would cost billions. Bombs were cheaper.",
+   "start": 16.73,
+   "end": 22.056,
+   "words": [
+    {
+     "w": "But",
+     "s": 16.74,
+     "e": 16.82
+    },
+    {
+     "w": "there's",
+     "s": 16.86,
+     "e": 16.98
+    },
+    {
+     "w": "a",
+     "s": 17.02,
+     "e": 17.08
+    },
+    {
+     "w": "wall",
+     "s": 17.14,
+     "e": 17.32
+    },
+    {
+     "w": "of",
+     "s": 17.36,
+     "e": 17.44
+    },
+    {
+     "w": "mountains",
+     "s": 17.5,
+     "e": 17.9
+    },
+    {
+     "w": "in",
+     "s": 17.92,
+     "e": 18.0
+    },
+    {
+     "w": "the",
+     "s": 18.02,
+     "e": 18.1
+    },
+    {
+     "w": "way.",
+     "s": 18.14,
+     "e": 18.4
+    },
+    {
+     "w": "Digging",
+     "s": 18.78,
+     "e": 19.08
+    },
+    {
+     "w": "would",
+     "s": 19.32,
+     "e": 19.44
+    },
+    {
+     "w": "cost",
+     "s": 19.5,
+     "e": 19.7
+    },
+    {
+     "w": "billions.",
+     "s": 19.76,
+     "e": 20.2
+    },
+    {
+     "w": "Bombs",
+     "s": 20.58,
+     "e": 20.94
+    },
+    {
+     "w": "were",
+     "s": 21.18,
+     "e": 21.28
+    },
+    {
+     "w": "cheaper.",
+     "s": 21.36,
+     "e": 21.68
+    }
+   ]
+  },
+  {
+   "i": 3,
+   "text": "So they drew a line through the jungle. Two hundred and ninety-four bombs. Fourteen giant blasts. Together, eleven thousand Hiroshimas.",
+   "cap": "So they drew a line through the jungle. 294 bombs. 14 giant blasts. Together, 11,000 Hiroshimas.",
+   "start": 22.556,
+   "end": 30.728,
+   "words": [
+    {
+     "w": "So",
+     "s": 22.62,
+     "e": 22.7
+    },
+    {
+     "w": "they",
+     "s": 22.74,
+     "e": 22.84
+    },
+    {
+     "w": "drew",
+     "s": 22.88,
+     "e": 23.0
+    },
+    {
+     "w": "a",
+     "s": 23.04,
+     "e": 23.06
+    },
+    {
+     "w": "line",
+     "s": 23.14,
+     "e": 23.44
+    },
+    {
+     "w": "through",
+     "s": 23.48,
+     "e": 23.6
+    },
+    {
+     "w": "the",
+     "s": 23.62,
+     "e": 23.7
+    },
+    {
+     "w": "jungle.",
+     "s": 23.76,
+     "e": 24.08
+    },
+    {
+     "w": "294",
+     "s": 24.5,
+     "e": 25.5
+    },
+    {
+     "w": "bombs.",
+     "s": 25.58,
+     "e": 25.94
+    },
+    {
+     "w": "14",
+     "s": 26.38,
+     "e": 26.92
+    },
+    {
+     "w": "giant",
+     "s": 27.26,
+     "e": 27.56
+    },
+    {
+     "w": "blasts.",
+     "s": 27.62,
+     "e": 28.12
+    },
+    {
+     "w": "Together,",
+     "s": 28.56,
+     "e": 28.9
+    },
+    {
+     "w": "11,000",
+     "s": 29.34,
+     "e": 29.98
+    },
+    {
+     "w": "Hiroshimas.",
+     "s": 30.04,
+     "e": 30.66
+    }
+   ]
+  },
+  {
+   "i": 4,
+   "text": "And they were serious. In nineteen sixty-two, they tested one in Nevada. One bomb. Twelve million tons of earth, gone. The hole is still there.",
+   "cap": "And they were serious. In 1962, they tested one in Nevada. One bomb. 12 million tons of earth, gone. The hole is still there.",
+   "start": 33.528,
+   "end": 42.736,
+   "words": [
+    {
+     "w": "And",
+     "s": 33.56,
+     "e": 33.62
+    },
+    {
+     "w": "they",
+     "s": 33.66,
+     "e": 33.76
+    },
+    {
+     "w": "were",
+     "s": 33.78,
+     "e": 33.88
+    },
+    {
+     "w": "serious.",
+     "s": 33.96,
+     "e": 34.4
+    },
+    {
+     "w": "In",
+     "s": 34.8,
+     "e": 34.86
+    },
+    {
+     "w": "1962,",
+     "s": 34.9,
+     "e": 35.76
+    },
+    {
+     "w": "they",
+     "s": 36.18,
+     "e": 36.28
+    },
+    {
+     "w": "tested",
+     "s": 36.34,
+     "e": 36.62
+    },
+    {
+     "w": "one",
+     "s": 36.72,
+     "e": 37.14
+    },
+    {
+     "w": "in",
+     "s": 37.2,
+     "e": 37.28
+    },
+    {
+     "w": "Nevada.",
+     "s": 37.32,
+     "e": 37.74
+    },
+    {
+     "w": "One",
+     "s": 38.18,
+     "e": 38.34
+    },
+    {
+     "w": "bomb.",
+     "s": 38.42,
+     "e": 38.68
+    },
+    {
+     "w": "12",
+     "s": 39.12,
+     "e": 39.44
+    },
+    {
+     "w": "million",
+     "s": 39.5,
+     "e": 39.8
+    },
+    {
+     "w": "tons",
+     "s": 39.86,
+     "e": 40.08
+    },
+    {
+     "w": "of",
+     "s": 40.12,
+     "e": 40.22
+    },
+    {
+     "w": "earth,",
+     "s": 40.3,
+     "e": 40.56
+    },
+    {
+     "w": "gone.",
+     "s": 40.98,
+     "e": 41.26
+    },
+    {
+     "w": "The",
+     "s": 41.62,
+     "e": 41.7
+    },
+    {
+     "w": "hole",
+     "s": 41.76,
+     "e": 41.96
+    },
+    {
+     "w": "is",
+     "s": 42.0,
+     "e": 42.08
+    },
+    {
+     "w": "still",
+     "s": 42.14,
+     "e": 42.32
+    },
+    {
+     "w": "there.",
+     "s": 42.38,
+     "e": 42.64
+    }
+   ]
+  },
+  {
+   "i": 5,
+   "text": "So where's the canal? The ground was wet clay. It would just slide back in. And the fallout would cross borders, which a treaty had banned.",
+   "cap": "So where's the canal? The ground was wet clay. It would just slide back in. And the fallout would cross borders, which a treaty had banned.",
+   "start": 43.336,
+   "end": 51.943,
+   "words": [
+    {
+     "w": "So",
+     "s": 43.42,
+     "e": 43.54
+    },
+    {
+     "w": "where's",
+     "s": 43.6,
+     "e": 43.82
+    },
+    {
+     "w": "the",
+     "s": 43.84,
+     "e": 43.9
+    },
+    {
+     "w": "canal?",
+     "s": 43.96,
+     "e": 44.36
+    },
+    {
+     "w": "The",
+     "s": 44.74,
+     "e": 44.82
+    },
+    {
+     "w": "ground",
+     "s": 44.88,
+     "e": 45.38
+    },
+    {
+     "w": "was",
+     "s": 45.44,
+     "e": 45.56
+    },
+    {
+     "w": "wet",
+     "s": 45.62,
+     "e": 45.82
+    },
+    {
+     "w": "clay.",
+     "s": 45.88,
+     "e": 46.22
+    },
+    {
+     "w": "It",
+     "s": 46.62,
+     "e": 46.68
+    },
+    {
+     "w": "would",
+     "s": 46.7,
+     "e": 46.8
+    },
+    {
+     "w": "just",
+     "s": 46.86,
+     "e": 46.98
+    },
+    {
+     "w": "slide",
+     "s": 47.06,
+     "e": 47.32
+    },
+    {
+     "w": "back",
+     "s": 47.38,
+     "e": 47.56
+    },
+    {
+     "w": "in.",
+     "s": 47.62,
+     "e": 47.8
+    },
+    {
+     "w": "And",
+     "s": 48.2,
+     "e": 48.26
+    },
+    {
+     "w": "the",
+     "s": 48.3,
+     "e": 48.38
+    },
+    {
+     "w": "fallout",
+     "s": 48.44,
+     "e": 48.8
+    },
+    {
+     "w": "would",
+     "s": 49.08,
+     "e": 49.2
+    },
+    {
+     "w": "cross",
+     "s": 49.26,
+     "e": 49.48
+    },
+    {
+     "w": "borders,",
+     "s": 49.54,
+     "e": 49.96
+    },
+    {
+     "w": "which",
+     "s": 50.34,
+     "e": 50.48
+    },
+    {
+     "w": "a",
+     "s": 50.54,
+     "e": 50.58
+    },
+    {
+     "w": "treaty",
+     "s": 50.64,
+     "e": 50.96
+    },
+    {
+     "w": "had",
+     "s": 51.28,
+     "e": 51.42
+    },
+    {
+     "w": "banned.",
+     "s": 51.48,
+     "e": 51.88
+    }
+   ]
+  },
+  {
+   "i": 6,
+   "text": "In nineteen seventy, they gave up. Today, there isn't even a road here. It's the only gap between Alaska and Argentina.",
+   "cap": "In 1970, they gave up. Today, there isn't even a road here. It's the only gap between Alaska and Argentina.",
+   "start": 52.443,
+   "end": 60.745,
+   "words": [
+    {
+     "w": "In",
+     "s": 52.5,
+     "e": 52.58
+    },
+    {
+     "w": "1970,",
+     "s": 52.62,
+     "e": 53.42
+    },
+    {
+     "w": "they",
+     "s": 53.82,
+     "e": 53.92
+    },
+    {
+     "w": "gave",
+     "s": 53.98,
+     "e": 54.16
+    },
+    {
+     "w": "up.",
+     "s": 54.26,
+     "e": 54.44
+    },
+    {
+     "w": "Today,",
+     "s": 54.84,
+     "e": 55.16
+    },
+    {
+     "w": "there",
+     "s": 55.6,
+     "e": 55.74
+    },
+    {
+     "w": "isn't",
+     "s": 55.8,
+     "e": 56.06
+    },
+    {
+     "w": "even",
+     "s": 56.14,
+     "e": 56.3
+    },
+    {
+     "w": "a",
+     "s": 56.34,
+     "e": 56.4
+    },
+    {
+     "w": "road",
+     "s": 56.46,
+     "e": 56.68
+    },
+    {
+     "w": "here.",
+     "s": 56.74,
+     "e": 56.96
+    },
+    {
+     "w": "It's",
+     "s": 57.36,
+     "e": 57.48
+    },
+    {
+     "w": "the",
+     "s": 57.52,
+     "e": 57.68
+    },
+    {
+     "w": "only",
+     "s": 57.78,
+     "e": 58.04
+    },
+    {
+     "w": "gap",
+     "s": 58.12,
+     "e": 58.36
+    },
+    {
+     "w": "between",
+     "s": 58.68,
+     "e": 58.98
+    },
+    {
+     "w": "Alaska",
+     "s": 59.04,
+     "e": 59.46
+    },
+    {
+     "w": "and",
+     "s": 59.86,
+     "e": 59.96
+    },
+    {
+     "w": "Argentina.",
+     "s": 60.08,
+     "e": 60.68
+    }
+   ]
+  },
+  {
+   "i": 7,
+   "text": "Would you have pressed the button? Yes, or no? Like and follow. The next plan is even crazier.",
+   "cap": "Would you have pressed the button? Yes, or no? Like and follow. The next plan is even crazier.",
+   "start": 61.245,
+   "end": 67.181,
+   "words": [
+    {
+     "w": "Would",
+     "s": 61.28,
+     "e": 61.4
+    },
+    {
+     "w": "you",
+     "s": 61.44,
+     "e": 61.52
+    },
+    {
+     "w": "have",
+     "s": 61.54,
+     "e": 61.66
+    },
+    {
+     "w": "pressed",
+     "s": 61.7,
+     "e": 61.9
+    },
+    {
+     "w": "the",
+     "s": 61.94,
+     "e": 62.0
+    },
+    {
+     "w": "button?",
+     "s": 62.04,
+     "e": 62.32
+    },
+    {
+     "w": "Yes,",
+     "s": 62.78,
+     "e": 63.08
+    },
+    {
+     "w": "or",
+     "s": 63.48,
+     "e": 63.56
+    },
+    {
+     "w": "no?",
+     "s": 63.64,
+     "e": 63.88
+    },
+    {
+     "w": "Like",
+     "s": 64.34,
+     "e": 64.5
+    },
+    {
+     "w": "and",
+     "s": 64.54,
+     "e": 64.62
+    },
+    {
+     "w": "follow.",
+     "s": 64.68,
+     "e": 64.98
+    },
+    {
+     "w": "The",
+     "s": 65.36,
+     "e": 65.42
+    },
+    {
+     "w": "next",
+     "s": 65.48,
+     "e": 65.66
+    },
+    {
+     "w": "plan",
+     "s": 65.7,
+     "e": 66.2
+    },
+    {
+     "w": "is",
+     "s": 66.28,
+     "e": 66.36
+    },
+    {
+     "w": "even",
+     "s": 66.4,
+     "e": 66.6
+    },
+    {
+     "w": "crazier.",
+     "s": 66.66,
+     "e": 67.1
+    }
+   ]
+  }
+ ]
+}

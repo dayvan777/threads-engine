@@ -1,0 +1,901 @@
+{
+ "duration": 65.292,
+ "lines": [
+  {
+   "i": 0,
+   "text": "A Soviet engineer had a plan to melt the North Pole. On purpose.",
+   "cap": "A Soviet engineer had a plan to melt the North Pole. On purpose.",
+   "start": 0.35,
+   "end": 4.423,
+   "words": [
+    {
+     "w": "A",
+     "s": 0.38,
+     "e": 0.44
+    },
+    {
+     "w": "Soviet",
+     "s": 0.5,
+     "e": 0.8
+    },
+    {
+     "w": "engineer",
+     "s": 0.84,
+     "e": 1.24
+    },
+    {
+     "w": "had",
+     "s": 1.56,
+     "e": 1.66
+    },
+    {
+     "w": "a",
+     "s": 1.68,
+     "e": 1.72
+    },
+    {
+     "w": "plan",
+     "s": 1.78,
+     "e": 2.18
+    },
+    {
+     "w": "to",
+     "s": 2.24,
+     "e": 2.32
+    },
+    {
+     "w": "melt",
+     "s": 2.38,
+     "e": 2.62
+    },
+    {
+     "w": "the",
+     "s": 2.66,
+     "e": 2.72
+    },
+    {
+     "w": "North",
+     "s": 2.76,
+     "e": 2.96
+    },
+    {
+     "w": "Pole.",
+     "s": 3.04,
+     "e": 3.32
+    },
+    {
+     "w": "On",
+     "s": 3.72,
+     "e": 3.8
+    },
+    {
+     "w": "purpose.",
+     "s": 3.88,
+     "e": 4.34
+    }
+   ]
+  },
+  {
+   "i": 1,
+   "text": "This is the Bering Strait. Russia. America. And only eighty kilometres of water in between.",
+   "cap": "This is the Bering Strait. Russia. America. And only 80 kilometres of water in between.",
+   "start": 4.923,
+   "end": 10.902,
+   "words": [
+    {
+     "w": "This",
+     "s": 4.98,
+     "e": 5.26
+    },
+    {
+     "w": "is",
+     "s": 5.32,
+     "e": 5.42
+    },
+    {
+     "w": "the",
+     "s": 5.46,
+     "e": 5.52
+    },
+    {
+     "w": "Bering",
+     "s": 5.56,
+     "e": 5.82
+    },
+    {
+     "w": "Strait.",
+     "s": 5.94,
+     "e": 6.22
+    },
+    {
+     "w": "Russia.",
+     "s": 6.66,
+     "e": 6.98
+    },
+    {
+     "w": "America.",
+     "s": 7.4,
+     "e": 7.86
+    },
+    {
+     "w": "And",
+     "s": 8.26,
+     "e": 8.34
+    },
+    {
+     "w": "only",
+     "s": 8.38,
+     "e": 8.6
+    },
+    {
+     "w": "80",
+     "s": 8.68,
+     "e": 8.86
+    },
+    {
+     "w": "kilometres",
+     "s": 8.94,
+     "e": 9.32
+    },
+    {
+     "w": "of",
+     "s": 9.36,
+     "e": 9.44
+    },
+    {
+     "w": "water",
+     "s": 9.5,
+     "e": 9.74
+    },
+    {
+     "w": "in",
+     "s": 10.16,
+     "e": 10.26
+    },
+    {
+     "w": "between.",
+     "s": 10.3,
+     "e": 10.82
+    }
+   ]
+  },
+  {
+   "i": 2,
+   "text": "In nineteen fifty-nine, Petr Borisov said: build a wall. Right across. Then pump the cold Arctic water out, into the Pacific. And warm Atlantic water will flow in, to replace it.",
+   "cap": "In 1959, Petr Borisov said: build a wall. Right across. Then pump the cold Arctic water out, into the Pacific. And warm Atlantic water will flow in, to replace it.",
+   "start": 11.352,
+   "end": 23.077,
+   "words": [
+    {
+     "w": "In",
+     "s": 11.4,
+     "e": 11.48
+    },
+    {
+     "w": "1959,",
+     "s": 11.52,
+     "e": 12.44
+    },
+    {
+     "w": "Petr",
+     "s": 12.84,
+     "e": 13.06
+    },
+    {
+     "w": "Borisov",
+     "s": 13.1,
+     "e": 13.52
+    },
+    {
+     "w": "said:",
+     "s": 13.62,
+     "e": 13.82
+    },
+    {
+     "w": "build",
+     "s": 14.18,
+     "e": 14.34
+    },
+    {
+     "w": "a",
+     "s": 14.38,
+     "e": 14.44
+    },
+    {
+     "w": "wall.",
+     "s": 14.5,
+     "e": 14.78
+    },
+    {
+     "w": "Right",
+     "s": 15.2,
+     "e": 15.34
+    },
+    {
+     "w": "across.",
+     "s": 15.4,
+     "e": 15.84
+    },
+    {
+     "w": "Then",
+     "s": 16.26,
+     "e": 16.4
+    },
+    {
+     "w": "pump",
+     "s": 16.52,
+     "e": 16.74
+    },
+    {
+     "w": "the",
+     "s": 16.8,
+     "e": 16.88
+    },
+    {
+     "w": "cold",
+     "s": 16.96,
+     "e": 17.26
+    },
+    {
+     "w": "Arctic",
+     "s": 17.38,
+     "e": 17.68
+    },
+    {
+     "w": "water",
+     "s": 17.76,
+     "e": 17.98
+    },
+    {
+     "w": "out,",
+     "s": 18.06,
+     "e": 18.24
+    },
+    {
+     "w": "into",
+     "s": 18.66,
+     "e": 18.82
+    },
+    {
+     "w": "the",
+     "s": 18.86,
+     "e": 18.92
+    },
+    {
+     "w": "Pacific.",
+     "s": 18.94,
+     "e": 19.38
+    },
+    {
+     "w": "And",
+     "s": 19.78,
+     "e": 19.92
+    },
+    {
+     "w": "warm",
+     "s": 20.0,
+     "e": 20.26
+    },
+    {
+     "w": "Atlantic",
+     "s": 20.3,
+     "e": 20.66
+    },
+    {
+     "w": "water",
+     "s": 20.72,
+     "e": 20.98
+    },
+    {
+     "w": "will",
+     "s": 21.02,
+     "e": 21.18
+    },
+    {
+     "w": "flow",
+     "s": 21.24,
+     "e": 21.44
+    },
+    {
+     "w": "in,",
+     "s": 21.52,
+     "e": 21.68
+    },
+    {
+     "w": "to",
+     "s": 22.04,
+     "e": 22.1
+    },
+    {
+     "w": "replace",
+     "s": 22.14,
+     "e": 22.5
+    },
+    {
+     "w": "it.",
+     "s": 22.54,
+     "e": 22.66
+    }
+   ]
+  },
+  {
+   "i": 3,
+   "text": "No more ice. No more frozen Siberia.",
+   "cap": "No more ice. No more frozen Siberia.",
+   "start": 23.677,
+   "end": 26.268,
+   "words": [
+    {
+     "w": "No",
+     "s": 23.76,
+     "e": 23.86
+    },
+    {
+     "w": "more",
+     "s": 23.92,
+     "e": 24.06
+    },
+    {
+     "w": "ice.",
+     "s": 24.16,
+     "e": 24.42
+    },
+    {
+     "w": "No",
+     "s": 24.8,
+     "e": 24.9
+    },
+    {
+     "w": "more",
+     "s": 24.96,
+     "e": 25.12
+    },
+    {
+     "w": "frozen",
+     "s": 25.18,
+     "e": 25.48
+    },
+    {
+     "w": "Siberia.",
+     "s": 25.6,
+     "e": 26.18
+    }
+   ]
+  },
+  {
+   "i": 4,
+   "text": "And America? One senator said the idea was certainly worth exploring. His name was John F. Kennedy.",
+   "cap": "And America? One senator said the idea was certainly worth exploring. His name was John F. Kennedy.",
+   "start": 26.868,
+   "end": 32.47,
+   "words": [
+    {
+     "w": "And",
+     "s": 26.9,
+     "e": 26.98
+    },
+    {
+     "w": "America?",
+     "s": 27.02,
+     "e": 27.42
+    },
+    {
+     "w": "One",
+     "s": 27.88,
+     "e": 28.02
+    },
+    {
+     "w": "senator",
+     "s": 28.12,
+     "e": 28.4
+    },
+    {
+     "w": "said",
+     "s": 28.48,
+     "e": 28.6
+    },
+    {
+     "w": "the",
+     "s": 28.62,
+     "e": 28.7
+    },
+    {
+     "w": "idea",
+     "s": 28.78,
+     "e": 29.04
+    },
+    {
+     "w": "was",
+     "s": 29.08,
+     "e": 29.18
+    },
+    {
+     "w": "certainly",
+     "s": 29.24,
+     "e": 29.54
+    },
+    {
+     "w": "worth",
+     "s": 29.6,
+     "e": 29.76
+    },
+    {
+     "w": "exploring.",
+     "s": 29.8,
+     "e": 30.36
+    },
+    {
+     "w": "His",
+     "s": 30.76,
+     "e": 30.88
+    },
+    {
+     "w": "name",
+     "s": 30.92,
+     "e": 31.14
+    },
+    {
+     "w": "was",
+     "s": 31.18,
+     "e": 31.3
+    },
+    {
+     "w": "John",
+     "s": 31.36,
+     "e": 31.5
+    },
+    {
+     "w": "F.",
+     "s": 31.56,
+     "e": 31.62
+    },
+    {
+     "w": "Kennedy.",
+     "s": 31.72,
+     "e": 32.1
+    }
+   ]
+  },
+  {
+   "i": 5,
+   "text": "Nobody built it. And the ice started melting anyway.",
+   "cap": "Nobody built it. And the ice started melting anyway.",
+   "start": 32.97,
+   "end": 36.494,
+   "words": [
+    {
+     "w": "Nobody",
+     "s": 33.04,
+     "e": 33.36
+    },
+    {
+     "w": "built",
+     "s": 33.44,
+     "e": 33.62
+    },
+    {
+     "w": "it.",
+     "s": 33.66,
+     "e": 33.78
+    },
+    {
+     "w": "And",
+     "s": 34.22,
+     "e": 34.3
+    },
+    {
+     "w": "the",
+     "s": 34.34,
+     "e": 34.46
+    },
+    {
+     "w": "ice",
+     "s": 34.54,
+     "e": 34.78
+    },
+    {
+     "w": "started",
+     "s": 35.22,
+     "e": 35.5
+    },
+    {
+     "w": "melting",
+     "s": 35.58,
+     "e": 35.9
+    },
+    {
+     "w": "anyway.",
+     "s": 35.96,
+     "e": 36.4
+    }
+   ]
+  },
+  {
+   "i": 6,
+   "text": "But here's the twist. In April twenty twenty-six, scientists tested the same dam again, in a computer. Same place. Three walls, jumping between two tiny islands. This time, to save the climate.",
+   "cap": "But here's the twist. In April 2026, scientists tested the same dam again, in a computer. Same place. 3 walls, jumping between 2 tiny islands. This time, to save the climate.",
+   "start": 37.194,
+   "end": 50.775,
+   "words": [
+    {
+     "w": "But",
+     "s": 37.2,
+     "e": 37.3
+    },
+    {
+     "w": "here's",
+     "s": 37.34,
+     "e": 37.5
+    },
+    {
+     "w": "the",
+     "s": 37.54,
+     "e": 37.6
+    },
+    {
+     "w": "twist.",
+     "s": 37.66,
+     "e": 37.98
+    },
+    {
+     "w": "In",
+     "s": 38.4,
+     "e": 38.5
+    },
+    {
+     "w": "April",
+     "s": 38.58,
+     "e": 38.82
+    },
+    {
+     "w": "2026,",
+     "s": 38.88,
+     "e": 39.68
+    },
+    {
+     "w": "scientists",
+     "s": 40.18,
+     "e": 40.84
+    },
+    {
+     "w": "tested",
+     "s": 40.98,
+     "e": 41.32
+    },
+    {
+     "w": "the",
+     "s": 41.36,
+     "e": 41.46
+    },
+    {
+     "w": "same",
+     "s": 41.52,
+     "e": 41.74
+    },
+    {
+     "w": "dam",
+     "s": 41.84,
+     "e": 42.04
+    },
+    {
+     "w": "again,",
+     "s": 42.1,
+     "e": 42.38
+    },
+    {
+     "w": "in",
+     "s": 42.82,
+     "e": 42.88
+    },
+    {
+     "w": "a",
+     "s": 42.92,
+     "e": 42.96
+    },
+    {
+     "w": "computer.",
+     "s": 43.0,
+     "e": 43.5
+    },
+    {
+     "w": "Same",
+     "s": 44.0,
+     "e": 44.2
+    },
+    {
+     "w": "place.",
+     "s": 44.26,
+     "e": 44.62
+    },
+    {
+     "w": "3",
+     "s": 45.08,
+     "e": 45.3
+    },
+    {
+     "w": "walls,",
+     "s": 45.42,
+     "e": 45.84
+    },
+    {
+     "w": "jumping",
+     "s": 46.3,
+     "e": 46.6
+    },
+    {
+     "w": "between",
+     "s": 46.64,
+     "e": 47.04
+    },
+    {
+     "w": "2",
+     "s": 47.16,
+     "e": 47.38
+    },
+    {
+     "w": "tiny",
+     "s": 47.52,
+     "e": 47.82
+    },
+    {
+     "w": "islands.",
+     "s": 47.94,
+     "e": 48.4
+    },
+    {
+     "w": "This",
+     "s": 48.82,
+     "e": 48.98
+    },
+    {
+     "w": "time,",
+     "s": 49.02,
+     "e": 49.28
+    },
+    {
+     "w": "to",
+     "s": 49.72,
+     "e": 49.84
+    },
+    {
+     "w": "save",
+     "s": 49.9,
+     "e": 50.18
+    },
+    {
+     "w": "the",
+     "s": 50.2,
+     "e": 50.28
+    },
+    {
+     "w": "climate.",
+     "s": 50.32,
+     "e": 50.68
+    }
+   ]
+  },
+  {
+   "i": 7,
+   "text": "They think it could keep the Atlantic current from collapsing. The current that keeps Europe warm.",
+   "cap": "They think it could keep the Atlantic current from collapsing. The current that keeps Europe warm.",
+   "start": 51.275,
+   "end": 55.838,
+   "words": [
+    {
+     "w": "They",
+     "s": 51.3,
+     "e": 51.42
+    },
+    {
+     "w": "think",
+     "s": 51.46,
+     "e": 51.58
+    },
+    {
+     "w": "it",
+     "s": 51.62,
+     "e": 51.7
+    },
+    {
+     "w": "could",
+     "s": 51.72,
+     "e": 51.84
+    },
+    {
+     "w": "keep",
+     "s": 51.88,
+     "e": 52.02
+    },
+    {
+     "w": "the",
+     "s": 52.06,
+     "e": 52.12
+    },
+    {
+     "w": "Atlantic",
+     "s": 52.14,
+     "e": 52.5
+    },
+    {
+     "w": "current",
+     "s": 52.56,
+     "e": 52.8
+    },
+    {
+     "w": "from",
+     "s": 52.86,
+     "e": 52.96
+    },
+    {
+     "w": "collapsing.",
+     "s": 53.0,
+     "e": 53.5
+    },
+    {
+     "w": "The",
+     "s": 53.88,
+     "e": 53.96
+    },
+    {
+     "w": "current",
+     "s": 54.0,
+     "e": 54.28
+    },
+    {
+     "w": "that",
+     "s": 54.32,
+     "e": 54.44
+    },
+    {
+     "w": "keeps",
+     "s": 54.5,
+     "e": 54.72
+    },
+    {
+     "w": "Europe",
+     "s": 54.78,
+     "e": 55.02
+    },
+    {
+     "w": "warm.",
+     "s": 55.1,
+     "e": 55.44
+    }
+   ]
+  },
+  {
+   "i": 8,
+   "text": "One wall. To melt the Arctic, or to save the planet. Would you build it? Yes, or no? Like and follow for the next one.",
+   "cap": "One wall. To melt the Arctic, or to save the planet. Would you build it? Yes, or no? Like and follow for the next one.",
+   "start": 56.338,
+   "end": 64.442,
+   "words": [
+    {
+     "w": "One",
+     "s": 56.42,
+     "e": 56.6
+    },
+    {
+     "w": "wall.",
+     "s": 56.7,
+     "e": 57.0
+    },
+    {
+     "w": "To",
+     "s": 57.4,
+     "e": 57.46
+    },
+    {
+     "w": "melt",
+     "s": 57.52,
+     "e": 57.68
+    },
+    {
+     "w": "the",
+     "s": 57.72,
+     "e": 57.82
+    },
+    {
+     "w": "Arctic,",
+     "s": 57.88,
+     "e": 58.18
+    },
+    {
+     "w": "or",
+     "s": 58.5,
+     "e": 58.58
+    },
+    {
+     "w": "to",
+     "s": 58.62,
+     "e": 58.72
+    },
+    {
+     "w": "save",
+     "s": 58.78,
+     "e": 58.96
+    },
+    {
+     "w": "the",
+     "s": 59.0,
+     "e": 59.08
+    },
+    {
+     "w": "planet.",
+     "s": 59.12,
+     "e": 59.48
+    },
+    {
+     "w": "Would",
+     "s": 59.88,
+     "e": 59.98
+    },
+    {
+     "w": "you",
+     "s": 60.02,
+     "e": 60.1
+    },
+    {
+     "w": "build",
+     "s": 60.14,
+     "e": 60.3
+    },
+    {
+     "w": "it?",
+     "s": 60.34,
+     "e": 60.44
+    },
+    {
+     "w": "Yes,",
+     "s": 60.92,
+     "e": 61.16
+    },
+    {
+     "w": "or",
+     "s": 61.6,
+     "e": 61.68
+    },
+    {
+     "w": "no?",
+     "s": 61.76,
+     "e": 62.0
+    },
+    {
+     "w": "Like",
+     "s": 62.46,
+     "e": 62.7
+    },
+    {
+     "w": "and",
+     "s": 62.94,
+     "e": 63.04
+    },
+    {
+     "w": "follow",
+     "s": 63.14,
+     "e": 63.42
+    },
+    {
+     "w": "for",
+     "s": 63.72,
+     "e": 63.8
+    },
+    {
+     "w": "the",
+     "s": 63.84,
+     "e": 63.9
+    },
+    {
+     "w": "next",
+     "s": 63.94,
+     "e": 64.14
+    },
+    {
+     "w": "one.",
+     "s": 64.2,
+     "e": 64.36
+    }
+   ]
+  }
+ ]
+}
