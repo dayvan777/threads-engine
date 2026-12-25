@@ -3,7 +3,10 @@ usage: python score.py stories/<name>  -> out/<name>/score.wav, out/<name>/hits.
 
 score.json:
   bpm            tempo
-  sections       [{t, style, chords: ["Em","C",...], bars: 1}]   styles: wonder | pulse | tension | hush | triumph | resolve | spanish
+  sections       [{t, style, chords: ["Em","C",...], bars: 1}]   styles: wonder | pulse | tension | hush | triumph | resolve | spanish | rest (silence)
+                 a section can carry a tune: mel: ["M1", "M2"] (names from phrases, one a bar), lead: GM program or list, mvel, oct: semitones, mbars
+  phrases        {"M1": [[beat, midi, beats], ...]}   one bar of a tune, stretched with the bars of its section
+  chimes         [{prog: 9, len: 1.6, at: [[t, midi, velocity], ...]}]
   accents        [{t, kind}]  kinds: timp | taiko | roll (t..t2) | cymbal | revcym (peak at t) | stab
   motif          {notes: [[beat, midi, beats], ...], at: [t, ...], lead: GM program}
   end            seconds; everything fades out by then
@@ -81,6 +84,16 @@ def pad(t0, d, ch_, vel, ch=STR):
     for n in tones: s.note(ch, t0, d - .05, n, vel)
     s.note(ch, t0, d - .05, b + 12, vel * .9)
 
+VOICES, FREE, NOW = {48: STR, 60: HORN}, [10, 11, 12, 13, 14, 15] + ([] if cfg.get("motif") else [LEAD]), {}
+def solo(prog, t):   # a channel for every solo instrument; those listed together in cfg.share take turns on one channel
+    key = next((tuple(g) for g in cfg.get("share", []) if prog in g), prog)
+    if key not in VOICES: VOICES[key] = FREE.pop(0)
+    ch = VOICES[key]
+    if prog not in (48, 60) and NOW.get(ch) != prog:
+        v = cfg.get("mixer", {}).get(str(prog), {}); at = max(0, t - .03) if ch in NOW else 0; NOW[ch] = prog; s.ev.append((at, mido.Message('program_change', channel=ch, program=prog)))
+        for c, x in ((7, v.get("vol", 96)), (10, v.get("pan", 64)), (91, v.get("rev", 80))): s.cc(ch, at, c, x)
+    return ch
+
 for si, sec in enumerate(cfg["sections"]):
     nxt = cfg["sections"][si + 1]["t"] if si + 1 < len(cfg["sections"]) else END
     bars = sec.get("bars", 1); st = sec["style"]; t0 = sec["t"]; i = 0
@@ -104,6 +117,7 @@ for si, sec in enumerate(cfg["sections"]):
                     if k * SPB < d: s.note(CELLO, t0 + k * SPB, SPB * .45, b + 12, 88 * lvl * grow)
                 s.note(TIMP, t0, SPB, b if b >= 36 else b + 12, (70 + i * 6) * lvl)
             s.note(BASS, t0, d - .1, b, 70 * lvl)
+        elif st == "rest": pass
         elif st == "hush":
             pad(t0, d, (b, tones), 46 * lvl); s.note(BASS, t0, d - .1, b, 55 * lvl)
         elif st in ("triumph", "resolve"):
@@ -121,7 +135,14 @@ for si, sec in enumerate(cfg["sections"]):
                 for j, n in enumerate(gt): s.note(GTR, t0 + beat * SPB + j * .018, SPB * .9, n, (88 if beat % 2 == 0 else 66) * lvl)
                 s.note(GTR, t0 + beat * SPB + SPB / 2 + .01, SPB * .4, gt[2], 54 * lvl)
         t0 += d; i += 1
-    for ch, a, z in sec.get("swell", []): pass
+    # the tune of this section, bar by bar; it never runs into the next section
+    leads = sec.get("lead", 73); mb = sec.get("mbars", bars) * BAR
+    for j, name_ in enumerate(sec.get("mel", [])):
+        for beat, n, dur in cfg["phrases"].get(name_, []) if name_ else []:
+            at = sec["t"] + j * mb + beat * mb / 4
+            if at >= nxt - .03: continue
+            for q, prog in enumerate(leads if isinstance(leads, list) else [leads]):
+                s.note(solo(prog, at), at, min(dur * mb / 4 * .97, nxt - at + .04), n + sec.get("oct", 0), sec.get("mvel", 90) * (1 if q == 0 else .85))
 
 m = cfg.get("motif")
 if m:
@@ -136,6 +157,8 @@ for a in cfg.get("accents", []):
     elif k == "stab": s.note(CELLO, t, .4, a.get("note", 38), 110); s.note(STR, t, .5, a.get("note", 38) + 12, 100)
     elif k == "gliss":
         for j in range(16): s.note(HARP, t - .45 + j * .028, 1.2, [53, 57, 60, 65, 69, 72, 77, 81][j % 8] + a.get("shift", 0) + (12 if j >= 8 else 0), 70 + j * 3)
+for c in cfg.get("chimes", []):
+    for t, n, v in c["at"]: s.note(solo(c.get("prog", 9), t), t, c.get("len", 1.6), n, v)
 for ch in (STR, HORN, HARP, CELLO, BASS, GTR, PIZZ): s.ramp(ch, END - 1.4, END, 100, 0)
 s.save(f"{OUT}/score.mid"); render(f"{OUT}/score.mid", f"{OUT}/score.wav", cfg.get("gain", .55))
 

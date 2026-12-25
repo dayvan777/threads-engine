@@ -1,0 +1,60 @@
+{
+ "title": "38 midnights: New Year 2027 takes 26 hours",
+ "lines": [
+  {
+   "text": "Twenty twenty-seven starts in London. Not that London.",
+   "cap": "2027 starts in London. Not that London.",
+   "pause": 0.2
+  },
+  {
+   "text": "This one. On a Pacific island called Christmas.",
+   "pause": 0.3
+  },
+  {
+   "text": "Then it takes twenty-six hours to reach everyone else. Thirty-eight different midnights. Find yours.",
+   "cap": "Then it takes 26 hours to reach everyone else. 38 different midnights. Find yours.",
+   "pause": 0.36
+  },
+  {
+   "text": "Number three, New Zealand. Five, Sydney. Nine, Tokyo.",
+   "cap": "Number 3, New Zealand. 5, Sydney. 9, Tokyo.",
+   "pause": 0.4
+  },
+  {
+   "text": "Ten is the smallest. A few roadhouses in the Australian desert, with their own time zone. Under two hundred people.",
+   "cap": "10 is the smallest. A few roadhouses in the Australian desert, with their own time zone. Under 200 people.",
+   "pause": 0.45
+  },
+  {
+   "text": "Forty-five minutes later, the biggest. One point seven billion people. In the same second.",
+   "cap": "45 minutes later, the biggest. 1.7 billion people. In the same second.",
+   "pause": 0.8
+  },
+  {
+   "text": "Sixteen, India. Now half of humanity is in twenty twenty-seven. New York is having lunch. In twenty twenty-six.",
+   "cap": "16, India. Now half of humanity is in 2027. New York is having lunch. In 2026.",
+   "pause": 0.6
+  },
+  {
+   "text": "Twenty-four. The other London. Fourteen hours late.",
+   "cap": "24. The other London. 14 hours late.",
+   "pause": 0.45
+  },
+  {
+   "text": "When the ball drops in Times Square, nine out of ten people have already done it.",
+   "cap": "When the ball drops in Times Square, 9 out of 10 people have already done it.",
+   "pause": 0.6
+  },
+  {
+   "text": "And the last midnight? An island with nobody on it. Twenty twenty-six ends right here. And no one is watching.",
+   "cap": "And the last midnight? An island with nobody on it. 2026 ends right here. And no one is watching.",
+   "pause": 0.7
+  },
+  {
+   "text": "Which number is yours? Like, and follow for the next one.",
+   "pause": 0.4
+  }
+ ],
+ "voice": "onwK4e9ZLuTAKqWW03F9",
+ "engine": "elevenlabs:eleven_multilingual_v2"
+}

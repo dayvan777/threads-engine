@@ -1,0 +1,789 @@
+{
+ "duration": 63.614,
+ "lines": [
+  {
+   "i": 0,
+   "text": "Twenty twenty-seven starts in London. Not that London.",
+   "cap": "2027 starts in London. Not that London.",
+   "start": 0.35,
+   "end": 3.482,
+   "words": [
+    {
+     "w": "2027",
+     "s": 0.38,
+     "e": 1.42
+    },
+    {
+     "w": "starts",
+     "s": 1.52,
+     "e": 1.78
+    },
+    {
+     "w": "in",
+     "s": 1.82,
+     "e": 1.9
+    },
+    {
+     "w": "London.",
+     "s": 1.94,
+     "e": 2.28
+    },
+    {
+     "w": "Not",
+     "s": 2.68,
+     "e": 2.82
+    },
+    {
+     "w": "that",
+     "s": 2.88,
+     "e": 3.02
+    },
+    {
+     "w": "London.",
+     "s": 3.08,
+     "e": 3.38
+    }
+   ]
+  },
+  {
+   "i": 1,
+   "text": "This one. On a Pacific island called Christmas.",
+   "cap": "This one. On a Pacific island called Christmas.",
+   "start": 3.682,
+   "end": 6.619,
+   "words": [
+    {
+     "w": "This",
+     "s": 3.74,
+     "e": 3.92
+    },
+    {
+     "w": "one.",
+     "s": 4.0,
+     "e": 4.16
+    },
+    {
+     "w": "On",
+     "s": 4.5,
+     "e": 4.56
+    },
+    {
+     "w": "a",
+     "s": 4.58,
+     "e": 4.62
+    },
+    {
+     "w": "Pacific",
+     "s": 4.66,
+     "e": 5.0
+    },
+    {
+     "w": "island",
+     "s": 5.1,
+     "e": 5.36
+    },
+    {
+     "w": "called",
+     "s": 5.74,
+     "e": 5.98
+    },
+    {
+     "w": "Christmas.",
+     "s": 6.02,
+     "e": 6.5
+    }
+   ]
+  },
+  {
+   "i": 2,
+   "text": "Then it takes twenty-six hours to reach everyone else. Thirty-eight different midnights. Find yours.",
+   "cap": "Then it takes 26 hours to reach everyone else. 38 different midnights. Find yours.",
+   "start": 6.919,
+   "end": 12.524,
+   "words": [
+    {
+     "w": "Then",
+     "s": 6.96,
+     "e": 7.04
+    },
+    {
+     "w": "it",
+     "s": 7.08,
+     "e": 7.14
+    },
+    {
+     "w": "takes",
+     "s": 7.2,
+     "e": 7.44
+    },
+    {
+     "w": "26",
+     "s": 7.5,
+     "e": 7.96
+    },
+    {
+     "w": "hours",
+     "s": 8.039,
+     "e": 8.28
+    },
+    {
+     "w": "to",
+     "s": 8.32,
+     "e": 8.4
+    },
+    {
+     "w": "reach",
+     "s": 8.46,
+     "e": 8.68
+    },
+    {
+     "w": "everyone",
+     "s": 8.74,
+     "e": 9.06
+    },
+    {
+     "w": "else.",
+     "s": 9.12,
+     "e": 9.4
+    },
+    {
+     "w": "38",
+     "s": 9.82,
+     "e": 10.32
+    },
+    {
+     "w": "different",
+     "s": 10.38,
+     "e": 10.68
+    },
+    {
+     "w": "midnights.",
+     "s": 10.72,
+     "e": 11.2
+    },
+    {
+     "w": "Find",
+     "s": 11.68,
+     "e": 11.96
+    },
+    {
+     "w": "yours.",
+     "s": 12.02,
+     "e": 12.44
+    }
+   ]
+  },
+  {
+   "i": 3,
+   "text": "Number three, New Zealand. Five, Sydney. Nine, Tokyo.",
+   "cap": "Number 3, New Zealand. 5, Sydney. 9, Tokyo.",
+   "start": 12.884,
+   "end": 17.971,
+   "words": [
+    {
+     "w": "Number",
+     "s": 12.94,
+     "e": 13.12
+    },
+    {
+     "w": "3,",
+     "s": 13.2,
+     "e": 13.44
+    },
+    {
+     "w": "New",
+     "s": 13.84,
+     "e": 13.96
+    },
+    {
+     "w": "Zealand.",
+     "s": 14.04,
+     "e": 14.4
+    },
+    {
+     "w": "5,",
+     "s": 14.9,
+     "e": 15.24
+    },
+    {
+     "w": "Sydney.",
+     "s": 15.76,
+     "e": 16.1
+    },
+    {
+     "w": "9,",
+     "s": 16.6,
+     "e": 16.92
+    },
+    {
+     "w": "Tokyo.",
+     "s": 17.36,
+     "e": 17.88
+    }
+   ]
+  },
+  {
+   "i": 4,
+   "text": "Ten is the smallest. A few roadhouses in the Australian desert, with their own time zone. Under two hundred people.",
+   "cap": "10 is the smallest. A few roadhouses in the Australian desert, with their own time zone. Under 200 people.",
+   "start": 18.371,
+   "end": 26.37,
+   "words": [
+    {
+     "w": "10",
+     "s": 18.44,
+     "e": 18.78
+    },
+    {
+     "w": "is",
+     "s": 18.84,
+     "e": 18.94
+    },
+    {
+     "w": "the",
+     "s": 18.98,
+     "e": 19.08
+    },
+    {
+     "w": "smallest.",
+     "s": 19.18,
+     "e": 19.64
+    },
+    {
+     "w": "A",
+     "s": 20.06,
+     "e": 20.12
+    },
+    {
+     "w": "few",
+     "s": 20.22,
+     "e": 20.42
+    },
+    {
+     "w": "roadhouses",
+     "s": 20.5,
+     "e": 21.12
+    },
+    {
+     "w": "in",
+     "s": 21.5,
+     "e": 21.54
+    },
+    {
+     "w": "the",
+     "s": 21.58,
+     "e": 21.66
+    },
+    {
+     "w": "Australian",
+     "s": 21.7,
+     "e": 22.2
+    },
+    {
+     "w": "desert,",
+     "s": 22.28,
+     "e": 22.58
+    },
+    {
+     "w": "with",
+     "s": 22.94,
+     "e": 23.06
+    },
+    {
+     "w": "their",
+     "s": 23.08,
+     "e": 23.22
+    },
+    {
+     "w": "own",
+     "s": 23.3,
+     "e": 23.52
+    },
+    {
+     "w": "time",
+     "s": 23.6,
+     "e": 23.88
+    },
+    {
+     "w": "zone.",
+     "s": 23.96,
+     "e": 24.28
+    },
+    {
+     "w": "Under",
+     "s": 24.66,
+     "e": 24.92
+    },
+    {
+     "w": "200",
+     "s": 25.02,
+     "e": 25.52
+    },
+    {
+     "w": "people.",
+     "s": 25.62,
+     "e": 25.96
+    }
+   ]
+  },
+  {
+   "i": 5,
+   "text": "Forty-five minutes later, the biggest. One point seven billion people. In the same second.",
+   "cap": "45 minutes later, the biggest. 1.7 billion people. In the same second.",
+   "start": 26.82,
+   "end": 32.602,
+   "words": [
+    {
+     "w": "45",
+     "s": 26.92,
+     "e": 27.44
+    },
+    {
+     "w": "minutes",
+     "s": 27.48,
+     "e": 27.7
+    },
+    {
+     "w": "later,",
+     "s": 27.76,
+     "e": 28.02
+    },
+    {
+     "w": "the",
+     "s": 28.4,
+     "e": 28.48
+    },
+    {
+     "w": "biggest.",
+     "s": 28.54,
+     "e": 28.92
+    },
+    {
+     "w": "1.7",
+     "s": 29.32,
+     "e": 30.12
+    },
+    {
+     "w": "billion",
+     "s": 30.18,
+     "e": 30.46
+    },
+    {
+     "w": "people.",
+     "s": 30.54,
+     "e": 30.82
+    },
+    {
+     "w": "In",
+     "s": 31.22,
+     "e": 31.28
+    },
+    {
+     "w": "the",
+     "s": 31.3,
+     "e": 31.4
+    },
+    {
+     "w": "same",
+     "s": 31.48,
+     "e": 31.72
+    },
+    {
+     "w": "second.",
+     "s": 31.82,
+     "e": 32.18
+    }
+   ]
+  },
+  {
+   "i": 6,
+   "text": "Sixteen, India. Now half of humanity is in twenty twenty-seven. New York is having lunch. In twenty twenty-six.",
+   "cap": "16, India. Now half of humanity is in 2027. New York is having lunch. In 2026.",
+   "start": 33.402,
+   "end": 40.864,
+   "words": [
+    {
+     "w": "16,",
+     "s": 33.5,
+     "e": 33.94
+    },
+    {
+     "w": "India.",
+     "s": 34.38,
+     "e": 34.72
+    },
+    {
+     "w": "Now",
+     "s": 35.12,
+     "e": 35.26
+    },
+    {
+     "w": "half",
+     "s": 35.34,
+     "e": 35.52
+    },
+    {
+     "w": "of",
+     "s": 35.56,
+     "e": 35.64
+    },
+    {
+     "w": "humanity",
+     "s": 35.68,
+     "e": 36.16
+    },
+    {
+     "w": "is",
+     "s": 36.38,
+     "e": 36.46
+    },
+    {
+     "w": "in",
+     "s": 36.5,
+     "e": 36.56
+    },
+    {
+     "w": "2027.",
+     "s": 36.62,
+     "e": 37.56
+    },
+    {
+     "w": "New",
+     "s": 37.96,
+     "e": 38.1
+    },
+    {
+     "w": "York",
+     "s": 38.18,
+     "e": 38.52
+    },
+    {
+     "w": "is",
+     "s": 38.58,
+     "e": 38.68
+    },
+    {
+     "w": "having",
+     "s": 38.72,
+     "e": 38.94
+    },
+    {
+     "w": "lunch.",
+     "s": 39.0,
+     "e": 39.34
+    },
+    {
+     "w": "In",
+     "s": 39.72,
+     "e": 39.8
+    },
+    {
+     "w": "2026.",
+     "s": 39.86,
+     "e": 40.76
+    }
+   ]
+  },
+  {
+   "i": 7,
+   "text": "Twenty-four. The other London. Fourteen hours late.",
+   "cap": "24. The other London. 14 hours late.",
+   "start": 41.464,
+   "end": 45.127,
+   "words": [
+    {
+     "w": "24.",
+     "s": 41.52,
+     "e": 42.06
+    },
+    {
+     "w": "The",
+     "s": 42.46,
+     "e": 42.56
+    },
+    {
+     "w": "other",
+     "s": 42.64,
+     "e": 42.82
+    },
+    {
+     "w": "London.",
+     "s": 43.12,
+     "e": 43.52
+    },
+    {
+     "w": "14",
+     "s": 43.96,
+     "e": 44.34
+    },
+    {
+     "w": "hours",
+     "s": 44.44,
+     "e": 44.72
+    },
+    {
+     "w": "late.",
+     "s": 44.8,
+     "e": 45.02
+    }
+   ]
+  },
+  {
+   "i": 8,
+   "text": "When the ball drops in Times Square, nine out of ten people have already done it.",
+   "cap": "When the ball drops in Times Square, 9 out of 10 people have already done it.",
+   "start": 45.577,
+   "end": 50.425,
+   "words": [
+    {
+     "w": "When",
+     "s": 45.62,
+     "e": 45.72
+    },
+    {
+     "w": "the",
+     "s": 45.76,
+     "e": 45.82
+    },
+    {
+     "w": "ball",
+     "s": 45.86,
+     "e": 46.06
+    },
+    {
+     "w": "drops",
+     "s": 46.14,
+     "e": 46.62
+    },
+    {
+     "w": "in",
+     "s": 46.7,
+     "e": 46.8
+    },
+    {
+     "w": "Times",
+     "s": 46.88,
+     "e": 47.18
+    },
+    {
+     "w": "Square,",
+     "s": 47.26,
+     "e": 47.56
+    },
+    {
+     "w": "9",
+     "s": 48.0,
+     "e": 48.3
+    },
+    {
+     "w": "out",
+     "s": 48.38,
+     "e": 48.46
+    },
+    {
+     "w": "of",
+     "s": 48.5,
+     "e": 48.58
+    },
+    {
+     "w": "10",
+     "s": 48.64,
+     "e": 48.82
+    },
+    {
+     "w": "people",
+     "s": 48.9,
+     "e": 49.16
+    },
+    {
+     "w": "have",
+     "s": 49.44,
+     "e": 49.58
+    },
+    {
+     "w": "already",
+     "s": 49.66,
+     "e": 49.96
+    },
+    {
+     "w": "done",
+     "s": 50.02,
+     "e": 50.16
+    },
+    {
+     "w": "it.",
+     "s": 50.2,
+     "e": 50.34
+    }
+   ]
+  },
+  {
+   "i": 9,
+   "text": "And the last midnight? An island with nobody on it. Twenty twenty-six ends right here. And no one is watching.",
+   "cap": "And the last midnight? An island with nobody on it. 2026 ends right here. And no one is watching.",
+   "start": 51.025,
+   "end": 58.386,
+   "words": [
+    {
+     "w": "And",
+     "s": 51.06,
+     "e": 51.12
+    },
+    {
+     "w": "the",
+     "s": 51.16,
+     "e": 51.22
+    },
+    {
+     "w": "last",
+     "s": 51.28,
+     "e": 51.52
+    },
+    {
+     "w": "midnight?",
+     "s": 51.56,
+     "e": 51.96
+    },
+    {
+     "w": "An",
+     "s": 52.34,
+     "e": 52.44
+    },
+    {
+     "w": "island",
+     "s": 52.56,
+     "e": 53.12
+    },
+    {
+     "w": "with",
+     "s": 53.18,
+     "e": 53.32
+    },
+    {
+     "w": "nobody",
+     "s": 53.42,
+     "e": 53.78
+    },
+    {
+     "w": "on",
+     "s": 53.82,
+     "e": 53.9
+    },
+    {
+     "w": "it.",
+     "s": 53.94,
+     "e": 54.1
+    },
+    {
+     "w": "2026",
+     "s": 54.46,
+     "e": 55.4
+    },
+    {
+     "w": "ends",
+     "s": 55.78,
+     "e": 55.98
+    },
+    {
+     "w": "right",
+     "s": 56.02,
+     "e": 56.2
+    },
+    {
+     "w": "here.",
+     "s": 56.28,
+     "e": 56.56
+    },
+    {
+     "w": "And",
+     "s": 56.94,
+     "e": 57.06
+    },
+    {
+     "w": "no",
+     "s": 57.14,
+     "e": 57.32
+    },
+    {
+     "w": "one",
+     "s": 57.38,
+     "e": 57.66
+    },
+    {
+     "w": "is",
+     "s": 57.74,
+     "e": 57.84
+    },
+    {
+     "w": "watching.",
+     "s": 57.9,
+     "e": 58.3
+    }
+   ]
+  },
+  {
+   "i": 10,
+   "text": "Which number is yours? Like, and follow for the next one.",
+   "cap": "Which number is yours? Like, and follow for the next one.",
+   "start": 59.086,
+   "end": 62.664,
+   "words": [
+    {
+     "w": "Which",
+     "s": 59.12,
+     "e": 59.3
+    },
+    {
+     "w": "number",
+     "s": 59.36,
+     "e": 59.58
+    },
+    {
+     "w": "is",
+     "s": 59.62,
+     "e": 59.74
+    },
+    {
+     "w": "yours?",
+     "s": 59.8,
+     "e": 60.22
+    },
+    {
+     "w": "Like,",
+     "s": 60.6,
+     "e": 60.8
+    },
+    {
+     "w": "and",
+     "s": 61.12,
+     "e": 61.22
+    },
+    {
+     "w": "follow",
+     "s": 61.3,
+     "e": 61.54
+    },
+    {
+     "w": "for",
+     "s": 61.92,
+     "e": 62.0
+    },
+    {
+     "w": "the",
+     "s": 62.04,
+     "e": 62.1
+    },
+    {
+     "w": "next",
+     "s": 62.14,
+     "e": 62.34
+    },
+    {
+     "w": "one.",
+     "s": 62.4,
+     "e": 62.58
+    }
+   ]
+  }
+ ]
+}

@@ -1,9 +1,15 @@
 """Procedural score + sound design, mixed under the voiceover.
 usage: python audio.py stories/<name>   (reads audio/voice.wav, out/<name>/meta.json for cues)
-Everything is synthesized here: no licensed samples."""
+Everything is synthesized here, except the sounds a story takes from sfx/ (sfx_eleven.py). In its score.json:
+  samples  [{f, t, db, from: 0, len, rate: 1, in: .01, out: .3, pan: 0, duck: .45}]   a sound from sfx/<f>.mp3; db 0 = its loudest 0.4 s at -18 dBFS
+  pops     [{db, at: [[t, size 0..1, pan], ...]}]   single firework bangs, each exactly at its moment
+  mute     [[t0, t1], ...]   the music is cut dead in between
+  loop     true: no fade-out, the end runs into the beginning
+  duck_fx  how far the scene's own sounds step back under the voice (0..1);  limit  ceiling of everything but the voice, dB"""
 import json, os, sys
 import numpy as np, soundfile as sf
 from scipy.signal import butter, sosfilt, fftconvolve, resample_poly
+from scipy.ndimage import minimum_filter1d, uniform_filter1d
 
 story = sys.argv[1].rstrip('/')
 name = os.path.basename(story)
@@ -166,6 +172,34 @@ if ORCH:
     music = norm(load(f"out/{name}/score.wav"), .5)        # replaces the synth score
     fx += norm(load(f"out/{name}/hits.wav"), .75)
 
+# ---------------- recorded sounds of the story ----------------
+CFG = json.load(open(f"{story}/score.json")) if os.path.exists(f"{story}/score.json") else {}
+import subprocess
+_c = {}
+def rec(f):   # stereo, its loudest 0.4 s at -18 dBFS
+    if f not in _c:
+        x = np.frombuffer(subprocess.run(['ffmpeg', '-loglevel', 'error', '-i', f'sfx/{f}.mp3', '-f', 'f32le', '-ar', str(SR), '-ac', '2', '-'], capture_output=True, check=True).stdout, 'f4').reshape(-1, 2)
+        w = int(.4 * SR); p = np.cumsum(np.concatenate([[0], (x ** 2).mean(1)])); _c[f] = x * 10 ** (-18 / 20) / np.sqrt((p[w:] - p[:-w]).max() / w)
+    return _c[f]
+def piece(f, a, d, rate, fin, fout):
+    x = rec(f)[int(a * SR):]; n = min(int(d * SR), int((len(x) - 2) / rate)); q = np.arange(n) * rate; k = q.astype(int); u = (q - k)[:, None].astype('f4')
+    x = x[k] * (1 - u) + x[k + 1] * u; t = np.arange(n) / SR
+    return x * (np.minimum(1, t / max(fin, 1e-4)) * np.clip((n / SR - t) / max(fout, 1e-4), 0, 1))[:, None]
+def put(buf, x, t, g, pan):
+    if t < 0: x = x[int(-t * SR):]; t = 0
+    i = int(round(t * SR)); x = x[:max(0, N - i)]; buf[i:i + len(x)] += x * g * np.array([np.sqrt((1 - pan) / 2), np.sqrt((1 + pan) / 2)], 'f4') * 1.414
+smp_d, smp = np.zeros((N, 2), np.float32), np.zeros((N, 2), np.float32)   # the first one steps back under the voice
+for a in CFG.get('samples', []):
+    x = piece(a['f'], a.get('from', 0), a.get('len', 60), a.get('rate', 1), a.get('in', .01), a.get('out', .3))
+    put(smp_d if a.get('duck', 1) else smp, x, a['t'], 10 ** (a['db'] / 20), a.get('pan', 0))
+# single bangs cut out of the recorded show: [start, length]; long ones for the big shells
+BIG, SMALL = [(3.19, .92), (4.84, 1.3), (.67, .95), (6.17, 1.9)], [(.0, .3), (.32, .32), (1.66, .3), (2.0, .32), (2.34, .36), (2.74, .42), (4.13, .28), (4.43, .38)]
+for p in CFG.get('pops', []):
+    for i, (t, size, pan) in enumerate(p['at']):
+        a, d = (BIG if size > .7 else SMALL)[i % (4 if size > .7 else 8)]; rate = 1.32 - .36 * size + .05 * ((i * 7) % 5 - 2)
+        x = piece('fireworks', a, d / rate, rate, .002, d / rate * .7); x = x / np.abs(x).max() * .5
+        put(smp_d if p.get('duck', 1) else smp, x, t - .02 / rate, 10 ** (p['db'] / 20) * (.35 + .65 * size), pan)
+
 # ---------------- voice polish (broadcast chain) ----------------
 from pedalboard import Pedalboard, HighpassFilter, PeakFilter, HighShelfFilter, Compressor, Reverb, Limiter, Gain
 vchain = Pedalboard([HighpassFilter(85), PeakFilter(220, -2.0, .9), PeakFilter(3200, 2.5, 1.0), HighShelfFilter(9000, 1.5),
@@ -180,11 +214,18 @@ v = norm(v, .9)
 ve = np.abs(v[:, 0]); win = int(.25 * SR)
 ve = fftconvolve(ve, np.ones(win) / win, 'same'); ve = ve / (ve.max() + 1e-9)
 duck = 1 - .55 * np.clip(ve * 4, 0, 1)
-mix = v + music * duck[:, None] * (.85 if ORCH else .55) + fx * .55
-fade = np.minimum(1, (N - np.arange(N)) / (1.2 * SR)); mix *= fade[:, None]
+for a, b in CFG.get('mute', []):   # the music stops as if someone pulled the plug
+    t = np.arange(N) / SR; music *= np.clip(np.maximum((a - t) / .006, (t - b) / .02), 0, 1)[:, None].astype('f4')
+duck_s = 1 - .5 * np.clip(ve * 4, 0, 1); fx *= (1 - CFG.get('duck_fx', 0) * np.clip(ve * 4, 0, 1))[:, None].astype('f4')
+bed = music * duck[:, None] * (.85 if ORCH else .55) + fx * .55 + smp_d * duck_s[:, None] + smp
+if CFG.get('limit'):   # the loudest bangs are held by a limiter, not squashed together with the voice
+    print('bed peak before the limiter %.2f at %.2f s, over it %.2f s' % (np.abs(bed).max(), np.abs(bed).max(1).argmax() / SR, (np.abs(bed).max(1) > 10 ** (CFG['limit'] / 20)).sum() / SR)); k = int(.008 * SR); g = np.minimum(1, 10 ** (CFG['limit'] / 20) / (np.abs(bed).max(1) + 1e-9)); bed = (bed * uniform_filter1d(minimum_filter1d(g, 2 * k + 1), 2 * k + 1)[:, None]).astype('f4')
+mix = v + bed
+END_ = int(meta['duration'] * SR) if CFG.get('loop') else N
+fade = np.clip((END_ - np.arange(N)) / ((.012 if CFG.get('loop') else 1.2) * SR), 0, 1); mix *= fade[:, None]
 mix = np.tanh(mix * 1.1) / np.tanh(1.1)
 os.makedirs(f"out/{name}", exist_ok=True)
 sf.write(f"out/{name}/mix_raw.wav", mix, SR)
 sf.write(f"out/{name}/music_only.wav", music, SR)
-sf.write(f"out/{name}/stems_bed.wav", music * duck[:, None] * (.85 if ORCH else .55) + fx * .55, SR); sf.write(f"out/{name}/stems_voice.wav", v, SR)
+sf.write(f"out/{name}/stems_bed.wav", bed, SR, subtype="FLOAT"); sf.write(f"out/{name}/stems_smp.wav", smp_d * duck_s[:, None] + smp, SR, subtype="FLOAT"); sf.write(f"out/{name}/stems_voice.wav", v, SR)
 print("mixed", round(N / SR, 2), "s")

@@ -59,12 +59,13 @@ const U = { uC: { value: new THREE.Vector3() }, uE: { value: new THREE.Vector3()
   uSeeP: { value: new THREE.Vector3(1, 0, 0) },
   uFh: { value: blank }, uFl: { value: blank }, uFk: { value: new THREE.Vector4(0, 0, 1, 0) },   // S.fake(t) -> [strength, longitude of the growing end, softness in degrees, western start]
   uBas: { value: new THREE.Vector4(0, 0, 0, 0) }, uBasL: { value: 0 } };   // S.basin = { box: [lon0, lon1, lat0, lat1], level: t => m }: water of its own inside a box
+for (const [k, v] of Object.entries(S.uniforms || {})) U[k] = { value: v === 'tex' ? blank : typeof v === 'function' ? v(THREE) : new [, , THREE.Vector2, THREE.Vector3, THREE.Vector4][v.length](...v) };   // a scene's own shader inputs, used by its S.gl = { decl, land, sea }
 // 256 x 2 look-up table by country id: row 0 = tint (rgb + strength), row 1 = lift
 const lut = new Uint8Array(256 * 2 * 4); U.uLut.value = new THREE.DataTexture(lut, 256, 2, THREE.RGBAFormat, THREE.UnsignedByteType); U.uLut.value.needsUpdate = true;
-const IDS = HAS_ID ? await json('/calc/ids.json') : [], idOf = n => IDS.findIndex(x => x[1] === n) + 1;
+const IDS = HAS_ID ? S.idNames || await json('/calc/ids.json') : [], idOf = n => IDS.findIndex(x => x[1] === n) + 1;
 const COMMON = `
   precision highp float; precision highp sampler2D;
-  uniform sampler2D uWh, uWl, uRh, uRl; uniform vec4 uBox; uniform float uMix, uX, uLevel, uT, uIso, uGlobe, uNew, uGlow, uAlpha; uniform vec3 uEye, uSun; uniform vec4 uVort, uSee; uniform float uSS, uLH, uBord, uSat; uniform sampler2D uWi, uWa, uRi, uRa, uLut; uniform vec3 uSunT, uSeeP; uniform vec2 uSeeA; uniform sampler2D uFh, uFl; uniform vec4 uFk, uBas; uniform float uBasL;
+  uniform sampler2D uWh, uWl, uRh, uRl; uniform vec4 uBox; uniform float uMix, uX, uLevel, uT, uIso, uGlobe, uNew, uGlow, uAlpha; uniform vec3 uEye, uSun; uniform vec4 uVort, uSee; uniform float uSS, uLH, uBord, uSat; uniform sampler2D uWi, uWa, uRi, uRa, uLut; uniform vec3 uSunT, uSeeP; uniform vec2 uSeeA; uniform sampler2D uFh, uFl; uniform vec4 uFk, uBas; uniform float uBasL; ${S.gl ? S.gl.decl : ''}
   const float PI = 3.14159265;
   // QUAD/QEND: pixels that will be thrown away skip the body; decided for all four pixels of a block together, because slopes are taken across it
   // SwiftShader runs both sides of an if for every pixel; only a loop that starts with no pixel alive is really skipped
@@ -72,7 +73,7 @@ const COMMON = `
   float F(float h) { return sign(h) * pow(abs(h), .6); }
   vec2 ll(vec3 p) { return vec2(atan(-p.z, p.x), asin(clamp(p.y, -1., 1.))) * 180. / PI; }
   vec2 wuv(vec2 q) { return vec2((q.x + 180.) / 360., (90. - q.y) / 180.); }
-  vec2 ruv(vec2 q) { return vec2(mod(q.x - uBox.x + 720., 360.) / uBox.z, (uBox.y - q.y) / uBox.w); }
+  vec2 ruv(vec2 q) { return vec2(mod(q.x - uBox.x, 360.) / uBox.z, (uBox.y - q.y) / uBox.w); }
   float inside(vec2 u) { vec2 e = smoothstep(vec2(0.), vec2(.05), u) * smoothstep(vec2(0.), vec2(.05), 1. - u); return e.x * e.y * uMix; }
   ${S.fkGL ? `float fkAt(vec2 q) { ${S.fkGL} }` : `float fkAt(vec2 q) { return uFk.x * (1. - smoothstep(uFk.y - uFk.z, uFk.y + uFk.z, q.x)) * smoothstep(uFk.w - 1., uFk.w + 1., q.x); }`}
   ${S.levGL ? `float lev(vec2 q) { ${S.levGL} }` : `float lev(vec2 q) { return ${S.basin ? 'q.x > uBas.x && q.x < uBas.y && q.y > uBas.z && q.y < uBas.w ? uBasL : uLevel' : 'uLevel'}; }`}   // S.levGL: a water level that differs from place to place, GLSL body; S.levU(t) feeds uBas and uBasL
@@ -86,12 +87,12 @@ const COMMON = `
     WHEN(g.b > .9) { s = 0.; for (int k = 0; k < 4; k++) { ivec2 o = ivec2(k & 1, k >> 1); s += lutL(texelFetch(t, idq(i + o, n), 0).g, pick) * (o.x == 1 ? f.x : 1. - f.x) * (o.y == 1 ? f.y : 1. - f.y); } } return s; }
   float liftAt(vec3 p, float pick) { vec2 q = ll(normalize(p)), u = ruv(q); bool r = inside(u) > .5; float s = 0.; WHEN(r) { s = lift4(uRi, u, pick); } WHEN(!r) { s = lift4(uWi, wuv(q), pick); } return s; }
   float slabShade(vec3 P) { float s = 1.; WHEN(uLH > 0.) { s = 1. - .46 * max(liftAt(P + uSunT * uLH * .55, -1.), liftAt(P + uSunT * uLH * 1.25, -1.)); } return s; }`;
-const VERT = (water, lift) => `${COMMON}
+const VERT = (water, lift, flat) => `${COMMON}
   uniform vec3 uC, uE, uN; uniform float uA, uG; ${lift ? 'uniform float uPick;' : ''} varying vec3 vP; varying vec3 vW;
   void main() {
     float a = uA * pow(position.x, uG), z = position.y;
     vec3 p = normalize(uC * cos(a) + (uE * sin(z) + uN * cos(z)) * sin(a)); vP = p;
-    ${water ? 'float r = 1. + uX * F(lev(ll(p)));' : `vec2 q = ll(p); vec2 u = ruv(q); float k = inside(u), h = 0.; WHEN(k < 1.) { h = textureLod(uWh, wuv(q), uGlobe).r; } WHEN(k > 0.) { float hr = textureLod(uRh, u, 0.).r; ${S.fake ? 'float fk = fkAt(q); WHEN(fk > 0.) hr += fk * textureLod(uFh, u, 0.).r;' : ''} h = mix(h, hr, k); } ${lift ? 'float r = 1. + uX * F(max(h, 0.)) + uPick * uLH;' : 'float r = 1. + uX * F(h);'}`}
+    ${water ? 'float r = 1. + uX * F(lev(ll(p)));' : `vec2 q = ll(p); vec2 u = ruv(q); float k = inside(u), h = 0.; WHEN(k < 1.) { h = textureLod(uWh, wuv(q), uGlobe).r; } WHEN(k > 0.) { float hr = textureLod(uRh, u, 0.).r; ${S.fake ? 'float fk = fkAt(q); WHEN(fk > 0.) hr += fk * textureLod(uFh, u, 0.).r;' : ''} h = mix(h, hr, k); } ${lift ? 'float r = 1. + uX * F(max(h, 0.)) + uPick * uLH;' : flat ? 'float r = 1. + uX * F(h) * (1. - smoothstep(0., 1., uGlobe));' : 'float r = 1. + uX * F(h);'}`}
     vW = p * r; gl_Position = projectionMatrix * viewMatrix * vec4(vW, 1.);
   }`;
 // one height tap first; 'skip' lets the land pass drop everything under water before the costly part, so no pixel is shaded twice
@@ -106,7 +107,7 @@ const SAMPLE = skip => `
   float hx = 0., hy = 0.; WHEN(k > .5) { hx = textureGrad(uRh, ur + rx, rx, ry).r${FH('ur + rx')} - h; hy = textureGrad(uRh, ur + ry, rx, ry).r${FH('ur + ry')} - h; } WHEN(k <= .5) { hx = textureGrad(uWh, uw + dx, dx, dy).r - h; hy = textureGrad(uWh, uw + dy, dx, dy).r - h; }
   float wh = length(vec2(hx, hy)) / .72 * uSS;`;
 const QUAD = c => `float al = ${c} ? 1. : 0.; float a1 = al + abs(dFdx(al)) + abs(dFdy(al)); a1 += abs(dFdx(a1)) + abs(dFdy(a1)); WHEN(a1 > 0.) {`, QEND = '} if (al < .5) discard;';
-const mat = (frag, water, lift) => new THREE.ShaderMaterial({ uniforms: lift ? { ...U, uPick: { value: 0 } } : U, vertexShader: VERT(water, lift), fragmentShader: `${COMMON} varying vec3 vP; varying vec3 vW; ${lift ? 'uniform float uPick;' : ''} ${frag}`, transparent: !!water, depthWrite: !water, side: THREE.FrontSide });
+const mat = (frag, water, lift, flat) => new THREE.ShaderMaterial({ uniforms: lift ? { ...U, uPick: { value: 0 } } : U, vertexShader: VERT(water, lift, flat), fragmentShader: `${COMMON} varying vec3 vP; varying vec3 vW; ${lift ? 'uniform float uPick;' : ''} ${frag}`, transparent: !!water, depthWrite: !water, side: THREE.FrontSide });
 const landFrag = lift => `
   vec3 ramp(float d) { // newly dry seabed: gold on the shelf, through ochre and rust, to dark umber in the deep
     vec3 c = mix(vec3(.925, .735, .335), vec3(.862, .612, .225), smoothstep(0., 160., d)); c = mix(c, vec3(.760, .455, .200), smoothstep(160., 1500., d));
@@ -132,6 +133,7 @@ const landFrag = lift => `
     c = mix(c, vec3(1., .86, .45), uGlow * (1. - dry) * step(LV, h) * .35);
     float sph = dot(P, uSun); c *= mix(1., mix(.56, 1.06, smoothstep(-.35, .75, sph)), uGlobe * .5);
     vec3 V = normalize(uEye - vW); float rim = 1. - max(dot(P, V), 0.); c = mix(c, vec3(.96, .92, .83), pow(rim, 5.) * .5 * uGlobe * .5);
+    ${S.gl ? S.gl.land : ''}
     gl_FragColor = vec4(c, 1.); ${QEND} }`;
 const land = mat(landFrag(false));
 const sea = mat(`
@@ -151,7 +153,7 @@ const sea = mat(`
     float sph = dot(P, uSun); c *= mix(1., mix(.46, 1.08, smoothstep(-.35, .85, sph)), uGlobe * .5);
     float rim = 1. - max(dot(P, V), 0.); c = mix(c, vec3(.80, .86, .84), pow(rim, 4.) * .55 * uGlobe * .5);
     vec3 bed = vec3(.80, .77, .69) * clamp(pow(lt.r / .60, 1.25), .4, 1.1);  // the seabed showing through the shallows
-    c = mix(bed, c, max(mix(.62, 1., smoothstep(0., 26., s)), foam)); gl_FragColor = vec4(c, 1.); ${QEND} }`);
+    c = mix(bed, c, max(mix(.62, 1., smoothstep(0., 26., s)), foam)); ${S.gl ? S.gl.sea : ''} gl_FragColor = vec4(c, 1.); ${QEND} }`, false, false, S.flatSea);   // the sea is drawn on the relief of its floor; S.flatSea: from far away it is a smooth ball, so the edge of the globe is clean
 // S.ground = 'grid': the land is a quadtree of lon/lat tiles nailed to the globe. The ring mesh above travels with the camera, so sharp
 // peaks change shape from frame to frame; here a vertex never moves, and detail fades between levels (each odd vertex slides to the coarse surface).
 const GRID = (qs.get('ground') || S.ground) === 'grid', TN = 32, TK = +(qs.get('tk') || S.gridK || 30), TMAX = 6000; let gridGeo = null, tiles = 0;
@@ -162,7 +164,7 @@ if (GRID) {
   land.vertexShader = `${COMMON}
   attribute vec3 aT; varying vec3 vP; varying vec3 vW;
   float hF(vec2 q) { vec2 u = ruv(q); float k = inside(u), h = 0.; WHEN(k < 1.) { h = textureLod(uWh, wuv(q), uGlobe).r; } WHEN(k > 0.) { float hr = textureLod(uRh, u, 0.).r; ${S.fake ? 'float fk = fkAt(q); WHEN(fk > 0.) hr += fk * textureLod(uFh, u, 0.).r;' : ''} h = mix(h, hr, k); } return F(h); }
-  vec3 pt(vec2 q) { vec2 r = q * PI / 180.; return vec3(cos(r.y) * cos(r.x), sin(r.y), -cos(r.y) * sin(r.x)); }
+  vec3 pt(vec2 q) { vec2 r = q * PI / 180.; return normalize(vec3(cos(r.y) * cos(r.x), sin(r.y), -cos(r.y) * sin(r.x))); }   // normalize: SwiftShader's sin and cos are 1e-4 off, which would lift the ground a kilometre above the sea
   void main() {
     float c = aT.z / ${TN}.; vec2 q = aT.xy + position.xy * c, o = mod(position.xy, 2.); vec3 p = pt(q); vP = p;
     float Rp = ${TK}. * aT.z * 2. * PI / 180., k = smoothstep(.70, .97, distance(p, uEye) / Rp), f = hF(q);
@@ -268,7 +270,7 @@ for (const line of timing.lines) {
 }
 chunks.forEach((c, i) => { c.start = c[0].s; const nx = chunks[i + 1]; c.end = nx && nx[0].s - c.at(-1).e < .5 ? nx[0].s : c.at(-1).e + .25; });
 
-const ctx = { overlay, div, E, prog, clamp, lerp, vis, project, surf, facing, vec, heightAt, routeAt, routes, U, F, THREE, scene, W, H, Line2, LineGeometry, LineMaterial, lonlat };
+const ctx = { cam3, overlay, div, E, prog, clamp, lerp, vis, project, surf, facing, vec, heightAt, routeAt, routes, U, F, THREE, scene, W, H, Line2, LineGeometry, LineMaterial, lonlat };
 if (S.init3) await S.init3(ctx);
 window.DBG = { scene, renderer, U, slabs, walls, routes, cam3 }; window.CAMAT = camAt;   // for smoothness checks without drawing
 window.renderFrame = t => {
