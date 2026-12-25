@@ -1,0 +1,47 @@
+{
+ "title": "Guess the country, round 2: this is not Italy",
+ "voice": "onwK4e9ZLuTAKqWW03F9",
+ "engine": "elevenlabs:eleven_multilingual_v2",
+ "lines": [
+  {
+   "text": "This is NOT Italy.",
+   "cap": "This is NOT Italy.",
+   "pause": 2.721
+  },
+  {
+   "text": "It's Australia.",
+   "pause": 1.761
+  },
+  {
+   "text": "Round two. No borders, no names, and no mercy.",
+   "cap": "Round 2. No borders, no names, and no mercy.",
+   "pause": 0.21
+  },
+  {
+   "text": "One country is missing. Which one?",
+   "pause": 2.409
+  },
+  {
+   "text": "New Zealand. It was already missing six seconds in. Did you notice?",
+   "cap": "New Zealand. It was already missing 6 seconds in. Did you notice?",
+   "pause": 3.534
+  },
+  {
+   "text": "Chile. Finally, a country made for phones.",
+   "pause": 4.183
+  },
+  {
+   "text": "Panama. It lies on its side. So the Pacific end of the canal is east of the Atlantic end.",
+   "pause": 3.584
+  },
+  {
+   "text": "And this is Italy. I just swapped the land and the sea.",
+   "pause": 1.567
+  },
+  {
+   "text": "How many this time? Add round one, and it's out of fifty. Like, and follow for round three.",
+   "cap": "How many this time? Add round 1, and it's out of 50. Like, and follow for round 3.",
+   "pause": 0.631
+  }
+ ]
+}

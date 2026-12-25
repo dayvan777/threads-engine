@@ -18,7 +18,13 @@ def canal(h, lon0, lat1, step):   # what the blasts take away (negative), with a
     cut = np.where(e < .95, -20, -20 + (e - .95) * 110); rim = 45 * np.exp(-((e - 1.9) / .5) ** 2) * (q > 3); w = np.clip(np.minimum(u, 1 - u) * 25, 0, 1); z = np.minimum(q + rim, np.maximum(cut, -20)); z = np.where(q0 < 0, np.minimum(q0, z), z)
     out[r0:r1, c0:c1] = (z - q0) * w * (e < 3.3) * np.clip((q0 + 5) / 5, 0, 1); print('  canal cut', name_max(out), flush=True); return out
 name_max = lambda a: (round(float(a.min())), round(float(a.max())))
+# the reel 'guess2': New Zealand goes under, down to the drowned plateau it stands on; what was taken away comes back as the added relief
+TRUE = {}
+def sink(h, lon0, lat1, step):
+    n, m = h.shape; x = lon0 + (np.arange(m) + .5) * step; y = lat1 - (np.arange(n) + .5) * step; e = lambda v, a, b: np.clip(np.minimum(v - a, b - v) / 1.5, 0, 1); w = e(x, 163.5, 187)[None, :] * e(y, -56, -32.5)[:, None]; w = w * w * (3 - 2 * w)
+    z = np.where(h > -1200, -1200 + 450 * (1 - np.exp(-(np.maximum(h, -1200) + 1200) / 450)), h); TRUE['h'] = h.astype('f4'); out = (h * (1 - w) + z * w).astype('f4'); print('  sunk: highest left there', round(float(out[(w > .99)].max()))); return out
 def added(story, name, h, lon0, lat1, step):
+    if story == 'guess2': return TRUE['h'] - h if name == 'aus' else -2 * h if name == 'ita' else None   # ita: turned inside out, sea for land
     if story == 'cut' and name == 'dar': return canal(h, lon0, lat1, step)
     if story not in RANGE or name == 'world': return None
     P, w, top = RANGE[story]; c = spline(P, 400); n, m = h.shape; out = np.zeros((n, m), 'f4'); pad = w * 3.2

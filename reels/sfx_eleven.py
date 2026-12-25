@@ -41,6 +41,12 @@ SFX = {   # name: (seconds, how closely to follow the text, text)
   'clockwork': (10, .6, 'Quiet clockwork of an antique music box running steadily: soft even ticking of small gears and a faint whirr, close microphone, dry, no melody, no music, no bells'),
   'latch': (1.2, .7, 'One small brass latch is released: a single crisp mechanical click with a short spring twang, close microphone, dry, no music'),
   'box_note': (5, .75, 'One single note plucked on the steel comb of an antique Swiss cylinder music box, one clear bell-like tone that rings out for five seconds, close microphone, dry, no melody, no other notes'),
+  # the quiz, round 2
+  'rewind': (1.6, .7, 'Old cassette tape player: a button is pressed, then the tape rewinds very fast with a high squealing chatter, then a hard stop click, close microphone, dry, no music, no voices'),
+  'ratchet': (1.8, .7, 'A huge heavy iron dial is spun a quarter turn: fast deep ratchet clicks that slow down, then one solid metal clunk as it locks, close microphone, dry, no music'),
+  'stamp_slam': (1.2, .7, 'One big rubber stamp slammed hard on paper on a wooden desk, single heavy dry thud with a short slap, close microphone, no echo, no music'),
+  'ship_horn': (3.5, .65, 'One short deep blast of the horn of a huge cargo ship in a green valley, then a soft echo from the hills, no music, no voices'),
+  'land_rise': (4, .6, 'A whole island rises out of the sea: a deep rumble of rock that swells, then a great mass of water pours off and splashes down, no voices, no music'),
 }
 def make(n):
     d, inf, text = SFX[n]; p = f'sfx/{n}.mp3'

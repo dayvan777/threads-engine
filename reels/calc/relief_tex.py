@@ -26,6 +26,7 @@ REG = {'world': {'world': None},
     'asi': (64, 148, -10, 52, 60, .24, None), 'aus': (128, 180, -48, -8, 60, .24, None), 'usa': (-104, -56, 24, 56, 60, .24, None)},
   'stop': {'eur': (-30, 56, 36, 74, 60, .12, None), 'pac': (-136, -66, -24, 22, 60, .15, None), 'den': (1, 20, 50, 62, 15, .085, None), 'cze': (8, 24, 45.5, 54.5, 15, .080, None), 'qui': (-90, -72, -8, 6, 15, .085, None)},
   'guess': {'ibe': (-11.5, 5.5, 34, 45.5, 15, .075, None), 'ita': (4.5, 20.5, 34.5, 48.5, 15, .075, None), 'jap': (126, 148, 30, 47, 15, .085, None), 'egy': (22.5, 39, 20, 33.5, 15, .055, None), 'cze': (8, 23, 45.5, 54, 15, .135, None), 'gui': (-61, -45, -4.5, 10.5, 15, .085, None)},
+  'guess2': {'yor': (135.4, 139.6, -36.4, -32.7, 7.5, .060, None), 'aus': (104, 190, -62, 4, 60, .22, None), 'chl': (-102, -42, -66, -4, 60, .22, None), 'pan': (-84.6, -75.4, 4.4, 12.6, 7.5, .050, None), 'ita': (1, 24, 31.5, 52, 30, .13, None)},
   'sieve': {'col': (-81, -66, -5, 13.5, 15, .075, None), 'rui': (-76.8, -74.0, 3.3, 6.3, 3.75, .040, None), 'gua': (-75.5, -69.8, 8.4, 13.2, 7.5, .050, None), 'ros': (-78.5, -73.2, 6.9, 11.7, 7.5, .050, None)},
   'sorgel': {'med': (-14, 40, 27, 49, 30, .13, None), 'gib': (-9.5, -.5, 33.5, 38.5, 15, .070, None), 'ita': (6, 21, 33.5, 47.5, 15, .075, None)}}[STORY]
 RAW = {'qattara': (25.5, 29.6, 28.2, 30.62)}.get(STORY)   # dry land below sea level that must keep its true depth
@@ -58,7 +59,7 @@ def light_of(h, lat1, step, ex):
 def bake(name, h, lon0, lat1, step, ex, mask=None):
     n, m = h.shape
     L = None if IDS else light_of(np.maximum(h, -14) if name == 'bak' else h, lat1, step, ex)   # the abyss round a tiny island: no light play down there
-    if name == 'str' and not IDS: L = (.42 * L + .58 * light_of(ndi.gaussian_filter(h, 5), lat1, step, .19)).astype('uint8')   # a close map of low hills: the big forms are kept as strong as on the wide map around it
+    if name in ('str', 'yor') and not IDS: L = (.42 * L + .58 * light_of(ndi.gaussian_filter(h, 5), lat1, step, .19)).astype('uint8')   # a close map of low hills: the big forms are kept as strong as on the wide map around it
     if not IDS: Image.fromarray(L).save(f'{OUT}/{name}.png', compress_level=2)
     if not IDS: h.astype('<f2').tofile(f'{OUT}/{name}.h16')
     fk = fake.added(STORY, name, h, lon0, lat1, step)   # mountains that only ever existed on maps
@@ -126,7 +127,7 @@ for name, r in REG.items():
         if RAW: a[max(0, round((la1 - RAW[3]) / st)):round((la1 - RAW[2]) / st), max(0, round((RAW[0] - lo0) / st)):round((RAW[1] - lo0) / st)] = True
         h = np.where((h <= 0) & inland & ~a, 1, h)
     elif sec == 60:
-        h = glob()[round((90 - la1) * 60):round((90 - la0) * 60), round((lo0 + 180) * 60):round((lo1 + 180) * 60)].copy()
+        h = glob()[round((90 - la1) * 60):round((90 - la0) * 60)][:, np.arange(round((lo0 + 180) * 60), round((lo1 + 180) * 60)) % 21600]   # may run on past the date line
         if RAW: w = (slice(round((90 - RAW[3]) * 60), round((90 - RAW[2]) * 60)), slice(round((RAW[0] + 180) * 60), round((RAW[1] + 180) * 60))); q = rasterio.open(SRC).read(1, window=((w[0].start, w[0].stop), (w[1].start, w[1].stop))); r0, c0 = round((90 - la1) * 60), round((lo0 + 180) * 60); h[w[0].start - r0:w[0].stop - r0, w[1].start - c0:w[1].stop - c0] = q
     else:
         h = tiles15(lo0, lo1, la0, la1); k = round(sec / 15)
@@ -136,5 +137,6 @@ for name, r in REG.items():
     m = None
     if mk:
         cx, cy = MASK[mk]; q = np.fromfile(f'{os.path.dirname(D15)}/mask_{mk}.u8', 'uint8').reshape(7200, 7200); m = q[round((cy - la1) * 240):round((cy - la0) * 240), round((lo0 - cx) * 240):round((lo1 - cx) * 240)]
+    if STORY == 'guess2' and name == 'aus': h = fake.sink(h, lo0, la1, st)   # the map with one country missing
     bake(name, h, lo0, la1, st, ex, m)
 J = f'{OUT}/tex.json'; json.dump({**(json.load(open(J)) if os.path.exists(J) else {}), **META}, open(J, 'w'), indent=1)
