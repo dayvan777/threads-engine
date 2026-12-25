@@ -4,7 +4,7 @@ set -euo pipefail
 S=${1:-louisiana}; cd "$(dirname "$0")"
 FPS=$(python3 -c "import json;print(json.load(open('out/$S/meta.json')).get('fps',30))" 2>/dev/null || echo 30)
 # --audio: replace only the sound of an existing file
-O="out/$S/$S.mp4"; V="out/$S/video.mp4"; AF="loudnorm=I=-14:TP=-1.5:LRA=11,alimiter=limit=0.79:level=false:latency=1"
+O="out/$S/$S.mp4"; V="out/$S/video.mp4"; AF="${AF:-loudnorm=I=-14:TP=-1.5:LRA=11,alimiter=limit=0.79:level=false:latency=1}"   # a piece of music keeps its quiet parts with AF="volume=3dB,alimiter=limit=0.79:level=false:latency=1"
 command -v fdkaac >/dev/null || { echo "need fdkaac: apt-get install -y fdkaac (ffmpeg's own AAC encoder adds clicks to these mixes)"; exit 1; }
 if [ "${2:-}" = --audio ]; then ffmpeg -hide_banner -loglevel error -y -i "$O" -map 0:v -c copy "$V"
 else ffmpeg -hide_banner -loglevel error -y -framerate "$FPS" -i "out/$S/frames/%05d.jpg" \

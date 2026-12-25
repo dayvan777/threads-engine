@@ -36,6 +36,11 @@ SFX = {   # name: (seconds, how closely to follow the text, text)
   'steps': (5, .65, 'One person in boots walks at an easy pace over dry gravel and small shells, ten clear crunchy footsteps, close microphone, dry, no wind'),
   'gasp': (1.6, .65, 'One sharp desperate gasp of breath of a person at very high altitude, close microphone, dry, no words'),
   'thin_wind': (7, .6, 'Thin cold whistling wind on top of a very high mountain, lonely, high pitched, steady, no voices, no music'),
+  # the Earth as a music box
+  'windup': (3, .65, 'Winding a big antique clockwork with a brass key: rapid loud ratchet clicks that run fast and then slow down to three last single clicks, close microphone, dry, no music'),
+  'clockwork': (10, .6, 'Quiet clockwork of an antique music box running steadily: soft even ticking of small gears and a faint whirr, close microphone, dry, no melody, no music, no bells'),
+  'latch': (1.2, .7, 'One small brass latch is released: a single crisp mechanical click with a short spring twang, close microphone, dry, no music'),
+  'box_note': (5, .75, 'One single note plucked on the steel comb of an antique Swiss cylinder music box, one clear bell-like tone that rings out for five seconds, close microphone, dry, no melody, no other notes'),
 }
 def make(n):
     d, inf, text = SFX[n]; p = f'sfx/{n}.mp3'
