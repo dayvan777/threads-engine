@@ -19,7 +19,8 @@ def tarantella(t0, r, tune, chords, v=1.0):
         for h in range(3): n('drm', t0 + (k + h / 3) * B, .1, 54, (96, 60, 78)[h] * v)
         for h in (1, 2): [n('acc', t0 + (k + h / 3) * B, .12, r + 24 + c, 70 * v) for c in ch]
 I, V = (0, 4, 7), (-1, 2, 7); OPEN = [(16, 12), (17, 14), (16, 12), (12, 7), (16, 12), (19, 16)]
-tarantella(0, 38, OPEN, [(0, I), (0, I)], 1.08); [n('acc', 0, .5, 62 + c, 78) for c in I]; n('drm', 0, .8, 49, 70)
+T0 = .045   # the first 43 ms of the file are the run-in of the AAC encoder, so the first chord waits for them
+tarantella(T0, 38, OPEN, [(0, I), (0, I)], 1.08); [n('acc', T0, .5, 62 + c, 78) for c in I]; n('drm', T0, .8, 49, 70)
 tarantella(END - B, 38, [(11, 7), (12, 9), (14, 11)], [(-5, V)], .92)   # the way back into the first frame
 n('timp', CUT + .04, .4, 38, 112); n('taiko', CUT + .04, .4, 41, 112)
 # ---------- 1. Australia: a bush band, a reel in sixteenths over D D G-A D
