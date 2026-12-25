@@ -31,7 +31,9 @@ const setClock = (e, m) => { e.querySelector('.hh').setAttribute('transform', `r
 const near = (a, b, c) => `${a}px ${b}px ${c}`;
 
 export default {
-  engine: 'relief', duration: END, fps: 60, focusY: 900, focus: t => 900 + 70 * (sine(pr(t, 7.2, 9)) * (1 - sine(pr(t, 12.6, 14))) + sine(pr(t, 35.4, 36.9)) * (1 - sine(pr(t, 37.6, 38.6)))), ids: true, flatSea: true, idNames: Array.from({ length: 38 }, (_, i) => [0, 'z' + (i + 1)]), ss: 1.5, sat: .45, ground: 'grid', iso: 0, tileMin: .002, gl: GL, uniforms: UN,
+  engine: 'relief', duration: END, fps: 60, focusY: 900, focus: t => 900 + 70 * (sine(pr(t, 7.2, 9)) * (1 - sine(pr(t, 12.6, 14))) + sine(pr(t, 35.4, 36.9)) * (1 - sine(pr(t, 37.6, 38.6)))), ids: true, flatSea: true, fades: { bak: .43 },
+  // leaving Baker the relief grows only from 300 km up: earlier the seamount under the island would show as a tall cone
+  cameraFn: (t, c) => t > 58.7 && t < 61 ? { rel: lerp(.012, 1.4, cl(Math.log(c.w / 300) / Math.log(12800 / 300))) } : null, idNames: Array.from({ length: 38 }, (_, i) => [0, 'z' + (i + 1)]), ss: 1.5, sat: .45, ground: 'grid', iso: 0, tileMin: .002, gl: GL, uniforms: UN,
   level: () => 0, tex: [[0, 'gbr'], [3.2, 'kir'], [8.0, 'world'], [12.0, 'aus'], [16.6, 'asi'], [18.7, 'nul'], [27.5, 'asi'], [38.4, 'usa'], [41.0, 'gbr'], [45.85, 'nyc'], [51.5, 'bak'], [60.2, 'gbr']],
   camera: [[0, -2.6, 52.4, 1060, 42, -10, .78], [2.45, -1.7, 52.3, 940, 45, -5, .78, 'lin'], [4.0, -157.36, 1.845, 80, 40, -34, .10, 'fly'], [6.75, -157.385, 1.87, 69, 46, -22, .10, 'lin'], [9.2, 188, -6, 14200, 14, 0, 1.4, 'fly'], [12.6, 172, -12, 13200, 18, 0, 1.4, 'lin'],
     [14.0, 171, -35, 5400, 40, -4, 1.3], [14.8, 168, -34.5, 5200, 40, -5, 1.3, 'lin'], [15.9, 150, -31, 4900, 42, -4, 1.3], [16.4, 148.5, -28, 4900, 42, -3, 1.3, 'lin'], [17.45, 138, 31.5, 4300, 43, 0, 1.2, 'fly'], [18.05, 137.4, 32, 4250, 43, 0, 1.2, 'lin'],

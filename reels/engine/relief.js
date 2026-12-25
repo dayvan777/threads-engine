@@ -53,7 +53,7 @@ const rings = (nr, ns) => { const geo = new THREE.BufferGeometry(), p = new Floa
   k = 0; for (let i = 0; i < nr; i++) for (let j = 0; j < ns; j++) { const a = i * (ns + 1) + j, b = a + ns + 1; ix.set([a, a + 1, b, a + 1, b + 1, b], k); k += 6; }
   geo.setAttribute('position', new THREE.BufferAttribute(p, 3)); geo.setIndex(new THREE.BufferAttribute(ix, 1)); return geo; };
 const U = { uC: { value: new THREE.Vector3() }, uE: { value: new THREE.Vector3() }, uN: { value: new THREE.Vector3() }, uA: { value: 1 }, uG: { value: 1.6 }, uX: { value: 1e-4 }, uLevel: { value: 0 }, uEye: { value: new THREE.Vector3() },
-  uSun: { value: new THREE.Vector3() }, uT: { value: 0 }, uWh: { value: T.world.th }, uWl: { value: T.world.tl }, uRh: { value: T.world.th }, uRl: { value: T.world.tl }, uBox: { value: new THREE.Vector4(0, 0, 1, 1) }, uMix: { value: 0 }, uIso: { value: S.iso ?? 1 }, uGlobe: { value: 1 }, uNew: { value: 1 }, uGlow: { value: 0 }, uAlpha: { value: 1 }, uVort: { value: new THREE.Vector4(1, 0, 0, 0) },
+  uSun: { value: new THREE.Vector3() }, uT: { value: 0 }, uWh: { value: T.world.th }, uWl: { value: T.world.tl }, uRh: { value: T.world.th }, uRl: { value: T.world.tl }, uBox: { value: new THREE.Vector4(0, 0, 1, 1) }, uMix: { value: 0 }, uFade: { value: .05 }, uIso: { value: S.iso ?? 1 }, uGlobe: { value: 1 }, uNew: { value: 1 }, uGlow: { value: 0 }, uAlpha: { value: 1 }, uVort: { value: new THREE.Vector4(1, 0, 0, 0) },
   uSS: { value: SS }, uWi: { value: T.world.ti }, uWa: { value: T.world.ta }, uRi: { value: T.world.ti }, uRa: { value: T.world.ta }, uLut: { value: null }, uLH: { value: 0 }, uSunT: { value: new THREE.Vector3() }, uBord: { value: 1 }, uSat: { value: S.sat || 0 },
   uSee: { value: new THREE.Vector4() }, uSeeA: { value: new THREE.Vector2(0, 1) },   // uSeeA: bearing the sweep starts from, direction (+1 clockwise)
   uSeeP: { value: new THREE.Vector3(1, 0, 0) },
@@ -65,7 +65,7 @@ const lut = new Uint8Array(256 * 2 * 4); U.uLut.value = new THREE.DataTexture(lu
 const IDS = HAS_ID ? S.idNames || await json('/calc/ids.json') : [], idOf = n => IDS.findIndex(x => x[1] === n) + 1;
 const COMMON = `
   precision highp float; precision highp sampler2D;
-  uniform sampler2D uWh, uWl, uRh, uRl; uniform vec4 uBox; uniform float uMix, uX, uLevel, uT, uIso, uGlobe, uNew, uGlow, uAlpha; uniform vec3 uEye, uSun; uniform vec4 uVort, uSee; uniform float uSS, uLH, uBord, uSat; uniform sampler2D uWi, uWa, uRi, uRa, uLut; uniform vec3 uSunT, uSeeP; uniform vec2 uSeeA; uniform sampler2D uFh, uFl; uniform vec4 uFk, uBas; uniform float uBasL; ${S.gl ? S.gl.decl : ''}
+  uniform sampler2D uWh, uWl, uRh, uRl; uniform vec4 uBox; uniform float uFade, uMix, uX, uLevel, uT, uIso, uGlobe, uNew, uGlow, uAlpha; uniform vec3 uEye, uSun; uniform vec4 uVort, uSee; uniform float uSS, uLH, uBord, uSat; uniform sampler2D uWi, uWa, uRi, uRa, uLut; uniform vec3 uSunT, uSeeP; uniform vec2 uSeeA; uniform sampler2D uFh, uFl; uniform vec4 uFk, uBas; uniform float uBasL; ${S.gl ? S.gl.decl : ''}
   const float PI = 3.14159265;
   // QUAD/QEND: pixels that will be thrown away skip the body; decided for all four pixels of a block together, because slopes are taken across it
   // SwiftShader runs both sides of an if for every pixel; only a loop that starts with no pixel alive is really skipped
@@ -74,7 +74,7 @@ const COMMON = `
   vec2 ll(vec3 p) { return vec2(atan(-p.z, p.x), asin(clamp(p.y, -1., 1.))) * 180. / PI; }
   vec2 wuv(vec2 q) { return vec2((q.x + 180.) / 360., (90. - q.y) / 180.); }
   vec2 ruv(vec2 q) { return vec2(mod(q.x - uBox.x, 360.) / uBox.z, (uBox.y - q.y) / uBox.w); }
-  float inside(vec2 u) { vec2 e = smoothstep(vec2(0.), vec2(.05), u) * smoothstep(vec2(0.), vec2(.05), 1. - u); return e.x * e.y * uMix; }
+  float inside(vec2 u) { vec2 e = smoothstep(vec2(0.), vec2(uFade), u) * smoothstep(vec2(0.), vec2(uFade), 1. - u); return e.x * e.y * uMix; }
   ${S.fkGL ? `float fkAt(vec2 q) { ${S.fkGL} }` : `float fkAt(vec2 q) { return uFk.x * (1. - smoothstep(uFk.y - uFk.z, uFk.y + uFk.z, q.x)) * smoothstep(uFk.w - 1., uFk.w + 1., q.x); }`}
   ${S.levGL ? `float lev(vec2 q) { ${S.levGL} }` : `float lev(vec2 q) { return ${S.basin ? 'q.x > uBas.x && q.x < uBas.y && q.y > uBas.z && q.y < uBas.w ? uBasL : uLevel' : 'uLevel'}; }`}   // S.levGL: a water level that differs from place to place, GLSL body; S.levU(t) feeds uBas and uBasL
   // smooth reading of a per-country value: four ids, four table look-ups
@@ -276,7 +276,8 @@ window.DBG = { scene, renderer, U, slabs, walls, routes, cam3 }; window.CAMAT = 
 window.renderFrame = t => {
   const level = S.level(t); texNow = 'world'; for (const [a, n] of S.tex || []) if (t >= a) texNow = n;
   const c = setCam(camAt(t), t); ctx.cam = c; ctx.level = level;
-  const r = T[texNow]; U.uLevel.value = level; U.uRh.value = r.th; U.uRl.value = r.tl; U.uRi.value = r.ti; U.uRa.value = r.ta; if (S.fake) { const f = S.fake(t); U.uFh.value = r.fh || blank; U.uFl.value = r.fl || blank; U.uFk.value.set(r.fh ? f[0] : 0, f[1], f[2], f[3]); } if (S.basin) { U.uBas.value.set(...S.basin.box); U.uBasL.value = S.basin.level(t); } if (S.levU) { const u = S.levU(t); U.uBas.value.set(u[0], u[1], u[2], u[3]); U.uBasL.value = u[4]; } if (S.paint) paint(t, c); U.uBox.value.set(r.lon0, r.lat1, r.dlon, r.dlat); U.uMix.value = texNow === 'world' ? 0 : 1 - .999 * clamp((c.w - 9000) / 4000); U.uNew.value = S.newLand ? S.newLand(t) : 1; U.uGlow.value = S.glow ? S.glow(t) : 0;
+  const r = T[texNow]; U.uFade.value = (S.fades || {})[texNow] || .05; U.uLevel.value = level;   // S.fades = { name: .4 }: how softly a detailed patch blends into the world map, as a part of its width
+  U.uRh.value = r.th; U.uRl.value = r.tl; U.uRi.value = r.ti; U.uRa.value = r.ta; if (S.fake) { const f = S.fake(t); U.uFh.value = r.fh || blank; U.uFl.value = r.fl || blank; U.uFk.value.set(r.fh ? f[0] : 0, f[1], f[2], f[3]); } if (S.basin) { U.uBas.value.set(...S.basin.box); U.uBasL.value = S.basin.level(t); } if (S.levU) { const u = S.levU(t); U.uBas.value.set(u[0], u[1], u[2], u[3]); U.uBasL.value = u[4]; } if (S.paint) paint(t, c); U.uBox.value.set(r.lon0, r.lat1, r.dlon, r.dlat); U.uMix.value = texNow === 'world' ? 0 : 1 - .999 * clamp((c.w - 9000) / 4000); U.uNew.value = S.newLand ? S.newLand(t) : 1; U.uGlow.value = S.glow ? S.glow(t) : 0;
   for (const q of routes) {
     const v = vis(t, q.show, .4, .4), k = q.k(t), ls = [q.plan, q.under, q.line, q.ghost]; for (const l of ls) l.visible = v > 0; if (!v) continue;
     const pos = (a, b, over) => { const out = []; for (let i = 0; i < q.P.length; i++) if (q.L[i] >= a && q.L[i] <= b) { const hk = q.hs[texNow] || (q.hs[texNow] = []), h = q.hh ? q.hh[i] : hk[i] ?? (hk[i] = heightAt(...q.pts[i], texNow)); const s = 1 + U.uX.value * F(Math.max(h, level)) + over; out.push(q.P[i].x * s, q.P[i].y * s, q.P[i].z * s); } return out; };
