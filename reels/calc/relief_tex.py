@@ -24,6 +24,7 @@ REG = {'world': {'world': None},
   'dam': {'str': (184, 198, 62.5, 69, 7.5, .045, None)},
   'midnights': {'world': None, 'kir': (-158.1, -156.6, 1.2, 2.7, 2.25, .030, None), 'bak': (-176.54, -176.42, .135, .255, .25, .022, None), 'nul': (122, 135, -36, -30, 15, .070, None), 'gbr': (-11, 5, 48, 60, 30, .10, None), 'nyc': (-80, -66, 36, 45, 30, .10, None),
     'asi': (64, 148, -10, 52, 60, .24, None), 'aus': (128, 180, -48, -8, 60, .24, None), 'usa': (-104, -56, 24, 56, 60, .24, None)},
+  'sieve': {'col': (-81, -66, -5, 13.5, 15, .075, None), 'rui': (-76.8, -74.0, 3.3, 6.3, 3.75, .040, None), 'gua': (-75.5, -69.8, 8.4, 13.2, 7.5, .050, None), 'ros': (-78.5, -73.2, 6.9, 11.7, 7.5, .050, None)},
   'sorgel': {'med': (-14, 40, 27, 49, 30, .13, None), 'gib': (-9.5, -.5, 33.5, 38.5, 15, .070, None), 'ita': (6, 21, 33.5, 47.5, 15, .075, None)}}[STORY]
 RAW = {'qattara': (25.5, 29.6, 28.2, 30.62)}.get(STORY)   # dry land below sea level that must keep its true depth
 MASK = {'alp': (0, 60), 'him': (75, 45)}   # corner of the 7200x7200 visibility rasters written by viewmask.c into the 15" dir's parent

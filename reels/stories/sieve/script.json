@@ -1,0 +1,67 @@
+{
+ "title": "195 countries go in, one comes out",
+ "lines": [
+  {
+   "text": "One hundred and ninety-five countries go in. Only one comes out.",
+   "cap": "195 countries go in. Only one comes out.",
+   "pause": 0.25
+  },
+  {
+   "text": "Gate one: a coast. Forty-four don't have one.",
+   "cap": "Gate 1: a coast. 44 don't have one.",
+   "pause": 1.0
+  },
+  {
+   "text": "Gate two: a volcano, active since the Ice Age. Bye, Britain. Bye, Brazil.",
+   "cap": "Gate 2: a volcano, active since the Ice Age. Bye, Britain. Bye, Brazil.",
+   "pause": 1.05
+  },
+  {
+   "text": "Gate three: a real desert. There goes Japan, and Canada.",
+   "cap": "Gate 3: a real desert. There goes Japan, and Canada.",
+   "pause": 1.0
+  },
+  {
+   "text": "Gate four: a tropical rainforest. Russia is out.",
+   "cap": "Gate 4: a tropical rainforest. Russia is out.",
+   "pause": 0.95
+  },
+  {
+   "text": "Ten left. Gate five: a coral reef. Sorry, Peru.",
+   "cap": "10 left. Gate 5: a coral reef. Sorry, Peru.",
+   "pause": 0.9
+  },
+  {
+   "text": "Gate six: a glacier. Australia, gone.",
+   "cap": "Gate 6: a glacier. Australia, gone.",
+   "pause": 0.9
+  },
+  {
+   "text": "Gate seven: two oceans. India and China only touch one.",
+   "cap": "Gate 7: two oceans. India and China only touch one.",
+   "pause": 0.95
+  },
+  {
+   "text": "Three left: the United States, Mexico, and Colombia. And the last gate is the Equator.",
+   "cap": "3 left: the United States, Mexico, and Colombia. And the last gate is the Equator.",
+   "pause": 1.75
+  },
+  {
+   "text": "Colombia. Two oceans, the Amazon, a desert that ends in the sea, coral reefs, and volcanoes with glaciers on top.",
+   "cap": "Colombia. Two oceans, the Amazon, a desert that ends in the sea, coral reefs, and volcanoes with glaciers on top.",
+   "pause": 0.35
+  },
+  {
+   "text": "No other country on Earth has all eight.",
+   "cap": "No other country on Earth has all 8.",
+   "pause": 0.4
+  },
+  {
+   "text": "Where did yours get stuck? Pause and find it. Like, and follow for the next one.",
+   "cap": "Where did yours get stuck? Pause and find it. Like, and follow for the next one.",
+   "pause": 0.4
+  }
+ ],
+ "voice": "onwK4e9ZLuTAKqWW03F9",
+ "engine": "elevenlabs:eleven_multilingual_v2"
+}

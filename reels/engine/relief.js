@@ -270,7 +270,7 @@ for (const line of timing.lines) {
 }
 chunks.forEach((c, i) => { c.start = c[0].s; const nx = chunks[i + 1]; c.end = nx && nx[0].s - c.at(-1).e < .5 ? nx[0].s : c.at(-1).e + .25; });
 
-const ctx = { cam3, overlay, div, E, prog, clamp, lerp, vis, project, surf, facing, vec, heightAt, routeAt, routes, U, F, THREE, scene, W, H, Line2, LineGeometry, LineMaterial, lonlat };
+const ctx = { renderer, cam3, overlay, div, E, prog, clamp, lerp, vis, project, surf, facing, vec, heightAt, routeAt, routes, U, F, THREE, scene, W, H, Line2, LineGeometry, LineMaterial, lonlat };
 if (S.init3) await S.init3(ctx);
 window.DBG = { scene, renderer, U, slabs, walls, routes, cam3 }; window.CAMAT = camAt;   // for smoothness checks without drawing
 window.renderFrame = t => {
@@ -288,7 +288,8 @@ window.renderFrame = t => {
   }
   if (S.pre) S.pre(t, ctx);   // anything that feeds the shaders has to be set before the draw
   if (GRID) layTiles();
-  renderer.clear(); renderer.render(scene, cam3);
+  if (!(S.draw3 && S.draw3(t, ctx))) { renderer.clear(); renderer.render(scene, cam3); }   // S.draw3(t, ctx) -> true: the scene has drawn this frame itself
+  if (S.after3) S.after3(t, ctx);   // something of the scene's own over the globe
   for (const l of labels) { const v0 = vis(t, l.show, .5, .4), p3 = v0 && surf(l.at[0], l.at[1], level), v = v0 && v0 * facing(p3); l.n.style.display = v > .01 ? '' : 'none'; if (v <= .01) continue; const p = project(p3); l.n.style.opacity = v * (l.opacity || 1); l.n.style.left = p[0] + 'px'; l.n.style.top = p[1] + 'px'; l.n.style.transform = `translate(-50%,-50%) rotate(${l.rot || 0}deg)`; }
   for (const p of pins) {
     const at = typeof p.at === 'function' ? p.at(t, ctx) : p.at, v0 = vis(t, p.show, .15, .2), q3 = v0 && (p.h != null ? vec(at[0], at[1]).multiplyScalar(1 + U.uX.value * F(p.h) + (p.raised ? U.uLH.value * 1.04 : 0)) : surf(at[0], at[1], level, p.raised ? U.uLH.value : 0)), v = v0 && v0 * facing(q3); p.n.style.display = v > .01 ? '' : 'none'; if (v <= .01) continue;

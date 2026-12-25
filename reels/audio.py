@@ -3,6 +3,7 @@ usage: python audio.py stories/<name>   (reads audio/voice.wav, out/<name>/meta.
 Everything is synthesized here, except the sounds a story takes from sfx/ (sfx_eleven.py). In its score.json:
   samples  [{f, t, db, from: 0, len, rate: 1, in: .01, out: .3, pan: 0, duck: .45}]   a sound from sfx/<f>.mp3; db 0 = its loudest 0.4 s at -18 dBFS
   pops     [{db, at: [[t, size 0..1, pan], ...]}]   single firework bangs, each exactly at its moment
+  stems    [{f, db, duck}]   ready sound tracks as long as the reel, such as the foley made from a physics film (calc/sieve_foley.py)
   mute     [[t0, t1], ...]   the music is cut dead in between
   loop     true: no fade-out, the end runs into the beginning
   duck_fx  how far the scene's own sounds step back under the voice (0..1);  limit  ceiling of everything but the voice, dB"""
@@ -192,6 +193,7 @@ smp_d, smp = np.zeros((N, 2), np.float32), np.zeros((N, 2), np.float32)   # the 
 for a in CFG.get('samples', []):
     x = piece(a['f'], a.get('from', 0), a.get('len', 60), a.get('rate', 1), a.get('in', .01), a.get('out', .3))
     put(smp_d if a.get('duck', 1) else smp, x, a['t'], 10 ** (a['db'] / 20), a.get('pan', 0))
+for a in CFG.get('stems', []): put(smp_d if a.get('duck', 1) else smp, load(a['f']), 0, 10 ** (a['db'] / 20), 0)
 # single bangs cut out of the recorded show: [start, length]; long ones for the big shells
 BIG, SMALL = [(3.19, .92), (4.84, 1.3), (.67, .95), (6.17, 1.9)], [(.0, .3), (.32, .32), (1.66, .3), (2.0, .32), (2.34, .36), (2.74, .42), (4.13, .28), (4.43, .38)]
 for p in CFG.get('pops', []):

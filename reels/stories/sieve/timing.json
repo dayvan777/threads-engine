@@ -1,0 +1,768 @@
+{
+ "duration": 63.811,
+ "lines": [
+  {
+   "i": 0,
+   "text": "One hundred and ninety-five countries go in. Only one comes out.",
+   "cap": "195 countries go in. Only one comes out.",
+   "start": 0.35,
+   "end": 4.083,
+   "words": [
+    {
+     "w": "195",
+     "s": 0.4,
+     "e": 1.5
+    },
+    {
+     "w": "countries",
+     "s": 1.58,
+     "e": 1.9
+    },
+    {
+     "w": "go",
+     "s": 1.96,
+     "e": 2.06
+    },
+    {
+     "w": "in.",
+     "s": 2.12,
+     "e": 2.26
+    },
+    {
+     "w": "Only",
+     "s": 2.64,
+     "e": 2.88
+    },
+    {
+     "w": "one",
+     "s": 3.0,
+     "e": 3.18
+    },
+    {
+     "w": "comes",
+     "s": 3.48,
+     "e": 3.72
+    },
+    {
+     "w": "out.",
+     "s": 3.8,
+     "e": 3.98
+    }
+   ]
+  },
+  {
+   "i": 1,
+   "text": "Gate one: a coast. Forty-four don't have one.",
+   "cap": "Gate 1: a coast. 44 don't have one.",
+   "start": 4.333,
+   "end": 7.847,
+   "words": [
+    {
+     "w": "Gate",
+     "s": 4.36,
+     "e": 4.56
+    },
+    {
+     "w": "1:",
+     "s": 4.64,
+     "e": 4.82
+    },
+    {
+     "w": "a",
+     "s": 5.18,
+     "e": 5.22
+    },
+    {
+     "w": "coast.",
+     "s": 5.28,
+     "e": 5.68
+    },
+    {
+     "w": "44",
+     "s": 6.12,
+     "e": 6.7
+    },
+    {
+     "w": "don't",
+     "s": 7.06,
+     "e": 7.26
+    },
+    {
+     "w": "have",
+     "s": 7.32,
+     "e": 7.52
+    },
+    {
+     "w": "one.",
+     "s": 7.6,
+     "e": 7.78
+    }
+   ]
+  },
+  {
+   "i": 2,
+   "text": "Gate two: a volcano, active since the Ice Age. Bye, Britain. Bye, Brazil.",
+   "cap": "Gate 2: a volcano, active since the Ice Age. Bye, Britain. Bye, Brazil.",
+   "start": 8.847,
+   "end": 14.268,
+   "words": [
+    {
+     "w": "Gate",
+     "s": 8.9,
+     "e": 9.08
+    },
+    {
+     "w": "2:",
+     "s": 9.14,
+     "e": 9.36
+    },
+    {
+     "w": "a",
+     "s": 9.74,
+     "e": 9.76
+    },
+    {
+     "w": "volcano,",
+     "s": 9.84,
+     "e": 10.42
+    },
+    {
+     "w": "active",
+     "s": 10.86,
+     "e": 11.2
+    },
+    {
+     "w": "since",
+     "s": 11.28,
+     "e": 11.46
+    },
+    {
+     "w": "the",
+     "s": 11.5,
+     "e": 11.58
+    },
+    {
+     "w": "Ice",
+     "s": 11.64,
+     "e": 11.82
+    },
+    {
+     "w": "Age.",
+     "s": 11.92,
+     "e": 12.18
+    },
+    {
+     "w": "Bye,",
+     "s": 12.52,
+     "e": 12.7
+    },
+    {
+     "w": "Britain.",
+     "s": 12.78,
+     "e": 13.1
+    },
+    {
+     "w": "Bye,",
+     "s": 13.44,
+     "e": 13.64
+    },
+    {
+     "w": "Brazil.",
+     "s": 13.72,
+     "e": 14.18
+    }
+   ]
+  },
+  {
+   "i": 3,
+   "text": "Gate three: a real desert. There goes Japan, and Canada.",
+   "cap": "Gate 3: a real desert. There goes Japan, and Canada.",
+   "start": 15.317,
+   "end": 19.265,
+   "words": [
+    {
+     "w": "Gate",
+     "s": 15.36,
+     "e": 15.54
+    },
+    {
+     "w": "3:",
+     "s": 15.58,
+     "e": 15.9
+    },
+    {
+     "w": "a",
+     "s": 16.3,
+     "e": 16.34
+    },
+    {
+     "w": "real",
+     "s": 16.48,
+     "e": 16.78
+    },
+    {
+     "w": "desert.",
+     "s": 16.86,
+     "e": 17.16
+    },
+    {
+     "w": "There",
+     "s": 17.5,
+     "e": 17.64
+    },
+    {
+     "w": "goes",
+     "s": 17.68,
+     "e": 17.86
+    },
+    {
+     "w": "Japan,",
+     "s": 17.92,
+     "e": 18.3
+    },
+    {
+     "w": "and",
+     "s": 18.66,
+     "e": 18.76
+    },
+    {
+     "w": "Canada.",
+     "s": 18.84,
+     "e": 19.2
+    }
+   ]
+  },
+  {
+   "i": 4,
+   "text": "Gate four: a tropical rainforest. Russia is out.",
+   "cap": "Gate 4: a tropical rainforest. Russia is out.",
+   "start": 20.265,
+   "end": 23.422,
+   "words": [
+    {
+     "w": "Gate",
+     "s": 20.3,
+     "e": 20.5
+    },
+    {
+     "w": "4:",
+     "s": 20.6,
+     "e": 20.78
+    },
+    {
+     "w": "a",
+     "s": 21.16,
+     "e": 21.2
+    },
+    {
+     "w": "tropical",
+     "s": 21.26,
+     "e": 21.6
+    },
+    {
+     "w": "rainforest.",
+     "s": 21.66,
+     "e": 22.3
+    },
+    {
+     "w": "Russia",
+     "s": 22.68,
+     "e": 22.96
+    },
+    {
+     "w": "is",
+     "s": 23.0,
+     "e": 23.1
+    },
+    {
+     "w": "out.",
+     "s": 23.18,
+     "e": 23.34
+    }
+   ]
+  },
+  {
+   "i": 5,
+   "text": "Ten left. Gate five: a coral reef. Sorry, Peru.",
+   "cap": "10 left. Gate 5: a coral reef. Sorry, Peru.",
+   "start": 24.372,
+   "end": 28.098,
+   "words": [
+    {
+     "w": "10",
+     "s": 24.44,
+     "e": 24.62
+    },
+    {
+     "w": "left.",
+     "s": 24.7,
+     "e": 24.98
+    },
+    {
+     "w": "Gate",
+     "s": 25.3,
+     "e": 25.5
+    },
+    {
+     "w": "5:",
+     "s": 25.58,
+     "e": 25.9
+    },
+    {
+     "w": "a",
+     "s": 26.24,
+     "e": 26.3
+    },
+    {
+     "w": "coral",
+     "s": 26.36,
+     "e": 26.62
+    },
+    {
+     "w": "reef.",
+     "s": 26.7,
+     "e": 27.0
+    },
+    {
+     "w": "Sorry,",
+     "s": 27.42,
+     "e": 27.64
+    },
+    {
+     "w": "Peru.",
+     "s": 27.72,
+     "e": 28.0
+    }
+   ]
+  },
+  {
+   "i": 6,
+   "text": "Gate six: a glacier. Australia, gone.",
+   "cap": "Gate 6: a glacier. Australia, gone.",
+   "start": 28.998,
+   "end": 32.163,
+   "words": [
+    {
+     "w": "Gate",
+     "s": 29.04,
+     "e": 29.26
+    },
+    {
+     "w": "6:",
+     "s": 29.34,
+     "e": 29.6
+    },
+    {
+     "w": "a",
+     "s": 30.0,
+     "e": 30.04
+    },
+    {
+     "w": "glacier.",
+     "s": 30.1,
+     "e": 30.52
+    },
+    {
+     "w": "Australia,",
+     "s": 30.9,
+     "e": 31.4
+    },
+    {
+     "w": "gone.",
+     "s": 31.78,
+     "e": 32.14
+    }
+   ]
+  },
+  {
+   "i": 7,
+   "text": "Gate seven: two oceans. India and China only touch one.",
+   "cap": "Gate 7: two oceans. India and China only touch one.",
+   "start": 33.063,
+   "end": 37.516,
+   "words": [
+    {
+     "w": "Gate",
+     "s": 33.1,
+     "e": 33.32
+    },
+    {
+     "w": "7:",
+     "s": 33.42,
+     "e": 33.7
+    },
+    {
+     "w": "two",
+     "s": 34.08,
+     "e": 34.32
+    },
+    {
+     "w": "oceans.",
+     "s": 34.42,
+     "e": 34.9
+    },
+    {
+     "w": "India",
+     "s": 35.26,
+     "e": 35.58
+    },
+    {
+     "w": "and",
+     "s": 35.82,
+     "e": 35.96
+    },
+    {
+     "w": "China",
+     "s": 36.02,
+     "e": 36.52
+    },
+    {
+     "w": "only",
+     "s": 36.62,
+     "e": 36.82
+    },
+    {
+     "w": "touch",
+     "s": 36.88,
+     "e": 37.1
+    },
+    {
+     "w": "one.",
+     "s": 37.22,
+     "e": 37.44
+    }
+   ]
+  },
+  {
+   "i": 8,
+   "text": "Three left: the United States, Mexico, and Colombia. And the last gate is the Equator.",
+   "cap": "3 left: the United States, Mexico, and Colombia. And the last gate is the Equator.",
+   "start": 38.466,
+   "end": 44.34,
+   "words": [
+    {
+     "w": "3",
+     "s": 38.54,
+     "e": 38.74
+    },
+    {
+     "w": "left:",
+     "s": 38.82,
+     "e": 39.08
+    },
+    {
+     "w": "the",
+     "s": 39.4,
+     "e": 39.48
+    },
+    {
+     "w": "United",
+     "s": 39.54,
+     "e": 39.84
+    },
+    {
+     "w": "States,",
+     "s": 39.94,
+     "e": 40.24
+    },
+    {
+     "w": "Mexico,",
+     "s": 40.6,
+     "e": 41.08
+    },
+    {
+     "w": "and",
+     "s": 41.44,
+     "e": 41.54
+    },
+    {
+     "w": "Colombia.",
+     "s": 41.6,
+     "e": 42.12
+    },
+    {
+     "w": "And",
+     "s": 42.46,
+     "e": 42.54
+    },
+    {
+     "w": "the",
+     "s": 42.58,
+     "e": 42.64
+    },
+    {
+     "w": "last",
+     "s": 42.7,
+     "e": 42.94
+    },
+    {
+     "w": "gate",
+     "s": 43.0,
+     "e": 43.2
+    },
+    {
+     "w": "is",
+     "s": 43.54,
+     "e": 43.62
+    },
+    {
+     "w": "the",
+     "s": 43.66,
+     "e": 43.74
+    },
+    {
+     "w": "Equator.",
+     "s": 43.78,
+     "e": 44.26
+    }
+   ]
+  },
+  {
+   "i": 9,
+   "text": "Colombia. Two oceans, the Amazon, a desert that ends in the sea, coral reefs, and volcanoes with glaciers on top.",
+   "cap": "Colombia. Two oceans, the Amazon, a desert that ends in the sea, coral reefs, and volcanoes with glaciers on top.",
+   "start": 46.09,
+   "end": 54.557,
+   "words": [
+    {
+     "w": "Colombia.",
+     "s": 46.12,
+     "e": 46.66
+    },
+    {
+     "w": "Two",
+     "s": 47.0,
+     "e": 47.16
+    },
+    {
+     "w": "oceans,",
+     "s": 47.24,
+     "e": 47.7
+    },
+    {
+     "w": "the",
+     "s": 48.02,
+     "e": 48.12
+    },
+    {
+     "w": "Amazon,",
+     "s": 48.18,
+     "e": 48.62
+    },
+    {
+     "w": "a",
+     "s": 49.02,
+     "e": 49.06
+    },
+    {
+     "w": "desert",
+     "s": 49.14,
+     "e": 49.4
+    },
+    {
+     "w": "that",
+     "s": 49.44,
+     "e": 49.56
+    },
+    {
+     "w": "ends",
+     "s": 49.62,
+     "e": 49.84
+    },
+    {
+     "w": "in",
+     "s": 49.88,
+     "e": 49.94
+    },
+    {
+     "w": "the",
+     "s": 49.98,
+     "e": 50.06
+    },
+    {
+     "w": "sea,",
+     "s": 50.14,
+     "e": 50.38
+    },
+    {
+     "w": "coral",
+     "s": 50.78,
+     "e": 51.06
+    },
+    {
+     "w": "reefs,",
+     "s": 51.18,
+     "e": 51.56
+    },
+    {
+     "w": "and",
+     "s": 51.92,
+     "e": 52.02
+    },
+    {
+     "w": "volcanoes",
+     "s": 52.08,
+     "e": 52.82
+    },
+    {
+     "w": "with",
+     "s": 53.02,
+     "e": 53.16
+    },
+    {
+     "w": "glaciers",
+     "s": 53.22,
+     "e": 53.64
+    },
+    {
+     "w": "on",
+     "s": 53.7,
+     "e": 53.84
+    },
+    {
+     "w": "top.",
+     "s": 53.9,
+     "e": 54.18
+    }
+   ]
+  },
+  {
+   "i": 10,
+   "text": "No other country on Earth has all eight.",
+   "cap": "No other country on Earth has all 8.",
+   "start": 54.907,
+   "end": 57.132,
+   "words": [
+    {
+     "w": "No",
+     "s": 55.0,
+     "e": 55.16
+    },
+    {
+     "w": "other",
+     "s": 55.22,
+     "e": 55.38
+    },
+    {
+     "w": "country",
+     "s": 55.42,
+     "e": 55.72
+    },
+    {
+     "w": "on",
+     "s": 55.76,
+     "e": 55.88
+    },
+    {
+     "w": "Earth",
+     "s": 55.96,
+     "e": 56.18
+    },
+    {
+     "w": "has",
+     "s": 56.24,
+     "e": 56.44
+    },
+    {
+     "w": "all",
+     "s": 56.54,
+     "e": 56.74
+    },
+    {
+     "w": "8.",
+     "s": 56.8,
+     "e": 57.02
+    }
+   ]
+  },
+  {
+   "i": 11,
+   "text": "Where did yours get stuck? Pause and find it. Like, and follow for the next one.",
+   "cap": "Where did yours get stuck? Pause and find it. Like, and follow for the next one.",
+   "start": 57.532,
+   "end": 62.861,
+   "words": [
+    {
+     "w": "Where",
+     "s": 57.58,
+     "e": 57.72
+    },
+    {
+     "w": "did",
+     "s": 57.76,
+     "e": 57.9
+    },
+    {
+     "w": "yours",
+     "s": 57.96,
+     "e": 58.24
+    },
+    {
+     "w": "get",
+     "s": 58.3,
+     "e": 58.44
+    },
+    {
+     "w": "stuck?",
+     "s": 58.54,
+     "e": 58.82
+    },
+    {
+     "w": "Pause",
+     "s": 59.14,
+     "e": 59.52
+    },
+    {
+     "w": "and",
+     "s": 59.78,
+     "e": 59.88
+    },
+    {
+     "w": "find",
+     "s": 60.0,
+     "e": 60.22
+    },
+    {
+     "w": "it.",
+     "s": 60.28,
+     "e": 60.4
+    },
+    {
+     "w": "Like,",
+     "s": 60.8,
+     "e": 61.02
+    },
+    {
+     "w": "and",
+     "s": 61.36,
+     "e": 61.46
+    },
+    {
+     "w": "follow",
+     "s": 61.56,
+     "e": 61.82
+    },
+    {
+     "w": "for",
+     "s": 62.08,
+     "e": 62.16
+    },
+    {
+     "w": "the",
+     "s": 62.2,
+     "e": 62.26
+    },
+    {
+     "w": "next",
+     "s": 62.32,
+     "e": 62.56
+    },
+    {
+     "w": "one.",
+     "s": 62.62,
+     "e": 62.8
+    }
+   ]
+  }
+ ]
+}

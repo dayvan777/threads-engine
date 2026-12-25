@@ -1,0 +1,3 @@
+// Eight still pictures for the walls of the sorting machine (reel "sieve"), one a second. Run: node render.js sieve_art sheet --times 0,1,2,3,4,5,6,7
+const V = [['gbr', -6.1, 57.1, 420, 46, -12, .46], ['ita', 15.0, 37.74, 120, 60, 20, .27], ['can', 26.75, 27.45, 150, 50, 24, .5], ['gui', -61.7, 5.0, 420, 50, -10, .55], ['kir', -157.38, 1.87, 74, 44, -28, .10], ['him', 86.9, 27.95, 190, 52, 8, .17], ['cam', -82.5, 11.5, 2300, 30, 20, 1.15], ['world', -76, 2, 12200, 12, 0, 1.4]];
+export default { engine: 'relief', duration: 8, fps: 1, focusY: 960, ids: true, ss: 2, flatSea: true, level: () => 0, tex: V.map((v, i) => [i, v[0]]), camera: V.flatMap((v, i) => [[i, ...v.slice(1)], [i + .999, ...v.slice(1)]]), paint: () => {}, cues: [] };

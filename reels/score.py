@@ -7,6 +7,7 @@ score.json:
                  a section can carry a tune: mel: ["M1", "M2"] (names from phrases, one a bar), lead: GM program or list, mvel, oct: semitones, mbars
   phrases        {"M1": [[beat, midi, beats], ...]}   one bar of a tune, stretched with the bars of its section
   chimes         [{prog: 9, len: 1.6, at: [[t, midi, velocity], ...]}]
+  drums          [[t, GM drum key, velocity], ...]
   accents        [{t, kind}]  kinds: timp | taiko | roll (t..t2) | cymbal | revcym (peak at t) | stab
   motif          {notes: [[beat, midi, beats], ...], at: [t, ...], lead: GM program}
   end            seconds; everything fades out by then
@@ -159,6 +160,9 @@ for a in cfg.get("accents", []):
         for j in range(16): s.note(HARP, t - .45 + j * .028, 1.2, [53, 57, 60, 65, 69, 72, 77, 81][j % 8] + a.get("shift", 0) + (12 if j >= 8 else 0), 70 + j * 3)
 for c in cfg.get("chimes", []):
     for t, n, v in c["at"]: s.note(solo(c.get("prog", 9), t), t, c.get("len", 1.6), n, v)
+if cfg.get("drums"):   # a drum kit played as part of the music
+    s.cc(9, 0, 7, cfg.get("drum_vol", 96)); s.cc(9, 0, 91, 36)
+    for t, n, v in cfg["drums"]: s.note(9, t, .12, n, v)
 for ch in (STR, HORN, HARP, CELLO, BASS, GTR, PIZZ): s.ramp(ch, END - 1.4, END, 100, 0)
 s.save(f"{OUT}/score.mid"); render(f"{OUT}/score.mid", f"{OUT}/score.wav", cfg.get("gain", .55))
 

@@ -12,6 +12,18 @@ SFX = {   # name: (seconds, how closely to follow the text, text)
   'scratch_stop': (1.2, .7, 'Vinyl record needle scratch, music stops abruptly, one short comic scratch'),
   'bell': (7, .6, 'One single toll of a huge old tower bell like Big Ben, deep bronze strike with a long ringing decay, no music'),
   'tick': (4, .65, 'Slow loud ticking of an old wall clock in a silent room, one tick each second, close microphone, dry'),
+  # the sorting machine
+  'chips_pour': (6, .6, 'Hundreds of heavy enamel and brass casino coins pouring down into a big wooden box, dense bright rattling cascade that settles at the end, close microphone, dry, no music, no voices'),
+  'clinks': (7, .7, 'Single heavy metal coins dropped one at a time onto a pile of coins, eight separate short bright clinks with silence between them, close microphone, dry, no music'),
+  'clicks': (3, .65, 'Dozens of metal coins snapping onto a strong magnet one after another in a quick burst, rapid dry metallic clicks, close microphone'),
+  'trapdoor': (1.6, .65, 'Heavy brass trapdoor of a machine slides open fast: mechanical latch clack, then a short metal slide, dry, close'),
+  'sign_flap': (1, .7, 'One metal sign plate flips down on its hinge and clacks into place, single sharp mechanical flap, dry'),
+  'buzzer': (1, .65, 'One short low buzz of an old mechanical game show buzzer for a wrong answer, dry'),
+  'ooh': (2.5, .55, 'Small studio audience of a game show gasps ooh in surprise, short, no words, no music'),
+  'aww': (2.5, .55, 'Small studio audience of a game show goes aww in disappointment, short, no words, no music'),
+  'snare_roll': (3, .6, 'Tight snare drum roll that grows louder for three seconds, tension, no cymbal, no music'),
+  'jackpot': (4, .55, 'Old mechanical slot machine jackpot: fast bright bells ringing and coins, joyful, no voices, no music'),
+  'coin_land': (2.5, .65, 'One huge heavy gold coin slams onto a thick wooden table: deep thud, then a bright metallic ring that wobbles and settles'),
 }
 def make(n):
     d, inf, text = SFX[n]; p = f'sfx/{n}.mp3'
