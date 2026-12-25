@@ -24,6 +24,18 @@ SFX = {   # name: (seconds, how closely to follow the text, text)
   'snare_roll': (3, .6, 'Tight snare drum roll that grows louder for three seconds, tension, no cymbal, no music'),
   'jackpot': (4, .55, 'Old mechanical slot machine jackpot: fast bright bells ringing and coins, joyful, no voices, no music'),
   'coin_land': (2.5, .65, 'One huge heavy gold coin slams onto a thick wooden table: deep thud, then a bright metallic ring that wobbles and settles'),
+  # the Earth's emergency brake
+  'lever': (2, .65, 'Heavy cast iron lever of an old railway emergency brake is pulled down hard: a chain jerks tight, then one deep metallic clunk, close, no voices, no music'),
+  'train_brake': (6, .6, 'Old steam train emergency braking, long screech of steel wheels on rails that slows down and gets lower until it stops, distant hiss of air, no voices, no music, no horn'),
+  'chain': (2, .6, 'Heavy iron chain with a metal sign swinging and rattling gently for two seconds, close microphone, dry'),
+  'glug': (1, .7, 'One single small object is swallowed by water: a short round glug plop bubble, close microphone, dry, no splash'),
+  'plunge': (3.5, .6, 'One single big splash: a heavy diver drops into the sea, at once muffled underwater sound with a dense rush of rising bubbles that thins out, no voices, no music'),
+  'deep': (9, .55, 'Deep ocean ambience far below the surface: very low rumble, slow soft bubbles, distant metallic groans of a submarine hull, no whale, no music'),
+  'sonar': (3, .7, 'One single submarine sonar ping with a long underwater echo, clean, no other sounds'),
+  'drain_away': (4, .6, 'A huge amount of water rushes away and drains off fast, leaving wet mud, deep roaring flow that thins out into trickles, no voices, no music'),
+  'steps': (5, .65, 'One person in boots walks at an easy pace over dry gravel and small shells, ten clear crunchy footsteps, close microphone, dry, no wind'),
+  'gasp': (1.6, .65, 'One sharp desperate gasp of breath of a person at very high altitude, close microphone, dry, no words'),
+  'thin_wind': (7, .6, 'Thin cold whistling wind on top of a very high mountain, lonely, high pitched, steady, no voices, no music'),
 }
 def make(n):
     d, inf, text = SFX[n]; p = f'sfx/{n}.mp3'

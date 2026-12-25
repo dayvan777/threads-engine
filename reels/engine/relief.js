@@ -173,11 +173,23 @@ if (GRID) {
   }`;
 }
 const fru = new THREE.Frustum(), frM = new THREE.Matrix4(), sph3 = new THREE.Sphere();
+// S.wet: ground tiles that are under water as a whole are left out (they would be shaded only to be thrown away). true = the level is the same everywhere;
+// a function (lon, lat, size) -> the lowest water level in that tile, m. Heights: the greatest one in blocks of 8 x 8 pixels, then of 2 x 2 blocks, and so on.
+const PYR = {}; function pyr(n) {
+  if (PYR[n]) return PYR[n]; const r = T[n]; let w = Math.ceil(r.w / 8), h = Math.ceil(r.h / 8), a = new Int16Array(w * h).fill(-32768);   // half floats sort like whole numbers once the sign is dealt with
+  for (let y = 0; y < r.h; y++) for (let x = 0, o = (y >> 3) * w, q = y * r.w; x < r.w; x++) { const b = r.buf[q + x], k = b & 0x8000 ? -(b & 0x7fff) : b, i = o + (x >> 3); if (k > a[i]) a[i] = k; }
+  const L = [{ a, w, h, px: 8 }]; while (w > 4 || h > 4) { const p = L.at(-1), W2 = Math.ceil(w / 2), H2 = Math.ceil(h / 2), b = new Int16Array(W2 * H2).fill(-32768); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = (y >> 1) * W2 + (x >> 1); if (p.a[y * w + x] > b[i]) b[i] = p.a[y * w + x]; } w = W2; h = H2; L.push({ a: b, w, h, px: p.px * 2 }); }
+  return PYR[n] = L; }
+function topOf(n, lon, lat, s) {   // greatest height in the box, m; -1e9 where the picture has nothing
+  const r = T[n], ppd = r.w / r.dlon; let x0 = ((((lon - r.lon0) % 360) + 360) % 360) * ppd; if (n !== 'world' && x0 >= r.w) x0 -= 360 * ppd; const x1 = x0 + s * ppd, y0 = (r.lat1 - lat - s) * r.h / r.dlat, y1 = (r.lat1 - lat) * r.h / r.dlat; if (n !== 'world' && (x1 < 0 || y1 < 0 || x0 > r.w || y0 > r.h)) return -1e9;
+  const P = pyr(n), l = P.find(q => s * ppd / q.px <= 4) || P.at(-1); let m = -32768; for (let y = Math.max(0, Math.floor(y0 / l.px) - 1); y <= Math.min(l.h - 1, Math.floor(y1 / l.px) + 1); y++) for (let x = Math.floor(x0 / l.px) - 1; x <= Math.floor(x1 / l.px) + 1; x++) { const xx = n === 'world' ? ((x % l.w) + l.w) % l.w : x; if (xx < 0 || xx >= l.w) continue; const v = l.a[y * l.w + xx]; if (v > m) m = v; }
+  return m === -32768 ? -1e9 : f16(m < 0 ? -m | 0x8000 : m); }
+const drowned = (lon, lat, s) => { if (s > 23 || window.NOWET) return false; const lv = typeof S.wet === 'function' ? S.wet(lon, lat, s) : U.uLevel.value; let h = topOf('world', lon, lat, s); if (h > lv) return false; if (texNow !== 'world') h = Math.max(h, topOf(texNow, lon, lat, s)); return h < lv - 6 - Math.abs(lv) * .016; };
 function layTiles() {
   frM.multiplyMatrices(cam3.projectionMatrix, cam3.matrixWorldInverse); fru.setFromProjectionMatrix(frM); const A = gridGeo.attributes.aT, up = U.uX.value * F(7000), D = eye.length(), dir = eye.clone().normalize(), hor = Math.acos(clamp(1 / D, 0, 1)) + Math.acos(1 / (1 + up)); tiles = 0; const out = [];
   const walk = (lon, lat, s) => {
     const c = vec(lon + s / 2, lat + s / 2), la = Math.min(Math.abs(lat), Math.abs(lat + s)) * (lat < 0 && lat + s > 0 ? 0 : 1), r = 2 * Math.sin(Math.min(s * .5 * D2R * Math.hypot(1, Math.cos(la * D2R)), Math.PI) / 2);   // no point of the tile is further than r from c
-    if (dir.angleTo(c) - 2 * Math.asin(Math.min(1, r / 2)) > hor) return; sph3.center.copy(c); sph3.radius = r + up; if (!fru.intersectsSphere(sph3)) return;
+    if (dir.angleTo(c) - 2 * Math.asin(Math.min(1, r / 2)) > hor) return; sph3.center.copy(c); sph3.radius = r + up; if (!fru.intersectsSphere(sph3)) return; if (S.wet && drowned(lon, lat, s)) return;
     if (s > (S.tileMin || .1) && eye.distanceTo(c) - r < TK * s * D2R) { const h = s / 2; for (const [a, b] of [[0, 0], [h, 0], [0, h], [h, h]]) walk(lon + a, lat + b, h); return; }
     out.push([lon, lat, s, eye.distanceToSquared(c)]); };
   for (let a = -180; a < 180; a += 45) for (let b = -90; b < 90; b += 45) walk(a, b, 45);
@@ -270,7 +282,7 @@ for (const line of timing.lines) {
 }
 chunks.forEach((c, i) => { c.start = c[0].s; const nx = chunks[i + 1]; c.end = nx && nx[0].s - c.at(-1).e < .5 ? nx[0].s : c.at(-1).e + .25; });
 
-const ctx = { renderer, cam3, overlay, div, E, prog, clamp, lerp, vis, project, surf, facing, vec, heightAt, routeAt, routes, U, F, THREE, scene, W, H, Line2, LineGeometry, LineMaterial, lonlat };
+const ctx = { renderer, cam3, overlay, div, E, prog, clamp, lerp, vis, project, surf, facing, vec, heightAt, routeAt, routes, U, F, THREE, scene, W, H, Line2, LineGeometry, LineMaterial, lonlat, aim: t => (ctx.cam = setCam(camAt(t), t)) };   // aim(t): point the camera for another moment, for motion blur
 if (S.init3) await S.init3(ctx);
 window.DBG = { scene, renderer, U, slabs, walls, routes, cam3 }; window.CAMAT = camAt;   // for smoothness checks without drawing
 window.renderFrame = t => {

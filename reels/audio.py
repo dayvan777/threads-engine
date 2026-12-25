@@ -159,7 +159,7 @@ ORCH = os.path.exists(f"out/{name}/score.wav")
 SAMPLED = {'stamp', 'hit', 'drum', 'click', 'reveal', 'riser', 'swell', 'castanets'} if ORCH else set()
 fx = np.zeros((N, 2), np.float32)
 for (t, kind) in meta['cues']:
-    if kind in SAMPLED: continue
+    if kind in SAMPLED or kind.startswith('x_'): continue   # x_...: only a time mark for the story's own compose.py
     pan = {'tape': .25, 'pen': -.2, 'pen_long': -.15, 'click': rng.uniform(-.4, .4)}.get(kind, 0.0)
     place(fx, sfx(kind).astype(np.float32), t, 1.0, pan)
 fx = reverb(fx, .18).astype(np.float32)

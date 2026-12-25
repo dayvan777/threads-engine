@@ -10,7 +10,7 @@ const safe = args.includes('--safe');
 const ROOT = __dirname, OUT = path.join(ROOT, 'out', story);
 // stories drawn by the 3D relief engine name their own player page
 const PLAYER = fs.readFileSync(path.join(__dirname, 'stories', story, 'scene.js'), 'utf8').includes("engine: 'relief'") ? 'relief.html' : 'player.html';
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.woff2': 'font/woff2', '.woff': 'font/woff' };
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.woff': 'font/woff' };
 
 function serve() {
   return new Promise(res => {

@@ -1,0 +1,56 @@
+{
+ "title": "What if the Earth stopped spinning?",
+ "voice": "onwK4e9ZLuTAKqWW03F9",
+ "engine": "elevenlabs:eleven_multilingual_v2",
+ "lines": [
+  {
+   "text": "Let's stop the Earth. Slowly, so nobody flies off.",
+   "pause": 0.45
+  },
+  {
+   "text": "Its spin holds the oceans up around the Equator. Brake, and they slide to the poles.",
+   "pause": 0.45
+  },
+  {
+   "text": "Make the day half an hour longer, and Denmark is gone.",
+   "pause": 0.55
+  },
+  {
+   "text": "Five hours longer: the Baltics, Finland, Belgium, Ireland, Britain.",
+   "cap": "5 hours longer: the Baltics, Finland, Belgium, Ireland, Britain.",
+   "pause": 0.45
+  },
+  {
+   "text": "At thirty-six hours, nineteen countries are under water, down to the last peak.",
+   "cap": "At 36 hours, 19 countries are under water, down to the last peak.",
+   "pause": 0.6
+  },
+  {
+   "text": "Full stop. London is almost three kilometers down.",
+   "cap": "Full stop. London is almost 3 kilometers down.",
+   "pause": 1.0
+  },
+  {
+   "text": "But at the Equator, the sea drops over four kilometers. A new land comes up in the Pacific, bigger than Europe.",
+   "cap": "But at the Equator, the sea drops over 4 kilometers. A new land comes up in the Pacific, bigger than Europe.",
+   "pause": 0.5
+  },
+  {
+   "text": "Seven continents are now two. You could walk from Cape Town to Sydney.",
+   "cap": "7 continents are now 2. You could walk from Cape Town to Sydney.",
+   "pause": 0.7
+  },
+  {
+   "text": "Good luck breathing, though. The air went with the water. Quito has less of it than Everest Base Camp.",
+   "pause": 0.5
+  },
+  {
+   "text": "So where does your city end up: under water, or out of air?",
+   "pause": 0.35
+  },
+  {
+   "text": "Like, and follow for the next one.",
+   "pause": 0.3
+  }
+ ]
+}
