@@ -1,0 +1,42 @@
+{
+ "title": "Guess the country: no borders, no names",
+ "voice": "onwK4e9ZLuTAKqWW03F9",
+ "engine": "elevenlabs:eleven_multilingual_v2",
+ "lines": [
+  {
+   "text": "Five countries. No borders, no names. And I bet you miss the last one.",
+   "cap": "5 countries. No borders, no names. And I bet you miss the last one.",
+   "pause": 4.002
+  },
+  {
+   "text": "Italy. That was the warm-up.",
+   "pause": 4.418
+  },
+  {
+   "text": "Japan. Still easy.",
+   "pause": 4.201
+  },
+  {
+   "text": "Egypt. The Nile gave it away.",
+   "pause": 4.512
+  },
+  {
+   "text": "Czechia. The mountains draw the border for you.",
+   "pause": 4.579
+  },
+  {
+   "text": "France.",
+   "pause": 0.923
+  },
+  {
+   "text": "No, really. French Guiana is France. Seven thousand kilometers from Paris, and you pay in euros.",
+   "cap": "No, really. French Guiana is France. 7,000 kilometers from Paris, and you pay in euros.",
+   "pause": 0.882
+  },
+  {
+   "text": "How many points did you get, out of twenty-five? Like, and follow for round two.",
+   "cap": "How many points did you get, out of 25? Like, and follow for round 2.",
+   "pause": 1.546
+  }
+ ]
+}

@@ -108,11 +108,13 @@ const SAMPLE = skip => `
   float wh = length(vec2(hx, hy)) / .72 * uSS;`;
 const QUAD = c => `float al = ${c} ? 1. : 0.; float a1 = al + abs(dFdx(al)) + abs(dFdy(al)); a1 += abs(dFdx(a1)) + abs(dFdy(a1)); WHEN(a1 > 0.) {`, QEND = '} if (al < .5) discard;';
 const mat = (frag, water, lift, flat) => new THREE.ShaderMaterial({ uniforms: lift ? { ...U, uPick: { value: 0 } } : U, vertexShader: VERT(water, lift, flat), fragmentShader: `${COMMON} varying vec3 vP; varying vec3 vW; ${lift ? 'uniform float uPick;' : ''} ${frag}`, transparent: !!water, depthWrite: !water, side: THREE.FrontSide });
+const GLL = (k, lift) => { const x = S.gl && S.gl[k]; return typeof x === 'function' ? x(lift) : x || ''; };   // S.gl.base repaints the ground (c) before light, shadows and coast; S.gl.land works on the finished colour. Either may be a function of lift: true = the raised slab of a country
+const CLIP = (lift, end) => S.gl && S.gl.clip && !lift ? end ? '} if (al < .5) discard;' : QUAD(S.gl.clip) : '';   // S.gl.clip: a condition for a pixel to be drawn at all; the variable op is its opacity
 const landFrag = lift => `
   vec3 ramp(float d) { // newly dry seabed: gold on the shelf, through ochre and rust, to dark umber in the deep
     vec3 c = mix(vec3(.925, .735, .335), vec3(.862, .612, .225), smoothstep(0., 160., d)); c = mix(c, vec3(.760, .455, .200), smoothstep(160., 1500., d));
     c = mix(c, vec3(.580, .275, .165), smoothstep(1500., 3600., d)); return mix(c, vec3(.300, .170, .140), smoothstep(3600., 6500., d)); }
-  void main() { gl_FragColor = vec4(0.); ${lift ? QUAD('liftAt(vP, uPick) >= .5') : ''} ${SAMPLE(lift ? 'h = max(h, 1.);' : QUAD('h >= LV - 1. - abs(LV) * .012'))}
+  void main() { gl_FragColor = vec4(0.); float op = 1.; ${CLIP(lift)} ${lift ? QUAD('liftAt(vP, uPick) >= .5') : ''} ${SAMPLE(lift ? 'h = max(h, 1.);' : QUAD('h >= LV - 1. - abs(LV) * .012'))}
     vec3 paper = mix(vec3(.965, .938, .872), vec3(.905, .860, .765), smoothstep(150., 1400., h)); paper = mix(paper, vec3(.800, .735, .625), smoothstep(1400., 3600., h));
     paper = mix(paper, mix(vec3(.800, .838, .640), mix(vec3(.945, .858, .640), vec3(.800, .690, .560), smoothstep(700., 2600., h)), smoothstep(40., 800., h)), uSat); paper = mix(paper, vec3(.975, .970, .955), uSat * smoothstep(2500., 4200., h));
     ${S.cut ? 'WHEN(k * fk > .01) { float fd = textureGrad(uFh, ur, rx, ry).r; paper = mix(paper, vec3(.72, .44, .27), fk * smoothstep(-1., -14., fd)); paper = mix(paper, vec3(.80, .60, .42), fk * smoothstep(4., 30., fd) * .8); }' : S.fake ? 'WHEN(fk > 0.) { paper = mix(paper, vec3(.62, .555, .50), fk * smoothstep(700., 1700., h)); paper = mix(paper, vec3(1., 1., 1.), fk * smoothstep(2300., 3000., h)); }' : ''}
@@ -121,6 +123,7 @@ const landFrag = lift => `
     vec3 c = mix(bed, paper, dry); float mk = 0.;
     ${HAS_ID ? `vec4 tn = vec4(0.); vec2 ax = vec2(0.); WHEN(k > .5) { tn = tint4(uRi, ur); ax = textureGrad(uRa, ur, rx, ry).rg; } WHEN(k <= .5) { tn = tint4(uWi, uw); ax = textureGrad(uWa, uw, dx, dy).rg; } mk = ax.g;
     c = mix(c, tn.rgb / max(tn.a, .001) * mix(1., dot(c, vec3(.4, .4, .2)) / .9, .55), tn.a * dry); c = mix(c, vec3(.24, .19, .15), ax.r * .78 * uBord * dry);` : ''}
+    ${GLL('base', lift)}
     float f = F(h), g = abs(fract(f / 6. + .5) - .5) * 6. / max(fwidth(f), 1e-5); c = mix(c, c * .80, (1. - smoothstep(.5 * uSS, 1.4 * uSS, g)) * .42 * uIso * (1. - smoothstep(1.2, 3.5, fwidth(f) * uSS)));
     float L = lt.r, sh = lt.b;
     c *= clamp(pow(L / .60, 1.25), .34, 1.13); c *= 1. - .30 * sh; c *= 1. - .42 * max(lt.g * 2. - 1., 0.) + .10 * max(1. - lt.g * 2., 0.);
@@ -133,11 +136,11 @@ const landFrag = lift => `
     c = mix(c, vec3(1., .86, .45), uGlow * (1. - dry) * step(LV, h) * .35);
     float sph = dot(P, uSun); c *= mix(1., mix(.56, 1.06, smoothstep(-.35, .75, sph)), uGlobe * .5);
     vec3 V = normalize(uEye - vW); float rim = 1. - max(dot(P, V), 0.); c = mix(c, vec3(.96, .92, .83), pow(rim, 5.) * .5 * uGlobe * .5);
-    ${S.gl ? S.gl.land : ''}
-    gl_FragColor = vec4(c, 1.); ${QEND} }`;
+    ${GLL('land', lift)}
+    gl_FragColor = vec4(c * op, op); ${QEND} ${CLIP(lift, 1)} }`;
 const land = mat(landFrag(false));
 const sea = mat(`
-  void main() { gl_FragColor = vec4(0.); ${SAMPLE(`float d = LV - h; ${QUAD('d > 0. || dot(P, normalize(uEye - vW)) <= .22')} d = max(d, 0.);`)}
+  void main() { gl_FragColor = vec4(0.); float op = 1.; ${CLIP(false)} ${SAMPLE(`float d = LV - h; ${QUAD('d > 0. || dot(P, normalize(uEye - vW)) <= .22')} d = max(d, 0.);`)}
     ${S.cut ? 'float fw = 0.; WHEN(k * fk > .01) { fw = fk * smoothstep(-2., -12., textureGrad(uFh, ur, rx, ry).r); }' : ''}
     float s = sqrt(d${S.basin ? ' * (q.x > uBas.x && q.x < uBas.y && q.y > uBas.z && q.y < uBas.w ? 7. : 1.)' : S.cut ? ' * (1. + 22. * fw)' : ''}); vec3 c = mix(vec3(.575, .735, .720), vec3(.225, .455, .560), smoothstep(0., 14., s)); c = mix(c, vec3(.105, .270, .390), smoothstep(12., 48., s)); c = mix(c, vec3(.060, .165, .265), smoothstep(48., 82., s));
     c *= clamp(pow(lt.r / .60, .55), .78, 1.10);
@@ -153,24 +156,25 @@ const sea = mat(`
     float sph = dot(P, uSun); c *= mix(1., mix(.46, 1.08, smoothstep(-.35, .85, sph)), uGlobe * .5);
     float rim = 1. - max(dot(P, V), 0.); c = mix(c, vec3(.80, .86, .84), pow(rim, 4.) * .55 * uGlobe * .5);
     vec3 bed = vec3(.80, .77, .69) * clamp(pow(lt.r / .60, 1.25), .4, 1.1);  // the seabed showing through the shallows
-    c = mix(bed, c, max(mix(.62, 1., smoothstep(0., 26., s)), foam)); ${S.gl ? S.gl.sea : ''} gl_FragColor = vec4(c, 1.); ${QEND} }`, false, false, S.flatSea);   // the sea is drawn on the relief of its floor; S.flatSea: from far away it is a smooth ball, so the edge of the globe is clean
+    c = mix(bed, c, max(mix(.62, 1., smoothstep(0., 26., s)), foam)); ${GLL('sea')} gl_FragColor = vec4(c, op); ${QEND} ${CLIP(false, 1)} }`, false, false, S.flatSea);   // the sea is drawn on the relief of its floor; S.flatSea: from far away it is a smooth ball, so the edge of the globe is clean
 // S.ground = 'grid': the land is a quadtree of lon/lat tiles nailed to the globe. The ring mesh above travels with the camera, so sharp
 // peaks change shape from frame to frame; here a vertex never moves, and detail fades between levels (each odd vertex slides to the coarse surface).
-const GRID = (qs.get('ground') || S.ground) === 'grid', TN = 32, TK = +(qs.get('tk') || S.gridK || 30), TMAX = 6000; let gridGeo = null, tiles = 0;
+const GRID = (qs.get('ground') || S.ground) === 'grid', TN = 32, TK = +(qs.get('tk') || S.gridK || 30), TMAX = 6000; let gridGeo = null, gridVert = null, tiles = 0;
 if (GRID) {
   gridGeo = new THREE.InstancedBufferGeometry(); const p = [], ix = []; for (let j = 0; j <= TN; j++) for (let i = 0; i <= TN; i++) p.push(i, j, 0);
   for (let j = 0; j < TN; j++) for (let i = 0; i < TN; i++) { const a = j * (TN + 1) + i, b = a + 1, c = a + TN + 1, d = c + 1; ix.push(a, b, c, b, d, c); }
   gridGeo.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); gridGeo.setIndex(ix); gridGeo.setAttribute('aT', new THREE.InstancedBufferAttribute(new Float32Array(TMAX * 3), 3).setUsage(THREE.DynamicDrawUsage));
-  land.vertexShader = `${COMMON}
-  attribute vec3 aT; varying vec3 vP; varying vec3 vW;
-  float hF(vec2 q) { vec2 u = ruv(q); float k = inside(u), h = 0.; WHEN(k < 1.) { h = textureLod(uWh, wuv(q), uGlobe).r; } WHEN(k > 0.) { float hr = textureLod(uRh, u, 0.).r; ${S.fake ? 'float fk = fkAt(q); WHEN(fk > 0.) hr += fk * textureLod(uFh, u, 0.).r;' : ''} h = mix(h, hr, k); } return F(h); }
+  gridVert = lift => `${COMMON}
+  attribute vec3 aT; varying vec3 vP; varying vec3 vW; ${lift ? 'uniform float uPick;' : ''}
+  float hF(vec2 q) { vec2 u = ruv(q); float k = inside(u), h = 0.; WHEN(k < 1.) { h = textureLod(uWh, wuv(q), uGlobe).r; } WHEN(k > 0.) { float hr = textureLod(uRh, u, 0.).r; ${S.fake ? 'float fk = fkAt(q); WHEN(fk > 0.) hr += fk * textureLod(uFh, u, 0.).r;' : ''} h = mix(h, hr, k); } return F(${lift ? 'max(h, 0.)' : 'h'}); }
   vec3 pt(vec2 q) { vec2 r = q * PI / 180.; return normalize(vec3(cos(r.y) * cos(r.x), sin(r.y), -cos(r.y) * sin(r.x))); }   // normalize: SwiftShader's sin and cos are 1e-4 off, which would lift the ground a kilometre above the sea
   void main() {
     float c = aT.z / ${TN}.; vec2 q = aT.xy + position.xy * c, o = mod(position.xy, 2.); vec3 p = pt(q); vP = p;
     float Rp = ${TK}. * aT.z * 2. * PI / 180., k = smoothstep(.70, .97, distance(p, uEye) / Rp), f = hF(q);
     WHEN(k > 0. && o.x + o.y > 0.) { vec2 e = vec2(o.x, -o.y) * c; f = mix(f, .5 * (hF(q + e) + hF(q - e)), k); }
-    vW = p * (1. + uX * f); gl_Position = projectionMatrix * viewMatrix * vec4(vW, 1.);
+    vW = p * (1. + uX * f${lift ? ' + uPick * uLH' : ''}); gl_Position = projectionMatrix * viewMatrix * vec4(vW, 1.);
   }`;
+  land.vertexShader = gridVert(false);
 }
 const fru = new THREE.Frustum(), frM = new THREE.Matrix4(), sph3 = new THREE.Sphere();
 // S.wet: ground tiles that are under water as a whole are left out (they would be shaded only to be thrown away). true = the level is the same everywhere;
@@ -200,7 +204,7 @@ const landGeo = rings(N_RING, N_SEC); for (const m of [land, sea]) { const o = n
 // countries that rise out of the map: the same relief drawn again, raised, for the ids whose lift matches, plus walls along their outlines
 const slabs = [], walls = {};
 if (S.outlines) {
-  for (let i = 0; i < 6; i++) { const o = new THREE.Mesh(landGeo, mat(landFrag(true), false, true)); o.frustumCulled = false; o.visible = false; o.renderOrder = 0; scene.add(o); slabs.push(o); }
+  for (let i = 0; i < 6; i++) { const m = mat(landFrag(true), false, true); if (GRID) m.vertexShader = gridVert(true); const o = new THREE.Mesh(GRID ? gridGeo : landGeo, m); o.frustumCulled = false; o.visible = false; o.renderOrder = 0; scene.add(o); slabs.push(o); }
   const G = await json(S.outlines), wm = () => new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { uX: U.uX, uSunT: U.uSunT, uH: { value: 0 }, uCol: { value: new THREE.Color() } },
     vertexShader: 'attribute vec3 nrm; attribute float hh, sd; uniform float uX, uH; varying vec3 vN; varying float vS; void main() { vN = nrm; vS = sd; float r = 1. + uX * pow(max(hh, 0.), .6) + sd * uH; gl_Position = projectionMatrix * viewMatrix * vec4(position * r, 1.); }',
     fragmentShader: 'uniform vec3 uSunT, uCol; varying vec3 vN; varying float vS; void main() { float l = .50 + .34 * dot(normalize(vN), uSunT); gl_FragColor = vec4(uCol * l * mix(.72, 1.06, vS), 1.); }' });
@@ -210,10 +214,10 @@ if (S.outlines) {
     const o = walls[name] = new THREE.Mesh(g, wm()); o.frustumCulled = false; o.visible = false; o.renderOrder = 1; scene.add(o); }
 }
 const col3 = new THREE.Color();
-function paint(t, c) {   // S.paint(t, set): set(name, '#rrggbb', strength, lift)
+function paint(t, c) {   // S.paint(t, set): set(name, '#rrggbb', strength, lift, '#colour of the wall')
   lut.fill(0); const lifts = new Set(); U.uLH.value = 0; for (const w of Object.values(walls)) w.visible = false;
-  S.paint(t, (name, hex, a, lift = 0) => { const i = idOf(name); if (!i) throw new Error('no country ' + name); col3.set(hex); const L = Math.round(clamp(lift) * 60) / 60, q = Math.round(L * 255); lut.set([col3.r * 255, col3.g * 255, col3.b * 255, clamp(a) * 255], i * 4); lut[1024 + i * 4] = q; if (q) lifts.add(q);
-    const w = walls[name]; if (w && q) { w.visible = true; w.material.uniforms.uH.value = q / 255; w.material.uniforms.uCol.value.copy(col3); } });
+  S.paint(t, (name, hex, a, lift = 0, wall = null) => { const i = idOf(name); if (!i) throw new Error('no country ' + name); col3.set(hex); const L = Math.round(clamp(lift) * 60) / 60, q = Math.round(L * 255); lut.set([col3.r * 255, col3.g * 255, col3.b * 255, clamp(a) * 255], i * 4); lut[1024 + i * 4] = q; if (q) lifts.add(q);
+    const w = walls[name]; if (w && q) { w.visible = true; w.material.uniforms.uH.value = q / 255; w.material.uniforms.uCol.value.copy(wall ? new THREE.Color(wall) : col3); } });
   U.uLH.value = lifts.size ? (S.liftKm ? S.liftKm(t, c) : c.w * .018) / R_KM : 0; for (const w of Object.values(walls)) w.material.uniforms.uH.value *= U.uLH.value;
   const g = [...lifts].sort((a, b) => b - a); slabs.forEach((o, i) => { o.visible = i < g.length; if (o.visible) o.material.uniforms.uPick.value = g[i] / 255; }); if (g.length > slabs.length) console.error('too many lift levels', t, g.length); U.uLut.value.needsUpdate = true;
 }
