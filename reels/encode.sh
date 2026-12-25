@@ -15,7 +15,8 @@ ffmpeg -hide_banner -loglevel error -y -i "out/$S/mix_raw.wav" -af "$AF" -ar 480
 # An AAC file starts with 2048 samples of run-in. Players that skip the note about it (the edit list) play all sound 48 ms late, so the
 # run-in is cut from the sound itself and the file needs no edit list; no B-frames for the same reason.
 ffmpeg -hide_banner -loglevel error -y -i "out/$S/master.wav" -af "atrim=start_sample=2048,asetpts=N/SR/TB" -c:a pcm_s16le "out/$S/lead.wav"
-fdkaac -S -p 2 -f 2 -b 256000 -o "out/$S/audio.aac" "out/$S/lead.wav"; rm -f "out/$S/lead.wav"
+# -w: left alone the encoder drops everything above 16 kHz, the sparkle of cymbals and tambourines
+fdkaac -S -p 2 -f 2 -b 320000 -w 20000 -o "out/$S/audio.aac" "out/$S/lead.wav"; rm -f "out/$S/lead.wav"
 ffmpeg -hide_banner -loglevel error -y -i "$V" -i "out/$S/audio.aac" -map 0:v -map 1:a -c copy -shortest -use_editlist 0 -movflags +faststart "$O"; rm -f "$V"
 ffprobe -v error -show_entries format=duration,size -show_entries stream=codec_name,width,height,r_frame_rate -of compact "$O"
 # the sound in the file must follow the mix everywhere: an encoder click shows up as a large difference
