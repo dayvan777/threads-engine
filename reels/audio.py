@@ -29,7 +29,7 @@ def hp(x, f, order=2): return sosfilt(butter(order, f, 'high', fs=SR, output='so
 def env(n, a, r, curve=4):
     t = np.arange(n) / SR
     return np.minimum(1, t / max(a, 1e-4)) * np.exp(-curve * np.maximum(0, t - a) / max(r, 1e-4))
-def norm(x, peak=1.0): return x / (np.abs(x).max() + 1e-9) * peak
+def norm(x, peak=1.0): m = np.abs(x).max(); return x / m * peak if m > 1e-3 else x * 0   # a silent track stays silent: its last bit must not be blown up to a hum
 def place(buf, x, t, gain=1.0, pan=0.0):
     i = int(t * SR); x = x[: max(0, N - i)]
     if i >= N or len(x) == 0: return

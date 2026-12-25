@@ -108,7 +108,7 @@ const SAMPLE = skip => `
   float wh = length(vec2(hx, hy)) / .72 * uSS;`;
 const QUAD = c => `float al = ${c} ? 1. : 0.; float a1 = al + abs(dFdx(al)) + abs(dFdy(al)); a1 += abs(dFdx(a1)) + abs(dFdy(a1)); WHEN(a1 > 0.) {`, QEND = '} if (al < .5) discard;';
 const mat = (frag, water, lift, flat) => new THREE.ShaderMaterial({ uniforms: lift ? { ...U, uPick: { value: 0 } } : U, vertexShader: VERT(water, lift, flat), fragmentShader: `${COMMON} varying vec3 vP; varying vec3 vW; ${lift ? 'uniform float uPick;' : ''} ${frag}`, transparent: !!water, depthWrite: !water, side: THREE.FrontSide });
-const GLL = (k, lift) => { const x = S.gl && S.gl[k]; return typeof x === 'function' ? x(lift) : x || ''; };   // S.gl.base repaints the ground (c) before light, shadows and coast; S.gl.land works on the finished colour. Either may be a function of lift: true = the raised slab of a country
+const GLL = (k, lift) => { const x = S.gl && S.gl[k]; return typeof x === 'function' ? x(lift) : x || ''; };   // S.gl.base repaints the ground (c) before light, shadows and coast; S.gl.land works on the finished colour. Either may be a function of lift: true = the raised slab of a country; S.gl.coast scales the shore line (dry hollows below the sea would get one too)
 const CLIP = (lift, end) => S.gl && S.gl.clip && !lift ? end ? '} if (al < .5) discard;' : QUAD(S.gl.clip) : '';   // S.gl.clip: a condition for a pixel to be drawn at all; the variable op is its opacity
 const landFrag = lift => `
   vec3 ramp(float d) { // newly dry seabed: gold on the shelf, through ochre and rust, to dark umber in the deep
@@ -129,7 +129,7 @@ const landFrag = lift => `
     c *= clamp(pow(L / .60, 1.25), .34, 1.13); c *= 1. - .30 * sh; c *= 1. - .42 * max(lt.g * 2. - 1., 0.) + .10 * max(1. - lt.g * 2., 0.);
     c = mix(c, c * vec3(.93, .95, 1.02), sh * .6);
     float wet = (1. - smoothstep(0., 10. + abs(LV) * .07, h - LV)) * step(LV, h) * (1. - dry); c *= 1. - .22 * wet;
-    float ln = abs(h + .5) / wl; float coast = (1. - smoothstep(.6, 1.7, ln)) * step(LV, h + .6); c = mix(c, vec3(.165, .149, .125), coast * .85);
+    float ln = abs(h + .5) / wl; float coast = (1. - smoothstep(.6, 1.7, ln)) * step(LV, h + .6)${S.gl && S.gl.coast ? ` * (${S.gl.coast})` : ''}; c = mix(c, vec3(.165, .149, .125), coast * .85);
     ${HAS_ID && !lift ? 'c *= slabShade(P);' : ''}
     WHEN(uSee.x > 0.) { vec3 N = normalize(vec3(0., 1., 0.) - uSeeP * uSeeP.y), Ea = cross(N, uSeeP); float an = mod((atan(dot(P, Ea), dot(P, N)) - uSeeA.x) * uSeeA.y + 12.5663706, 6.2831853), d = acos(clamp(dot(P, uSeeP), -1., 1.)), on = step(an, uSee.y), beam = on * exp(-(uSee.y - an) * 5.) * uSee.z * (1. - smoothstep(uSee.w * .9, uSee.w, d));
       c = mix(c, c * vec3(.60, .64, .74), uSee.x * (1. - mk * on)); c = mix(c, vec3(1., .80, .30) * clamp(L / .62, .55, 1.25), uSee.x * mk * on * .80); c += vec3(1., .85, .45) * beam * .30; }
