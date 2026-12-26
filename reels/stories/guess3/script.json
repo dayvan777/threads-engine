@@ -1,0 +1,65 @@
+{
+ "title": "Guess the country, round 3: I deleted the sea",
+ "voice": "onwK4e9ZLuTAKqWW03F9",
+ "engine": "elevenlabs:eleven_multilingual_v2",
+ "lines": [
+  {
+   "text": "I deleted the sea. Which country is this?",
+   "pause": 1.528
+  },
+  {
+   "text": "The UK. You could once walk there from Denmark.",
+   "pause": 0.707
+  },
+  {
+   "text": "Round three. Every level, I delete something.",
+   "cap": "Round 3. Every level, I delete something.",
+   "pause": 0.206
+  },
+  {
+   "text": "Now the land. Only the lakes are left.",
+   "pause": 2.101
+  },
+  {
+   "text": "Finland. One lake for every thirty people.",
+   "cap": "Finland. 1 lake for every 30 people.",
+   "pause": 0.786
+  },
+  {
+   "text": "Now the whole map. Only the people are left.",
+   "pause": 2.08
+  },
+  {
+   "text": "Canada. Two out of three live this close to the US.",
+   "cap": "Canada. 2 out of 3 live this close to the US.",
+   "pause": 0.283
+  },
+  {
+   "text": "Now, the country itself.",
+   "pause": 2.102
+  },
+  {
+   "text": "Lesotho. Its lowest point is higher than Britain's highest mountain.",
+   "pause": 0.616
+  },
+  {
+   "text": "And here, I deleted nothing.",
+   "pause": 2.017
+  },
+  {
+   "text": "Tuvalu. It was there the whole time. The home of dot TV.",
+   "cap": "Tuvalu. It was there the whole time. The home of .tv",
+   "pause": 0.53
+  },
+  {
+   "text": "I also deleted four letters. Did you notice?",
+   "cap": "I also deleted 4 letters. Did you notice?",
+   "pause": 0.809
+  },
+  {
+   "text": "All three rounds together: out of seventy-five. Like, and follow for round four.",
+   "cap": "All 3 rounds together: out of 75. Like, and follow for round 4.",
+   "pause": 0.6
+  }
+ ]
+}

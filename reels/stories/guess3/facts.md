@@ -1,0 +1,21 @@
+# guess3: round 3, on every level something is deleted
+
+The third round of the quiz `guess`, same rules: 3 seconds, 5 points, one point less every beat. The best score of all three rounds together is 75. Deleted, in this order: the sea, the land, the whole map, the country itself, nothing. The answer is the "undo".
+
+| Said or shown | Number | Where it comes from |
+|---|---|---|
+| Britain without its sea | bed of the sea as it is | ETOPO 2022, 30″. The North Sea is shallow, so the shelf is ground like any other here; below the edge of the shelf the colour turns dark |
+| "you could once walk there from Denmark", 10,000 years ago | the dry way drawn is 810 km long, its deepest point lies 40.0 m below the sea of today | Doggerland: [National Geographic](https://www.nationalgeographic.com/magazine/article/doggerland), [Countryfile](https://www.countryfile.com/animals/pets/go-outdoors/historic-places/discover-doggerland-the-prehistoric-land-that-once-bridged-the-uk-with-the-rest-of-europe-until-it-was-claimed-by-the-sea) ("some 10000 years ago, people could walk from Yorkshire to Denmark"), sea level: [Utrecht University](https://www.uu.nl/en/news/how-fast-did-sea-levels-rise-after-the-last-ice-age), [the paper in Nature, 2025](https://eprints.whiterose.ac.uk/id/eprint/225861/1/s41586-025-08769-7.pdf) (37.7 m of rise between 11,000 and 3,000 years ago). Our own check on ETOPO: Jutland and Yorkshire are joined by dry ground as soon as the sea stands 32 m lower. The picture shows −40 m on the ground of today; land that has sunk or risen since is left out |
+| Finland: 188,000 lakes, one for every 30 people | 187,888 lakes and ponds of 500 m² and more, 5.6 million people: 29.8 | [List of lakes of Finland](https://en.wikipedia.org/wiki/List_of_lakes_of_Finland), [EEA](https://www.eea.europa.eu/ds_resolveuid/YGRJS9UCDM). Statistics Finland counts [168,000](https://stat.fi/tup/suoluk/suoluk_alue_en.html), which would make 33 people |
+| the picture of level 2 | the 19,421 largest lakes, 32,945 km² | outlines from OpenStreetMap at 100 m, npm package `@geo-maps/earth-waterbodies-100m`; the one lake seen from close by is Pyhäjärvi in Tammela, 22.5 km², from OpenStreetMap |
+| Canada: 2 out of 3 live within 100 km (62 miles) of the US | 66 %, census of 2021 | [Statistics Canada](https://www.statcan.gc.ca/o1/en/plus/3250-canada-and-united-states-numbers-unique-relationship); our own count on the grid GPW v4: 67.1 % |
+| the picture of level 3 | 3,800 dots | one dot is 10,000 people, spread after GPW v4 for 2020 (35.6 million on the grid) and, inside a cell, after the towns of GeoNames. Only the southern border counts, not that of Alaska |
+| Lesotho: lowest point higher than Britain's highest mountain | 1,400 m against 1,345 m | [Geography of Lesotho](https://en.wikipedia.org/wiki/Geography_of_Lesotho), [Guinness World Records](https://www.guinnessworldrecords.com/world-records/most-elevated-country); Ben Nevis: [Ordnance Survey](https://www.ordnancesurvey.co.uk/blog/britains-tallest-mountain-is-taller), [BMC](https://thebmc.co.uk/ben-nevis-is-officially-a-metre-taller). ETOPO agrees: the lowest cell of Lesotho is 1,400 m. The sea in the picture climbs to 1,345 m and floods every point below, joined to the sea or not |
+| Tuvalu: 9 islands, 26 km², the home of .tv | 26 km² (some sources: 25 to 25.6) | [Tuvalu](https://en.wikipedia.org/wiki/Tuvalu), [CIA World Factbook](https://www.cia.gov/the-world-factbook/about/archives/2023/countries/tuvalu), [NASA on Funafuti](https://earthobservatory.nasa.gov/images/153047/funafuti-atoll-tuvalu), [.tv](https://en.wikipedia.org/wiki/.tv) |
+| "I also deleted 4 letters" | LEVEL, LEVE, LEV, LE, L | our own trick: the heading loses one letter on every level |
+
+Made up: the ranks, the strata in the walls of the hole, the depth of the lagoon of Funafuti, the trees by the lake, the ships. Relief is exaggerated, each place by its own factor. Along 179° E and 8° S the sea floor data near Funafuti has walls one cell wide; they are smoothed away (`calc/relief_tex.py`).
+
+The music borrows only a manner (a jig, a polka, a Québec reel, a southern African choir, a Pacific choir with clapping hands); the tunes are our own.
+
+Data: ETOPO 2022 at 15″ (NOAA), Natural Earth 1:10m, GPW v4 rev. 11 (NASA SEDAC), GeoNames, © OpenStreetMap contributors (ODbL), flag-icons (MIT).

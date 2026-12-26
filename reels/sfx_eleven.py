@@ -47,6 +47,14 @@ SFX = {   # name: (seconds, how closely to follow the text, text)
   'stamp_slam': (1.2, .7, 'One big rubber stamp slammed hard on paper on a wooden desk, single heavy dry thud with a short slap, close microphone, no echo, no music'),
   'ship_horn': (3.5, .65, 'One short deep blast of the horn of a huge cargo ship in a green valley, then a soft echo from the hills, no music, no voices'),
   'land_rise': (4, .6, 'A whole island rises out of the sea: a deep rumble of rock that swells, then a great mass of water pours off and splashes down, no voices, no music'),
+  # the quiz, round 3
+  'wave_in': (3.5, .6, 'One huge wave rushes in over dry sand and floods it: a deep swelling roar of water, then foaming wash all around, no voices, no music, no birds'),
+  'whoosh': (1.5, .65, 'One single fast deep cinematic whoosh of air flying past, soft start, strong middle, soft end, no impact, no music'),
+  'slot_thud': (2.2, .65, 'One gigantic stone block slams exactly into its slot in the ground: a single very deep heavy stone thud, then a short rattle of small gravel, no music'),
+  'pop': (.6, .75, 'One single small dry cork pop, short and bright, close microphone, dry, no echo'),
+  'key_press': (.6, .75, 'One single firm press of a big mechanical computer key, short deep clack, close microphone, dry, no echo'),
+  'tile_clack': (.8, .7, 'One heavy wooden domino tile slammed down on a hard wooden table, single loud short sharp clack, close microphone, dry'),
+  'marker': (.7, .7, 'One fast stroke of a thick felt marker across paper, short dry squeaky swish, close microphone, no other sounds'),
 }
 def make(n):
     d, inf, text = SFX[n]; p = f'sfx/{n}.mp3'

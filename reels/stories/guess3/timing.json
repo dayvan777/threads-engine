@@ -1,0 +1,672 @@
+{
+ "duration": 55.463,
+ "lines": [
+  {
+   "i": 0,
+   "text": "I deleted the sea. Which country is this?",
+   "cap": "I deleted the sea. Which country is this?",
+   "start": 0.35,
+   "end": 2.772,
+   "words": [
+    {
+     "w": "I",
+     "s": 0.44,
+     "e": 0.52
+    },
+    {
+     "w": "deleted",
+     "s": 0.56,
+     "e": 0.9
+    },
+    {
+     "w": "the",
+     "s": 0.94,
+     "e": 1.04
+    },
+    {
+     "w": "sea.",
+     "s": 1.12,
+     "e": 1.38
+    },
+    {
+     "w": "Which",
+     "s": 1.72,
+     "e": 1.88
+    },
+    {
+     "w": "country",
+     "s": 1.92,
+     "e": 2.24
+    },
+    {
+     "w": "is",
+     "s": 2.28,
+     "e": 2.38
+    },
+    {
+     "w": "this?",
+     "s": 2.44,
+     "e": 2.68
+    }
+   ]
+  },
+  {
+   "i": 1,
+   "text": "The UK. You could once walk there from Denmark.",
+   "cap": "The UK. You could once walk there from Denmark.",
+   "start": 4.3,
+   "end": 7.393,
+   "words": [
+    {
+     "w": "The",
+     "s": 4.32,
+     "e": 4.42
+    },
+    {
+     "w": "UK.",
+     "s": 4.5,
+     "e": 4.94
+    },
+    {
+     "w": "You",
+     "s": 5.34,
+     "e": 5.4
+    },
+    {
+     "w": "could",
+     "s": 5.44,
+     "e": 5.56
+    },
+    {
+     "w": "once",
+     "s": 5.62,
+     "e": 5.84
+    },
+    {
+     "w": "walk",
+     "s": 5.9,
+     "e": 6.06
+    },
+    {
+     "w": "there",
+     "s": 6.12,
+     "e": 6.32
+    },
+    {
+     "w": "from",
+     "s": 6.38,
+     "e": 6.52
+    },
+    {
+     "w": "Denmark.",
+     "s": 6.56,
+     "e": 7.08
+    }
+   ]
+  },
+  {
+   "i": 2,
+   "text": "Round three. Every level, I delete something.",
+   "cap": "Round 3. Every level, I delete something.",
+   "start": 8.1,
+   "end": 11.094,
+   "words": [
+    {
+     "w": "Round",
+     "s": 8.16,
+     "e": 8.4
+    },
+    {
+     "w": "3.",
+     "s": 8.46,
+     "e": 8.72
+    },
+    {
+     "w": "Every",
+     "s": 9.08,
+     "e": 9.28
+    },
+    {
+     "w": "level,",
+     "s": 9.34,
+     "e": 9.56
+    },
+    {
+     "w": "I",
+     "s": 9.96,
+     "e": 10.02
+    },
+    {
+     "w": "delete",
+     "s": 10.06,
+     "e": 10.34
+    },
+    {
+     "w": "something.",
+     "s": 10.4,
+     "e": 10.76
+    }
+   ]
+  },
+  {
+   "i": 3,
+   "text": "Now the land. Only the lakes are left.",
+   "cap": "Now the land. Only the lakes are left.",
+   "start": 11.3,
+   "end": 13.599,
+   "words": [
+    {
+     "w": "Now",
+     "s": 11.36,
+     "e": 11.48
+    },
+    {
+     "w": "the",
+     "s": 11.52,
+     "e": 11.58
+    },
+    {
+     "w": "land.",
+     "s": 11.64,
+     "e": 12.0
+    },
+    {
+     "w": "Only",
+     "s": 12.34,
+     "e": 12.5
+    },
+    {
+     "w": "the",
+     "s": 12.54,
+     "e": 12.6
+    },
+    {
+     "w": "lakes",
+     "s": 12.66,
+     "e": 12.88
+    },
+    {
+     "w": "are",
+     "s": 12.9,
+     "e": 12.96
+    },
+    {
+     "w": "left.",
+     "s": 13.02,
+     "e": 13.28
+    }
+   ]
+  },
+  {
+   "i": 4,
+   "text": "Finland. One lake for every thirty people.",
+   "cap": "Finland. 1 lake for every 30 people.",
+   "start": 15.7,
+   "end": 18.864,
+   "words": [
+    {
+     "w": "Finland.",
+     "s": 15.8,
+     "e": 16.239
+    },
+    {
+     "w": "1",
+     "s": 16.62,
+     "e": 16.78
+    },
+    {
+     "w": "lake",
+     "s": 16.84,
+     "e": 17.28
+    },
+    {
+     "w": "for",
+     "s": 17.34,
+     "e": 17.46
+    },
+    {
+     "w": "every",
+     "s": 17.54,
+     "e": 17.8
+    },
+    {
+     "w": "30",
+     "s": 17.86,
+     "e": 18.1
+    },
+    {
+     "w": "people.",
+     "s": 18.2,
+     "e": 18.54
+    }
+   ]
+  },
+  {
+   "i": 5,
+   "text": "Now the whole map. Only the people are left.",
+   "cap": "Now the whole map. Only the people are left.",
+   "start": 19.65,
+   "end": 22.02,
+   "words": [
+    {
+     "w": "Now",
+     "s": 19.72,
+     "e": 19.82
+    },
+    {
+     "w": "the",
+     "s": 19.86,
+     "e": 19.96
+    },
+    {
+     "w": "whole",
+     "s": 20.02,
+     "e": 20.2
+    },
+    {
+     "w": "map.",
+     "s": 20.28,
+     "e": 20.54
+    },
+    {
+     "w": "Only",
+     "s": 20.92,
+     "e": 21.1
+    },
+    {
+     "w": "the",
+     "s": 21.14,
+     "e": 21.22
+    },
+    {
+     "w": "people",
+     "s": 21.28,
+     "e": 21.5
+    },
+    {
+     "w": "are",
+     "s": 21.52,
+     "e": 21.6
+    },
+    {
+     "w": "left.",
+     "s": 21.66,
+     "e": 21.94
+    }
+   ]
+  },
+  {
+   "i": 6,
+   "text": "Canada. Two out of three live this close to the US.",
+   "cap": "Canada. 2 out of 3 live this close to the US.",
+   "start": 24.1,
+   "end": 28.367,
+   "words": [
+    {
+     "w": "Canada.",
+     "s": 24.16,
+     "e": 24.56
+    },
+    {
+     "w": "2",
+     "s": 24.9,
+     "e": 25.18
+    },
+    {
+     "w": "out",
+     "s": 25.26,
+     "e": 25.36
+    },
+    {
+     "w": "of",
+     "s": 25.4,
+     "e": 25.5
+    },
+    {
+     "w": "3",
+     "s": 25.54,
+     "e": 25.84
+    },
+    {
+     "w": "live",
+     "s": 26.28,
+     "e": 26.42
+    },
+    {
+     "w": "this",
+     "s": 26.46,
+     "e": 26.62
+    },
+    {
+     "w": "close",
+     "s": 26.7,
+     "e": 27.2
+    },
+    {
+     "w": "to",
+     "s": 27.26,
+     "e": 27.32
+    },
+    {
+     "w": "the",
+     "s": 27.36,
+     "e": 27.46
+    },
+    {
+     "w": "US.",
+     "s": 27.56,
+     "e": 28.02
+    }
+   ]
+  },
+  {
+   "i": 7,
+   "text": "Now, the country itself.",
+   "cap": "Now, the country itself.",
+   "start": 28.65,
+   "end": 30.398,
+   "words": [
+    {
+     "w": "Now,",
+     "s": 28.72,
+     "e": 28.92
+    },
+    {
+     "w": "the",
+     "s": 29.26,
+     "e": 29.34
+    },
+    {
+     "w": "country",
+     "s": 29.4,
+     "e": 29.72
+    },
+    {
+     "w": "itself.",
+     "s": 29.78,
+     "e": 30.3
+    }
+   ]
+  },
+  {
+   "i": 8,
+   "text": "Lesotho. Its lowest point is higher than Britain's highest mountain.",
+   "cap": "Lesotho. Its lowest point is higher than Britain's highest mountain.",
+   "start": 32.5,
+   "end": 36.434,
+   "words": [
+    {
+     "w": "Lesotho.",
+     "s": 32.56,
+     "e": 33.16
+    },
+    {
+     "w": "Its",
+     "s": 33.48,
+     "e": 33.62
+    },
+    {
+     "w": "lowest",
+     "s": 33.66,
+     "e": 33.9
+    },
+    {
+     "w": "point",
+     "s": 33.96,
+     "e": 34.34
+    },
+    {
+     "w": "is",
+     "s": 34.4,
+     "e": 34.5
+    },
+    {
+     "w": "higher",
+     "s": 34.58,
+     "e": 35.0
+    },
+    {
+     "w": "than",
+     "s": 35.04,
+     "e": 35.18
+    },
+    {
+     "w": "Britain's",
+     "s": 35.24,
+     "e": 35.54
+    },
+    {
+     "w": "highest",
+     "s": 35.6,
+     "e": 35.9
+    },
+    {
+     "w": "mountain.",
+     "s": 35.98,
+     "e": 36.34
+    }
+   ]
+  },
+  {
+   "i": 9,
+   "text": "And here, I deleted nothing.",
+   "cap": "And here, I deleted nothing.",
+   "start": 37.05,
+   "end": 38.883,
+   "words": [
+    {
+     "w": "And",
+     "s": 37.08,
+     "e": 37.2
+    },
+    {
+     "w": "here,",
+     "s": 37.28,
+     "e": 37.54
+    },
+    {
+     "w": "I",
+     "s": 37.96,
+     "e": 38.02
+    },
+    {
+     "w": "deleted",
+     "s": 38.06,
+     "e": 38.4
+    },
+    {
+     "w": "nothing.",
+     "s": 38.46,
+     "e": 38.8
+    }
+   ]
+  },
+  {
+   "i": 10,
+   "text": "Tuvalu. It was there the whole time. The home of dot TV.",
+   "cap": "Tuvalu. It was there the whole time. The home of .tv",
+   "start": 40.9,
+   "end": 44.87,
+   "words": [
+    {
+     "w": "Tuvalu.",
+     "s": 40.94,
+     "e": 41.44
+    },
+    {
+     "w": "It",
+     "s": 41.72,
+     "e": 41.78
+    },
+    {
+     "w": "was",
+     "s": 41.82,
+     "e": 41.94
+    },
+    {
+     "w": "there",
+     "s": 42.0,
+     "e": 42.16
+    },
+    {
+     "w": "the",
+     "s": 42.2,
+     "e": 42.28
+    },
+    {
+     "w": "whole",
+     "s": 42.32,
+     "e": 42.54
+    },
+    {
+     "w": "time.",
+     "s": 42.62,
+     "e": 42.96
+    },
+    {
+     "w": "The",
+     "s": 43.3,
+     "e": 43.38
+    },
+    {
+     "w": "home",
+     "s": 43.44,
+     "e": 43.68
+    },
+    {
+     "w": "of",
+     "s": 43.74,
+     "e": 43.82
+    },
+    {
+     "w": ".tv",
+     "s": 44.12,
+     "e": 44.52
+    }
+   ]
+  },
+  {
+   "i": 11,
+   "text": "I also deleted four letters. Did you notice?",
+   "cap": "I also deleted 4 letters. Did you notice?",
+   "start": 45.4,
+   "end": 48.241,
+   "words": [
+    {
+     "w": "I",
+     "s": 45.5,
+     "e": 45.56
+    },
+    {
+     "w": "also",
+     "s": 45.66,
+     "e": 45.96
+    },
+    {
+     "w": "deleted",
+     "s": 46.0,
+     "e": 46.36
+    },
+    {
+     "w": "4",
+     "s": 46.5,
+     "e": 46.66
+    },
+    {
+     "w": "letters.",
+     "s": 46.72,
+     "e": 47.12
+    },
+    {
+     "w": "Did",
+     "s": 47.42,
+     "e": 47.56
+    },
+    {
+     "w": "you",
+     "s": 47.6,
+     "e": 47.68
+    },
+    {
+     "w": "notice?",
+     "s": 47.74,
+     "e": 48.14
+    }
+   ]
+  },
+  {
+   "i": 12,
+   "text": "All three rounds together: out of seventy-five. Like, and follow for round four.",
+   "cap": "All 3 rounds together: out of 75. Like, and follow for round 4.",
+   "start": 49.05,
+   "end": 54.313,
+   "words": [
+    {
+     "w": "All",
+     "s": 49.14,
+     "e": 49.28
+    },
+    {
+     "w": "3",
+     "s": 49.32,
+     "e": 49.52
+    },
+    {
+     "w": "rounds",
+     "s": 49.58,
+     "e": 49.94
+    },
+    {
+     "w": "together:",
+     "s": 50.0,
+     "e": 50.4
+    },
+    {
+     "w": "out",
+     "s": 50.76,
+     "e": 50.86
+    },
+    {
+     "w": "of",
+     "s": 50.9,
+     "e": 50.98
+    },
+    {
+     "w": "75.",
+     "s": 51.04,
+     "e": 51.84
+    },
+    {
+     "w": "Like,",
+     "s": 52.2,
+     "e": 52.42
+    },
+    {
+     "w": "and",
+     "s": 52.78,
+     "e": 52.86
+    },
+    {
+     "w": "follow",
+     "s": 52.94,
+     "e": 53.22
+    },
+    {
+     "w": "for",
+     "s": 53.54,
+     "e": 53.62
+    },
+    {
+     "w": "round",
+     "s": 53.68,
+     "e": 53.9
+    },
+    {
+     "w": "4.",
+     "s": 53.98,
+     "e": 54.24
+    }
+   ]
+  }
+ ]
+}

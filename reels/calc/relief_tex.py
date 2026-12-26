@@ -27,6 +27,7 @@ REG = {'world': {'world': None},
   'stop': {'eur': (-30, 56, 36, 74, 60, .12, None), 'pac': (-136, -66, -24, 22, 60, .15, None), 'den': (1, 20, 50, 62, 15, .085, None), 'cze': (8, 24, 45.5, 54.5, 15, .080, None), 'qui': (-90, -72, -8, 6, 15, .085, None)},
   'guess': {'ibe': (-11.5, 5.5, 34, 45.5, 15, .075, None), 'ita': (4.5, 20.5, 34.5, 48.5, 15, .075, None), 'jap': (126, 148, 30, 47, 15, .085, None), 'egy': (22.5, 39, 20, 33.5, 15, .055, None), 'cze': (8, 23, 45.5, 54, 15, .135, None), 'gui': (-61, -45, -4.5, 10.5, 15, .085, None)},
   'guess2': {'yor': (135.4, 139.6, -36.4, -32.7, 7.5, .060, None), 'aus': (104, 190, -62, 4, 60, .22, None), 'chl': (-102, -42, -66, -4, 60, .22, None), 'pan': (-84.6, -75.4, 4.4, 12.6, 7.5, .050, None), 'ita': (1, 24, 31.5, 52, 30, .13, None)},
+  'guess3': {'brd': (-15, 15, 46, 66, 30, .20, None), 'fin': (12, 42, 57, 73.5, 30, .13, None), 'can': (-150, -45, 38, 84, 60, .22, None), 'les': (20, 37, -37, -22.5, 15, .070, None), 'pac': (170, 187, -15, 0, 30, .13, None), 'fun': (178.86, 179.38, -8.80, -8.27, .75, .020, None)},
   'sieve': {'col': (-81, -66, -5, 13.5, 15, .075, None), 'rui': (-76.8, -74.0, 3.3, 6.3, 3.75, .040, None), 'gua': (-75.5, -69.8, 8.4, 13.2, 7.5, .050, None), 'ros': (-78.5, -73.2, 6.9, 11.7, 7.5, .050, None)},
   'sorgel': {'med': (-14, 40, 27, 49, 30, .13, None), 'gib': (-9.5, -.5, 33.5, 38.5, 15, .070, None), 'ita': (6, 21, 33.5, 47.5, 15, .075, None)}}[STORY]
 RAW = {'qattara': (25.5, 29.6, 28.2, 30.62)}.get(STORY)   # dry land below sea level that must keep its true depth
@@ -109,6 +110,14 @@ def atoll(name, lo0, lo1, la0, la1, st):   # a flat coral island: outline, lagoo
     # towards the edge of the map the sea floor becomes that of the coarse world map, so no frame shows
     w8 = np.fromfile(f'{OUT}/world.h16', '<f2').reshape(4096, 8192).astype('float32'); wy = (90 - (la1 - (np.arange(n) + .5) * st)) / 180 * 4096 - .5; wx = (lo0 + (np.arange(m) + .5) * st + 180) / 360 * 8192 - .5; wm = ndi.map_coordinates(w8, np.meshgrid(wy, wx, indexing='ij'), order=1)
     u = np.minimum(np.minimum((np.arange(m) + .5) / m, 1 - (np.arange(m) + .5) / m)[None, :], np.minimum((np.arange(n) + .5) / n, 1 - (np.arange(n) + .5) / n)[:, None]); u = np.clip((u - .05) / .22, 0, 1); u = u * u * (3 - 2 * u); h = np.where(h < -8, h * u + np.minimum(wm, -8) * (1 - u), h); print(name, 'land km2', round(dry.sum() * km * km, 1)); return h.astype('float32')
+def reefs(lo0, lo1, la0, la1, st):   # Funafuti: islets, reef flat and lagoon from OpenStreetMap (stories/guess3/osm.py), depths invented apart from the open sea
+    import shapely, shapely.geometry as sg, shapely.ops as so
+    J = json.load(open(f'{ROOT}/stories/guess3/fun.json')); n, m = round((la1 - la0) / st), round((lo1 - lo0) / st); T = from_origin(lo0, la1, st, st); km = st * 111.2; ra = lambda L: rasterize([({'type': 'Polygon', 'coordinates': p}, 1) for p in L], (n, m), transform=T, dtype='uint8') > 0
+    land, reef, wood = ra(J['land']), ra(J['reef']), ra(J['wood']); ring = so.unary_union([sg.Polygon(p[0]).buffer(0) for k in ('land', 'reef') for p in J[k]]).buffer(1.3 / 111.2); big = max(getattr(ring, 'geoms', [ring]), key=lambda g: g.area); hull = sg.Polygon(big.exterior).buffer(-1.3 / 111.2)
+    inn = rasterize([(hull, 1)], (n, m), transform=T, dtype='uint8') > 0; X, Y = np.meshgrid(lo0 + (np.arange(m) + .5) * st, la1 - (np.arange(n) + .5) * st); z = lambda c, s: fake.noise(X * 60, Y * 60, c, s) - .5; d = lambda a: ndi.distance_transform_edt(a) * km
+    flat = land | reef; lb, nb = ndi.label(flat); big = np.r_[False, np.bincount(lb.ravel())[1:] * km * km > .35][lb]; di, dr, ds, do = d(land), d(~big), d(~(flat & ~big)), d(~(inn | flat)); lag = -2.2 - 25 * (1 - np.exp(-dr / .8)) + 9 * z(1.1, 3) * np.clip(dr / .5, 0, 1); lag = lag * (1 - .88 * np.exp(-(ds / .07) ** 1.3)); out = -2 - 60 * np.maximum(do, 0) - 900 * np.maximum(do - .08, 0) ** 1.2
+    row, col = np.meshgrid((90 - (la1 - (np.arange(n) + .5) * st)) * 60 - .5, (lo0 + (np.arange(m) + .5) * st + 180) * 60 % 21600 - .5, indexing='ij'); base = ndi.gaussian_filter(np.minimum(ndi.map_coordinates(glob(), [row, col], order=1), -900), 70); h = np.where(inn, lag, np.maximum(out, base))
+    h = np.where(reef, -.9 + .9 * z(.35, 5) - .5 * np.exp(-d(reef) / .03), h); h = np.where(land, .7 + 2.2 * (1 - np.exp(-di / .05)) + wood * (3.2 + 5 * z(.045, 7)), h); print('fun land km2', round(land.sum() * km * km * .989, 2), 'inside', round((inn | flat).sum() * km * km * .989)); return h.astype('float32')
 for name, r in REG.items():
     if ONLY and name not in ONLY: continue
     if FK:
@@ -117,6 +126,7 @@ for name, r in REG.items():
     if name == 'world':
         bake('world', np.array(Image.fromarray(glob()).resize((8192, 4096), Image.BOX)), -180, 90, 360 / 8192, .55); continue
     lo0, lo1, la0, la1, sec, ex, mk = r; st = sec / 3600
+    if name == 'fun': bake(name, reefs(lo0, lo1, la0, la1, st), lo0, la1, st, ex); continue
     if name in ('kir', 'bak'): bake(name, atoll(name, lo0, lo1, la0, la1, st), lo0, la1, st, ex); continue
     if sec < 15:   # finer than the data: smooth interpolation plus invented small dunes and gullies, so close-ups stay crisp; heights near a shore are left alone
         k = round(15 / sec); h = ndi.zoom(tiles15(lo0, lo1, la0, la1), k, order=3, grid_mode=True, mode='nearest').astype('float32'); n, m = h.shape; X = (lo0 + (np.arange(m) + .5) * st)[None, :].repeat(n, 0); Y = (la1 - (np.arange(n) + .5) * st)[:, None].repeat(m, 1)
@@ -131,12 +141,17 @@ for name, r in REG.items():
         if RAW: w = (slice(round((90 - RAW[3]) * 60), round((90 - RAW[2]) * 60)), slice(round((RAW[0] + 180) * 60), round((RAW[1] + 180) * 60))); q = rasterio.open(SRC).read(1, window=((w[0].start, w[0].stop), (w[1].start, w[1].stop))); r0, c0 = round((90 - la1) * 60), round((lo0 + 180) * 60); h[w[0].start - r0:w[0].stop - r0, w[1].start - c0:w[1].stop - c0] = q
     else:
         h = tiles15(lo0, lo1, la0, la1); k = round(sec / 15)
+        if STORY == 'guess3' and name == 'pac':   # walls one cell wide stand on the sea floor along some whole degrees in the data
+            for z, o in ((h, lo0), (h.T, -la1)):
+                for c in range(round((np.floor(o) + 1 - o) * 240), z.shape[1] - 4, 240):
+                    a, b, w = z[:, c - 4], z[:, c + 3], np.arange(1, 7) / 7; q = a[:, None] * (1 - w) + b[:, None] * w; y = z[:, c - 3:c + 3]; z[:, c - 3:c + 3] = np.where((np.maximum(a, b) < -300)[:, None] & (y.max(1) < -60)[:, None] & (np.abs(y - q).max(1) > 150)[:, None], q, y)
         if k > 1: h = h.reshape(h.shape[0] // k, k, h.shape[1] // k, k).mean((1, 3))
         inland = ndi.binary_erosion(idmap(h.shape, lo0, la1, st) > 0, iterations=6); h0 = h; h = np.where((h <= 0) & inland, 1, h)
         if RAW: a, b, c, d = round((la1 - RAW[3]) / st), round((la1 - RAW[2]) / st), round((RAW[0] - lo0) / st), round((RAW[1] - lo0) / st); h[a:b, c:d] = h0[a:b, c:d]
     m = None
     if mk:
         cx, cy = MASK[mk]; q = np.fromfile(f'{os.path.dirname(D15)}/mask_{mk}.u8', 'uint8').reshape(7200, 7200); m = q[round((cy - la1) * 240):round((cy - la0) * 240), round((lo0 - cx) * 240):round((lo1 - cx) * 240)]
+    if name == 'brd': h = h + 200   # Britain without its sea: all heights from 200 m below, so that the bed of the North Sea is ground like any other
     if STORY == 'guess2' and name == 'aus': h = fake.sink(h, lo0, la1, st)   # the map with one country missing
     bake(name, h, lo0, la1, st, ex, m)
 J = f'{OUT}/tex.json'; json.dump({**(json.load(open(J)) if os.path.exists(J) else {}), **META}, open(J, 'w'), indent=1)
