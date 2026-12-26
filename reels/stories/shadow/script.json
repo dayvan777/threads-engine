@@ -1,0 +1,59 @@
+{
+ "title": "The shadow that runs on a timetable",
+ "voice": "onwK4e9ZLuTAKqWW03F9",
+ "engine": "elevenlabs:eleven_multilingual_v2",
+ "lines": [
+  {
+   "text": "At one in the afternoon, night will fall on Egypt.",
+   "pause": 0.2
+  },
+  {
+   "text": "For six minutes and twenty seconds.",
+   "cap": "For 6 minutes and 20 seconds.",
+   "pause": 0.5
+  },
+  {
+   "text": "It's the shadow of the Moon. August second, twenty twenty-seven. And it runs on a timetable.",
+   "cap": "It's the shadow of the Moon. August 2nd, 2027. And it runs on a timetable.",
+   "pause": 0.42
+  },
+  {
+   "text": "It lands in Morocco at eight forty-four. Half a minute later it's in Spain, at ten forty-five.",
+   "cap": "It lands in Morocco at 8:44. Half a minute later it's in Spain, at 10:45.",
+   "pause": 0.35
+  },
+  {
+   "text": "Faster than a rifle bullet.",
+   "pause": 0.55
+  },
+  {
+   "text": "Off the line, it stays day. The pyramids are out. And the edge cuts right through Tripoli.",
+   "pause": 0.45
+  },
+  {
+   "text": "Over Egypt it slows down, because the ground runs along. So the longest night falls near Luxor.",
+   "pause": 0.35
+  },
+  {
+   "text": "Look up.",
+   "pause": 4.0
+  },
+  {
+   "text": "There won't be a longer one until twenty-one fourteen.",
+   "cap": "There won't be a longer one until 2114.",
+   "pause": 0.45
+  },
+  {
+   "text": "Then Mecca, Yemen, Somalia. And it's gone.",
+   "pause": 0.42
+  },
+  {
+   "text": "Here's the timetable. Send it to the one you'd stand there with.",
+   "pause": 0.42
+  },
+  {
+   "text": "Like and follow, and I'll remind you before it comes.",
+   "pause": 1.0
+  }
+ ]
+}

@@ -1,0 +1,733 @@
+{
+ "duration": 55.636,
+ "lines": [
+  {
+   "i": 0,
+   "text": "At one in the afternoon, night will fall on Egypt.",
+   "cap": "At one in the afternoon, night will fall on Egypt.",
+   "start": 0.35,
+   "end": 3.335,
+   "words": [
+    {
+     "w": "At",
+     "s": 0.38,
+     "e": 0.48
+    },
+    {
+     "w": "one",
+     "s": 0.52,
+     "e": 0.62
+    },
+    {
+     "w": "in",
+     "s": 0.66,
+     "e": 0.72
+    },
+    {
+     "w": "the",
+     "s": 0.74,
+     "e": 0.82
+    },
+    {
+     "w": "afternoon,",
+     "s": 0.9,
+     "e": 1.42
+    },
+    {
+     "w": "night",
+     "s": 1.86,
+     "e": 2.08
+    },
+    {
+     "w": "will",
+     "s": 2.12,
+     "e": 2.26
+    },
+    {
+     "w": "fall",
+     "s": 2.34,
+     "e": 2.6
+    },
+    {
+     "w": "on",
+     "s": 2.66,
+     "e": 2.78
+    },
+    {
+     "w": "Egypt.",
+     "s": 2.86,
+     "e": 3.24
+    }
+   ]
+  },
+  {
+   "i": 1,
+   "text": "For six minutes and twenty seconds.",
+   "cap": "For 6 minutes and 20 seconds.",
+   "start": 3.535,
+   "end": 5.819,
+   "words": [
+    {
+     "w": "For",
+     "s": 3.56,
+     "e": 3.68
+    },
+    {
+     "w": "6",
+     "s": 3.74,
+     "e": 3.94
+    },
+    {
+     "w": "minutes",
+     "s": 4.0,
+     "e": 4.32
+    },
+    {
+     "w": "and",
+     "s": 4.72,
+     "e": 4.82
+    },
+    {
+     "w": "20",
+     "s": 4.88,
+     "e": 5.1
+    },
+    {
+     "w": "seconds.",
+     "s": 5.22,
+     "e": 5.72
+    }
+   ]
+  },
+  {
+   "i": 2,
+   "text": "It's the shadow of the Moon. August second, twenty twenty-seven. And it runs on a timetable.",
+   "cap": "It's the shadow of the Moon. August 2nd, 2027. And it runs on a timetable.",
+   "start": 6.319,
+   "end": 12.479,
+   "words": [
+    {
+     "w": "It's",
+     "s": 6.36,
+     "e": 6.5
+    },
+    {
+     "w": "the",
+     "s": 6.54,
+     "e": 6.66
+    },
+    {
+     "w": "shadow",
+     "s": 6.74,
+     "e": 7.18
+    },
+    {
+     "w": "of",
+     "s": 7.24,
+     "e": 7.3
+    },
+    {
+     "w": "the",
+     "s": 7.34,
+     "e": 7.42
+    },
+    {
+     "w": "Moon.",
+     "s": 7.48,
+     "e": 7.88
+    },
+    {
+     "w": "August",
+     "s": 8.32,
+     "e": 8.58
+    },
+    {
+     "w": "2nd,",
+     "s": 8.66,
+     "e": 9.53
+    },
+    {
+     "w": "2027.",
+     "s": 9.53,
+     "e": 10.4
+    },
+    {
+     "w": "And",
+     "s": 10.8,
+     "e": 10.9
+    },
+    {
+     "w": "it",
+     "s": 10.94,
+     "e": 11.02
+    },
+    {
+     "w": "runs",
+     "s": 11.1,
+     "e": 11.42
+    },
+    {
+     "w": "on",
+     "s": 11.48,
+     "e": 11.54
+    },
+    {
+     "w": "a",
+     "s": 11.6,
+     "e": 11.66
+    },
+    {
+     "w": "timetable.",
+     "s": 11.72,
+     "e": 12.38
+    }
+   ]
+  },
+  {
+   "i": 3,
+   "text": "It lands in Morocco at eight forty-four. Half a minute later it's in Spain, at ten forty-five.",
+   "cap": "It lands in Morocco at 8:44. Half a minute later it's in Spain, at 10:45.",
+   "start": 12.899,
+   "end": 19.556,
+   "words": [
+    {
+     "w": "It",
+     "s": 12.94,
+     "e": 13.04
+    },
+    {
+     "w": "lands",
+     "s": 13.1,
+     "e": 13.38
+    },
+    {
+     "w": "in",
+     "s": 13.42,
+     "e": 13.48
+    },
+    {
+     "w": "Morocco",
+     "s": 13.52,
+     "e": 13.98
+    },
+    {
+     "w": "at",
+     "s": 14.28,
+     "e": 14.4
+    },
+    {
+     "w": "8:44.",
+     "s": 14.46,
+     "e": 15.3
+    },
+    {
+     "w": "Half",
+     "s": 15.7,
+     "e": 15.88
+    },
+    {
+     "w": "a",
+     "s": 15.9,
+     "e": 15.94
+    },
+    {
+     "w": "minute",
+     "s": 15.98,
+     "e": 16.16
+    },
+    {
+     "w": "later",
+     "s": 16.219,
+     "e": 16.48
+    },
+    {
+     "w": "it's",
+     "s": 16.88,
+     "e": 17.0
+    },
+    {
+     "w": "in",
+     "s": 17.04,
+     "e": 17.16
+    },
+    {
+     "w": "Spain,",
+     "s": 17.24,
+     "e": 17.62
+    },
+    {
+     "w": "at",
+     "s": 18.02,
+     "e": 18.12
+    },
+    {
+     "w": "10:45.",
+     "s": 18.18,
+     "e": 19.16
+    }
+   ]
+  },
+  {
+   "i": 4,
+   "text": "Faster than a rifle bullet.",
+   "cap": "Faster than a rifle bullet.",
+   "start": 19.906,
+   "end": 21.283,
+   "words": [
+    {
+     "w": "Faster",
+     "s": 20.0,
+     "e": 20.32
+    },
+    {
+     "w": "than",
+     "s": 20.36,
+     "e": 20.44
+    },
+    {
+     "w": "a",
+     "s": 20.5,
+     "e": 20.54
+    },
+    {
+     "w": "rifle",
+     "s": 20.6,
+     "e": 20.88
+    },
+    {
+     "w": "bullet.",
+     "s": 20.94,
+     "e": 21.2
+    }
+   ]
+  },
+  {
+   "i": 5,
+   "text": "Off the line, it stays day. The pyramids are out. And the edge cuts right through Tripoli.",
+   "cap": "Off the line, it stays day. The pyramids are out. And the edge cuts right through Tripoli.",
+   "start": 21.833,
+   "end": 27.683,
+   "words": [
+    {
+     "w": "Off",
+     "s": 21.9,
+     "e": 22.04
+    },
+    {
+     "w": "the",
+     "s": 22.08,
+     "e": 22.16
+    },
+    {
+     "w": "line,",
+     "s": 22.22,
+     "e": 22.52
+    },
+    {
+     "w": "it",
+     "s": 22.88,
+     "e": 22.98
+    },
+    {
+     "w": "stays",
+     "s": 23.08,
+     "e": 23.38
+    },
+    {
+     "w": "day.",
+     "s": 23.44,
+     "e": 23.76
+    },
+    {
+     "w": "The",
+     "s": 24.12,
+     "e": 24.2
+    },
+    {
+     "w": "pyramids",
+     "s": 24.24,
+     "e": 24.64
+    },
+    {
+     "w": "are",
+     "s": 24.68,
+     "e": 24.76
+    },
+    {
+     "w": "out.",
+     "s": 24.82,
+     "e": 25.0
+    },
+    {
+     "w": "And",
+     "s": 25.36,
+     "e": 25.44
+    },
+    {
+     "w": "the",
+     "s": 25.48,
+     "e": 25.56
+    },
+    {
+     "w": "edge",
+     "s": 25.62,
+     "e": 25.86
+    },
+    {
+     "w": "cuts",
+     "s": 26.26,
+     "e": 26.58
+    },
+    {
+     "w": "right",
+     "s": 26.66,
+     "e": 26.84
+    },
+    {
+     "w": "through",
+     "s": 26.88,
+     "e": 27.12
+    },
+    {
+     "w": "Tripoli.",
+     "s": 27.18,
+     "e": 27.56
+    }
+   ]
+  },
+  {
+   "i": 6,
+   "text": "Over Egypt it slows down, because the ground runs along. So the longest night falls near Luxor.",
+   "cap": "Over Egypt it slows down, because the ground runs along. So the longest night falls near Luxor.",
+   "start": 28.133,
+   "end": 34.65,
+   "words": [
+    {
+     "w": "Over",
+     "s": 28.22,
+     "e": 28.38
+    },
+    {
+     "w": "Egypt",
+     "s": 28.5,
+     "e": 28.8
+    },
+    {
+     "w": "it",
+     "s": 28.84,
+     "e": 28.94
+    },
+    {
+     "w": "slows",
+     "s": 29.02,
+     "e": 29.28
+    },
+    {
+     "w": "down,",
+     "s": 29.34,
+     "e": 29.68
+    },
+    {
+     "w": "because",
+     "s": 30.08,
+     "e": 30.32
+    },
+    {
+     "w": "the",
+     "s": 30.34,
+     "e": 30.42
+    },
+    {
+     "w": "ground",
+     "s": 30.48,
+     "e": 30.78
+    },
+    {
+     "w": "runs",
+     "s": 30.84,
+     "e": 31.02
+    },
+    {
+     "w": "along.",
+     "s": 31.08,
+     "e": 31.44
+    },
+    {
+     "w": "So",
+     "s": 31.88,
+     "e": 32.0
+    },
+    {
+     "w": "the",
+     "s": 32.06,
+     "e": 32.119
+    },
+    {
+     "w": "longest",
+     "s": 32.18,
+     "e": 32.5
+    },
+    {
+     "w": "night",
+     "s": 32.56,
+     "e": 32.78
+    },
+    {
+     "w": "falls",
+     "s": 33.24,
+     "e": 33.52
+    },
+    {
+     "w": "near",
+     "s": 33.56,
+     "e": 33.74
+    },
+    {
+     "w": "Luxor.",
+     "s": 33.78,
+     "e": 34.28
+    }
+   ]
+  },
+  {
+   "i": 7,
+   "text": "Look up.",
+   "cap": "Look up.",
+   "start": 35.0,
+   "end": 35.538,
+   "words": [
+    {
+     "w": "Look",
+     "s": 35.06,
+     "e": 35.2
+    },
+    {
+     "w": "up.",
+     "s": 35.28,
+     "e": 35.44
+    }
+   ]
+  },
+  {
+   "i": 8,
+   "text": "There won't be a longer one until twenty-one fourteen.",
+   "cap": "There won't be a longer one until 2114.",
+   "start": 39.538,
+   "end": 42.465,
+   "words": [
+    {
+     "w": "There",
+     "s": 39.56,
+     "e": 39.66
+    },
+    {
+     "w": "won't",
+     "s": 39.7,
+     "e": 39.86
+    },
+    {
+     "w": "be",
+     "s": 39.9,
+     "e": 39.98
+    },
+    {
+     "w": "a",
+     "s": 40.02,
+     "e": 40.06
+    },
+    {
+     "w": "longer",
+     "s": 40.14,
+     "e": 40.4
+    },
+    {
+     "w": "one",
+     "s": 40.48,
+     "e": 40.62
+    },
+    {
+     "w": "until",
+     "s": 40.88,
+     "e": 41.12
+    },
+    {
+     "w": "2114.",
+     "s": 41.22,
+     "e": 42.38
+    }
+   ]
+  },
+  {
+   "i": 9,
+   "text": "Then Mecca, Yemen, Somalia. And it's gone.",
+   "cap": "Then Mecca, Yemen, Somalia. And it's gone.",
+   "start": 42.915,
+   "end": 46.553,
+   "words": [
+    {
+     "w": "Then",
+     "s": 42.98,
+     "e": 43.16
+    },
+    {
+     "w": "Mecca,",
+     "s": 43.22,
+     "e": 43.52
+    },
+    {
+     "w": "Yemen,",
+     "s": 44.02,
+     "e": 44.36
+    },
+    {
+     "w": "Somalia.",
+     "s": 44.86,
+     "e": 45.42
+    },
+    {
+     "w": "And",
+     "s": 45.8,
+     "e": 45.88
+    },
+    {
+     "w": "it's",
+     "s": 45.92,
+     "e": 46.1
+    },
+    {
+     "w": "gone.",
+     "s": 46.14,
+     "e": 46.46
+    }
+   ]
+  },
+  {
+   "i": 10,
+   "text": "Here's the timetable. Send it to the one you'd stand there with.",
+   "cap": "Here's the timetable. Send it to the one you'd stand there with.",
+   "start": 46.973,
+   "end": 50.404,
+   "words": [
+    {
+     "w": "Here's",
+     "s": 47.0,
+     "e": 47.18
+    },
+    {
+     "w": "the",
+     "s": 47.2,
+     "e": 47.28
+    },
+    {
+     "w": "timetable.",
+     "s": 47.34,
+     "e": 47.94
+    },
+    {
+     "w": "Send",
+     "s": 48.4,
+     "e": 48.56
+    },
+    {
+     "w": "it",
+     "s": 48.6,
+     "e": 48.66
+    },
+    {
+     "w": "to",
+     "s": 48.7,
+     "e": 48.76
+    },
+    {
+     "w": "the",
+     "s": 48.8,
+     "e": 48.86
+    },
+    {
+     "w": "one",
+     "s": 48.92,
+     "e": 49.06
+    },
+    {
+     "w": "you'd",
+     "s": 49.12,
+     "e": 49.28
+    },
+    {
+     "w": "stand",
+     "s": 49.36,
+     "e": 49.58
+    },
+    {
+     "w": "there",
+     "s": 49.62,
+     "e": 49.76
+    },
+    {
+     "w": "with.",
+     "s": 49.82,
+     "e": 50.02
+    }
+   ]
+  },
+  {
+   "i": 11,
+   "text": "Like and follow, and I'll remind you before it comes.",
+   "cap": "Like and follow, and I'll remind you before it comes.",
+   "start": 50.824,
+   "end": 54.086,
+   "words": [
+    {
+     "w": "Like",
+     "s": 50.9,
+     "e": 51.14
+    },
+    {
+     "w": "and",
+     "s": 51.28,
+     "e": 51.38
+    },
+    {
+     "w": "follow,",
+     "s": 51.48,
+     "e": 51.82
+    },
+    {
+     "w": "and",
+     "s": 52.16,
+     "e": 52.24
+    },
+    {
+     "w": "I'll",
+     "s": 52.28,
+     "e": 52.4
+    },
+    {
+     "w": "remind",
+     "s": 52.44,
+     "e": 52.82
+    },
+    {
+     "w": "you",
+     "s": 52.88,
+     "e": 52.96
+    },
+    {
+     "w": "before",
+     "s": 53.0,
+     "e": 53.3
+    },
+    {
+     "w": "it",
+     "s": 53.34,
+     "e": 53.44
+    },
+    {
+     "w": "comes.",
+     "s": 53.52,
+     "e": 53.98
+    }
+   ]
+  }
+ ]
+}

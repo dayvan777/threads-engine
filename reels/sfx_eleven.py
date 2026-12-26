@@ -55,6 +55,23 @@ SFX = {   # name: (seconds, how closely to follow the text, text)
   'key_press': (.6, .75, 'One single firm press of a big mechanical computer key, short deep clack, close microphone, dry, no echo'),
   'tile_clack': (.8, .7, 'One heavy wooden domino tile slammed down on a hard wooden table, single loud short sharp clack, close microphone, dry'),
   'marker': (.7, .7, 'One fast stroke of a thick felt marker across paper, short dry squeaky swish, close microphone, no other sounds'),
+  # the eclipse on a departure board
+  'flaps_big': (4, .7, 'Old Solari split-flap departure board in a railway station: the whole big board changes at once, hundreds of plastic flaps clattering fast in a dense flutter that thins out and stops after three seconds, close, dry, no voices, no music'),
+  'flaps_line': (1.2, .75, 'One line of an old split-flap airport display changes: a quick burst of fluttering plastic flaps for half a second that stops with a last click, close microphone, dry, no voices, no music'),
+  'moon_pass': (3, .6, 'A gigantic heavy object glides past extremely close: very deep swelling rumble and a massive slow whoosh from behind to the front, cinematic, no music, no voices'),
+  'shadow_rush': (5, .6, 'A colossal shadow rushes over the land: low rumbling wind that keeps roaring fast and steady, like a jet of air over a desert, deep, no engine, no music, no voices'),
+  'relay': (.8, .75, 'One single heavy electric contactor switches on a huge floodlight: one deep metallic clunk in a large hall, then silence, no hum, no music'),
+  'touchdown': (2, .65, 'Airliner tyres touch the runway: one short high chirp of rubber with a deep thump, then a brief rumble that fades, no voices, no music'),
+  'swoosh': (1.1, .7, 'One fast airy swoosh passes from left to right, bright hissing air, mid and high frequencies only, no bass, no rumble, no impact, no music'),
+  'sand_wind': (4, .65, 'A strong dry gust of desert wind rushes past with hissing grains of sand, bright and airy, starts soft, strong in the middle, fades away, no rumble, no birds, no voices, no music'),
+  'tyre_chirp': (.8, .8, 'One single very short high pitched squeal of rubber, an airplane tyre touches the runway, a quick bright chirp, dry, no engine, no rumble, no music'),
+  'bullet_by': (1.5, .7, 'One single rifle bullet whizzes past very close to the ear, short supersonic crack and a falling whistle, no gunshot, no music'),
+  'blade': (1.2, .7, 'One huge razor sharp blade slices through the air and through thick paper in a single fast stroke, clean metallic ring at the end, no music'),
+  'awe': (4, .5, 'Large crowd outdoors in the distance gasps in awe all at once, some whispers of amazement, then falls quiet, natural, no clear words, no music'),
+  'crickets': (8, .65, 'Loud field crickets chirping rhythmically on a warm summer night, several insects close to the microphone, bright high pitched chirps, steady, nothing else, no music'),
+  'birds_rush': (2.5, .6, 'A small flock of startled birds takes off all at once and flies away overhead, many flapping wings, a few short calls, outdoors, no music'),
+  'rope_snap': (1.2, .75, 'A thick tight rope snaps: one single extremely loud whip crack, then the loose end swishes away, dry, no creaking before, no voices, no music'),
+  'joy_far': (4, .5, 'Large crowd outdoors in the distance bursts into cheers, clapping and whistling, happy, natural, no clear words, no music'),
 }
 def make(n):
     d, inf, text = SFX[n]; p = f'sfx/{n}.mp3'
