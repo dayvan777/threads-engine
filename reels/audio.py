@@ -6,6 +6,7 @@ Everything is synthesized here, except the sounds a story takes from sfx/ (sfx_e
   stems    [{f, db, duck}]   ready sound tracks as long as the reel, such as the foley made from a physics film (calc/sieve_foley.py)
   mute     [[t0, t1], ...]   the music is cut dead in between
   loop     true: no fade-out, the end runs into the beginning
+  punch    [[t, db], ...]    a blow just before a word: the music steps back only when the word comes, and is raised by db until then
   duck_fx  how far the scene's own sounds step back under the voice (0..1);  limit  ceiling of everything but the voice, dB"""
 import json, os, sys
 import numpy as np, soundfile as sf
@@ -215,10 +216,13 @@ v = norm(v, .9)
 # duck the music under speech (smoothed voice envelope)
 ve = np.abs(v[:, 0]); win = int(.25 * SR)
 ve = fftconvolve(ve, np.ones(win) / win, 'same'); ve = ve / (ve.max() + 1e-9)
-duck = 1 - .55 * np.clip(ve * 4, 0, 1)
+lift = np.ones(N, 'f4')
+for t0, db in CFG.get('punch', []):   # the envelope looks 0.12 s ahead, which would swallow the blow itself
+    x = np.arange(N) / SR - t0; q = np.clip((.125 - x) / .04, 0, 1); ve = ve * (1 - q * (x > -.2)); lift += ((10 ** (db / 20) - 1) * q * np.clip((x + .012) / .008, 0, 1)).astype('f4')
+duck = (1 - .55 * np.clip(ve * 4, 0, 1)) * lift
 for a, b in CFG.get('mute', []):   # the music stops as if someone pulled the plug
     t = np.arange(N) / SR; music *= np.clip(np.maximum((a - t) / .006, (t - b) / .02), 0, 1)[:, None].astype('f4')
-duck_s = 1 - .5 * np.clip(ve * 4, 0, 1); fx *= (1 - CFG.get('duck_fx', 0) * np.clip(ve * 4, 0, 1))[:, None].astype('f4')
+duck_s = (1 - .5 * np.clip(ve * 4, 0, 1)) * lift; fx *= (1 - CFG.get('duck_fx', 0) * np.clip(ve * 4, 0, 1))[:, None].astype('f4')
 bed = music * duck[:, None] * (.85 if ORCH else .55) + fx * .55 + smp_d * duck_s[:, None] + smp
 if CFG.get('limit'):   # the loudest bangs are held by a limiter, not squashed together with the voice
     print('bed peak before the limiter %.2f at %.2f s, over it %.2f s' % (np.abs(bed).max(), np.abs(bed).max(1).argmax() / SR, (np.abs(bed).max(1) > 10 ** (CFG['limit'] / 20)).sum() / SR)); k = int(.008 * SR); g = np.minimum(1, 10 ** (CFG['limit'] / 20) / (np.abs(bed).max(1) + 1e-9)); bed = (bed * uniform_filter1d(minimum_filter1d(g, 2 * k + 1), 2 * k + 1)[:, None]).astype('f4')
