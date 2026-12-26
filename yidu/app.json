@@ -1,0 +1,85 @@
+{
+  "expo": {
+    "name": "Їду",
+    "slug": "yidu",
+    "version": "1.0.0",
+    "scheme": "yidu",
+    "orientation": "default",
+    "userInterfaceStyle": "automatic",
+    "icon": "./assets/images/icon.png",
+    "platforms": ["ios", "web"],
+    "ios": {
+      "bundleIdentifier": "app.yidu.ios",
+      "supportsTablet": true,
+      "icon": {
+        "light": "./assets/images/icon.png",
+        "dark": "./assets/images/icon-dark.png",
+        "tinted": "./assets/images/icon-tinted.png"
+      },
+      "config": { "usesNonExemptEncryption": false },
+      "infoPlist": {
+        "CFBundleDevelopmentRegion": "uk",
+        "CFBundleLocalizations": ["uk"],
+        "CFBundleAllowMixedLocalizations": true
+      }
+    },
+    "web": {
+      "output": "single",
+      "bundler": "metro",
+      "favicon": "./assets/images/favicon.png"
+    },
+    "plugins": [
+      [
+        "./plugins/with-widget-fonts",
+        {
+          "fonts": [
+            "./assets/fonts/DelaGothicOne-Regular.ttf",
+            "./assets/fonts/DINish-Medium.ttf",
+            "./assets/fonts/DINish-Bold.ttf"
+          ]
+        }
+      ],
+      ["expo-router", { "asyncRoutes": false }],
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/images/splash-light.png",
+          "imageWidth": 140,
+          "backgroundColor": "#F3F4F1",
+          "dark": { "image": "./assets/images/splash-dark.png", "backgroundColor": "#0B0F0D" }
+        }
+      ],
+      [
+        "expo-font",
+        {
+          "fonts": [
+            "./assets/fonts/DelaGothicOne-Regular.ttf",
+            "./assets/fonts/DINish-Medium.ttf",
+            "./assets/fonts/DINish-Bold.ttf"
+          ]
+        }
+      ],
+      ["expo-notifications", { "enableRemoteNotifications": false }],
+      ["expo-secure-store", { "faceIDPermission": false }],
+      [
+        "expo-widgets",
+        {
+          "bundleIdentifier": "app.yidu.ios.widgets",
+          "groupIdentifier": "group.app.yidu.ios",
+          "widgets": [
+            {
+              "name": "DaysWidget",
+              "displayName": "Скільки днів лишилось",
+              "description": "Дні за правилом 90/180 і наступна поїздка.",
+              "ios": {
+                "supportedFamilies": ["systemSmall", "systemMedium", "accessoryCircular", "accessoryRectangular", "accessoryInline"],
+                "initialLayout": "./src/widgets/days.tsx"
+              }
+            }
+          ]
+        }
+      ]
+    ],
+    "experiments": { "typedRoutes": true, "reactCompiler": true }
+  }
+}

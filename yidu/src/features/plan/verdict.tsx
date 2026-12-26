@@ -1,0 +1,173 @@
+import { View } from 'react-native';
+import Animated from 'react-native-reanimated';
+import { Button } from '@/components/button';
+import { Card } from '@/components/card';
+import { Icon } from '@/components/icon';
+import { useOpen } from '@/components/sheet';
+import { T } from '@/components/text';
+import { country } from '@/data/countries';
+import { sayPerson, sayPlan } from '@/domain/say';
+import { type PersonCheck, type PlanCheck, planVerdict, tripEnd, tripStart } from '@/domain/travel';
+import type { Day } from '@/lib/dates';
+import { dateRange, days, dayMonth } from '@/lib/uk';
+import { radius, time, useTheme } from '@/theme';
+import { rise, sink } from '@/theme/motion';
+
+export type Fix = { label: string; start: Day; end: Day };
+
+/** Готові виправлення: людина не рахує сама, а вибирає. */
+export function planFixes(check: PlanCheck, start: Day, end: Day): Fix[] {
+  if (check.ok) return [];
+  const fixes: Fix[] = [];
+  if (check.lastGood !== null && check.lastGood < end)
+    fixes.push({ label: `Повернутись ${dayMonth(check.lastGood)}`, start, end: check.lastGood });
+  if (check.shiftTo !== null)
+    fixes.push({
+      label: `Поїхати ${dayMonth(check.shiftTo)}`,
+      start: check.shiftTo,
+      end: check.shiftTo + (end - start),
+    });
+  return fixes;
+}
+
+/** Відповідь на вибрані дати разом із тим, що з нею можна зробити просто зараз. */
+export function VerdictCard({ check, start, end, onFix, onSave }: { check: PlanCheck; start: Day; end: Day; onFix: (fix: Fix) => void; onSave: () => void }) {
+  const theme = useTheme();
+  const open = useOpen();
+  const { state, why, who } = planVerdict(check);
+  const c = theme.field[state];
+  const say = sayPlan(check);
+  const fixes = planFixes(check, start, end);
+  return (
+    <Animated.View
+      testID="verdict"
+      entering={rise}
+      exiting={sink}
+      style={{ gap: 16, padding: 16, borderRadius: radius.xl, borderCurve: 'continuous', backgroundColor: c.bg, boxShadow: theme.shadow }}
+    >
+      <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 12, paddingHorizontal: 4 }}>
+        <T v="h2" color={c.ink} accessibilityLiveRegion="polite" style={{ flex: 1 }}>
+          {state === 'stop' ? say.line : say.title}
+        </T>
+        <T v="smallStrong" color={c.ink}>
+          {days(end - start + 1)}
+        </T>
+      </View>
+      {state !== 'stop' ? (
+        <Button on={c} icon="calendar-check" label="Зберегти поїздку" feel="success" onPress={onSave} />
+      ) : fixes.length > 0 ? (
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+          {fixes.map((fix) => (
+            <Button key={fix.label} on={c} size="s" label={fix.label} feel="success" onPress={() => onFix(fix)} style={{ flexGrow: 1 }} />
+          ))}
+        </View>
+      ) : why === 'passport' ? (
+        <Button on={c} size="s" icon="identification-card" label={`Змінити паспорт: ${who[0].name}`} onPress={() => open(`/traveler?id=${who[0].id}`)} />
+      ) : null}
+    </Animated.View>
+  );
+}
+
+type AnswerProps = {
+  check: PlanCheck;
+  start: Day;
+  end: Day;
+  today: Day;
+  /** Показати відповідь заголовком над людьми. */
+  title?: boolean;
+};
+
+/** Кожному свій рядок: скільки днів лишиться після поїздки або що заважає. Спершу ті, кому не можна. */
+export function PeopleAnswer({ check, start, end, today, title }: AnswerProps) {
+  const theme = useTheme();
+  const c = theme.field[planVerdict(check).state];
+  const trouble = (p: PersonCheck) => (!p.ok || p.refused ? 0 : p.leave || p.passport.length > 0 ? 1 : 2);
+  const people = [...check.people].sort((a, b) => trouble(a) - trouble(b));
+  const overlap = check.people.find((p) => p.overlaps)?.overlaps;
+  return (
+    <View style={{ gap: 12 }}>
+      <Card pad={0} style={{ overflow: 'hidden' }}>
+        {title && (
+          <Animated.View
+            accessibilityLiveRegion="polite"
+            style={{ paddingHorizontal: 20, paddingVertical: 16, gap: 2, backgroundColor: c.bg, transitionProperty: 'backgroundColor', transitionDuration: time.base }}
+          >
+            <T v="h2" color={c.ink}>
+              {sayPlan(check).title}
+            </T>
+            <T v="small" color={c.sub}>{`${dateRange(start, end)}, ${days(end - start + 1)}`}</T>
+          </Animated.View>
+        )}
+        {people.map((p, i) => (
+          <View key={p.traveler.id}>
+            {i > 0 && <View style={{ height: 1, marginLeft: 20, backgroundColor: theme.line }} />}
+            <Person person={p} state={(['stop', 'warn', 'go'] as const)[trouble(p)]} />
+          </View>
+        ))}
+      </Card>
+      {overlap && (
+        <T v="small" color={theme.sub}>
+          {`У ці дні вже записана поїздка ${country(overlap.country).to}, ${dateRange(tripStart(overlap), tripEnd(overlap, today))}. Спільні дні рахуються один раз.`}
+        </T>
+      )}
+    </View>
+  );
+}
+
+function Person({ person: p, state }: { person: PersonCheck; state: 'go' | 'warn' | 'stop' }) {
+  const theme = useTheme();
+  const numbers = state !== 'stop' && p.counts;
+  const lines = sayPerson(p);
+  return (
+    <View
+      accessible
+      accessibilityLabel={`${p.traveler.name}: ${lines.join(', ')}`}
+      style={{ flexDirection: 'row', alignItems: 'center', gap: 16, paddingHorizontal: 20, paddingVertical: 14, minHeight: 72 }}
+    >
+      <View style={{ flex: 1, gap: 2 }}>
+        <T v="strong">{p.traveler.name}</T>
+        {/* Число днів стоїть справа, тому в рядку лише пояснення. */}
+        {(numbers ? ['лишиться після поїздки', ...lines.slice(1)] : lines).map((line) => (
+          <T key={line} v="small" color={state === 'stop' ? theme.text.stop : theme.sub}>
+            {line}
+          </T>
+        ))}
+      </View>
+      {numbers ? (
+        <T v="numL" style={{ letterSpacing: -1.5 }}>
+          {p.leftAfter}
+        </T>
+      ) : (
+        <Icon name={state === 'stop' ? 'x-circle-fill' : 'check-circle-fill'} size={36} color={theme.dot[state]} />
+      )}
+    </View>
+  );
+}
+
+/** Що можна зробити, щоб поїздка стала можливою. */
+export function Fixes({ check, start, end, onFix }: { check: PlanCheck; start: Day; end: Day; onFix: (fix: Fix) => void }) {
+  const theme = useTheme();
+  const open = useOpen();
+  const { why, state, who } = planVerdict(check);
+  const list = planFixes(check, start, end);
+  if (state === 'go') return null;
+  // Коли з паспортом не пустять і на день, дати вже не допоможуть.
+  if (list.length === 0 && why === 'passport')
+    return (
+      <View style={{ gap: 12 }}>
+        {state === 'stop' && <T color={theme.sub}>Інші дати тут не допоможуть, потрібен новий паспорт. Уже є новий? Зміни дату, і відповідь оновиться.</T>}
+        <Button kind="secondary" icon="identification-card" label={`Змінити паспорт: ${who[0].name}`} onPress={() => open(`/traveler?id=${who[0].id}`)} />
+      </View>
+    );
+  if (list.length === 0) return null;
+  return (
+    <View style={{ gap: 8 }}>
+      <T v="smallStrong">Що можна зробити</T>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+        {list.map((fix, i) => (
+          <Button key={fix.label} size="s" kind={i === 0 ? 'primary' : 'secondary'} label={fix.label} feel="success" onPress={() => onFix(fix)} style={{ flexGrow: 1 }} />
+        ))}
+      </View>
+    </View>
+  );
+}

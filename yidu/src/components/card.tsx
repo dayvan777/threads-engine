@@ -1,0 +1,151 @@
+import { Children, Fragment, isValidElement, type ReactNode } from 'react';
+import { type StyleProp, View, type ViewStyle } from 'react-native';
+import { current } from '@/lib/a11y';
+import { HIT, radius, useTheme } from '@/theme';
+import { Icon, type IconName } from './icon';
+import { Press } from './press';
+import { T } from './text';
+
+/** Поверхня першого рівня: біле на папері і волосяна лінія. Без тіні. */
+export function Card({ children, style, pad = 20 }: { children: ReactNode; style?: StyleProp<ViewStyle>; pad?: number }) {
+  const theme = useTheme();
+  return (
+    <View
+      style={[
+        {
+          backgroundColor: theme.card,
+          borderRadius: radius.xl,
+          borderCurve: 'continuous',
+          borderWidth: 1,
+          borderColor: theme.line,
+          padding: pad,
+        },
+        style,
+      ]}
+    >
+      {children}
+    </View>
+  );
+}
+
+/** Список у картці: рядки розділені волосяними лініями. */
+export function List({ children, inset = 20 }: { children: ReactNode; inset?: number }) {
+  const theme = useTheme();
+  const items = Children.toArray(children).filter(isValidElement);
+  return (
+    <Card pad={0} style={{ overflow: 'hidden' }}>
+      {items.map((child, i) => (
+        <Fragment key={child.key ?? i}>
+          {i > 0 && <View style={{ height: 1, marginLeft: inset, backgroundColor: theme.line }} />}
+          {child}
+        </Fragment>
+      ))}
+    </Card>
+  );
+}
+
+type RowProps = {
+  title: string;
+  subtitle?: string;
+  /** Іконка зліва. */
+  icon?: IconName;
+  lead?: ReactNode;
+  /** Значення справа. */
+  value?: string;
+  trail?: ReactNode;
+  onPress?: () => void;
+  danger?: boolean;
+  accessibilityLabel?: string;
+  accessibilityHint?: string;
+  selected?: boolean;
+};
+
+export function Row({ title, subtitle, icon, lead, value, trail, onPress, danger, selected, ...a11y }: RowProps) {
+  const theme = useTheme();
+  const color = danger ? theme.text.stop : theme.ink;
+  const body = (
+    <>
+      {lead ?? (icon && <Icon name={icon} size={22} color={color} />)}
+      <View style={{ flex: 1, gap: 2 }}>
+        <T v="strong" color={color}>
+          {title}
+        </T>
+        {subtitle && (
+          <T v="small" color={theme.sub}>
+            {subtitle}
+          </T>
+        )}
+      </View>
+      {value && (
+        <T v="small" color={theme.sub} style={{ flexShrink: 0, maxWidth: '45%' }}>
+          {value}
+        </T>
+      )}
+      {trail}
+      {onPress && !trail && !danger && <Icon name="caret-right" size={16} color={theme.faint} />}
+    </>
+  );
+  const style: ViewStyle = {
+    minHeight: HIT + 12,
+    paddingHorizontal: 20,
+    paddingVertical: 12,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 14,
+    backgroundColor: selected ? theme.fill : undefined,
+  };
+  if (!onPress) return <View style={style}>{body}</View>;
+  return (
+    <Press
+      {...a11y}
+      accessibilityLabel={a11y.accessibilityLabel ?? [title, subtitle, value].filter(Boolean).join(', ')}
+      {...(selected === undefined ? null : current(selected))}
+      onPress={onPress}
+      row
+      style={style}
+    >
+      {body}
+    </Press>
+  );
+}
+
+/** Розділ екрана: заголовок, необов'язкова дія справа і вміст. */
+export function Section({
+  title,
+  action,
+  children,
+  hint,
+}: {
+  title: string;
+  hint?: string;
+  action?: { label: string; onPress: () => void };
+  children: ReactNode;
+}) {
+  const theme = useTheme();
+  return (
+    <View style={{ gap: 12 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12 }}>
+        <View style={{ flex: 1, gap: 2 }}>
+          <T v="h2">{title}</T>
+          {hint && (
+            <T v="small" color={theme.sub}>
+              {hint}
+            </T>
+          )}
+        </View>
+        {action && (
+          <Press
+            onPress={action.onPress}
+            accessibilityLabel={action.label}
+            style={{ minHeight: HIT, justifyContent: 'center', marginVertical: -8, marginRight: -8, paddingHorizontal: 8 }}
+          >
+            <T v="smallStrong" style={{ textDecorationLine: 'underline' }}>
+              {action.label}
+            </T>
+          </Press>
+        )}
+      </View>
+      {children}
+    </View>
+  );
+}

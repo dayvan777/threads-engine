@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>%WEB_TITLE%</title>
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#F3F4F1" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0B0F0D" />
+    <style id="expo-reset">
+      :root { color-scheme: light dark; --paper: #f3f4f1; --ink: #0d1411; }
+      @media (prefers-color-scheme: dark) { :root { --paper: #0b0f0d; --ink: #f1f4f2; } }
+      :root[data-theme='light'] { color-scheme: light; --paper: #f3f4f1; --ink: #0d1411; }
+      :root[data-theme='dark'] { color-scheme: dark; --paper: #0b0f0d; --ink: #f1f4f2; }
+      html, body { height: 100%; }
+      body { margin: 0; overflow: hidden; background: var(--paper); -webkit-tap-highlight-color: transparent; }
+      #root { display: flex; height: 100%; flex: 1; }
+      /* Два кольори: на папері видно чорнило, на чорнилі папір. */
+      :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; box-shadow: 0 0 0 2px var(--paper); }
+      [role='dialog']:focus-visible, [data-ring='in']:focus-visible { outline: none; box-shadow: none; }
+      /* Рядок у картці: зовні контур обрізала б сама картка. */
+      [data-ring='in']:focus-visible::after { content: ''; position: absolute; inset: 5px; border: 2px solid var(--ink); border-radius: 18px; pointer-events: none; }
+      /* Заставка, поки вантажиться скрипт. Риски оживають лише тоді, коли чекати довелось довше. */
+      #splash { position: fixed; inset: 0; display: grid; place-content: center; gap: 24px; background: var(--paper); }
+      #splash path { fill: var(--ink); }
+      #splash i { height: 14px; opacity: 0; background: repeating-linear-gradient(90deg, var(--ink) 0 2px, transparent 2px 4px); animation: wait 0.9s 0.6s ease-in-out infinite alternate; }
+      @keyframes wait { from { opacity: 0.1; } to { opacity: 0.5; } }
+      @media (prefers-reduced-motion: reduce) { #splash i { animation: none; opacity: 0.3; } }
+      ::-webkit-scrollbar { width: 10px; height: 10px; }
+      ::-webkit-scrollbar-thumb { background: rgba(128, 140, 134, 0.4); border-radius: 10px; border: 3px solid transparent; background-clip: content-box; }
+    </style>
+  </head>
+  <body>
+    <noscript><style>#splash { display: none; }</style>Щоб відкрити «Їду», увімкни JavaScript.</noscript>
+    <div id="root"></div>
+    <div id="splash" role="status" aria-label="Їду завантажується">
+      <svg viewBox="4 -90 205.3 116.2" width="144" aria-hidden="true"><path d="M62.1 -52.7Q50.2 -53.3 44.5 -53.4V-19.2Q50.3 -19.3 62.1 -19.9V0H4V-19.9Q15.5 -19.3 21.5 -19.2V-53.4Q15.5 -53.3 4 -52.7V-72.6H62.1ZM18.6 -83.6Q18.6 -86.2 20.5 -88.1Q22.4 -90 25.1 -90Q27.7 -90 29.6 -88.1Q31.5 -86.2 31.5 -83.6Q31.5 -80.9 29.6 -79Q27.7 -77.1 25.1 -77.1Q22.4 -77.1 20.5 -79Q18.6 -80.9 18.6 -83.6ZM34.7 -83.6Q34.7 -86.2 36.6 -88.1Q38.5 -90 41.2 -90Q43.8 -90 45.7 -88.1Q47.6 -86.2 47.6 -83.6Q47.6 -80.9 45.7 -79Q43.8 -77.1 41.2 -77.1Q38.5 -77.1 36.6 -79Q34.7 -80.9 34.7 -83.6ZM132.5 -14.2H135.5V12.7H116.6V1.8H85V12.9H66.1V-14.2H69.4Q72.8 -14.7 74.6 -16.7Q76.3 -18.7 77.3 -23.3Q78 -26.9 78 -40.5V-54.6L132.5 -54.5ZM94.2 -14.2H113.4V-37.7H96.4V-34.7Q96.3 -28.9 96.1 -25.6Q95.9 -22.2 95 -17.5Q94.8 -16.4 94.2 -14.2ZM209.3 -54.6 207 -48.8Q197.5 -23.5 187.1 0Q181.7 12 171.5 19.2Q161.3 26.5 145.9 26.2Q144 17.9 142.8 13.2Q141.5 8.6 139.5 3.9Q145 5.2 149.8 5.2Q157.6 5.2 162.2 1.9Q158.6 -8.8 153.7 -21.1Q148.8 -33.4 139.5 -54.6H163.2Q164.4 -49.6 166.5 -43Q168.6 -36.4 170.7 -30.3Q171.3 -28.4 172.7 -24.6Q174 -20.7 174.8 -18.1L177.4 -26Q184.9 -47.7 186.3 -54.6Z" /></svg>
+      <i></i>
+    </div>
+  </body>
+</html>

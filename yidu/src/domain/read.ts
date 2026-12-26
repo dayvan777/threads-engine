@@ -1,0 +1,52 @@
+import { isCountryCode } from '@/data/countries';
+import { toDay, toISO } from '@/lib/dates';
+import type { Mode } from './changes';
+import type { Passport, Status, Transport, Traveler, Trip } from './travel';
+
+/** Читання даних, яким не можна вірити на слово: з диска, з чужого файлу, зі старої версії. */
+export type Obj = Record<string, unknown>;
+export const isObj = (x: unknown): x is Obj => typeof x === 'object' && x !== null && !Array.isArray(x);
+export const isText = (x: unknown): x is string => typeof x === 'string' && x.length > 0;
+export const list = (x: unknown): unknown[] => (Array.isArray(x) ? x : []);
+/** Дата, яка справді існує в календарі. */
+export const isDate = (x: unknown): x is string => isText(x) && /^\d{4}-\d{2}-\d{2}$/.test(x) && toISO(toDay(x)) === x;
+export const oneOf = <V extends string>(x: unknown, values: readonly V[]): V | undefined => values.find((v) => v === x);
+
+export const TRANSPORT: readonly Transport[] = ['bus', 'car', 'foot', 'train', 'plane'];
+export const MODES: readonly Mode[] = ['bus', 'car', 'foot'];
+
+export const readStatus = (x: unknown): Status => {
+  if (!isObj(x) || !isCountryCode(x.country) || (x.kind !== 'protection' && x.kind !== 'residence')) return { kind: 'visaFree' };
+  const since = isDate(x.since) ? x.since : undefined;
+  const until = isDate(x.until) ? x.until : undefined;
+  const real = !since || !until || since <= until;
+  return { kind: x.kind, country: x.country, ...(real && since && { since }), ...(real && until && { until }) };
+};
+
+export const readPassport = (x: unknown): Passport => ({
+  ...(isObj(x) && isDate(x.issued) && { issued: x.issued }),
+  ...(isObj(x) && isDate(x.expires) && { expires: x.expires }),
+});
+
+export const readTraveler = (x: unknown): Traveler | null =>
+  isObj(x) && isText(x.id) && isText(x.name)
+    ? { id: x.id, name: x.name, child: x.child === true, status: readStatus(x.status), passport: readPassport(x.passport) }
+    : null;
+
+export const readTrip = (x: unknown, people: Set<string>): Trip | null => {
+  if (!isObj(x) || !isText(x.id) || !isCountryCode(x.country) || !isDate(x.start)) return null;
+  const end = x.end ?? null;
+  if (end !== null && !(isDate(end) && end >= x.start)) return null;
+  const travelerIds = list(x.travelerIds).filter((id): id is string => isText(id) && people.has(id));
+  if (travelerIds.length === 0) return null;
+  const transport = oneOf(x.transport, TRANSPORT);
+  return {
+    id: x.id,
+    travelerIds,
+    country: x.country,
+    start: x.start,
+    end,
+    ...(transport && { transport }),
+    ...(isText(x.crossingId) && { crossingId: x.crossingId }),
+  };
+};
