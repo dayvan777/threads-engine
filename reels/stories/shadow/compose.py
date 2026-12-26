@@ -157,7 +157,7 @@ for t, cells, text in TURNS:   # the board: a burst as long as the line that tur
     if t < 0 or BOARD < t < BOARD + 2: continue
     big = cells >= 5; s('flaps_line', t, (-9 if big else -12) + (0 if t - last > .12 else -4), rate=1 + .05 * rn.uniform(-1, 1), len=round(.16 + .035 * cells, 2), out=.08, pan=round(rn.uniform(-.25, .25), 2), duck=.5, **{'from': 0 if big else .16}); last = t
 s('flaps_big', 2.64, -19, len=3.1, out=.4, duck=.6, **{'from': .2}); s('flaps_big', T0, -20, len=2.4, out=.3, duck=.6, **{'from': .4})   # the clocks that run all the time
-s('flaps_big', 19.9, -17, len=2.0, out=.3, duck=.6, **{'from': .3}); s('flaps_big', 28.9, -21, len=2.9, out=.4, duck=.6, **{'from': .3}); s('flaps_big', 35.32, -25, len=3.7, out=.3, duck=0); s('flaps_big', 39.95, -13, len=1.27, out=.05, duck=.5, rate=1.1); s('flaps_big', 51.2, -21, len=3.0, out=.6, duck=.6)
+s('flaps_big', 19.9, -17, len=2.0, out=.3, duck=.6, **{'from': .3}); s('flaps_big', 28.9, -21, len=2.9, out=.4, duck=.6, **{'from': .3}); s('flaps_big', 35.62, -25, len=3.4, out=.3, duck=0); s('flaps_big', 39.95, -13, len=1.27, out=.05, duck=.5, rate=1.1); s('flaps_big', 51.2, -21, len=3.0, out=.6, duck=.6)
 s('flaps_big', BOARD + .08, -3, len=2.6, out=.9, duck=.45); s('flaps_line', BOARD + .10, -8, len=.6, out=.2, pan=-.4, duck=.5); s('flaps_line', BOARD + .40, -8, len=.6, out=.2, pan=.4, rate=1.06, duck=.5); s('sign_flap', BOARD + 1.15, -11, duck=.5, out=.2)
 s('shadow_rush', -.9, -13, len=3.7, out=.6, duck=.6, **{'from': 0}); s('crickets', 2.7, -21, len=3.2, out=.6, duck=.6, **{'in': .4, 'from': .6})
 s('whoosh', 5.72, -11, out=.4, duck=.6); s('moon_pass', 6.42, -5, len=2.3, out=.8, duck=.5, rate=1.0); s('pop', 7.76, -13, duck=.6)
