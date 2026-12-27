@@ -53,7 +53,7 @@ export function EmbroiderySheet() {
   };
 
   return (
-    <Sheet title="Звідки твій рід?" footer={<Button icon="check" label={region ? 'Вишивати так' : 'Вибери край'} disabled={!region} onPress={save} />}>
+    <Sheet title="Звідки твій рід?" footer={<Button icon="check" label={region ? 'Вишивати так' : 'Вибери край'} disabled={!region} feel="sew" onPress={save} />}>
       <Preview style={style} />
       <View style={{ gap: 4, marginTop: -8 }}>
         <T v="strong">{style.label}</T>

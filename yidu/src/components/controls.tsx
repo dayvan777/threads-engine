@@ -140,7 +140,7 @@ export function Toggle({
       accessibilityLabel={title}
       accessibilityHint={subtitle}
       aria-checked={value}
-      feel="tick"
+      feel="flip"
       row
       onPress={() => onChange(!value)}
       style={{ minHeight: 56, paddingHorizontal: 20, paddingVertical: 12, flexDirection: 'row', alignItems: 'center', gap: 14 }}

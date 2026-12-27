@@ -79,7 +79,7 @@ function Running({ queue }: { queue: QueueSession }) {
   // Новий чай чути рукою.
   const cups = useRef(tea.cups);
   useEffect(() => {
-    if (tea.cups > cups.current) haptic.tap();
+    if (tea.cups > cups.current) haptic.tea();
     cups.current = tea.cups;
   }, [tea.cups]);
 

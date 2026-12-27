@@ -61,7 +61,7 @@ function motifsFor(trips: readonly RushnykTrip[], style: Style): Motif[] {
 }
 
 /** Нитки смуги: хрестик, тінь під білою ниткою, світлий візерунок по темному. */
-function sew(rows: Rows, style: Style, i: number, cell: number, x: number, y: number): Art[] {
+export function sew(rows: Rows, style: Style, i: number, cell: number, x: number, y: number): Art[] {
   const width = r1(cell * STITCH);
   const main = style.main[i % style.main.length];
   const second = style.second[i % style.second.length];

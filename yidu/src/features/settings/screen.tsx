@@ -16,6 +16,7 @@ import { useStore } from '@/state/store';
 import { DataSection } from './data-section';
 import { DemoCard } from './demo-card';
 import { Farewell } from './farewell';
+import { FeelSection } from './feel-section';
 import { QueueSection } from './queue-section';
 
 /** Патерн: налаштування. Спершу люди, потім вигляд і сповіщення, внизу дані. */
@@ -41,9 +42,9 @@ export function SettingsScreen() {
         <List>
           <EmbroideryRow />
           <Row icon="device-mobile-fill" tone="navy" title="Віджет і таймер" subtitle="Як це виглядає на iPhone" onPress={() => router.push('/widgets')} />
-          {NOTIFY && <Toggle icon="vibrate-fill" tone="plum" title="Вібрація" subtitle="Легкий відгук на дотик і штамп" value={settings.haptics} onChange={(haptics) => set({ haptics })} />}
         </List>
       </Section>
+      <FeelSection />
       <Reminders />
       <QueueSection />
       <DataSection />

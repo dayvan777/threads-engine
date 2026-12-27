@@ -44,9 +44,9 @@
         "expo-splash-screen",
         {
           "image": "./assets/images/splash-light.png",
-          "imageWidth": 140,
-          "backgroundColor": "#F3F4F1",
-          "dark": { "image": "./assets/images/splash-dark.png", "backgroundColor": "#0B0F0D" }
+          "imageWidth": 168,
+          "backgroundColor": "#E9EEF5",
+          "dark": { "image": "./assets/images/splash-dark.png", "backgroundColor": "#0E1420" }
         }
       ],
       [
@@ -57,6 +57,36 @@
             "./assets/fonts/DINish-Medium.ttf",
             "./assets/fonts/DINish-Bold.ttf"
           ]
+        }
+      ],
+      [
+        "expo-quick-actions/icon/plugin",
+        {
+          "klek": { "image": "./assets/images/icons/klek.png" },
+          "sunflower": { "image": "./assets/images/icons/sunflower.png" },
+          "bag": { "image": "./assets/images/icons/bag.png" },
+          "road": { "image": "./assets/images/icons/road.png" },
+          "bus": { "image": "./assets/images/icons/bus.png" },
+          "tea": { "image": "./assets/images/icons/tea.png" },
+          "cloth_naddnipro": { "image": "./assets/images/icons/cloth_naddnipro.png" },
+          "cloth_poltava": { "image": "./assets/images/icons/cloth_poltava.png" },
+          "cloth_sloboda": { "image": "./assets/images/icons/cloth_sloboda.png" },
+          "cloth_polissia": { "image": "./assets/images/icons/cloth_polissia.png" },
+          "cloth_podillia": { "image": "./assets/images/icons/cloth_podillia.png" },
+          "cloth_borshchiv": { "image": "./assets/images/icons/cloth_borshchiv.png" },
+          "cloth_bukovyna": { "image": "./assets/images/icons/cloth_bukovyna.png" },
+          "cloth_kosmach": { "image": "./assets/images/icons/cloth_kosmach.png" },
+          "cloth_sokal": { "image": "./assets/images/icons/cloth_sokal.png" },
+          "cloth_zakarpattia": { "image": "./assets/images/icons/cloth_zakarpattia.png" }
+        }
+      ],
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "Їду не записує звук і ніколи не просить мікрофон.",
+          "recordAudioAndroid": false,
+          "enableBackgroundPlayback": false,
+          "enableBackgroundRecording": false
         }
       ],
       ["expo-notifications", { "enableRemoteNotifications": false }],

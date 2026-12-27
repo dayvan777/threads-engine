@@ -13,6 +13,7 @@ import { RecoveryScreen } from '@/features/recovery/screen';
 import { hideSplash, keepSplash } from '@/lib/splash';
 import { usePlusSync } from '@/state/plus';
 import { useReminderLinks, useReminderSync } from '@/state/reminders';
+import { useShortcuts } from '@/state/shortcuts';
 import { useStore } from '@/state/store';
 import { useWidgetSync } from '@/state/widgets';
 import { dark, light, ThemeContext } from '@/theme';
@@ -87,6 +88,7 @@ export default function RootLayout() {
 function Screens({ paper }: { paper: string }) {
   const onboarded = useStore((s) => s.onboarded);
   useReminderLinks();
+  useShortcuts();
   return (
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: paper } }}>
       <Stack.Protected guard={onboarded}>
@@ -96,6 +98,7 @@ function Screens({ paper }: { paper: string }) {
         <Stack.Screen name="traveler" options={sheet} />
         <Stack.Screen name="country/[code]" options={sheet} />
         <Stack.Screen name="embroidery" options={sheet} />
+        <Stack.Screen name="icons" options={sheet} />
         <Stack.Screen name="plus" options={sheet} />
         <Stack.Screen name="settings" />
         <Stack.Screen name="widgets" />

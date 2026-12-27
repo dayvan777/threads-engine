@@ -22,6 +22,7 @@ import { TripPacking } from '@/features/guide/packing';
 import { Fixes, PeopleAnswer } from '@/features/plan/verdict';
 import { slider } from '@/lib/a11y';
 import { addMonths, type Day, toDay, toISO } from '@/lib/dates';
+import { haptic } from '@/lib/haptics';
 import { newId } from '@/lib/id';
 import { capitalize, dateRange, dateRangeSmart, dayMonth, days, daysWord, relativeDay } from '@/lib/uk';
 import { useDraft } from '@/state/drafts';
@@ -84,6 +85,7 @@ function TripEditor({ trip, onSaved }: { trip: Trip | undefined; onSaved: () => 
     const store = useStore.getState();
     const before = pickData(store);
     store.saveTrip({ ...next, id: trip?.id ?? newId() });
+    haptic.success();
     form.done();
     showToast(`Поїздку ${country(code).to} збережено`, () => useStore.getState().restore(before));
     onSaved();
@@ -98,7 +100,7 @@ function TripEditor({ trip, onSaved }: { trip: Trip | undefined; onSaved: () => 
   return (
     <Sheet
       title={trip ? 'Змінити поїздку' : 'Нова поїздка'}
-      footer={<Button icon="check" label="Зберегти поїздку" feel="success" onPress={save} />}
+      footer={<Button icon="check" label="Зберегти поїздку" onPress={save} />}
     >
       {form.restored && <Restored onClear={form.clear} />}
       <Field label="Країна">

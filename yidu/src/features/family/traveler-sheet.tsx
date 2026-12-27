@@ -14,6 +14,7 @@ import type { Passport, Traveler } from '@/domain/travel';
 import { overview, tripsOf } from '@/domain/travel';
 import { sayAnswer } from '@/domain/say';
 import { addMonths, toDay } from '@/lib/dates';
+import { haptic } from '@/lib/haptics';
 import { newId } from '@/lib/id';
 import { dayMonthYear, plural } from '@/lib/uk';
 import { useDraft } from '@/state/drafts';
@@ -45,6 +46,7 @@ export function TravelerSheet() {
     const next: Traveler = { id: person?.id ?? newId(), name: name.trim(), child, status, passport };
     const store = useStore.getState();
     store.saveTraveler(next);
+    haptic.success();
     form.done();
     if (!person) store.setActive(next.id);
     leave();
@@ -87,7 +89,7 @@ export function TravelerSheet() {
           content: <DaysAnswer state={o.state} {...sayAnswer(o, today, today)} aside={<Token icon={basis.icon} color={basis.color} size={104} style={{ transform: [{ rotate: '7deg' }] }} />} />,
         }
       }
-      footer={<Button icon="check" label={person ? 'Зберегти зміни' : 'Додати людину'} feel="success" onPress={save} />}
+      footer={<Button icon="check" label={person ? 'Зберегти зміни' : 'Додати людину'} onPress={save} />}
     >
       <Form form={fields}>
         {form.restored && <Restored onClear={form.clear} />}

@@ -224,7 +224,7 @@ export function TimeStrip({ day, today, trips, stays, until, opensOn, used, colo
             tabIndex={-1}
             accessible={false}
             onPress={() => {
-              haptic.tap();
+              haptic.clack();
               setCheer((n) => n + 1);
             }}
             style={{ position: 'absolute', left: s.pointer - 8, top: 4, width: 52, height: 52 }}
