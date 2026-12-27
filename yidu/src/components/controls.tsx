@@ -10,6 +10,7 @@ import { Icon, type IconName } from './icon';
 import { Press } from './press';
 import { Seam } from './seam';
 import { T } from './text';
+import { type Spool, Token } from './token';
 
 const WEB = process.env.EXPO_OS === 'web';
 /** Поле навколо повзунка в перемикачі. */
@@ -120,11 +121,15 @@ export function Switcher({ on }: { on: boolean }) {
 export function Toggle({
   title,
   subtitle,
+  icon,
+  tone = 'blue',
   value,
   onChange,
 }: {
   title: string;
   subtitle?: string;
+  icon?: IconName;
+  tone?: Spool;
   value: boolean;
   onChange: (value: boolean) => void;
 }) {
@@ -138,8 +143,9 @@ export function Toggle({
       feel="tick"
       row
       onPress={() => onChange(!value)}
-      style={{ minHeight: 56, paddingHorizontal: 20, paddingVertical: 12, flexDirection: 'row', alignItems: 'center', gap: 16 }}
+      style={{ minHeight: 56, paddingHorizontal: 20, paddingVertical: 12, flexDirection: 'row', alignItems: 'center', gap: 14 }}
     >
+      {icon && <Token icon={icon} color={tone} size={36} />}
       <View style={{ flex: 1, gap: 2 }}>
         <T v="strong">{title}</T>
         {subtitle && (

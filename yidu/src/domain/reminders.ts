@@ -5,7 +5,7 @@ import { countedParts, currentTrip, overview, permitOn, type Traveler, type Trip
 
 export type Reminder = {
   id: string;
-  kind: 'limit' | 'trip' | 'passport';
+  kind: 'limit' | 'trip' | 'passport' | 'plus';
   day: Day;
   title: string;
   body: string;
@@ -93,3 +93,13 @@ export function planReminders({ trips, travelers, now, limit, passport }: Input)
 
   return list.sort((a, b) => a.day - b.day);
 }
+
+/** Обіцяне попередження перед першим списанням за Плюс. */
+export const renewalReminder = ({ day, last }: { day: Day; last: Day }): Reminder => ({
+  id: 'plus-renewal',
+  kind: 'plus',
+  day,
+  title: 'Безкоштовний час добігає кінця',
+  body: `Їду Плюс безкоштовний до ${dayMonth(last)}. Потім App Store спише оплату. Передумаєш, скасуй завчасно.`,
+  href: '/plus',
+});

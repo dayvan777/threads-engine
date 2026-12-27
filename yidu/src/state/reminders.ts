@@ -2,9 +2,10 @@ import { type Href, useRouter } from 'expo-router';
 import { useEffect, useMemo } from 'react';
 import { AppState } from 'react-native';
 import { create } from 'zustand';
-import { planReminders, type Reminder } from '@/domain/reminders';
+import { planReminders, type Reminder, renewalReminder } from '@/domain/reminders';
 import { type Access, askAccess, getAccess, NOTIFY, onOpen, schedule } from '@/lib/notify';
 import { useToday } from './hooks';
+import { usePlusStore } from './plus';
 import { useStore } from './store';
 
 /** Чи дозволені сповіщення; null: ще не знаємо. */
@@ -28,11 +29,13 @@ export function useReminderSync() {
   const trips = useStore((s) => s.trips);
   const travelers = useStore((s) => s.travelers);
   const { limitReminders: limit, passportReminders: passport, sample } = useStore((s) => s.settings);
-  const plan = useMemo(
+  // Поза покупкою це null, тож перемикач не чіпає решту нагадувань.
+  const renewal = usePlusStore((s) => (s.remind ? s.renewal : null));
+  const plan = useMemo(() => {
     // Вигадані люди з прикладу нікого не повинні будити.
-    () => JSON.stringify(sample ? [] : planReminders({ trips, travelers, now: today, limit, passport })),
-    [trips, travelers, today, limit, passport, sample],
-  );
+    const own = sample ? [] : planReminders({ trips, travelers, now: today, limit, passport });
+    return JSON.stringify(renewal ? [...own, renewalReminder(renewal)] : own);
+  }, [trips, travelers, today, limit, passport, sample, renewal]);
 
   useEffect(() => {
     if (!NOTIFY) return;

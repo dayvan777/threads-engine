@@ -76,8 +76,8 @@ export function DataSection() {
   return (
     <Section title="Мої дані" hint="Усе зберігається лише на цьому пристрої. Без акаунта і без сервера.">
       <List>
-        <Row icon="export" title="Зберегти копію" subtitle={PASTE ? 'Текст у буфер обміну' : 'Файл, який можна надіслати собі'} onPress={() => void save()} />
-        <Row icon="download-simple" title="Відновити з копії" onPress={() => void open()} />
+        <Row icon="floppy-disk-fill" tone="blue" title="Зберегти копію" subtitle={PASTE ? 'Текст у буфер обміну' : 'Файл, який можна надіслати собі'} onPress={() => void save()} />
+        <Row icon="folder-open-fill" tone="navy" title="Відновити з копії" onPress={() => void open()} />
         <Row icon="trash" title="Стерти всі дані" danger onPress={erase} />
       </List>
       {(pasting || error) && (

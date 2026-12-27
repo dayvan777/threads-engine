@@ -12,6 +12,8 @@ export type Block =
   /** Два-три головні числа статті: значення і що воно означає. */
   | { kind: 'facts'; rows: [string, string][] }
   | { kind: 'link'; title: string; url: string }
+  /** Кілька посилань одним списком: назва, пояснення, адреса. */
+  | { kind: 'links'; rows: [string, string, string][] }
   | { kind: 'go'; label: string; href: '/plan' | '/' | '/passport' | '/border' };
 
 export type ArticleId =

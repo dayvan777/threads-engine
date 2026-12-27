@@ -19,7 +19,9 @@ import { checkTrip, countedDays, daysAway, type Traveler, type Trip, tripEnd, tr
 import { type Day, yearMonth } from '@/lib/dates';
 import { dateRange, dateRangeSmart, days, plural, relativeDay } from '@/lib/uk';
 import { useActive, useToday } from '@/state/hooks';
+import { usePlus } from '@/state/plus';
 import { useStore } from '@/state/store';
+import { PlusCard } from '@/features/plus/card';
 import { YearCard } from '@/features/year/card';
 import { useLayout, useTheme } from '@/theme';
 import { Cloth, GAP, SIDE } from './cloth';
@@ -45,6 +47,7 @@ export function PassportScreen() {
   const travelers = useStore((s) => s.travelers);
   const trips = useStore((s) => s.trips);
   const setActive = useStore((s) => s.setActive);
+  const plus = usePlus();
   const [look, setLook] = useState<Look>('cloth');
 
   const view = useMemo(() => passportOf(trips, me, today), [trips, me, today]);
@@ -63,20 +66,24 @@ export function PassportScreen() {
     <List>
       {been.length > 0 && (
         <Row
-          icon="export"
+          icon="file-text-fill"
+          tone="blue"
           title={EXPORT_LABEL}
           subtitle="Поїздки за 180 днів, українською та англійською. Стане в пригоді, якщо спитають на кордоні."
           onPress={() => exportReport(stayReport(trips, me, today), me)}
         />
       )}
       <Row
-        icon="seal-check"
+        icon="seal-check-fill"
+        tone="green"
         title="Справжніх штампів більше немає"
         subtitle="З квітня 2026 у Шенгені дні рахує система EES. Тому варто мати власний запис."
         onPress={() => router.push('/article/ees')}
       />
     </List>
   );
+  // Хто вже вишив хоч одну поїздку, знає, що пропонуємо. Решту не турбуємо.
+  const offer = been.length > 0 && !plus && <PlusCard />;
   const add = () => router.push('/trip');
   const pages =
     look === 'cloth' || been.length === 0 ? (
@@ -113,6 +120,7 @@ export function PassportScreen() {
             <YearCard />
             {look !== 'cloth' && tickets && <Section title="Попереду">{tickets}</Section>}
             <Europe places={view.places} />
+            {offer}
             {about}
           </View>
         </View>
@@ -123,6 +131,7 @@ export function PassportScreen() {
           {pages}
           <YearCard />
           <Europe places={view.places} />
+          {offer}
           {about}
         </>
       )}

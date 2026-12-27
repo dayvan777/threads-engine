@@ -1,0 +1,26 @@
+import { legal } from './legal';
+
+const all = (id: string) => JSON.stringify(legal(id));
+
+it('кожна адреса, до якої звертається застосунок, названа в політиці', () => {
+  const fs = require('fs');
+  const root = `${require('path').resolve('.')}/src/live`;
+  const code: string = fs
+    .readdirSync(root)
+    .filter((f: string) => !f.includes('.test.'))
+    .map((f: string) => fs.readFileSync(`${root}/${f}`, 'utf8'))
+    .join('\n');
+  const hosts = new Set([...code.matchAll(/https:\/\/([a-z0-9.-]+)/g)].map((m) => m[1].replace(/^(www|api)\./, '')));
+  expect(hosts.size).toBeGreaterThan(1);
+  for (const host of hosts) expect(all('privacy')).toContain(host);
+});
+
+it('політика каже про все, до чого застосунок просить доступ', () => {
+  for (const word of ['Фото', 'Місце', 'Сповіщення', 'App Store']) expect(all('privacy')).toContain(word);
+});
+
+it('умови називають правила підписки', () => {
+  for (const word of ['поновлюється', 'скасувати', 'повернення коштів', 'stdeula']) expect(all('terms').toLowerCase()).toContain(word);
+});
+
+it('іншого документа немає', () => expect(legal('rule90')).toBeUndefined());

@@ -11,6 +11,7 @@ import { StampHost } from '@/components/stamp-host';
 import { ToastHost } from '@/components/toast';
 import { RecoveryScreen } from '@/features/recovery/screen';
 import { hideSplash, keepSplash } from '@/lib/splash';
+import { usePlusSync } from '@/state/plus';
 import { useReminderLinks, useReminderSync } from '@/state/reminders';
 import { useStore } from '@/state/store';
 import { useWidgetSync } from '@/state/widgets';
@@ -46,6 +47,7 @@ export default function RootLayout() {
   const show = (ready || lost) && (loaded || failed !== null);
   useReminderSync();
   useWidgetSync();
+  usePlusSync();
 
   useEffect(() => {
     if (show) hideSplash();

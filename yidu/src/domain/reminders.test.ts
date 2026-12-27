@@ -1,5 +1,5 @@
 import { toDay, toISO } from '@/lib/dates';
-import { fireAt, planReminders } from './reminders';
+import { fireAt, planReminders, renewalReminder } from './reminders';
 import type { Traveler, Trip } from './travel';
 
 const TODAY = toDay('2026-12-25');
@@ -86,4 +86,15 @@ it('дотик до нагадування веде туди, де можна щ
 
 it('приходить о десятій ранку за годинником телефона', () => {
   expect(fireAt(toDay('2027-03-29'))).toEqual(new Date(2027, 2, 29, 10, 0));
+});
+
+it('про перше списання попереджає заздалегідь і веде туди, де його скасовують', () => {
+  const last = toDay('2027-01-05');
+  expect(renewalReminder({ day: last - 2, last })).toMatchObject({
+    kind: 'plus',
+    day: last - 2,
+    title: 'Безкоштовний час добігає кінця',
+    body: 'Їду Плюс безкоштовний до 5 січня. Потім App Store спише оплату. Передумаєш, скасуй завчасно.',
+    href: '/plus',
+  });
 });

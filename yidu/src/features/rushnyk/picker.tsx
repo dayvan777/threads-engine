@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { View } from 'react-native';
 import { rushnyk } from '@/art/rushnyk';
 import type { Art } from '@/art/shape';
@@ -26,6 +26,11 @@ export function EmbroiderySheet() {
   const set = useStore((s) => s.set);
   const [region, setRegion] = useState(saved.region);
   const [id, setId] = useState<StyleId>(saved.embroidery);
+  // Вишивка, по яку пішли до Плюса: після покупки вона вже на полотні.
+  const [wanted, setWanted] = useState<StyleId | null>(null);
+  useEffect(() => {
+    if (plus && wanted) setId(wanted);
+  }, [plus, wanted]);
   const own = regionStyles(region);
   const place = REGIONS.find((r) => r.name === region);
   const style = styleOf(id);
@@ -38,8 +43,9 @@ export function EmbroiderySheet() {
   };
   const pick = (next: StyleId) => {
     haptic.tick();
-    if (canSew(next, region, plus)) setId(next);
-    else router.push('/plus?from=embroidery');
+    if (canSew(next, region, plus)) return setId(next);
+    setWanted(next);
+    router.push(`/plus?from=embroidery&style=${next}`);
   };
   const save = () => {
     set({ region, embroidery: id });

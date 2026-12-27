@@ -31,6 +31,8 @@ type Props = {
   answer?: { colors: FieldColors; content: ReactNode };
   /** Головна дія: завжди видима внизу. */
   footer?: ReactNode;
+  /** Тиха дія поруч із хрестиком. */
+  action?: ReactNode;
 };
 
 /** Вміст маршруту, який відкривається шторкою. На iOS шторку малює система, на вебі Dialog. */
@@ -48,7 +50,7 @@ export function Sheet(props: Props) {
   );
 }
 
-function Body({ title, answer, children, footer }: Props) {
+function Body({ title, answer, children, footer, action }: Props) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const { width: full } = useWindowDimensions();
@@ -77,6 +79,7 @@ function Body({ title, answer, children, footer }: Props) {
         <T v="h1" color={c?.ink} style={{ flex: 1 }}>
           {title}
         </T>
+        {action}
         <IconButton icon="x" label="Закрити" keys="Esc" on={c} onPress={close ?? leave} />
       </Animated.View>
       <FormScroll style={{ flexShrink: 1 }} contentContainerStyle={{ paddingBottom: footer ? 24 : 24 + insets.bottom }}>

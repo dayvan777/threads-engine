@@ -1,6 +1,7 @@
 import type { IconName } from '@/components/icon';
 import type { Spool } from '@/components/token';
 import type { ArticleId } from '@/data/guide';
+import type { Legal } from '@/data/legal';
 
 export type Thing = { icon: IconName; color: Spool };
 
@@ -29,7 +30,7 @@ const THINGS: Record<string, Thing> = {
 export const thing = (id: string): Thing => THINGS[id] ?? { icon: 'star-fill', color: 'blue' };
 
 /** Обкладинки статей: колір від розділу, щоб сусідні теми трималися купи. */
-export const COVER: Record<ArticleId, Thing> = {
+export const COVER: Record<ArticleId | Legal['id'], Thing> = {
   questions: { icon: 'identification-card-fill', color: 'blue' },
   leaving: { icon: 'file-text-fill', color: 'navy' },
   customs: { icon: 'suitcase-rolling-fill', color: 'orange' },
@@ -42,4 +43,7 @@ export const COVER: Record<ArticleId, Thing> = {
   car: { icon: 'car-fill', color: 'yellow' },
   pets: { icon: 'dog-fill', color: 'orange' },
   phone: { icon: 'device-mobile-fill', color: 'navy' },
+  privacy: { icon: 'shield-check-fill', color: 'green' },
+  terms: { icon: 'file-text-fill', color: 'navy' },
+  thanks: { icon: 'heart-fill', color: 'red' },
 };
