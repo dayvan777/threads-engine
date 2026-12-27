@@ -7,6 +7,7 @@ import { Checkpoint } from '@/components/checkpoint';
 import { T } from '@/components/text';
 import { isOpen, type Line } from '@/domain/queues';
 import { plural } from '@/lib/uk';
+import { SERVER } from '@/live/server';
 import { LIVE_AVAILABLE, useLive } from '@/state/live';
 import { useStore } from '@/state/store';
 import { EDGE, radius, useTheme } from '@/theme';
@@ -29,6 +30,8 @@ export function NoData({ lines, now }: { lines: Line[]; now: number }) {
           ? 'Тариф Nakordoni не містить цих країн. Додай їх в особистому кабінеті.'
           : problem === 'down' || (official && polishDown)
             ? `${problem ? 'Nakordoni' : 'granica.gov.pl'} не відповідає. Спробуємо ще раз за кілька хвилин.`
+            : SERVER
+              ? 'За останні години ніхто не поділився часом. Засічи свій час, і його побачать інші.'
             : !LIVE_AVAILABLE
               ? 'Черг у браузері не видно: сайти з ними пускають лише застосунок. Години роботи й обмеження справжні.'
               : key || official

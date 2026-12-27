@@ -2,10 +2,11 @@ import { useState } from 'react';
 import { View } from 'react-native';
 import { Button } from '@/components/button';
 import { Card, List, Row, Section } from '@/components/card';
-import { Input } from '@/components/controls';
+import { Input, Toggle } from '@/components/controls';
 import { Icon } from '@/components/icon';
 import { LinkRow } from '@/components/link';
 import { T } from '@/components/text';
+import { SERVER } from '@/live/server';
 import { askConfirm } from '@/state/overlay';
 import { LIVE_AVAILABLE, refreshLive, setLiveKey, useLive } from '@/state/live';
 import { useStore } from '@/state/store';
@@ -22,7 +23,8 @@ export const LIVE_PROBLEM = {
 export function QueueSection() {
   const theme = useTheme();
   const { key, loading, problem, readings } = useLive();
-  const { mode, direction } = useStore((s) => s.settings);
+  const { mode, direction, shareWaits, sample } = useStore((s) => s.settings);
+  const set = useStore((s) => s.set);
   const [draft, setDraft] = useState('');
   const [empty, setEmpty] = useState(false);
 
@@ -36,8 +38,25 @@ export function QueueSection() {
     await refreshLive(mode, direction);
   };
 
+  const mine = SERVER && !sample && (
+    <List>
+      <Toggle
+        icon="broadcast-fill"
+        tone="green"
+        title="Ділитись моїм часом"
+        subtitle="Пункт, напрямок, транспорт і хвилини. Без імені"
+        value={shareWaits === true}
+        onChange={(on) => set({ shareWaits: on })}
+      />
+    </List>
+  );
+
   if (!LIVE_AVAILABLE)
-    return (
+    return mine ? (
+      <Section title="Живі черги" hint="Час у черзі кажуть люди, які щойно перетнули кордон.">
+        {mine}
+      </Section>
+    ) : (
       <Section title="Живі черги">
         <Card>
           <T>У браузері живих черг немає: сайти з даними не відповідають стороннім сторінкам. У застосунку на iPhone їх можна підключити.</T>
@@ -48,6 +67,7 @@ export function QueueSection() {
   const works = readings.some((r) => r.source === 'nakordoni');
   return (
     <Section title="Живі черги" hint="З Польщі в Україну час показує granica.gov.pl, підключати нічого не треба.">
+      {mine}
       {key ? (
         <List>
           <Row

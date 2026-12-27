@@ -5,17 +5,19 @@ import { crossing, type Neighbour } from '@/data/crossings';
 import type { Direction, Mode } from '@/domain/changes';
 import { LIVE_FRESH, type LiveReading } from '@/domain/queues';
 import { secret } from '@/lib/secret';
+import { fetchCommunity } from '@/live/community';
 import { fetchGranica } from '@/live/granica';
 import { fetchNakordoni, NakordoniError, type NakordoniReason } from '@/live/nakordoni';
+import { SERVER } from '@/live/server';
 
 const MINUTE = 60_000;
 const KEY = 'nakordoni-key';
 const COUNTRIES: Neighbour[] = ['PL', 'SK', 'HU', 'RO', 'MD'];
 /** Безкоштовний тариф дає 200 запитів на добу, польський сервіс оновлюється 8 разів на добу. */
-const EVERY = { nakordoni: 20 * MINUTE, granica: 45 * MINUTE };
+const EVERY = { nakordoni: 20 * MINUTE, granica: 45 * MINUTE, community: 5 * MINUTE };
 /** Хто не відповів, того питаємо раніше, але не щохвилини. */
 const RETRY = 5 * MINUTE;
-/** Браузер не пускає сторінку до цих сервісів, тому живі дані є лише в застосунку. */
+/** Браузер не пускає сторінку до цих сервісів, тому їхні дані є лише в застосунку. Свій сервер відповідає всюди. */
 export const LIVE_AVAILABLE = process.env.EXPO_OS !== 'web';
 
 /** Коли і про що питали востаннє. */
@@ -23,15 +25,17 @@ type AskedAt = Record<string, number>;
 const slot = (country: Neighbour, mode: Mode, direction: Direction) => `${country}:${mode}:${direction}`;
 /** Польський сервіс віддає легкові й автобуси разом. */
 const POLISH = 'granica';
+const spoken = (mode: Mode, direction: Direction) => `people:${mode}:${direction}`;
 
-type Ask = { mode: Mode; direction: Direction; now: number; askedAt: AskedAt; hasKey: boolean };
+type Ask = { mode: Mode; direction: Direction; now: number; askedAt: AskedAt; hasKey: boolean; hasServer: boolean };
 
 /** Кого варто спитати зараз. */
-export function neededUpdates({ mode, direction, now, askedAt, hasKey }: Ask): { countries: Neighbour[]; polish: boolean } {
+export function neededUpdates({ mode, direction, now, askedAt, hasKey, hasServer }: Ask): { countries: Neighbour[]; polish: boolean; people: boolean } {
   const due = (name: string, every: number) => now - (askedAt[name] ?? 0) >= every;
   return {
     countries: hasKey ? COUNTRIES.filter((code) => due(slot(code, mode, direction), EVERY.nakordoni)) : [],
     polish: direction === 'in' && mode !== 'foot' && due(POLISH, EVERY.granica),
+    people: hasServer && due(spoken(mode, direction), EVERY.community),
   };
 }
 
@@ -54,7 +58,7 @@ export async function setLiveKey(value: string | null) {
     key,
     problem: null,
     readings: s.readings.filter((r) => r.source !== 'nakordoni'),
-    askedAt: Object.fromEntries(Object.entries(s.askedAt).filter(([name]) => name === POLISH)),
+    askedAt: Object.fromEntries(Object.entries(s.askedAt).filter(([name]) => !COUNTRIES.some((code) => name.startsWith(`${code}:`)))),
   }));
   await (key ? secret.set(KEY, key) : secret.remove(KEY));
 }
@@ -107,14 +111,22 @@ async function askGranica(now: number) {
   });
 }
 
+async function askPeople(mode: Mode, direction: Direction) {
+  const heard = await fetchCommunity(mode, direction).catch(() => null);
+  // Сервер мовчить: те, що вже відомо, лишається, поки свіже.
+  if (!heard) return;
+  const same = (r: LiveReading) => r.source === 'community' && r.mode === mode && r.direction === direction;
+  useLive.setState((s) => ({ readings: [...s.readings.filter((r) => !same(r)), ...heard.map((r) => ({ ...r, source: 'community' as const }))] }));
+}
+
 export async function refreshLive(mode: Mode, direction: Direction) {
-  if (!LIVE_AVAILABLE) return;
   const { key, askedAt } = useLive.getState();
   const now = Date.now();
-  const { countries, polish } = neededUpdates({ mode, direction, now, askedAt, hasKey: key !== null });
+  const { countries, polish, people } = neededUpdates({ mode, direction, now, askedAt, hasKey: key !== null, hasServer: SERVER !== null });
   await Promise.all([
-    key !== null && countries.length > 0 && request(countries.map((code) => slot(code, mode, direction)), now, () => askNakordoni(key, countries, mode, direction, now)),
-    polish && request([POLISH], now, () => askGranica(now)),
+    LIVE_AVAILABLE && key !== null && countries.length > 0 && request(countries.map((code) => slot(code, mode, direction)), now, () => askNakordoni(key, countries, mode, direction, now)),
+    LIVE_AVAILABLE && polish && request([POLISH], now, () => askGranica(now)),
+    people && request([spoken(mode, direction)], now, () => askPeople(mode, direction)),
   ]);
 }
 
@@ -122,7 +134,7 @@ export async function refreshLive(mode: Mode, direction: Direction) {
 export function useLiveUpdates(mode: Mode, direction: Direction) {
   const key = useLive((s) => s.key);
   useEffect(() => {
-    if (!LIVE_AVAILABLE) return;
+    if (!LIVE_AVAILABLE && !SERVER) return;
     const update = () => void refreshLive(mode, direction);
     update();
     const timer = setInterval(update, MINUTE);

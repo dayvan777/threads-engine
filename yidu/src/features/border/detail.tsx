@@ -13,6 +13,7 @@ import { hoursNote, isOpen, levelOf, myWaits, neighbours, opensAgainAt, takes } 
 import { today as dayOf, toDay } from '@/lib/dates';
 import { clockTime, dayMonth, dayMonthYear, duration } from '@/lib/uk';
 import { useNow } from '@/state/hooks';
+import { useLiveUpdates } from '@/state/live';
 import { askConfirm } from '@/state/overlay';
 import { useStore } from '@/state/store';
 import { useTheme } from '@/theme';
@@ -48,6 +49,9 @@ export function CrossingDetail({ place, onOpen, panel, onBack }: Props) {
   const mode = available.some((m) => m.value === picked.mode) ? picked.mode : available[0].value;
   const ways = WAYS.filter((w) => takes(place, mode, w.value));
   const direction = ways.some((w) => w.value === picked.direction) ? picked.direction : ways[0].value;
+
+  // Пункт відкривають і напряму: з віджета, з таймера, з посилання.
+  useLiveUpdates(mode, direction);
 
   const reading = read(place, mode, direction);
   const open = isOpen(place, now);

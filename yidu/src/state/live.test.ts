@@ -1,4 +1,8 @@
+import { type CommunityReading, fetchCommunity } from '@/live/community';
 import { neededUpdates, refreshLive, setLiveKey, useLive } from './live';
+
+jest.mock('@/live/community', () => ({ fetchCommunity: jest.fn(async () => []) }));
+jest.mock('@/live/server', () => ({ ...jest.requireActual('@/live/server'), SERVER: { url: 'https://example.com', key: 'k' } }));
 
 jest.mock('@/lib/secret', () => ({ secret: { get: async () => null, set: async () => {}, remove: async () => {} } }));
 
@@ -6,14 +10,14 @@ const NOW = Date.UTC(2026, 11, 25, 10);
 const MINUTE = 60_000;
 
 describe('що варто оновити', () => {
-  const ask = { mode: 'bus', direction: 'out', now: NOW, askedAt: {}, hasKey: false } as const;
+  const ask = { mode: 'bus', direction: 'out', now: NOW, askedAt: {}, hasKey: false, hasServer: false } as const;
   const all = ['PL', 'SK', 'HU', 'RO', 'MD'];
 
   it('без ключа з України живих даних немає', () => {
-    expect(neededUpdates(ask)).toEqual({ countries: [], polish: false });
+    expect(neededUpdates(ask)).toEqual({ countries: [], polish: false, people: false });
   });
   it('додому з Польщі ключ не потрібен', () => {
-    expect(neededUpdates({ ...ask, direction: 'in' })).toEqual({ countries: [], polish: true });
+    expect(neededUpdates({ ...ask, direction: 'in' })).toEqual({ countries: [], polish: true, people: false });
     expect(neededUpdates({ ...ask, direction: 'in', mode: 'foot' }).polish).toBe(false);
   });
   it('свіжі дані не питає вдруге, але лише ті самі', () => {
@@ -22,6 +26,60 @@ describe('що варто оновити', () => {
     expect(neededUpdates(car).countries).toEqual([]);
     expect(neededUpdates({ ...car, now: NOW + 2 * MINUTE }).countries).toEqual(all);
     expect(neededUpdates({ ...car, mode: 'bus' }).countries).toEqual(all);
+  });
+});
+
+describe('черги зі слів людей', () => {
+  const asking = jest.mocked(fetchCommunity);
+  const said = (minutes: number, people: number): CommunityReading => ({ crossingId: 'krakivets-korczowa', mode: 'bus', direction: 'out', minutes, people, at: NOW });
+  const heard = () => useLive.getState().readings.map((r) => `${r.source} ${r.minutes} ${r.people}`);
+  beforeEach(() => {
+    jest.useFakeTimers({ now: NOW });
+    asking.mockReset().mockResolvedValue([]);
+    useLive.setState({ key: null, readings: [], askedAt: {}, loading: false, problem: null, polishDown: false });
+  });
+  afterEach(() => jest.useRealTimers());
+
+  it('питає про них без жодного ключа, але не частіше, ніж раз на п\'ять хвилин', async () => {
+    asking.mockResolvedValue([said(40, 3)]);
+    await refreshLive('bus', 'out');
+    expect(asking).toHaveBeenCalledWith('bus', 'out');
+    expect(heard()).toEqual(['community 40 3']);
+    await refreshLive('bus', 'out');
+    expect(asking).toHaveBeenCalledTimes(1);
+    jest.setSystemTime(NOW + 5 * MINUTE);
+    await refreshLive('bus', 'out');
+    expect(asking).toHaveBeenCalledTimes(2);
+  });
+
+  it('нова відповідь замінює стару, а мовчання лишає її на місці', async () => {
+    asking.mockResolvedValueOnce([said(40, 3)]).mockRejectedValueOnce(new Error('down')).mockResolvedValueOnce([]);
+    await refreshLive('bus', 'out');
+    jest.setSystemTime(NOW + 5 * MINUTE);
+    await refreshLive('bus', 'out');
+    expect(heard()).toEqual(['community 40 3']);
+    // Мовчить свій сервер: це не біда Nakordoni, і скаржитись на неї нічого.
+    expect(useLive.getState()).toMatchObject({ problem: null, loading: false });
+    jest.setSystemTime(NOW + 10 * MINUTE);
+    await refreshLive('bus', 'out');
+    expect(heard()).toEqual([]);
+  });
+
+  it('інший транспорт не стирає', async () => {
+    asking.mockResolvedValueOnce([said(40, 3)]).mockResolvedValueOnce([{ ...said(15, 2), mode: 'foot' }]);
+    await refreshLive('bus', 'out');
+    await refreshLive('foot', 'out');
+    expect(heard()).toEqual(['community 40 3', 'community 15 2']);
+  });
+
+  it('новий ключ Nakordoni їх не чіпає', async () => {
+    asking.mockResolvedValue([said(40, 3)]);
+    await refreshLive('bus', 'out');
+    await setLiveKey('k');
+    expect(heard()).toEqual(['community 40 3']);
+    globalThis.fetch = (async () => ({ status: 500, ok: false })) as unknown as typeof fetch;
+    await refreshLive('bus', 'out');
+    expect(asking).toHaveBeenCalledTimes(1);
   });
 });
 
@@ -42,6 +100,7 @@ describe('живі черги', () => {
 
   beforeEach(async () => {
     jest.useFakeTimers({ now: NOW });
+    jest.mocked(fetchCommunity).mockReset().mockResolvedValue([]);
     asked = [];
     globalThis.fetch = (async (url: string) => {
       asked.push(url);

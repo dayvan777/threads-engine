@@ -90,7 +90,8 @@ export function sampleWait(c: Crossing, mode: Mode, direction: Direction, at: nu
 
 // ─── Показання ──────────────────────────────────────────────────────────
 
-export type LiveSource = 'nakordoni' | 'granica';
+/** community: зі слів людей, які щойно відстояли чергу. */
+export type LiveSource = 'nakordoni' | 'granica' | 'community';
 export type LiveReading = {
   crossingId: string;
   mode: Mode;
@@ -99,8 +100,10 @@ export type LiveReading = {
   /** Коли виміряно. */
   at: number;
   source: LiveSource;
+  /** Скільки людей це сказали. */
+  people?: number;
 };
-export type Reading = { minutes: number; at: number; source: 'mine' | 'sample' | LiveSource };
+export type Reading = { minutes: number; at: number; source: 'mine' | 'sample' | LiveSource; people?: number };
 
 /** Власний час цікавий, поки черга не встигла змінитись. */
 const MINE_FRESH = 2 * HOUR;
@@ -118,8 +121,11 @@ export function readingFor(c: Crossing, mode: Mode, direction: Direction, now: n
 
   const mine = newest(reports.filter((r) => fits(r, MINE_FRESH)));
   if (mine) return { minutes: mine.minutes, at: mine.at, source: 'mine' };
-  const fresh = newest(live.filter((r) => fits(r, LIVE_FRESH)));
-  if (fresh) return { minutes: fresh.minutes, at: fresh.at, source: fresh.source };
+  const known = live.filter((r) => fits(r, LIVE_FRESH));
+  // Одна людина могла помилитись, тож її слово не переважує вимір, якому менше години.
+  const firm = newest(known.filter((r) => r.people !== 1));
+  const best = firm && now - firm.at <= HOUR ? firm : newest(known);
+  if (best) return { minutes: best.minutes, at: best.at, source: best.source, ...(best.people && { people: best.people }) };
   const minutes = sample ? sampleWait(c, mode, direction, now) : null;
   return minutes === null ? null : { minutes, at: now, source: 'sample' };
 }

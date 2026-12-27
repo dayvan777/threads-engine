@@ -111,6 +111,24 @@ describe('звідки береться число', () => {
   it('живі дані старші за чотири години не показує', () => {
     expect(ask({ live: [{ ...live, at: noon - 241 * 60_000 }] })).toBeNull();
   });
+  describe('числа від людей', () => {
+    const at = (source: LiveReading['source'], minutes: number, ago: number, people?: number): LiveReading => ({
+      crossingId: 'krakivets-korczowa', mode: 'bus', direction: 'out', minutes, at: noon - ago * HOUR, source, ...(people && { people }),
+    });
+    it('несуть із собою, скільки людей це сказали', () => {
+      expect(ask({ live: [at('community', 40, 0.2, 3)] })).toMatchObject({ minutes: 40, source: 'community', people: 3 });
+    });
+    it('одна людина могла помилитись: свіжий вимір служби важить більше', () => {
+      expect(ask({ live: [at('community', 40, 0.1, 1), at('nakordoni', 90, 0.8)] })).toMatchObject({ source: 'nakordoni' });
+    });
+    it('вимір застарів на годину: краще слово однієї людини, ніж учорашній сніг', () => {
+      expect(ask({ live: [at('community', 40, 0.1, 1), at('nakordoni', 90, 1.2)] })).toMatchObject({ source: 'community' });
+    });
+    it('двоє й більше: перемагає новіше', () => {
+      expect(ask({ live: [at('community', 40, 0.1, 2), at('nakordoni', 90, 0.8)] })).toMatchObject({ source: 'community' });
+      expect(ask({ live: [at('community', 40, 0.9, 5), at('nakordoni', 90, 0.2)] })).toMatchObject({ source: 'nakordoni' });
+    });
+  });
   it('приклад лише тоді, коли його ввімкнено', () => expect(ask({ sample: true })).toMatchObject({ source: 'sample' }));
   it('зачинений пункт не має черги', () => {
     const kosyno = get('kosyno-barabas');

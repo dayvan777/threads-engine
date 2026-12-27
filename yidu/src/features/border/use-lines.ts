@@ -1,7 +1,7 @@
 import { CROSSINGS, type Crossing, type Neighbour } from '@/data/crossings';
 import type { Direction, Mode } from '@/domain/changes';
 import { type Line, type Reading, readingFor, takes } from '@/domain/queues';
-import { agoMinutes, clockTime } from '@/lib/uk';
+import { agoMinutes, clockTime, plural } from '@/lib/uk';
 import { useNow } from '@/state/hooks';
 import { useLive } from '@/state/live';
 import { useStore } from '@/state/store';
@@ -34,6 +34,10 @@ export function sourceLine(reading: Reading, now: number): string {
       return `Nakordoni, ${ago}`;
     case 'granica':
       return `granica.gov.pl, на ${clockTime(reading.at)}`;
+    case 'community': {
+      const people = reading.people ?? 1;
+      return `зі слів ${people} ${plural(people, 'людини', 'людей', 'людей')}, ${ago}`;
+    }
     case 'sample':
       return 'приклад';
   }

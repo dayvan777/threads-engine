@@ -97,12 +97,12 @@ function Station({ line, now, main, first, last, selected, onPress }: StationPro
           </T>
         </View>
         {wait && (
-          <View style={{ alignItems: 'flex-end' }}>
+          <View style={{ alignItems: 'flex-end', maxWidth: '48%' }}>
             <Amount v="row" steady color={faded ? theme.sub : theme.ink}>
               {wait}
             </Amount>
             {source && (
-              <T v="meta" color={theme.sub}>
+              <T v="meta" color={theme.sub} style={{ textAlign: 'right' }}>
                 {source}
               </T>
             )}

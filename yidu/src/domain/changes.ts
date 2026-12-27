@@ -32,6 +32,8 @@ export type Settings = {
   region: string | null;
   /** Відмічати кордон самому, за геозонами пунктів пропуску. */
   autoCross: boolean;
+  /** Чи показувати іншим свій час у черзі, без імені. null: ще не питали. */
+  shareWaits: boolean | null;
   /** Людина дивиться приклад: люди, поїздки й черги вигадані. */
   sample: boolean;
   /** Уже питали про сповіщення, більше не набридаємо. */
@@ -63,6 +65,7 @@ export const defaultSettings: Settings = {
   embroidery: 'naddnipro',
   region: null,
   autoCross: false,
+  shareWaits: null,
   sample: false,
   remindersAsked: false,
   wroteFor: null,

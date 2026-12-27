@@ -25,7 +25,9 @@ const summary = (d: Data) => `${people(d.travelers.length)}, ${trips(d.trips.len
 
 /** Дані живуть лише тут, тому копія і видалення у власних руках. */
 export function DataSection() {
-  const shown = useKin((s) => s.mine?.link != null);
+  const seen = useKin((s) => s.mine?.link != null);
+  const told = useStore((s) => s.settings.shareWaits === true);
+  const outside = [seen && 'дні для рідних, зашифровані', told && 'твій час у черзі без імені'].filter(Boolean).join(', і ');
   const [pasting, setPasting] = useState(false);
   const [text, setText] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -80,7 +82,7 @@ export function DataSection() {
   return (
     <Section
       title="Мої дані"
-      hint={shown ? 'Усе зберігається на цьому пристрої, без акаунта. На сервері лише дні для рідних, зашифровані.' : 'Усе зберігається лише на цьому пристрої. Без акаунта і без сервера.'}
+      hint={outside ? `Усе зберігається на цьому пристрої, без акаунта. На сервері лише ${outside}.` : 'Усе зберігається лише на цьому пристрої. Без акаунта і без сервера.'}
     >
       <List>
         <Row icon="floppy-disk-fill" tone="blue" title="Зберегти копію" subtitle={PASTE ? 'Текст у буфер обміну' : 'Файл, який можна надіслати собі'} onPress={() => void save()} />

@@ -11,6 +11,7 @@ import { Picture } from '@/components/art';
 import { Button, IconButton } from '@/components/button';
 import { Card, List, Row } from '@/components/card';
 import { Checkpoint, ROAD } from '@/components/checkpoint';
+import { Toggle } from '@/components/controls';
 import { Scene, ZIGZAG, Zigzag } from '@/components/scene';
 import { leave } from '@/components/sheet';
 import { SlideButton } from '@/components/slide';
@@ -25,9 +26,11 @@ import { sayTea } from '@/domain/say';
 import { currentTrip } from '@/domain/travel';
 import { haptic } from '@/lib/haptics';
 import { clockTime, duration, plural } from '@/lib/uk';
+import { SERVER } from '@/live/server';
 import { useActive, useNow, useToday } from '@/state/hooks';
 import { showToast } from '@/state/overlay';
 import { useStore } from '@/state/store';
+import { giveWait } from '@/state/waits';
 import { useLockScreen } from '@/state/widgets';
 import { time, useLayout, useTheme } from '@/theme';
 
@@ -91,7 +94,9 @@ function Running({ queue }: { queue: QueueSession }) {
   const finish = () => {
     const at = Date.now();
     const waited = Math.round((at - queue.startedAt) / MINUTE);
-    useStore.getState().stopQueue({ crossingId: queue.crossingId, mode: queue.mode, direction: queue.direction, minutes: waited, at });
+    const report = { crossingId: queue.crossingId, mode: queue.mode, direction: queue.direction, minutes: waited, at };
+    useStore.getState().stopQueue(report);
+    void giveWait(report);
     if (out !== abroad) router.replace(`/stamp?kind=${out ? 'in' : 'out'}&crossing=${queue.crossingId}`);
     else leave();
     showToast(`Записано: ${place ? `${place.ua}, ` : ''}${duration(waited)}`);
@@ -164,6 +169,7 @@ function Running({ queue }: { queue: QueueSession }) {
             <IconButton icon="minus" label="Почато на 5 хвилин раніше" feel="tick" onPress={() => shift(-STEP)} />
             <IconButton icon="plus" label="Почато на 5 хвилин пізніше" feel="tick" disabled={now - queue.startedAt < 1000} onPress={() => shift(STEP)} />
           </Card>
+          <TellOthers />
           <List>
             <Row icon="chat-circle-text" title="Показати чергу своїм" subtitle="Картка або текст для чату автобуса" onPress={() => router.push('/share?what=queue')} />
             <Row icon="identification-card" title="Що можуть спитати на кордоні" subtitle="Поки чекаєш" onPress={() => router.push('/article/questions')} />
@@ -175,6 +181,32 @@ function Running({ queue }: { queue: QueueSession }) {
         </View>
       </ScrollView>
     </View>
+  );
+}
+
+/** Питаємо, поки стоїш: зараз це й самому найцікавіше, і є час прочитати. Одна відповідь, далі лише тумблер. */
+function TellOthers() {
+  const theme = useTheme();
+  const { shareWaits, sample } = useStore((s) => s.settings);
+  const set = useStore((s) => s.set);
+  if (!SERVER || sample) return null;
+  if (shareWaits !== null)
+    return (
+      <List>
+        <Toggle icon="broadcast-fill" tone="green" title="Час побачать інші" subtitle="Без імені, коли кордон буде позаду" value={shareWaits} onChange={(on) => set({ shareWaits: on })} />
+      </List>
+    );
+  return (
+    <Card style={{ gap: 14 }}>
+      <View style={{ gap: 6 }}>
+        <T v="h2">Сказати іншим, скільки тут чекати?</T>
+        <T color={theme.sub}>Коли кордон буде позаду, підуть лише пункт, напрямок, транспорт і хвилини. Без імені.</T>
+      </View>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+        <Button size="s" label="Сказати без імені" onPress={() => set({ shareWaits: true })} />
+        <Button size="s" kind="secondary" label="Не треба" onPress={() => set({ shareWaits: false })} />
+      </View>
+    </Card>
   );
 }
 

@@ -49,5 +49,7 @@ it('«без сервера» каже, лише поки це правда', as
   expect(screen.getByText(/Без акаунта і без сервера/)).toBeOnTheScreen();
   await act(async () => useKin.setState({ mine: { who: ['olena'], link: newLink(), sent: null, sentAt: 0 } }));
   expect(screen.queryByText(/без сервера/)).toBeNull();
-  expect(screen.getByText(/На сервері лише дні для рідних, зашифровані/)).toBeOnTheScreen();
+  expect(screen.getByText(/На сервері лише дні для рідних, зашифровані\./)).toBeOnTheScreen();
+  await act(async () => useStore.getState().set({ shareWaits: true }));
+  expect(screen.getByText(/На сервері лише дні для рідних, зашифровані, і твій час у черзі без імені\./)).toBeOnTheScreen();
 });

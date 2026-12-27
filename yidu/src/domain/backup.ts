@@ -31,6 +31,7 @@ const readSettings = (x: unknown): Settings => {
     embroidery: STYLES.find((e) => e.id === s.embroidery)?.id ?? defaultSettings.embroidery,
     region: REGIONS.find((r) => r.name === s.region)?.name ?? null,
     autoCross: flag('autoCross'),
+    shareWaits: typeof s.shareWaits === 'boolean' ? s.shareWaits : null,
     sample: flag('sample'),
     remindersAsked: flag('remindersAsked'),
     wroteFor: typeof s.wroteFor === 'string' ? s.wroteFor : null,
