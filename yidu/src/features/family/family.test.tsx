@@ -82,7 +82,7 @@ describe('дати', () => {
     await fireEvent.changeText(field(name), text);
     await fireEvent(field(name), 'blur');
   };
-  const choose = (name: string) => fireEvent.press(screen.getByRole('radio', { name }));
+  const choose = (name: string) => fireEvent.press(screen.getByRole('radio', { name: new RegExp(`^${name}`) }));
   const saved = () => useStore.getState().travelers.find((t) => t.id === 'olena')!;
   const save = () => fireEvent.press(screen.getByRole('button', { name: 'Зберегти зміни' }));
 
@@ -164,5 +164,21 @@ describe('дати', () => {
     await choose('Тимчасовий захист');
     await save();
     expect(saved().status).toEqual({ kind: 'protection', country: 'DE', until: '2026-10-10' });
+  });
+});
+
+describe('число людини в шапці', () => {
+  it('видно одразу і міняється разом із підставою', async () => {
+    await screen.unmount();
+    await open('/traveler?id=andrii');
+    expect(screen.getByLabelText(/^Можна бути тільки 8 днів/)).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('radio', { name: /^Тимчасовий захист/ }));
+    await fireEvent.press(screen.getByRole('radio', { name: 'Німеччина' }));
+    const label = screen.getByLabelText(/^Можна бути/).props.accessibilityLabel as string;
+    expect(label).not.toMatch(/тільки 8 днів/);
+  });
+
+  it('у нової людини числа ще немає', () => {
+    expect(screen.queryByLabelText(/^Можна бути/)).toBeNull();
   });
 });

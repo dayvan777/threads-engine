@@ -2,6 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button, IconButton } from '@/components/button';
+import { Says } from '@/components/says';
 import { leave } from '@/components/sheet';
 import { T } from '@/components/text';
 import { Weave } from '@/components/weave';
@@ -29,10 +30,10 @@ export function CrossingScreen() {
         {place ? (
           <CrossingDetail place={place} onBack={leave} onOpen={(c) => router.push(`/crossing/${c.id}`)} />
         ) : (
-          <View style={{ gap: 12 }}>
+          <View style={{ gap: 16 }}>
             <IconButton icon="arrow-left" label="Назад" size={48} onPress={leave} />
             <T v="title">Такого пункту немає</T>
-            <T color={theme.sub}>Можливо, посилання застаріло. Усі пункти є на екрані «Кордон».</T>
+            <Says mood="worry">Можливо, посилання застаріло. Усі пункти є на екрані «Кордон».</Says>
             <Button label="Показати всі пункти" onPress={() => router.replace('/border')} />
           </View>
         )}

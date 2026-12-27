@@ -111,7 +111,7 @@ export function IconButton({
       patch={{ ...colors, radius: radius.full, thick, plain: true }}
       // Біла кнопка на білій картці губить верхній край, тому має тонкий обідок.
       face={{ width: size, height: size - thick, alignItems: 'center', justifyContent: 'center', ...(!on && kind === 'secondary' && { borderWidth: 1.5, borderColor: theme.line }) }}
-      style={style}
+      style={[{ width: size }, style]}
     >
       <Icon name={icon} size={iconSize} color={ink} />
     </Press>

@@ -13,24 +13,47 @@ import { sayPerson, sayPlan } from '@/domain/say';
 import { type PersonCheck, type PlanCheck, planVerdict, tripEnd, tripStart } from '@/domain/travel';
 import type { Day } from '@/lib/dates';
 import { dateRange, days, dayMonth } from '@/lib/uk';
-import { radius, time, useTheme } from '@/theme';
+import { type FieldColors, radius, time, useTheme } from '@/theme';
 import { rise, sink } from '@/theme/motion';
 
-export type Fix = { label: string; start: Day; end: Day };
+export type Fix =
+  | { kind: 'dates'; label: string; start: Day; end: Day }
+  /** У поїздці лишаються тільки ці люди. */
+  | { kind: 'people'; label: string; ids: string[]; out: string }
+  | { kind: 'passport'; label: string; id: string };
 
 /** Готові виправлення: людина не рахує сама, а вибирає. */
 export function planFixes(check: PlanCheck, start: Day, end: Day): Fix[] {
   if (check.ok) return [];
   const fixes: Fix[] = [];
   if (check.lastGood !== null && check.lastGood < end)
-    fixes.push({ label: `Повернутись ${dayMonth(check.lastGood)}`, start, end: check.lastGood });
+    fixes.push({ kind: 'dates', label: `Повернутись ${dayMonth(check.lastGood)}`, start, end: check.lastGood });
   if (check.shiftTo !== null)
-    fixes.push({
-      label: `Поїхати ${dayMonth(check.shiftTo)}`,
-      start: check.shiftTo,
-      end: check.shiftTo + (end - start),
-    });
+    fixes.push({ kind: 'dates', label: `Поїхати ${dayMonth(check.shiftTo)}`, start: check.shiftTo, end: check.shiftTo + (end - start) });
+  if (fixes.length > 0) return fixes;
+  // Датами вже не допомогти: лишається паспорт або склад.
+  const [refused, others] = [true, false].map((bad) => check.people.filter((p) => p.refused === bad).map((p) => p.traveler));
+  for (const { name, id } of refused) fixes.push({ kind: 'passport', label: `Змінити паспорт: ${name}`, id });
+  const out = refused.map((t) => t.name).join(', ');
+  if (refused.length > 0 && others.length > 0) fixes.push({ kind: 'people', label: `Прибрати з поїздки: ${out}`, ids: others.map((t) => t.id), out });
   return fixes;
+}
+
+type OnFix = (fix: Exclude<Fix, { kind: 'passport' }>) => void;
+
+function FixButton({ fix, onFix, ...look }: { fix: Fix; onFix: OnFix; on?: FieldColors; kind?: 'primary' | 'secondary' }) {
+  const open = useOpen();
+  return (
+    <Button
+      {...look}
+      size="s"
+      icon={fix.kind === 'passport' ? 'identification-card' : undefined}
+      label={fix.label}
+      feel={fix.kind === 'passport' ? undefined : 'success'}
+      onPress={() => (fix.kind === 'passport' ? open(`/traveler?id=${fix.id}`) : onFix(fix))}
+      style={{ flexGrow: 1 }}
+    />
+  );
 }
 
 /** Клек стоїть на кнопці відповіді: радіє, хвилюється або тримає знак «стоп». */
@@ -39,10 +62,9 @@ const HOLD_SIGN = [at(286, 40, signArt, { scale: 0.95 })];
 const MOOD = { go: 'happy', warn: 'worry', stop: 'worry' } as const;
 
 /** Відповідь на вибрані дати разом із тим, що з нею можна зробити просто зараз. */
-export function VerdictCard({ check, start, end, onFix, onSave }: { check: PlanCheck; start: Day; end: Day; onFix: (fix: Fix) => void; onSave: () => void }) {
+export function VerdictCard({ check, start, end, onFix, onSave, onReset }: { check: PlanCheck; start: Day; end: Day; onFix: OnFix; onSave: () => void; onReset: () => void }) {
   const theme = useTheme();
-  const open = useOpen();
-  const { state, why, who } = planVerdict(check);
+  const { state } = planVerdict(check);
   const c = theme.field[state];
   const say = sayPlan(check);
   const fixes = planFixes(check, start, end);
@@ -67,15 +89,14 @@ export function VerdictCard({ check, start, end, onFix, onSave }: { check: PlanC
       </View>
       {state !== 'stop' ? (
         <Button on={c} icon="calendar-check" label="Зберегти поїздку" feel="success" onPress={onSave} />
-      ) : fixes.length > 0 ? (
+      ) : (
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
           {fixes.map((fix) => (
-            <Button key={fix.label} on={c} size="s" label={fix.label} feel="success" onPress={() => onFix(fix)} style={{ flexGrow: 1 }} />
+            <FixButton key={fix.label} fix={fix} on={c} onFix={onFix} />
           ))}
+          {fixes.length === 0 && <Button on={c} size="s" label="Вибрати інші дати" onPress={onReset} />}
         </View>
-      ) : why === 'passport' ? (
-        <Button on={c} size="s" icon="identification-card" label={`Змінити паспорт: ${who[0].name}`} onPress={() => open(`/traveler?id=${who[0].id}`)} />
-      ) : null}
+      )}
     </Animated.View>
   );
 }
@@ -157,27 +178,23 @@ function Person({ person: p, state }: { person: PersonCheck; state: 'go' | 'warn
 }
 
 /** Що можна зробити, щоб поїздка стала можливою. */
-export function Fixes({ check, start, end, onFix }: { check: PlanCheck; start: Day; end: Day; onFix: (fix: Fix) => void }) {
+export function Fixes({ check, start, end, onFix }: { check: PlanCheck; start: Day; end: Day; onFix: OnFix }) {
   const theme = useTheme();
-  const open = useOpen();
   const { why, state, who } = planVerdict(check);
-  const list = planFixes(check, start, end);
   if (state === 'go') return null;
-  // Коли з паспортом не пустять і на день, дати вже не допоможуть.
-  if (list.length === 0 && why === 'passport')
-    return (
-      <View style={{ gap: 12 }}>
-        {state === 'stop' && <T color={theme.sub}>Інші дати тут не допоможуть, потрібен новий паспорт. Уже є новий? Зміни дату, і відповідь оновиться.</T>}
-        <Button kind="secondary" icon="identification-card" label={`Змінити паспорт: ${who[0].name}`} onPress={() => open(`/traveler?id=${who[0].id}`)} />
-      </View>
-    );
+  // Сумнів щодо паспорта поїздці не заважає, тому і дія тут одна: перевірити дату.
+  const list: Fix[] = state === 'warn' && why === 'passport' ? [{ kind: 'passport', label: `Змінити паспорт: ${who[0].name}`, id: who[0].id }] : planFixes(check, start, end);
   if (list.length === 0) return null;
   return (
-    <View style={{ gap: 8 }}>
-      <T v="smallStrong">Що можна зробити</T>
+    <View style={{ gap: 12 }}>
+      {list[0].kind === 'passport' && state === 'stop' ? (
+        <T color={theme.sub}>Інші дати тут не допоможуть, потрібен новий паспорт. Уже є новий? Зміни дату, і відповідь оновиться.</T>
+      ) : (
+        list[0].kind === 'dates' && <T v="smallStrong">Що можна зробити</T>
+      )}
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
         {list.map((fix, i) => (
-          <Button key={fix.label} size="s" kind={i === 0 ? 'primary' : 'secondary'} label={fix.label} feel="success" onPress={() => onFix(fix)} style={{ flexGrow: 1 }} />
+          <FixButton key={fix.label} fix={fix} kind={i === 0 && fix.kind === 'dates' ? 'primary' : 'secondary'} onFix={onFix} />
         ))}
       </View>
     </View>

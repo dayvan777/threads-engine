@@ -11,7 +11,7 @@ import { Dash } from '@/components/dash';
 import { Equation } from '@/components/equation';
 import { useFlood } from '@/components/flood';
 import { Form, useForm } from '@/components/form';
-import { Icon, type IconName } from '@/components/icon';
+import { Icon } from '@/components/icon';
 import { CountryPatch } from '@/components/land';
 import { Logo, logoHeight } from '@/components/logo';
 import { CountryPicker } from '@/components/pickers';
@@ -24,14 +24,13 @@ import { FormScroll } from '@/components/scroll';
 import { Stitched } from '@/components/stitched';
 import { Stork, storkSize } from '@/components/stork';
 import { T } from '@/components/text';
-import { type Spool, Token } from '@/components/token';
 import { Weave } from '@/components/weave';
 import { country, type CountryCode } from '@/data/countries';
 import { REGIONS, type StyleId, styleOf } from '@/data/embroidery';
 import { emptyData } from '@/domain/changes';
 import { passportOf } from '@/domain/passport';
 import { FIRST, regionStyles } from '@/domain/plus';
-import { PermitFields, useStatusKind } from '@/features/family/status';
+import { KindCards, PermitFields } from '@/features/family/status';
 import { rowOf } from '@/features/passport/cloth';
 import { Preview } from '@/features/rushnyk/picker';
 import { sayAnswer } from '@/domain/say';
@@ -227,18 +226,10 @@ function Frame({ title, says, trail, cheer, step, children, footer, onBack, asid
   );
 }
 
-const OPTIONS: { kind: Status['kind']; title: string; text: string; icon: IconName; color: Spool }[] = [
-  { kind: 'visaFree', title: 'Безвіз', text: 'Їжджу за біометричним паспортом. Дні рахуються в усьому Шенгені.', icon: 'identification-card-fill', color: 'red' },
-  { kind: 'protection', title: 'Тимчасовий захист', text: 'Є зараз або закінчився недавно. У країні захисту дні не рахуються.', icon: 'shield-check-fill', color: 'plum' },
-  { kind: 'residence', title: 'Посвідка або віза D', text: 'Діє зараз або закінчилась недавно. У країні документа дні не рахуються.', icon: 'house-fill', color: 'orange' },
-];
-
 type StatusProps = { value: Status; onChange: (status: Status) => void; onBack: () => void; onDone: () => void };
 
 function StatusStep({ value, onChange, onBack, onDone }: StatusProps) {
-  const theme = useTheme();
   const fields = useForm();
-  const choose = useStatusKind(value, onChange);
   return (
     <Frame
       step={1}
@@ -247,34 +238,7 @@ function StatusStep({ value, onChange, onBack, onDone }: StatusProps) {
       onBack={onBack}
       footer={<Button label="Додати поїздки" onPress={() => fields.valid() && onDone()} />}
     >
-      <View role="radiogroup" accessibilityLabel="Підстава для перебування" style={{ gap: 12 }}>
-        {OPTIONS.map((o) => {
-          const on = o.kind === value.kind;
-          const { ink, ...cloth } = theme.patch[on ? 'blue' : 'linen'];
-          return (
-            <Press
-              key={o.kind}
-              feel="tick"
-              accessibilityRole="radio"
-              accessibilityLabel={`${o.title}. ${o.text}`}
-              aria-checked={on}
-              onPress={() => choose(o.kind)}
-              patch={{ ...cloth, radius: radius.xl, inset: 6 }}
-              face={{ padding: 18, flexDirection: 'row', gap: 16, alignItems: 'center' }}
-            >
-              <Token icon={o.icon} color={o.color} size={48} />
-              <View style={{ flex: 1, gap: 2 }}>
-                <T v="h3" color={ink}>
-                  {o.title}
-                </T>
-                <T v="small" color={on ? ink : theme.sub}>
-                  {o.text}
-                </T>
-              </View>
-            </Press>
-          );
-        })}
-      </View>
+      <KindCards value={value} onChange={onChange} />
       {value.kind !== 'visaFree' && (
         <Form form={fields}>
           <PermitFields value={value} onChange={onChange} />

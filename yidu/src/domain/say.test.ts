@@ -134,8 +134,14 @@ describe('план словами', () => {
   });
 
   it('не вистачає днів', () => {
-    const check = plan([olena, sofiika], [been('olena', -90, -6)]);
+    const check = plan([olena], [been('olena', -90, -6)]);
     expect(sayPlan(check)).toMatchObject({ title: 'Не вистачає днів', line: 'Олена: бракує 3 днів' });
+    expect(sayPerson(check.people[0])).toEqual(['зайві 3 дні, можна до 7 січня']);
+  });
+
+  it('заважає і паспорт, якого не виправити датами: заголовок про нього, а дні лишаються в рядку людини', () => {
+    const check = plan([olena, sofiika], [been('olena', -90, -6)]);
+    expect(sayPlan(check)).toMatchObject({ title: 'Паспорт не підходить', line: 'Софійка: паспорт не підходить' });
     expect(sayPerson(check.people[0])).toEqual(['зайві 3 дні, можна до 7 січня']);
   });
 

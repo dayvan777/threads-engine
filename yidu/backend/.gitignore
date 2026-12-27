@@ -1,0 +1,5 @@
+node_modules/
+
+# Стан Supabase CLI: адреса й номер проєкту
+supabase/.temp/
+supabase/.branches/

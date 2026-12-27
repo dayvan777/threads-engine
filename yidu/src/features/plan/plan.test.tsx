@@ -70,6 +70,43 @@ it('паспорт не пустить: замість інших дат про�
   expect(screen.queryByRole('button', { name: 'Зберегти поїздку' })).toBeNull();
 });
 
+describe('коли датами не допомогти, вихід однаково є', () => {
+  const january = async () => {
+    await open();
+    await tap(/^5 січня 2027/);
+    await tap(/^30 січня 2027/);
+    return within(screen.getByTestId('verdict'));
+  };
+
+  it('називає того, через кого, і дає прибрати його з поїздки', async () => {
+    const answer = await january();
+    expect(answer.getByText('Софійка: паспорт не підходить')).toBeOnTheScreen();
+    expect(answer.getByRole('button', { name: 'Змінити паспорт: Софійка' })).toBeOnTheScreen();
+    await fireEvent.press(answer.getByRole('button', { name: 'Прибрати з поїздки: Софійка' }));
+    expect(button(/^Польща, Олена, Андрій$/)).toBeOnTheScreen();
+    expect(screen.getByText('Андрій: бракує 6 днів')).toBeOnTheScreen();
+    expect(within(screen.getByTestId('verdict')).getByRole('button', { name: /^Повернутись/ })).toBeOnTheScreen();
+  });
+
+  it('єдину людину з поїздки не прибирає', async () => {
+    without('olena');
+    without('andrii');
+    const answer = await january();
+    expect(answer.getByRole('button', { name: 'Змінити паспорт: Софійка' })).toBeOnTheScreen();
+    expect(answer.queryByRole('button', { name: /^Прибрати/ })).toBeNull();
+  });
+
+  it('стільки днів не вміщається ніколи: пропонує інші дати', async () => {
+    olena([{ id: 'x', travelerIds: ['olena'], country: 'PL', start: '2026-09-20', end: '2026-12-18' }]);
+    await open();
+    await tap(/^28 грудня 2026/);
+    for (const month of ['лютий', 'березень', 'квітень']) await tap(`Показати ${month}`);
+    await tap(/^20 квітня 2027/);
+    await tap('Вибрати інші дати');
+    expect(screen.getByText("Коли в'їжджаєш?")).toBeOnTheScreen();
+  });
+});
+
 it('без дат шукає найближче вікно на потрібну кількість днів', async () => {
   without('sofiia');
   await open();

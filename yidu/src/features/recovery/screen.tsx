@@ -1,8 +1,12 @@
 import { useEffect, useState } from 'react';
 import { AppState, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { LAND } from '@/art/scene';
 import { Button } from '@/components/button';
+import { Scene, Zigzag } from '@/components/scene';
+import { Stork, storkSize } from '@/components/stork';
 import { T } from '@/components/text';
+import { Weave } from '@/components/weave';
 import { askConfirm } from '@/state/overlay';
 import { useStore } from '@/state/store';
 import { useLayout, useTheme } from '@/theme';
@@ -11,7 +15,9 @@ import { useLayout, useTheme } from '@/theme';
 export function RecoveryScreen() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
-  const { gutter } = useLayout();
+  const { gutter, width, low } = useLayout();
+  const land = low ? 170 : 300;
+  const klek = low ? 110 : 168;
   const [busy, setBusy] = useState(false);
   const [again, setAgain] = useState(false);
 
@@ -31,8 +37,20 @@ export function RecoveryScreen() {
   };
 
   return (
-    <View role="main" style={{ flex: 1, backgroundColor: theme.paper, paddingTop: insets.top + 24, paddingBottom: Math.max(insets.bottom, 24), paddingHorizontal: gutter + 4 }}>
-      <View style={{ flex: 1, width: '100%', maxWidth: 480, marginHorizontal: 'auto', justifyContent: 'center', gap: 24 }}>
+    <View role="main" style={{ flex: 1, backgroundColor: theme.paper }}>
+      <Weave />
+      <View style={{ backgroundColor: theme.field.warn.bg, paddingTop: insets.top }}>
+        <View style={{ height: land }}>
+          <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: LAND }}>
+            <Scene colors={theme.scene.warn} width={width} bare />
+          </View>
+          <View style={{ position: 'absolute', left: gutter + 12, bottom: storkSize(klek).ground - storkSize(klek).height + 4 }}>
+            <Stork size={klek} mood="worry" />
+          </View>
+        </View>
+      </View>
+      <Zigzag color={theme.scene.warn.near} width={width} />
+      <View style={{ flex: 1, width: '100%', maxWidth: 520, marginHorizontal: 'auto', paddingHorizontal: gutter + 4, paddingTop: 24, paddingBottom: Math.max(insets.bottom, 24), justifyContent: 'space-between', gap: 24 }}>
         <View style={{ gap: 12 }}>
           <T v="title">Не вдалося прочитати твої дані</T>
           <T color={theme.sub} accessibilityLiveRegion="polite">

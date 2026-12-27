@@ -3,21 +3,23 @@ import { useState } from 'react';
 import { View } from 'react-native';
 import { Button, Chip, Chips } from '@/components/button';
 import { Calendar } from '@/components/calendar';
+import { List, Row } from '@/components/card';
 import { Field } from '@/components/controls';
-import { Icon } from '@/components/icon';
+import { DayPatch } from '@/components/day-patch';
+import { DaysAnswer } from '@/components/days-answer';
 import { CountryPicker, PeoplePicker, TransportPicker } from '@/components/pickers';
 import { leave, Sheet } from '@/components/sheet';
-import { T } from '@/components/text';
+import { Stamp } from '@/components/stamp';
 import { type CountryCode, country } from '@/data/countries';
 import { crossing } from '@/data/crossings';
 import { checkIn, checkOut, crossingNow } from '@/domain/changes';
-import { sayShort } from '@/domain/say';
+import { sayAnswer, sayShort } from '@/domain/say';
 import { countsFor, currentTrip, overview, type Transport, tripStart } from '@/domain/travel';
 import type { Day } from '@/lib/dates';
-import { dayMonth } from '@/lib/uk';
+import { capitalize, dayMonth } from '@/lib/uk';
 import { useActive, useToday } from '@/state/hooks';
 import { pickData, useStore } from '@/state/store';
-import { useTheme } from '@/theme';
+import { radius, useTheme } from '@/theme';
 import { cross } from './cross';
 
 /** Відмітка перетину кордону. Відповідь видно ще до того, як поставити штамп. */
@@ -58,8 +60,36 @@ export function StampSheet() {
     leave();
   };
 
+  const rows = chosen.map((t) => ({ t, o: overview(after.trips, t, today, today), free: !out && !countsFor(code, t, { start: on, end: on }) }));
+  // У шапці той, чий екран відкрито, а як він не їде, то перший із вибраних.
+  const lead = rows.find((r) => r.t.id === me.id) ?? rows[0];
+  const state = lead?.free ? 'go' : (lead?.o.state ?? 'go');
+  const from = out ? (closing[0]?.country ?? code) : code;
+  const seed = { seed: `${from}${out}`, code: from, start: out ? (earliest ?? on) : on, end: out ? on : null, count: out ? on - (earliest ?? on) + 1 : today - on + 1, transport: out ? closing[0]?.transport : transport };
+
   return (
-    <Sheet title={out ? 'Виїзд' : "В'їзд"} footer={<Button icon="stamp" label={out ? 'Відмітити виїзд' : 'Поставити штамп'} feel={false} onPress={save} />}>
+    <Sheet
+      title={out ? 'Виїзд' : "В'їзд"}
+      answer={{
+        colors: theme.field[state],
+        content: (
+          <DaysAnswer
+            state={state}
+            {...(!lead
+              ? { headline: out ? 'Хто виїжджає?' : "Хто в'їжджає?", line: 'Вибери хоча б одну людину' }
+              : lead.free
+                ? { headline: `${capitalize(country(code).in)} дні не рахуються`, line: `${lead.t.name}: тут діє ${lead.t.status.kind === 'protection' ? 'захист' : 'документ'}` }
+                : sayAnswer(lead.o, today, today))}
+            aside={
+              <View style={{ width: 148, paddingVertical: 14, alignItems: 'center', borderRadius: radius.m, borderCurve: 'continuous', backgroundColor: theme.patch.linen.face, boxShadow: `0px 4px 0px ${theme.scene[state].under}`, transform: [{ rotate: '4deg' }] }}>
+                <Stamp {...seed} state="past" straight width={124} under={theme.patch.linen.face} />
+              </View>
+            }
+          />
+        ),
+      }}
+      footer={<Button icon="stamp" label={out ? 'Відмітити виїзд' : 'Поставити штамп'} feel={false} onPress={save} />}
+    >
       {!out && (
         <Field label="Країна, куди в'їжджаєш">
           <CountryPicker value={code} onChange={setCode} />
@@ -92,20 +122,13 @@ export function StampSheet() {
           <TransportPicker value={transport} onChange={setTransport} />
         </Field>
       )}
-      <View style={{ gap: 10, paddingVertical: 4 }}>
-        {chosen.map((t) => {
-          const o = overview(after.trips, t, today, today);
-          const free = !out && !countsFor(code, t, { start: on, end: on });
-          return (
-            <View key={t.id} style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
-              <Icon name={o.state === 'go' ? 'check-circle-fill' : 'warning-circle-fill'} size={20} color={theme.text[free ? 'go' : o.state]} />
-              <T v="small" style={{ flex: 1 }}>
-                {free ? `${t.name}: ${country(code).in} дні не рахуються` : `${t.name}: ${sayShort(o)}`}
-              </T>
-            </View>
-          );
-        })}
-      </View>
+      {rows.length > 1 && (
+        <List>
+          {rows.map(({ t, o, free }) => (
+            <Row key={t.id} lead={<DayPatch o={o} />} title={t.name} subtitle={free ? `${country(code).in} дні не рахуються` : sayShort(o)} />
+          ))}
+        </List>
+      )}
     </Sheet>
   );
 }

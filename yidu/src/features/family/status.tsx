@@ -1,27 +1,66 @@
 import { useState } from 'react';
 import { View } from 'react-native';
-import { Chip, Chips } from '@/components/button';
 import { Field } from '@/components/controls';
 import { DateInput } from '@/components/date-input';
+import type { IconName } from '@/components/icon';
 import { CountryPicker } from '@/components/pickers';
+import { Press } from '@/components/press';
 import { T } from '@/components/text';
+import { type Spool, Token } from '@/components/token';
 import { country, isSchengen } from '@/data/countries';
 import type { Status } from '@/domain/travel';
 import { type ISODate, toDay } from '@/lib/dates';
 import { capitalize, dayMonthYear } from '@/lib/uk';
-import { useTheme } from '@/theme';
+import { radius, useTheme } from '@/theme';
 
 type Permit = Exclude<Status, { kind: 'visaFree' }>;
 
-const KINDS: { kind: Status['kind']; label: string }[] = [
-  { kind: 'visaFree', label: 'Безвіз' },
-  { kind: 'protection', label: 'Тимчасовий захист' },
-  { kind: 'residence', label: 'Посвідка або віза D' },
+type Kind = { kind: Status['kind']; title: string; text: string; icon: IconName; color: Spool };
+const KINDS: Kind[] = [
+  { kind: 'visaFree', title: 'Безвіз', text: 'Біометричний паспорт. Дні рахуються в усьому Шенгені.', icon: 'identification-card-fill', color: 'red' },
+  { kind: 'protection', title: 'Тимчасовий захист', text: 'Є зараз або закінчився недавно. У країні захисту дні не рахуються.', icon: 'shield-check-fill', color: 'plum' },
+  { kind: 'residence', title: 'Посвідка або віза D', text: 'Діє зараз або закінчилась недавно. У країні документа дні не рахуються.', icon: 'house-fill', color: 'orange' },
 ];
+export const kindOf = (status: Status): Kind => KINDS.find((k) => k.kind === status.kind)!;
+
+/** Три картки замість трьох слів: з них одразу ясно, котра твоя. */
+export function KindCards({ value, onChange }: { value: Status; onChange: (status: Status) => void }) {
+  const theme = useTheme();
+  const choose = useStatusKind(value, onChange);
+  return (
+    <View role="radiogroup" accessibilityLabel="Підстава для перебування" style={{ gap: 12 }}>
+      {KINDS.map((k) => {
+        const on = k.kind === value.kind;
+        const { ink, ...cloth } = theme.patch[on ? 'blue' : 'linen'];
+        return (
+          <Press
+            key={k.kind}
+            feel="tick"
+            accessibilityRole="radio"
+            accessibilityLabel={`${k.title}. ${k.text}`}
+            aria-checked={on}
+            onPress={() => choose(k.kind)}
+            patch={{ ...cloth, radius: radius.xl, inset: 6 }}
+            face={{ padding: 18, flexDirection: 'row', gap: 16, alignItems: 'center' }}
+          >
+            <Token icon={k.icon} color={k.color} size={48} />
+            <View style={{ flex: 1, gap: 2 }}>
+              <T v="h3" color={ink}>
+                {k.title}
+              </T>
+              <T v="small" color={on ? ink : theme.sub}>
+                {k.text}
+              </T>
+            </View>
+          </Press>
+        );
+      })}
+    </View>
+  );
+}
 
 function statusHint(status: Status): string {
-  if (status.kind === 'visaFree')
-    return 'Дні рахуються в усіх країнах Шенгену: 90 днів за будь-які 180. Захист або посвідка вже закінчились? Вибери їх і вкажи останній день: до нього дні не рахувались.';
+  if (status.kind === 'visaFree') return 'Захист або посвідка вже закінчились? Вибери їх і вкажи останній день: до нього дні не рахувались.';
   const place = country(status.country);
   if (!isSchengen(status.country)) return `${place.name} не в Шенгені, тому на лічильник цей статус не впливає.`;
   const day = (iso: ISODate) => dayMonthYear(toDay(iso));
@@ -35,7 +74,7 @@ function statusHint(status: Status): string {
  * Вибір підстави пам'ятає країну і строк документа: випадковий дотик до «Безвізу» нічого не губить.
  * Повертає, що записати, коли вибрали іншу підставу.
  */
-export function useStatusKind(value: Status, onChange: (status: Status) => void) {
+function useStatusKind(value: Status, onChange: (status: Status) => void) {
   const [permit, setPermit] = useState<Permit>(value.kind === 'visaFree' ? { kind: 'protection', country: 'PL' } : value);
   return (kind: Status['kind']) => {
     if (value.kind !== 'visaFree') setPermit(value);
@@ -81,15 +120,10 @@ export function PermitFields({ value, onChange }: { value: Permit; onChange: (st
 
 /** На якій підставі людина в Європі: від цього залежить, які дні рахуються. */
 export function StatusPicker({ value, onChange }: { value: Status; onChange: (status: Status) => void }) {
-  const choose = useStatusKind(value, onChange);
   return (
     <View style={{ gap: 24 }}>
       <Field label="Підстава для перебування" hint={statusHint(value)}>
-        <Chips label="Підстава для перебування">
-          {KINDS.map((k) => (
-            <Chip key={k.kind} label={k.label} selected={value.kind === k.kind} onPress={() => choose(k.kind)} />
-          ))}
-        </Chips>
+        <KindCards value={value} onChange={onChange} />
       </Field>
       {value.kind !== 'visaFree' && <PermitFields value={value} onChange={onChange} />}
     </View>

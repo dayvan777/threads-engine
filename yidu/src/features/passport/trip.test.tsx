@@ -63,6 +63,16 @@ describe('збережена поїздка', () => {
     expect(sheet().queryByText(/8\sднів/)).toBeNull();
   });
 
+  it('того, кому заважає паспорт, можна прибрати, і це скасовується', async () => {
+    const who = () => useStore.getState().trips.find((t) => t.id === 'd9')?.travelerIds;
+    await open('/trip?id=d9');
+    await fireEvent.press(screen.getByRole('button', { name: 'Прибрати з поїздки: Софійка' }));
+    expect(who()).toEqual(['olena', 'andrii']);
+    expect(screen.getByText('Можна їхати')).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('button', { name: 'Скасувати дію' }));
+    expect(who()).toEqual(['olena', 'andrii', 'sofiia']);
+  });
+
   it('її правки в чернетку нової не потрапляють', async () => {
     await open('/trip?id=d9');
     await fireEvent.press(screen.getByRole('button', { name: 'Змінити поїздку' }));

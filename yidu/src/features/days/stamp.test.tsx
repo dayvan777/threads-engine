@@ -54,3 +54,24 @@ it("в'їзд далі не може бути раніше за в'їзд туд
   await open('in');
   expect(day('Вчора')).toBeNull();
 });
+
+describe('відповідь до штампа', () => {
+  it('число в шапці вже враховує майбутній штамп', async () => {
+    await open('in');
+    expect(screen.getByLabelText(/^Можна лишатись ще 74 дні, до 9 березня/)).toBeOnTheScreen();
+  });
+
+  it('де дні не рахуються, шапка каже саме це', async () => {
+    const { travelers } = useStore.getState();
+    useStore.setState({ travelers: travelers.map((t) => (t.id === 'olena' ? { ...t, status: { kind: 'protection' as const, country: 'PL' as const } } : t)) });
+    await open('in');
+    expect(screen.getByLabelText(/^У Польщі дні не рахуються/)).toBeOnTheScreen();
+  });
+
+  it('кілька людей: число кожного стоїть окремо', async () => {
+    await open('in');
+    await fireEvent.press(screen.getByRole('checkbox', { name: 'Андрій' }));
+    expect(screen.getByText('74 дні, до 9 березня')).toBeOnTheScreen();
+    expect(screen.getByText(/^7 днів, до/)).toBeOnTheScreen();
+  });
+});

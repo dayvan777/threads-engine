@@ -372,12 +372,13 @@ export type PlanVerdict = {
 };
 
 /** Одна відповідь на план, однакова на всіх екранах. */
-export function planVerdict({ people }: PlanCheck): PlanVerdict {
+export function planVerdict({ people, lastGood }: PlanCheck): PlanVerdict {
   const find = (test: (p: PersonCheck) => boolean) => people.filter(test).map((p) => p.traveler);
   const short = find((p) => !p.ok);
-  if (short.length) return { state: 'stop', why: 'days', who: short };
   const refused = find((p) => p.refused);
-  if (refused.length) return { state: 'stop', why: 'passport', who: refused };
+  // Коли разом не в'їхати й на день, без нового паспорта нічого не зрушить: про нього і кажемо першим.
+  if (refused.length && (lastGood === null || short.length === 0)) return { state: 'stop', why: 'passport', who: refused };
+  if (short.length) return { state: 'stop', why: 'days', who: short };
   const tied = find((p) => p.leave !== null);
   if (tied.length) return { state: 'warn', why: 'stay', who: tied };
   const doubt = find((p) => p.passport.length > 0);

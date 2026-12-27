@@ -9,8 +9,9 @@ module.exports = {
   setupFilesAfterEnv: ios.setupFilesAfterEnv,
   testMatch: ['<rootDir>/src/**/*.webtest.ts', '<rootDir>/src/**/*.webtest.tsx'],
   moduleNameMapper: {
-    ...preset.moduleNameMapper,
+    // Свої шляхи йдуть першими: загальне «@/» з пресета перехопило б «@/assets».
     ...ios.moduleNameMapper,
+    ...preset.moduleNameMapper,
     // Так само цей модуль підміняє Metro, коли збирає веб.
     '^@react-native/assets-registry/registry$': 'react-native-web/dist/modules/AssetRegistry',
   },

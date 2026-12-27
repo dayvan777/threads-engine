@@ -45,7 +45,7 @@ describe('поле з помилкою', () => {
 describe('клавіатура', () => {
   it('у цифрової є «Готово»: власної клавіші, яка її ховає, вона не має', async () => {
     await open('/traveler?id=olena');
-    await fireEvent.press(screen.getByRole('radio', { name: 'Тимчасовий захист' }));
+    await fireEvent.press(screen.getByRole('radio', { name: /^Тимчасовий захист/ }));
     const dates = find((n) => isField(n) && n.props.keyboardType === 'number-pad').map((path) => path[path.length - 1]);
     expect(dates).toHaveLength(4);
     for (const field of dates) expect(field.props.inputAccessoryViewButtonLabel).toBe('Готово');

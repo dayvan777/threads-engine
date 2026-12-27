@@ -497,9 +497,17 @@ describe('відповідь на план', () => {
     expect(named(planVerdict(checkPlan({ ...go, travelers: [olena, bad] })))).toEqual(['stop', 'passport', ['andrii']]);
   });
 
-  it('якщо заважає і те і те, спершу дні: їх можна виправити датами', () => {
+  it('заважає і те і те, а датами не допомогти: спершу паспорт, бо без нового нічого не зрушить', () => {
     const trips = [trip(-100, -11, { travelerIds: ['olena'] })];
-    expect(named(planVerdict(checkPlan({ ...go, trips, travelers: [olena, bad] })))).toEqual(['stop', 'days', ['olena']]);
+    expect(named(planVerdict(checkPlan({ ...go, trips, travelers: [olena, bad] })))).toEqual(['stop', 'passport', ['andrii']]);
+  });
+
+  it('заважає і те і те, але можна повернутись раніше: спершу дні', () => {
+    const trips = [trip(-100, -16, { travelerIds: ['olena'] })];
+    const soon = { ...bad, passport: { expires: toISO(addMonths(TODAY + 12, 3)) } };
+    const check = checkPlan({ ...go, trips, travelers: [olena, soon] });
+    expect(check.lastGood).toBe(TODAY + 12);
+    expect(named(planVerdict(check))).toEqual(['stop', 'days', ['olena']]);
   });
 
   it('сумнів щодо паспорта це жовте', () => {

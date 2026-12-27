@@ -4,12 +4,15 @@ import { Button } from '@/components/button';
 import { List, Row } from '@/components/card';
 import { Toggle } from '@/components/controls';
 import { DateInput } from '@/components/date-input';
+import { DaysAnswer } from '@/components/days-answer';
 import { CheckedInput, Form, useForm } from '@/components/form';
 import { Restored } from '@/components/restored';
 import { leave, Sheet } from '@/components/sheet';
 import { T } from '@/components/text';
+import { Token } from '@/components/token';
 import type { Passport, Traveler } from '@/domain/travel';
-import { tripsOf } from '@/domain/travel';
+import { overview, tripsOf } from '@/domain/travel';
+import { sayAnswer } from '@/domain/say';
 import { addMonths, toDay } from '@/lib/dates';
 import { newId } from '@/lib/id';
 import { dayMonthYear, plural } from '@/lib/uk';
@@ -18,7 +21,7 @@ import { useToday } from '@/state/hooks';
 import { askConfirm, showToast } from '@/state/overlay';
 import { useStore } from '@/state/store';
 import { useTheme } from '@/theme';
-import { StatusPicker } from './status';
+import { kindOf, StatusPicker } from './status';
 
 /** Людина: ім'я, статус і строки паспорта. Номер паспорта застосунку не потрібен. */
 export function TravelerSheet() {
@@ -71,8 +74,21 @@ export function TravelerSheet() {
   const expires = passport.expires ? toDay(passport.expires) : null;
   const last = expires === null ? null : addMonths(expires, -3);
 
+  // Число рахується з того, що в полях: видно, що змінить інша підстава чи новий паспорт.
+  const o = person && overview(trips, { ...person, child, status, passport }, today, today);
+  const basis = kindOf(status);
+
   return (
-    <Sheet title={person ? person.name : 'Нова людина'} footer={<Button icon="check" label={person ? 'Зберегти зміни' : 'Додати людину'} feel="success" onPress={save} />}>
+    <Sheet
+      title={person ? person.name : 'Нова людина'}
+      answer={
+        o && {
+          colors: theme.field[o.state],
+          content: <DaysAnswer state={o.state} {...sayAnswer(o, today, today)} aside={<Token icon={basis.icon} color={basis.color} size={104} style={{ transform: [{ rotate: '7deg' }] }} />} />,
+        }
+      }
+      footer={<Button icon="check" label={person ? 'Зберегти зміни' : 'Додати людину'} feel="success" onPress={save} />}
+    >
       <Form form={fields}>
         {form.restored && <Restored onClear={form.clear} />}
         <CheckedInput
@@ -87,7 +103,7 @@ export function TravelerSheet() {
           onChangeText={(text) => form.patch({ name: text })}
         />
         <List>
-          <Toggle title="Дитина до 18 років" subtitle="Додамо документи для виїзду дитини" value={child} onChange={(next) => form.patch({ child: next })} />
+          <Toggle icon="baby-fill" tone="yellow" title="Дитина до 18 років" subtitle="Додамо документи для виїзду дитини" value={child} onChange={(next) => form.patch({ child: next })} />
         </List>
         {/* Поля дат тримають набраний текст у собі, тому після «Почати заново» створюються наново. */}
         <View key={form.restored ? 'left' : 'new'} style={{ gap: 24 }}>

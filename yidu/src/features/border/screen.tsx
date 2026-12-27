@@ -18,10 +18,11 @@ import { fastest, fastestByCountry, levelOf, type Line } from '@/domain/queues';
 import { currentTrip, nextTrip } from '@/domain/travel';
 import { duration } from '@/lib/uk';
 import { useActive, useNow, useToday } from '@/state/hooks';
-import { LIVE_AVAILABLE, useLive, useLiveUpdates } from '@/state/live';
+import { useLive, useLiveUpdates } from '@/state/live';
 import { useStore } from '@/state/store';
 import { radius, useLayout, useTheme } from '@/theme';
 import { AnswerCard } from './answer-card';
+import { NoData } from './no-data';
 import { CrossingDetail } from './detail';
 import { BorderRoad } from './line';
 import { ModeSwitch, WaySwitch } from './switches';
@@ -82,7 +83,7 @@ export function BorderScreen() {
           {sample && <SampleNote />}
         </View>
       )}
-      {!best && !sample && <NoData />}
+      {!best && !sample && lines.length > 0 && <NoData lines={lines} now={now} />}
       {others.length > 0 && <Others leaders={others} selected={wide ? place.id : undefined} onOpen={open} />}
       {lines.length > 0 ? (
         <BorderRoad lines={lines} now={now} best={best?.crossing.id} selected={wide ? place.id : undefined} onSelect={open} />
@@ -197,37 +198,6 @@ function SampleNote() {
       </T>
       <Icon name="caret-right" size={14} color={theme.faint} />
     </Press>
-  );
-}
-
-function NoData() {
-  const theme = useTheme();
-  const { direction, mode } = useStore((s) => s.settings);
-  const { key, problem, polishDown, loading } = useLive();
-  const official = direction === 'in' && mode !== 'foot';
-  const text = loading
-    ? 'Питаємо джерела, це кілька секунд.'
-    : problem === 'key'
-      ? 'Ключ Nakordoni не підійшов. Перевір його в налаштуваннях.'
-      : problem === 'limit'
-        ? 'Ключ Nakordoni вичерпав запити на сьогодні. Дані повернуться завтра.'
-        : problem === 'country'
-          ? 'Тариф Nakordoni не містить цих країн. Додай їх в особистому кабінеті.'
-          : problem === 'down' || (official && polishDown)
-            ? `${problem ? 'Nakordoni' : 'granica.gov.pl'} не відповідає. Спробуємо ще раз за кілька хвилин.`
-            : !LIVE_AVAILABLE
-              ? 'У браузері їх не буде: сайти з чергами пускають лише застосунок. Години роботи й обмеження нижче справжні.'
-              : key || official
-                ? 'Свіжих вимірів поки немає. Години роботи й обмеження нижче справжні.'
-                : 'Щоб бачити черги з України, підключи безкоштовний ключ Nakordoni. Години роботи й обмеження нижче справжні.';
-  return (
-    <Card style={{ gap: 16 }}>
-      <View style={{ gap: 4 }}>
-        <T v="h2">{loading ? 'Оновлюємо черги' : 'Живих даних поки немає'}</T>
-        <T color={theme.sub}>{text}</T>
-      </View>
-      {LIVE_AVAILABLE && !loading && <Button kind="secondary" label="Налаштувати джерело" onPress={() => router.push('/settings')} />}
-    </Card>
   );
 }
 

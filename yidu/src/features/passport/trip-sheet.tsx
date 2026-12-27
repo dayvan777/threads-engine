@@ -207,8 +207,9 @@ function TripView({ trip, onEdit }: { trip: Trip; onEdit: () => void }) {
               end={end}
               onFix={(fix) => {
                 const before = pickData(useStore.getState());
-                move(fix.start, fix.end);
-                showToast(`Нові дати: ${dateRange(fix.start, fix.end)}`, () => useStore.getState().restore(before));
+                if (fix.kind === 'dates') move(fix.start, fix.end);
+                else useStore.getState().saveTrip({ ...trip, travelerIds: fix.ids });
+                showToast(fix.kind === 'dates' ? `Нові дати: ${dateRange(fix.start, fix.end)}` : `Прибрано з поїздки: ${fix.out}`, () => useStore.getState().restore(before));
               }}
             />
           )}

@@ -196,7 +196,7 @@ export function PlanScreen() {
   );
 
   const verdict = check && start !== null && end !== null && (
-    <VerdictCard check={check} start={start} end={end} onFix={(f) => apply(f.start, f.end)} onSave={save} />
+    <VerdictCard check={check} start={start} end={end} onFix={(f) => (f.kind === 'dates' ? apply(f.start, f.end) : setIds(f.ids))} onSave={save} onReset={clear} />
   );
   const details =
     check && start !== null && end !== null ? (

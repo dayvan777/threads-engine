@@ -18,6 +18,12 @@ describe('додому без жодного показання: екран ка
     await renderRouter('./src/app', { initialUrl: '/border' });
   };
 
+  it('замість порожнечі каже, скільки пунктів відчинено просто зараз', async () => {
+    await open({});
+    expect(screen.getByText('Відчинено зараз')).toBeOnTheScreen();
+    expect(screen.getByLabelText(/^\d+ пункт/)).toBeOnTheScreen();
+  });
+
   it('польський сервіс', async () => {
     await open({ polishDown: true });
     expect(screen.getByText(/^granica\.gov\.pl не відповідає\. Спробуємо ще раз/)).toBeOnTheScreen();

@@ -59,13 +59,15 @@ export const Sack = memo(function Sack({ packed, total, width }: { packed: reado
         {layer(sackFront)}
         <Animated.View style={[{ position: 'absolute', left: 0, top: 76 * k, width: 14, height: 24, borderRadius: 5, backgroundColor: THREAD.yellow, borderBottomWidth: 3, borderColor: THREAD.yellowEdge }, puller]} />
         {/* Бирка на торбі: скільки вже всередині. */}
-        <View style={{ position: 'absolute', left: 0, right: 0, top: 116 * k, alignItems: 'center' }}>
-          <View style={{ backgroundColor: '#FFFFFF', borderRadius: 10, paddingHorizontal: 14, paddingVertical: 5, borderWidth: 2, borderColor: THREAD.blueEdge, borderStyle: 'dashed', alignItems: 'center' }}>
-            <T v="strong" color={THREAD.navy} maxFontSizeMultiplier={1} style={{ fontVariant: ['tabular-nums'] }}>
-              {full ? 'Усе зібрано' : `${packed.length} з ${total}`}
-            </T>
+        {total > 0 && (
+          <View style={{ position: 'absolute', left: 0, right: 0, top: 116 * k, alignItems: 'center' }}>
+            <View style={{ backgroundColor: '#FFFFFF', borderRadius: 10, paddingHorizontal: 14, paddingVertical: 5, borderWidth: 2, borderColor: THREAD.blueEdge, borderStyle: 'dashed', alignItems: 'center' }}>
+              <T v="strong" color={THREAD.navy} maxFontSizeMultiplier={1} style={{ fontVariant: ['tabular-nums'] }}>
+                {full ? 'Усе зібрано' : `${packed.length} з ${total}`}
+              </T>
+            </View>
           </View>
-        </View>
+        )}
       </View>
     </Animated.View>
   );
