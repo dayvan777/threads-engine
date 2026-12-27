@@ -8,7 +8,7 @@ const today = toDay('2026-12-25');
 const onChange = jest.fn();
 const trip: Trip = { id: 'a', travelerIds: ['o'], country: 'AT', start: '2027-01-03', end: '2027-01-10' };
 const show = (day: number) => (
-  <TimeStrip day={day} today={today} trips={[trip]} stays={[{ start: toDay(trip.start), end: toDay(trip.end!) }]} until={day + 74} opensOn={null} used={39} colors={light.field.go} onChange={onChange} valueText="" />
+  <TimeStrip day={day} today={today} trips={[trip]} stays={[{ start: toDay(trip.start), end: toDay(trip.end!) }]} until={day + 74} opensOn={null} used={39} colors={light.field.go} scene={light.scene.go} mood="ok" sun={1} bleed={20} onChange={onChange} valueText="" />
 );
 const strip = () => screen.getByLabelText(/^Шкала часу/);
 const layout = (width: number) => fireEvent(strip(), 'layout', { nativeEvent: { layout: { width, height: 90 } } });

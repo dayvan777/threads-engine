@@ -21,7 +21,7 @@ beforeEach(() => {
   useStore.setState({ ...demoData(now), onboarded: true, ready: true });
 });
 
-/** Увесь застосунок в iOS-режимі: нативні вкладки, шторки, сповіщення. На вебі цих файлів немає. */
+/** Увесь застосунок в iOS-режимі: вкладки, шторки, сповіщення. */
 describe('екрани відкриваються на iOS', () => {
   it.each([
     ['/', /можна бути ще/i],
@@ -52,19 +52,14 @@ describe('екрани відкриваються на iOS', () => {
   });
 });
 
-/** Екрани самі відступають від статус-бару і панелі. Якщо й система додасть своє, згори буде подвійна смуга. */
-it('відступи вкладок рахує застосунок, а не система', async () => {
+/** Панель вкладок своя, тож VoiceOver має чути її так само, як системну. */
+it('вкладки названі, а відкрита позначена', async () => {
   await open('/');
-  const flags: unknown[] = [];
-  const walk = (node: unknown): void => {
-    if (Array.isArray(node)) return node.forEach(walk);
-    if (!node || typeof node !== 'object') return;
-    const { props, children } = node as { props?: Record<string, unknown>; children?: unknown };
-    if (props && 'overrideScrollViewContentInsetAdjustmentBehavior' in props) flags.push(props.overrideScrollViewContentInsetAdjustmentBehavior);
-    walk(children);
-  };
-  walk(screen.toJSON());
-  expect(flags).toEqual([false, false, false, false, false]);
+  const tabs = ['Дні', 'План', 'Кордон', 'Паспорт', 'Гід'].map((name) => screen.getByRole('tab', { name }));
+  expect(tabs.map((t) => t.props['aria-selected'] ?? t.props.accessibilityState?.selected)).toEqual([true, false, false, false, false]);
+  await fireEvent.press(tabs[2]);
+  expect(await screen.findAllByText(/^Кордон$/)).not.toHaveLength(0);
+  expect(screen.getByRole('tab', { name: 'Кордон' }).props['aria-selected'] ?? screen.getByRole('tab', { name: 'Кордон' }).props.accessibilityState?.selected).toBe(true);
 });
 
 /** Застосунок закрито, його відкриває дотик до таймера чи сповіщення: під шторкою мають бути вкладки. */
@@ -187,8 +182,7 @@ describe('екран «Дні»', () => {
 
   it('квиток поїздки VoiceOver читає разом із відповіддю', async () => {
     await open('/');
-    // Те саме каже і квиток на «Паспорті».
-    expect(screen.getAllByRole('button', { name: /Австрія.*Софійка: паспорт не підходить/ })).toHaveLength(2);
+expect(screen.getAllByRole('button', { name: /Австрія.*Софійка: паспорт не підходить/ })).toHaveLength(1);
   });
 
   it('про паспорт сказано один раз: окрема картка потрібна, лише коли квиток мовчить', async () => {

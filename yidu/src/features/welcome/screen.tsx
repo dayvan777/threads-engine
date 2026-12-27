@@ -347,7 +347,7 @@ function Answer({ me, trips, today, onDone, onBack }: { me: Traveler; trips: Tri
     >
       <ScrollView contentContainerStyle={{ flexGrow: 1, paddingTop: insets.top + 8, paddingBottom: Math.max(insets.bottom, 24), paddingHorizontal: gutter + 4 }}>
         <View style={{ flex: 1, width: '100%', maxWidth: 560, marginHorizontal: 'auto', justifyContent: 'space-between', gap: 24 }}>
-          <IconButton icon="arrow-left" label="Назад" color={c.ink} bg={c.chip} onPress={onBack} style={{ marginLeft: -4 }} />
+          <IconButton icon="arrow-left" label="Назад" on={c} onPress={onBack} style={{ marginLeft: -4 }} />
           <View style={{ gap: 24 }}>
             <View accessible accessibilityRole="header" accessibilityLabel={`${headline} ${number} ${line}`} style={{ gap: 14 }}>
               <T v="lead" color={c.ink}>

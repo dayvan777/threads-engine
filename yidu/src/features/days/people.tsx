@@ -5,10 +5,11 @@ import { sayShort } from '@/domain/say';
 import { overview } from '@/domain/travel';
 import type { Day } from '@/lib/dates';
 import { useStore } from '@/state/store';
-import { type FieldColors, HIT, radius, RING } from '@/theme';
+import { type FieldColors, HIT, radius, RING, useTheme } from '@/theme';
 
 /** Родина одним рядком: у кожного видно, скільки днів лишилось. */
 export function People({ colors, today }: { colors: FieldColors; today: Day }) {
+  const tag = useTheme().patch.navy;
   const travelers = useStore((s) => s.travelers);
   const trips = useStore((s) => s.trips);
   const activeId = useStore((s) => s.activeId);
@@ -33,17 +34,10 @@ export function People({ colors, today }: { colors: FieldColors; today: Day }) {
             accessibilityRole="tab"
             aria-selected={on}
             accessibilityLabel={`${person.name}: ${sayShort(o)}`}
-            style={{
-              height: HIT,
-              paddingHorizontal: 16,
-              borderRadius: radius.full,
-              flexDirection: 'row',
-              alignItems: 'center',
-              gap: 8,
-              backgroundColor: on ? colors.solid : colors.chip,
-            }}
+            patch={{ face: on ? tag.face : colors.chip, edge: on ? tag.edge : colors.chipEdge, seam: on ? tag.seam : colors.ink, radius: radius.m, thick: 4, inset: 4, plain: !on }}
+            face={{ height: HIT - 4, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', gap: 8 }}
           >
-            <T v="smallStrong" color={on ? colors.onSolid : colors.ink} maxFontSizeMultiplier={1.2}>
+            <T v="smallStrong" color={on ? tag.ink : colors.ink} maxFontSizeMultiplier={1.2}>
               {person.name}
             </T>
             {!on && (

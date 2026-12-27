@@ -80,7 +80,11 @@ describe('поїздка без дати виїзду', () => {
     await open(`/trip?id=${id}`);
     await fireEvent.press(screen.getByRole('button', { name: 'Змінити поїздку' }));
   };
-  const still = (on: boolean) => fireEvent(sheet().getByRole('switch', { name: 'Ще там' }), 'valueChange', on);
+  const still = async (on: boolean) => {
+    await fireEvent.press(sheet().getByRole('switch', { name: 'Ще там' }));
+    if (on) expect(sheet().getByRole('switch', { name: 'Ще там' })).toBeChecked();
+    else expect(sheet().getByRole('switch', { name: 'Ще там' })).not.toBeChecked();
+  };
 
   it('«Ще там» прибирає дату виїзду, яка вже стояла', async () => {
     await edit('d8');

@@ -72,7 +72,7 @@ function Body({ title, answer, children, footer }: Props) {
         <T v="h1" color={c?.ink} style={{ flex: 1 }}>
           {title}
         </T>
-        <IconButton icon="x" label="Закрити" keys="Esc" color={c?.ink} bg={c?.chip} onPress={close ?? leave} />
+        <IconButton icon="x" label="Закрити" keys="Esc" on={c} onPress={close ?? leave} />
       </Animated.View>
       <FormScroll style={{ flexShrink: 1 }} contentContainerStyle={{ paddingBottom: footer ? 24 : 24 + insets.bottom }}>
         {answer && (

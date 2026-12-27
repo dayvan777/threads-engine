@@ -1,0 +1,21 @@
+/** Нитки й тканини, з яких зшито все: лелека, пейзаж, кнопки, нашивки. */
+export const THREAD = {
+  navy: '#1C2536',
+  navyEdge: '#0A0F19',
+  navySeam: '#5B6A85',
+  white: '#FFFFFF',
+  whiteEdge: '#BFCDE4',
+  whiteSeam: '#B4C3DA',
+  wing: '#E7EDF8',
+  red: '#F2452E',
+  redEdge: '#B92C1A',
+  redDeep: '#D93A25',
+  yellow: '#FFCB3D',
+  yellowEdge: '#D59A12',
+  blue: '#2B6FE8',
+  blueEdge: '#1D55B8',
+  blueSeam: '#C9DCFF',
+  green: '#3FAE68',
+  greenEdge: '#27854A',
+  cheek: '#FFB4A6',
+} as const;

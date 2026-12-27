@@ -1,31 +1,28 @@
 import { Children, Fragment, isValidElement, type ReactNode } from 'react';
-import { type StyleProp, View, type ViewStyle } from 'react-native';
+import { type StyleProp, type TextStyle, View, type ViewStyle } from 'react-native';
 import { current } from '@/lib/a11y';
-import { HIT, radius, useTheme } from '@/theme';
+import { EDGE, HIT, radius, useTheme } from '@/theme';
 import { Icon, type IconName } from './icon';
 import { Press } from './press';
 import { T } from './text';
 
-/** Поверхня першого рівня: біле на папері і волосяна лінія. Без тіні. */
-export function Card({ children, style, pad = 20 }: { children: ReactNode; style?: StyleProp<ViewStyle>; pad?: number }) {
+/** Клапоть полотна з товщиною знизу. Без шва: шов мають лише речі, які натискаються. */
+export function useCloth(): ViewStyle {
   const theme = useTheme();
-  return (
-    <View
-      style={[
-        {
-          backgroundColor: theme.card,
-          borderRadius: radius.xl,
-          borderCurve: 'continuous',
-          borderWidth: 1,
-          borderColor: theme.line,
-          padding: pad,
-        },
-        style,
-      ]}
-    >
-      {children}
-    </View>
-  );
+  return {
+    backgroundColor: theme.card,
+    borderRadius: radius.xl,
+    borderCurve: 'continuous',
+    borderWidth: 1.5,
+    borderColor: theme.line,
+    boxShadow: `0px ${EDGE - 1}px 0px ${theme.edge}`,
+    marginBottom: EDGE - 1,
+  };
+}
+
+/** Поверхня першого рівня: картка на лляному тлі. */
+export function Card({ children, style, pad = 20 }: { children: ReactNode; style?: StyleProp<ViewStyle>; pad?: number }) {
+  return <View style={[useCloth(), { padding: pad }, style]}>{children}</View>;
 }
 
 /** Список у картці: рядки розділені волосяними лініями. */
@@ -36,7 +33,7 @@ export function List({ children, inset = 20 }: { children: ReactNode; inset?: nu
     <Card pad={0} style={{ overflow: 'hidden' }}>
       {items.map((child, i) => (
         <Fragment key={child.key ?? i}>
-          {i > 0 && <View style={{ height: 1, marginLeft: inset, backgroundColor: theme.line }} />}
+          {i > 0 && <View style={{ height: 1.5, marginLeft: inset, backgroundColor: theme.line }} />}
           {child}
         </Fragment>
       ))}
@@ -109,6 +106,9 @@ export function Row({ title, subtitle, icon, lead, value, trail, onPress, danger
   );
 }
 
+/** Посилання в тексті підкреслене стібками, як усе, що натискається. */
+export const STITCHED: TextStyle = { textDecorationLine: 'underline', textDecorationStyle: 'dashed' };
+
 /** Розділ екрана: заголовок, необов'язкова дія справа і вміст. */
 export function Section({
   title,
@@ -139,7 +139,7 @@ export function Section({
             accessibilityLabel={action.label}
             style={{ minHeight: HIT, justifyContent: 'center', marginVertical: -8, marginRight: -8, paddingHorizontal: 8 }}
           >
-            <T v="smallStrong" style={{ textDecorationLine: 'underline' }}>
+            <T v="smallStrong" color={theme.text.go} style={STITCHED}>
               {action.label}
             </T>
           </Press>

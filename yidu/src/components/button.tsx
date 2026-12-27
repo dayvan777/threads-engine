@@ -1,68 +1,79 @@
 import { type ComponentProps, useRef } from 'react';
 import { ScrollView, type ScrollViewInstance, type StyleProp, View, type ViewStyle } from 'react-native';
 import { useDragScroll } from '@/lib/drag-scroll';
-import { HIT, radius, RING, useLayout, useTheme } from '@/theme';
+import { type FieldColors, HIT, type PatchColors, radius, RING, type Theme, useLayout, useTheme } from '@/theme';
 import { Icon, type IconName } from './icon';
 import { Press } from './press';
 import { T } from './text';
 
 const WEB = process.env.EXPO_OS === 'web';
 
+type Kind = 'primary' | 'secondary' | 'plain' | 'danger' | 'go';
+type Sewn = Exclude<Kind, 'plain'>;
+
 type ButtonProps = {
   label: string;
   onPress: () => void;
   icon?: IconName;
-  /** primary: одна головна дія на екрані. */
-  kind?: 'primary' | 'secondary' | 'plain' | 'danger';
+  /** primary: одна головна дія на екрані. go: рушаємо, жовта. danger: стирає. plain: лише текст. */
+  kind?: Kind;
   size?: 'm' | 's';
   /** Кольори для кнопки на кольоровому полі. */
-  on?: { solid: string; onSolid: string; chip: string; ink: string };
+  on?: FieldColors;
   style?: StyleProp<ViewStyle>;
   feel?: ComponentProps<typeof Press>['feel'];
   accessibilityHint?: string;
   disabled?: boolean;
 };
 
+/** Клапоть для кнопки: на папері свої нитки, на полі відповіді нитки цього поля. */
+export function patchOf(theme: Theme, kind: Sewn, on?: FieldColors): PatchColors {
+  if (on && (kind === 'primary' || kind === 'go')) return { face: on.solid, edge: on.solidEdge, seam: on.onSolid, ink: on.onSolid };
+  if (on) return { face: on.chip, edge: on.chipEdge, seam: on.ink, ink: on.ink };
+  if (kind === 'danger') return { ...theme.patch.linen, ink: theme.text.stop, seam: theme.dot.stop };
+  return theme.patch[kind === 'go' ? 'yellow' : kind === 'primary' ? 'blue' : 'linen'];
+}
+
 export function Button({ label, onPress, icon, kind = 'primary', size = 'm', on, style, ...rest }: ButtonProps) {
   const theme = useTheme();
-  const solid = kind === 'primary';
-  const bg = solid ? (on?.solid ?? theme.ink) : kind === 'plain' ? 'transparent' : (on?.chip ?? theme.fill);
-  const fg = solid ? (on?.onSolid ?? theme.card) : kind === 'danger' ? theme.text.stop : (on?.ink ?? theme.ink);
+  const big = size === 'm';
+  const inside = (color: string) => (
+    <>
+      {icon && <Icon name={icon} size={20} color={color} />}
+      <T v={big ? 'strong' : 'smallStrong'} color={color} center style={{ flexShrink: 1 }}>
+        {label}
+      </T>
+    </>
+  );
+  const row: ViewStyle = { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 };
+  if (kind === 'plain')
+    return (
+      <Press {...rest} onPress={onPress} accessibilityLabel={label} style={[row, { minHeight: big ? 52 : HIT, paddingHorizontal: big ? 22 : 16, paddingVertical: big ? 14 : 10 }, style]}>
+        {inside(on?.ink ?? theme.ink)}
+      </Press>
+    );
+  const { ink, ...colors } = patchOf(theme, kind, on);
   return (
     <Press
       {...rest}
       onPress={onPress}
       accessibilityLabel={label}
-      style={[
-        {
-          minHeight: size === 'm' ? 52 : HIT,
-          paddingVertical: size === 'm' ? 14 : 10,
-          paddingHorizontal: size === 'm' ? 22 : 16,
-          borderRadius: radius.full,
-          backgroundColor: bg,
-          flexDirection: 'row',
-          alignItems: 'center',
-          justifyContent: 'center',
-          gap: 8,
-        },
-        style,
-      ]}
+      style={style}
+      patch={{ ...colors, radius: big ? radius.l : radius.m, thick: big ? 5 : 4, inset: big ? 5 : 4 }}
+      face={[row, { minHeight: big ? 54 : HIT - 4, paddingVertical: big ? 14 : 10, paddingHorizontal: big ? 22 : 16 }]}
     >
-      {icon && <Icon name={icon} size={20} color={fg} />}
-      <T v={size === 'm' ? 'strong' : 'smallStrong'} color={fg} center style={{ flexShrink: 1 }}>
-        {label}
-      </T>
+      {inside(ink)}
     </Press>
   );
 }
 
-/** Квадратна кнопка-іконка: назва обов'язкова, на вебі вона ж підказка. */
+/** Кругла кнопка-іконка, як ґудзик: назва обов'язкова, на вебі вона ж підказка. */
 export function IconButton({
   icon,
   label,
   onPress,
-  color,
-  bg,
+  on,
+  kind = 'secondary',
   size = HIT,
   iconSize = 22,
   style,
@@ -71,8 +82,10 @@ export function IconButton({
   icon: IconName;
   label: string;
   onPress: () => void;
-  color?: string;
-  bg?: string;
+  /** Кольори поля, на якому лежить кнопка. */
+  on?: FieldColors;
+  /** ghost: лише значок, коли поруч уже є головна дія рядка. */
+  kind?: Sewn | 'ghost';
   size?: number;
   iconSize?: number;
   style?: StyleProp<ViewStyle>;
@@ -82,32 +95,29 @@ export function IconButton({
   keys?: string;
 }) {
   const theme = useTheme();
+  const base = { tip: label, onPress, accessibilityLabel: label, hitSlop: size < HIT ? (HIT - size) / 2 : undefined };
+  if (kind === 'ghost')
+    return (
+      <Press {...rest} {...base} style={[{ width: size, height: size, borderRadius: radius.full, alignItems: 'center', justifyContent: 'center' }, style]}>
+        <Icon name={icon} size={iconSize} color={on?.ink ?? theme.sub} />
+      </Press>
+    );
+  const { ink, ...colors } = patchOf(theme, kind, on);
+  const thick = size < HIT ? 3 : 4;
   return (
     <Press
       {...rest}
-      tip={label}
-      onPress={onPress}
-      accessibilityLabel={label}
-      hitSlop={size < HIT ? (HIT - size) / 2 : undefined}
-      scale={0.92}
-      style={[
-        {
-          width: size,
-          height: size,
-          borderRadius: radius.full,
-          alignItems: 'center',
-          justifyContent: 'center',
-          backgroundColor: bg ?? theme.fill,
-        },
-        style,
-      ]}
+      {...base}
+      patch={{ ...colors, radius: radius.full, thick, plain: true }}
+      face={{ width: size, height: size - thick, alignItems: 'center', justifyContent: 'center' }}
+      style={style}
     >
-      <Icon name={icon} size={iconSize} color={color} />
+      <Icon name={icon} size={iconSize} color={ink} />
     </Press>
   );
 }
 
-/** Вибір з кількох варіантів: країна, людина, транспорт. */
+/** Вибір з кількох варіантів: країна, людина, транспорт. Вибраний втиснутий і синій. */
 export function Chip({
   label,
   selected,
@@ -126,7 +136,7 @@ export function Chip({
   opens?: boolean;
 }) {
   const theme = useTheme();
-  const fg = selected ? theme.card : theme.ink;
+  const { ink, ...colors } = theme.patch[selected ? 'blue' : 'linen'];
   return (
     <Press
       onPress={onPress}
@@ -134,24 +144,14 @@ export function Chip({
       accessibilityRole={opens ? 'button' : multi ? 'checkbox' : 'radio'}
       accessibilityLabel={label}
       {...(opens ? { 'aria-expanded': selected } : { 'aria-checked': selected })}
-      style={{
-        minHeight: HIT,
-        paddingHorizontal: 16,
-        paddingVertical: 10,
-        borderRadius: radius.full,
-        borderWidth: 1,
-        borderColor: selected ? theme.ink : theme.line,
-        backgroundColor: selected ? theme.ink : theme.card,
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 8,
-      }}
+      patch={{ ...colors, radius: radius.m, thick: 4, inset: 4, plain: !selected }}
+      face={{ minHeight: HIT - 4, paddingHorizontal: 16, paddingVertical: 9, flexDirection: 'row', alignItems: 'center', gap: 8 }}
     >
-      {icon && <Icon name={icon} size={18} color={fg} />}
-      <T v="smallStrong" color={fg}>
+      {icon && <Icon name={icon} size={18} color={ink} />}
+      <T v="smallStrong" color={ink}>
         {label}
       </T>
-      {multi && selected && <Icon name="check" size={16} color={fg} />}
+      {multi && selected && <Icon name="check" size={16} color={ink} />}
     </Press>
   );
 }

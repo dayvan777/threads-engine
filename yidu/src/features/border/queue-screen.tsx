@@ -74,7 +74,7 @@ function Running({ queue }: { queue: QueueSession }) {
       >
         <View style={{ flex: 1, width: '100%', maxWidth: 520, marginHorizontal: 'auto', gap: 24 }}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-            <IconButton icon="caret-down" label="Згорнути, таймер рахує далі" color={c.ink} bg={c.chip} onPress={leave} />
+            <IconButton icon="caret-down" label="Згорнути, таймер рахує далі" on={c} onPress={leave} />
           </View>
           <View style={{ flex: 1, justifyContent: 'center', gap: 28, minHeight: Math.min(400, height * 0.5) }}>
             <View accessible accessibilityRole="timer" accessibilityLabel={`У черзі вже ${duration(minutes)}`} style={{ gap: 14 }}>
@@ -102,13 +102,12 @@ function Running({ queue }: { queue: QueueSession }) {
             )}
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
               <T color={c.ink} style={{ flex: 1 }}>{`Почато о ${clockTime(queue.startedAt)}`}</T>
-              <IconButton icon="minus" label="Почато на 5 хвилин раніше" feel="tick" color={c.ink} bg={c.chip} onPress={() => shift(-STEP)} />
+              <IconButton icon="minus" label="Почато на 5 хвилин раніше" feel="tick" on={c} onPress={() => shift(-STEP)} />
               <IconButton
                 icon="plus"
                 label="Почато на 5 хвилин пізніше"
                 feel="tick"
-                color={c.ink}
-                bg={c.chip}
+                on={c}
                 disabled={now - queue.startedAt < 1000}
                 onPress={() => shift(STEP)}
               />

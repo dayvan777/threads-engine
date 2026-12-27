@@ -269,11 +269,11 @@ function TripAnswer({ check, colors: c, start, end, today, onEnd }: { check: Pla
       </View>
       {onEnd && (
         <View {...a11y} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, padding: 4, borderRadius: radius.full, backgroundColor: c.chip }}>
-          <IconButton icon="minus" label="Виїхати на день раніше" feel="tick" color={c.onSolid} bg={c.solid} disabled={end <= least} onPress={() => onEnd(end - 1)} />
+          <IconButton icon="minus" label="Виїхати на день раніше" feel="tick" kind="go" on={c} disabled={end <= least} onPress={() => onEnd(end - 1)} />
           <T v="strong" color={c.ink} center accessibilityLiveRegion="polite" style={{ flex: 1 }}>
             {text}
           </T>
-          <IconButton icon="plus" label="Виїхати на день пізніше" feel="tick" color={c.onSolid} bg={c.solid} disabled={end >= most} onPress={() => onEnd(end + 1)} />
+          <IconButton icon="plus" label="Виїхати на день пізніше" feel="tick" kind="go" on={c} disabled={end >= most} onPress={() => onEnd(end + 1)} />
         </View>
       )}
     </View>

@@ -4,6 +4,7 @@ import Animated from 'react-native-reanimated';
 import { Amount } from '@/components/amount';
 import { IconButton } from '@/components/button';
 import { Card } from '@/components/card';
+import { Check } from '@/components/check';
 import { Icon } from '@/components/icon';
 import { Press } from '@/components/press';
 import { useOpen } from '@/components/sheet';
@@ -118,23 +119,7 @@ function Item({ item, on, onToggle }: { item: CheckItem; on: boolean; onToggle: 
         accessibilityLabel={[item.title, item.alert, item.hint].filter(Boolean).join('. ')}
         style={{ flex: 1, minHeight: HIT + 12, flexDirection: 'row', alignItems: 'center', gap: 14, paddingLeft: 20, paddingRight: 12, paddingVertical: 10 }}
       >
-        <Animated.View
-          style={{
-            width: 26,
-            height: 26,
-            borderRadius: radius.s,
-            borderCurve: 'continuous',
-            borderWidth: 2,
-            borderColor: on ? theme.ink : theme.faint,
-            backgroundColor: on ? theme.ink : theme.card,
-            alignItems: 'center',
-            justifyContent: 'center',
-            transitionProperty: ['backgroundColor', 'borderColor'],
-            transitionDuration: time.tap,
-          }}
-        >
-          {on && <Icon name="check" size={16} color={theme.card} />}
-        </Animated.View>
+        <Check on={on} />
         <View style={{ flex: 1, gap: 2 }}>
           <T v="strong" color={on ? theme.sub : theme.ink}>
             {item.title}
@@ -153,7 +138,7 @@ function Item({ item, on, onToggle }: { item: CheckItem; on: boolean; onToggle: 
         </View>
       </Press>
       {about && (
-        <IconButton icon="info" label={`Стаття «${about.title}»`} bg="transparent" color={theme.sub} onPress={() => open(`/article/${about.id}`)} />
+        <IconButton icon="info" label={`Стаття «${about.title}»`} kind="ghost" onPress={() => open(`/article/${about.id}`)} />
       )}
     </View>
   );

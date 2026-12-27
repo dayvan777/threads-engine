@@ -27,7 +27,6 @@ const isNow = (trip: Trip, today: Day) => trip.end === null || tripEnd(trip, tod
 
 /** Патерн: список. Заплановане квитками, минуле сторінками паспорта, по одній на рік. */
 export function PassportScreen() {
-  const theme = useTheme();
   const { wide } = useLayout();
   const today = useToday();
   const me = useActive();
@@ -80,7 +79,7 @@ export function PassportScreen() {
           {been.length > 0 && (
             <IconButton icon={rows ? 'stamp' : 'list-bullets'} label={rows ? 'Показати штампами' : 'Показати списком'} feel="tick" onPress={() => setRows(!rows)} />
           )}
-          <IconButton icon="plus" label="Додати поїздку" color={theme.card} bg={theme.ink} onPress={() => router.push('/trip')} />
+          <IconButton icon="plus" label="Додати поїздку" kind="go" onPress={() => router.push('/trip')} />
         </>
       }
     >

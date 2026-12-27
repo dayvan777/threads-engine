@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { ScrollView, type ScrollViewInstance, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { keepClear, useTabInset } from '@/components/page';
+import { Weave } from '@/components/weave';
 import { DemoCard } from '@/features/settings/demo-card';
 import { currentTrip } from '@/domain/travel';
 import type { Day } from '@/lib/dates';
@@ -67,6 +68,7 @@ export function DaysScreen() {
   if (wide && !poster)
     return (
       <View style={{ flex: 1, flexDirection: 'row', backgroundColor: theme.paper, paddingTop: insets.top }}>
+        <Weave />
         <View style={{ width: '46%', maxWidth: 620, padding: 16, paddingBottom: WEB && !side ? 96 : 16 }}>
           <Hero key={person.id} panel person={person} day={day} today={today} onDay={onDay} />
         </View>
@@ -80,14 +82,17 @@ export function DaysScreen() {
     );
 
   return (
+    <View style={{ flex: 1, backgroundColor: theme.paper }}>
+      <Weave />
     <ScrollView
       ref={scroll}
-      style={[{ flex: 1, backgroundColor: theme.paper }, keepClear(bottom)]}
+      style={[{ flex: 1 }, keepClear(bottom)]}
       contentInsetAdjustmentBehavior="never"
       contentContainerStyle={{ paddingBottom: bottom }}
     >
       <Hero key={person.id} person={person} day={day} today={today} onDay={onDay} />
       <View style={{ paddingHorizontal: gutter, paddingTop: 24, width: '100%', maxWidth: poster ? undefined : 680, marginHorizontal: 'auto' }}>{sections}</View>
     </ScrollView>
+    </View>
   );
 }

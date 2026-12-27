@@ -44,7 +44,7 @@ describe('нова людина', () => {
 
   it('випадково закрита шторка нічого не губить', async () => {
     await fireEvent.changeText(screen.getByLabelText(NAME), 'Оля');
-    await fireEvent(screen.getByRole('switch', { name: /Дитина/ }), 'valueChange', true);
+    await fireEvent.press(screen.getByRole('switch', { name: /Дитина/ }));
     await screen.unmount();
     await open();
     expect(screen.getByLabelText(NAME)).toHaveDisplayValue('Оля');

@@ -6,7 +6,9 @@ import { useLayout, useTheme } from '@/theme';
 import { IconButton } from './button';
 import { leave } from './sheet';
 import { FormScroll } from './scroll';
+import { BAR, barGap, QUEUE } from './tab-bar';
 import { T } from './text';
+import { Weave } from './weave';
 
 const WEB = process.env.EXPO_OS === 'web';
 
@@ -15,9 +17,8 @@ export function useBarHeight(): number {
   const insets = useSafeAreaInsets();
   const { side } = useLayout();
   const queue = useStore((s) => s.queue !== null);
-  // На iOS нижній відступ екрана вкладки вже дорівнює висоті системної панелі.
-  if (!WEB) return insets.bottom;
-  return side ? 0 : Math.max(insets.bottom, 16) + 64 + (queue ? 60 : 0);
+  if (side) return WEB ? 0 : insets.bottom;
+  return barGap(insets.bottom) + BAR + (queue ? QUEUE + 8 : 0);
 }
 
 /** Скільки місця знизу лишити, щоб вміст не сховався під панеллю вкладок. */
@@ -47,6 +48,7 @@ export function Page({ title, actions, children, max = 1120, footer, scroller }:
   const bottom = useTabInset();
   return (
     <View style={{ flex: 1, backgroundColor: theme.paper }}>
+      <Weave />
       <ScrollView
         ref={scroller}
         style={keepClear(bottom)}
@@ -78,10 +80,12 @@ export function SubPage({ title, note, children, actions, max = 600 }: { title: 
   const insets = useSafeAreaInsets();
   const { gutter } = useLayout();
   return (
+    <View style={{ flex: 1, backgroundColor: theme.paper }}>
+    <Weave />
     <FormScroll
       role="main"
       top={insets.top}
-      style={{ flex: 1, backgroundColor: theme.paper }}
+      style={{ flex: 1 }}
       contentInsetAdjustmentBehavior="never"
       contentContainerStyle={{ paddingTop: insets.top + 8, paddingBottom: insets.bottom + 48, paddingHorizontal: gutter }}
     >
@@ -101,5 +105,6 @@ export function SubPage({ title, note, children, actions, max = 600 }: { title: 
         {children}
       </View>
     </FormScroll>
+    </View>
   );
 }

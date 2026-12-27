@@ -1,42 +1,53 @@
 import { TabTrigger, type TabTriggerSlotProps } from 'expo-router/ui';
-import type { ReactNode, Ref } from 'react';
+import { type ReactNode, type Ref, useEffect, useState } from 'react';
 import { Pressable, useWindowDimensions, View } from 'react-native';
+import Animated, { type SharedValue, useAnimatedStyle, useReducedMotion, useSharedValue, withSpring } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { LOGO, logoArt } from '@/art/logo';
 import { QueueBar } from '@/features/border/queue-bar';
+import { haptic } from '@/lib/haptics';
 import { useStore } from '@/state/store';
-import { radius, SIDEBAR, SIDEBAR_FROM, useTheme } from '@/theme';
-import { Icon } from './icon';
+import { EDGE, radius, SIDEBAR, SIDEBAR_FROM, useTheme } from '@/theme';
+import { Picture } from './art';
+import { FeltIcon } from './felt-icon';
+import { Seam } from './seam';
 import { TABS } from './tabs';
 import { T } from './text';
 
 /** У вбудованому прев'ю посилання відкрило б чужу адресу, тому там вкладки це кнопки. */
 const embedded = process.env.EXPO_PUBLIC_EMBED === '1' ? ({ href: undefined, role: 'button' } as const) : undefined;
 
-/** Навігація вебверсії: панель знизу на телефоні, бокова на великому екрані. */
+/** Висота панелі без товщини знизу. */
+export const BAR = 66;
+export const QUEUE = 52;
+
+/** Навігація: зшита панель знизу на телефоні, бокова на великому екрані. */
 export function TabBar({ children }: { children: ReactNode }) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const queue = useStore((s) => s.queue);
+  const place = useSharedValue(-1);
+  const cloth = { backgroundColor: theme.raised, borderWidth: 1.5, borderColor: theme.line, borderCurve: 'continuous', boxShadow: `0px ${EDGE - 1}px 0px ${theme.edge}, ${theme.shadow}` } as const;
 
   if (width >= SIDEBAR_FROM)
     return (
       <View style={{ flex: 1, flexDirection: 'row', backgroundColor: theme.paper }}>
         <View
           role="navigation"
-          style={{ width: SIDEBAR, padding: 16, paddingTop: 28, gap: 4, borderRightWidth: 1, borderRightColor: theme.line }}
+          style={{ width: SIDEBAR + insets.left, padding: 16, paddingLeft: 16 + insets.left, paddingTop: 24 + insets.top, gap: 6, borderRightWidth: 1.5, borderRightColor: theme.line, backgroundColor: theme.card }}
         >
-          <T v="h1" accessibilityRole="text" style={{ paddingHorizontal: 12, paddingBottom: 20 }}>
-            Їду
-          </T>
-          {TABS.map((tab) => (
+          <View style={{ paddingHorizontal: 8, paddingBottom: 24 }}>
+            <Logo width={112} />
+          </View>
+          {TABS.map((tab, i) => (
             <TabTrigger key={tab.name} name={tab.name} asChild>
-              <SideItem tab={tab} />
+              <Item tab={tab} index={i} place={place} side />
             </TabTrigger>
           ))}
           <View style={{ flex: 1 }} />
           {queue && (
-            <View style={{ borderRadius: radius.full, backgroundColor: theme.card, borderWidth: 1, borderColor: theme.line, height: 60 }}>
+            <View style={{ borderRadius: radius.l, height: 60, ...cloth }}>
               <QueueBar />
             </View>
           )}
@@ -54,103 +65,97 @@ export function TabBar({ children }: { children: ReactNode }) {
       </View>
       <View
         pointerEvents="box-none"
-        style={{ position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 16, paddingBottom: Math.max(insets.bottom, 16), gap: 8, alignItems: 'center' }}
+        style={{ position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 12, paddingBottom: barGap(insets.bottom), gap: 8, alignItems: 'center' }}
       >
         {queue && (
-          <View
-            role="region"
-            accessibilityLabel="Таймер черги"
-            style={{
-              width: '100%',
-              maxWidth: 440,
-              height: 52,
-              borderRadius: radius.full,
-              backgroundColor: theme.raised,
-              borderWidth: 1,
-              borderColor: theme.line,
-              boxShadow: theme.shadow,
-            }}
-          >
+          <View role="region" accessibilityLabel="Таймер черги" style={{ width: '100%', maxWidth: 440, height: QUEUE, borderRadius: radius.l, ...cloth }}>
             <QueueBar />
           </View>
         )}
-        <View
-          role="navigation"
-          style={{
-            width: '100%',
-            maxWidth: 440,
-            flexDirection: 'row',
-            padding: 4,
-            borderRadius: 32,
-            backgroundColor: theme.raised,
-            borderWidth: 1,
-            borderColor: theme.line,
-            boxShadow: theme.shadow,
-          }}
-        >
-          {TABS.map((tab) => (
-            <TabTrigger key={tab.name} name={tab.name} asChild>
-              <BarItem tab={tab} />
-            </TabTrigger>
-          ))}
-        </View>
+        <Row place={place} style={{ width: '100%', maxWidth: 440, height: BAR, borderRadius: 26, ...cloth }} />
       </View>
     </View>
   );
 }
 
-type ItemProps = TabTriggerSlotProps & { tab: (typeof TABS)[number] };
+/** Відстань від панелі до краю екрана: на iPhone без кнопки вона трохи заходить у нижній відступ. */
+export const barGap = (inset: number) => Math.max(inset - 6, 14) + EDGE;
 
-function BarItem({ tab, isFocused, ref, ...props }: ItemProps) {
+const PAD = 5;
+
+function Row({ place, style }: { place: SharedValue<number>; style: object }) {
   const theme = useTheme();
+  const [width, setWidth] = useState(0);
+  const cell = (width - PAD * 2 - 3) / TABS.length;
+  const slide = useAnimatedStyle(() => ({ transform: [{ translateX: Math.max(0, place.get()) * cell }], opacity: place.get() < 0 ? 0 : 1 }));
+  return (
+    <View role="navigation" onLayout={(e) => setWidth(e.nativeEvent.layout.width)} style={[{ flexDirection: 'row', padding: PAD }, style]}>
+      {width > 0 && (
+        <Animated.View aria-hidden style={[{ position: 'absolute', left: PAD, top: PAD, bottom: PAD, width: cell, borderRadius: 20, borderCurve: 'continuous', backgroundColor: theme.fill }, slide]}>
+          <Seam color={theme.patch.linen.seam} radius={20} inset={3} />
+        </Animated.View>
+      )}
+      {TABS.map((tab, i) => (
+        <TabTrigger key={tab.name} name={tab.name} asChild>
+          <Item tab={tab} index={i} place={place} />
+        </TabTrigger>
+      ))}
+    </View>
+  );
+}
+
+type ItemProps = TabTriggerSlotProps & { tab: (typeof TABS)[number]; index: number; place: SharedValue<number>; side?: boolean };
+
+function Item({ tab, index, place, side, isFocused, ref, onPress, ...props }: ItemProps) {
+  const theme = useTheme();
+  const calm = useReducedMotion();
+  const [down, setDown] = useState(false);
+  const on = Boolean(isFocused);
+  useEffect(() => {
+    if (!on) return;
+    // Перша поява без руху: клапоть уже лежить під відкритою вкладкою.
+    place.set(calm || place.get() < 0 ? index : withSpring(index, { damping: 17, stiffness: 210, mass: 0.8 }));
+  }, [on, index, calm, place]);
   return (
     <Pressable
       {...props}
       {...embedded}
       ref={ref as Ref<never>}
-      accessibilityLabel={tab.label}
-      aria-current={isFocused ? 'page' : undefined}
-      style={{
-        flex: 1,
-        height: 54,
-        borderRadius: 28,
-        alignItems: 'center',
-        justifyContent: 'center',
-        gap: 2,
-        backgroundColor: isFocused ? theme.fillStrong : undefined,
+      onPress={(e) => {
+        if (!on) haptic.tick();
+        onPress?.(e);
       }}
+      onPressIn={() => setDown(true)}
+      onPressOut={() => setDown(false)}
+      accessibilityRole="tab"
+      accessibilityLabel={tab.label}
+      {...(process.env.EXPO_OS === 'web' ? { 'aria-current': on ? 'page' : undefined, ...(embedded ? null : { role: 'link' as const }) } : { 'aria-selected': on })}
+      style={
+        side
+          ? { height: 52, paddingHorizontal: 10, borderRadius: radius.l, flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: on ? theme.fill : undefined }
+          : { flex: 1, borderRadius: 20, alignItems: 'center', justifyContent: 'center', gap: 1 }
+      }
     >
-      <Icon name={isFocused ? tab.active : tab.icon} size={22} color={isFocused ? theme.ink : theme.sub} />
-      <T v="metaStrong" color={isFocused ? theme.ink : theme.sub} style={{ letterSpacing: 0, lineHeight: 14 }}>
+      {side && on && <Seam color={theme.patch.linen.seam} radius={radius.l} inset={3} />}
+      <View style={{ transform: [{ scale: down ? 0.88 : 1 }] }}>
+        <FeltIcon name={tab.felt} on={on} size={side ? 30 : 31} />
+      </View>
+      <T v={side ? 'strong' : 'metaStrong'} color={on ? theme.ink : theme.sub} maxFontSizeMultiplier={1.2} style={side ? null : { letterSpacing: 0, lineHeight: 14 }}>
         {tab.label}
       </T>
     </Pressable>
   );
 }
 
-function SideItem({ tab, isFocused, ref, ...props }: ItemProps) {
-  const theme = useTheme();
+/** Слово «Їду», зшите з повсті. */
+export function Logo({ width }: { width: number }) {
+  const { patch, dark } = useTheme();
   return (
-    <Pressable
-      {...props}
-      {...embedded}
-      ref={ref as Ref<never>}
-      accessibilityLabel={tab.label}
-      aria-current={isFocused ? 'page' : undefined}
-      style={{
-        height: 48,
-        paddingHorizontal: 12,
-        borderRadius: radius.l,
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 12,
-        backgroundColor: isFocused ? theme.fillStrong : undefined,
-      }}
-    >
-      <Icon name={isFocused ? tab.active : tab.icon} size={22} color={isFocused ? theme.ink : theme.sub} />
-      <T v="strong" color={isFocused ? theme.ink : theme.sub}>
-        {tab.label}
-      </T>
-    </Pressable>
+    <Picture
+      art={logoArt({ face: dark ? '#4B8BFF' : patch.blue.face, edge: patch.blue.edge, seam: patch.blue.seam, button: patch.yellow.face, buttonEdge: patch.yellow.edge })}
+      box={LOGO}
+      width={width}
+      label="Їду"
+    />
   );
 }

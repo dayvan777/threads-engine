@@ -1,10 +1,13 @@
 import { router } from 'expo-router';
 import { useEffect, useMemo, useRef } from 'react';
-import { View } from 'react-native';
+import { useWindowDimensions, View } from 'react-native';
 import Animated from 'react-native-reanimated';
+import { sunRise } from '@/art/scene';
+import type { Mood } from '@/art/stork';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { IconButton } from '@/components/button';
-import { Figure } from '@/components/figure';
+import { ZIGZAG, Zigzag } from '@/components/scene';
+import { Stitched } from '@/components/stitched';
 import { T } from '@/components/text';
 import { LIMIT } from '@/domain/schengen';
 import { sayAnswer, sayShort } from '@/domain/say';
@@ -13,7 +16,7 @@ import { type Day, weekday } from '@/lib/dates';
 import { haptic } from '@/lib/haptics';
 import { dayMonthSmart, WEEKDAYS } from '@/lib/uk';
 import { useStore } from '@/state/store';
-import { time, useLayout, useTheme } from '@/theme';
+import { time, useLayout, useTheme, type Verdict } from '@/theme';
 import { People } from './people';
 import { TimeStrip } from './strip';
 
@@ -29,17 +32,21 @@ type Props = {
 /** Відстань між колонками, коли телефон лежить боком. */
 const gap = 32;
 
-/** Кольорове поле з відповіддю. Колір і число змінюються разом із датою на стрічці. */
+const MOOD: Record<Verdict, Mood> = { go: 'ok', warn: 'worry', stop: 'worry' };
+
+/** Краєвид із відповіддю: небо міняє колір, сонце сідає, а число перешивається разом із датою на дорозі. */
 export function Hero({ person, day, today, onDay, panel }: Props) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const { width, height, gutter, content, low } = useLayout();
+  const { width: full } = useWindowDimensions();
   const trips = useStore((s) => s.trips);
 
   const o = overview(trips, person, day, today);
   const stays = useMemo(() => countedStays(trips, person, today, day), [trips, person, today, day]);
   const own = useMemo(() => tripsOf(trips, person), [trips, person]);
   const colors = theme.field[o.state];
+  const scene = theme.scene[o.state];
   const { headline, number, line } = sayAnswer(o, day, today);
   const pad = panel ? 28 : gutter + 4;
   const beside = low && !panel;
@@ -64,16 +71,16 @@ export function Hero({ person, day, today, onDay, panel }: Props) {
       <T v="lead" color={colors.ink}>
         {headline}
       </T>
-      <Figure color={colors.ink} width={room} height={height * (panel ? 0.24 : beside ? 0.3 : 0.18)}>
+      <Stitched colors={scene} width={room} height={height * (panel ? 0.24 : beside ? 0.3 : 0.185)}>
         {number}
-      </Figure>
+      </Stitched>
       <T v="lead" color={colors.ink}>
         {line}
       </T>
     </View>
   );
   const strip = (
-    <View style={{ paddingHorizontal: beside ? 0 : pad, paddingTop: beside ? 16 : 20 }}>
+    <View style={{ paddingHorizontal: beside ? 0 : pad, marginTop: beside ? 0 : -4 }}>
       <TimeStrip
         day={day}
         today={today}
@@ -83,6 +90,10 @@ export function Hero({ person, day, today, onDay, panel }: Props) {
         opensOn={o.opensOn}
         used={o.used}
         colors={colors}
+        scene={scene}
+        mood={MOOD[o.state]}
+        sun={sunRise(o.days)}
+        bleed={beside ? 0 : pad}
         onChange={onDay}
         valueText={`${date}. ${sayShort(o)}. Використано ${o.used} з ${LIMIT}`}
       />
@@ -96,7 +107,7 @@ export function Hero({ person, day, today, onDay, panel }: Props) {
         transitionProperty: 'backgroundColor',
         transitionDuration: time.base,
         paddingTop: panel ? 24 : insets.top + 8,
-        paddingBottom: panel ? 24 : 16,
+        marginBottom: panel ? 0 : ZIGZAG,
         flex: panel ? 1 : undefined,
         justifyContent: 'space-between',
         borderRadius: panel ? 28 : 0,
@@ -121,7 +132,7 @@ export function Hero({ person, day, today, onDay, panel }: Props) {
       )}
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingLeft: pad, paddingRight: pad - 4 }}>
         <People colors={colors} today={today} />
-        <IconButton icon="gear-six" label="Налаштування" color={colors.ink} bg={colors.chip} onPress={() => router.push('/settings')} />
+        <IconButton icon="gear-six" label="Налаштування" on={colors} onPress={() => router.push('/settings')} />
       </View>
 
       {beside ? (
@@ -134,6 +145,11 @@ export function Hero({ person, day, today, onDay, panel }: Props) {
           {answer}
           {strip}
         </>
+      )}
+      {!panel && (
+        <View style={{ position: 'absolute', left: 0, right: 0, top: '100%' }}>
+          <Zigzag color={scene.road} width={full} />
+        </View>
       )}
     </Animated.View>
   );
