@@ -8,6 +8,8 @@ import { Picture } from './art';
 const SUN = 27;
 /** На скільки точок сонце опускається, щоб зникнути за дальнім пагорбом. */
 const SET = 62;
+/** Небо над пагорбами: сонце пружинить угору й не має впертись у край. */
+const SKY = LAND + 24;
 
 type Props = {
   colors: SceneColors;
@@ -34,7 +36,7 @@ const Land = memo(function Land({ layer, x, speed }: { layer: Layer; x?: SharedV
 });
 
 /** Краєвид за вікном автобуса. Гортаєш дати, і він їде. */
-export const Scene = memo(function Scene({ colors, width, x, sun = 1, bare, height = LAND }: Props) {
+export const Scene = memo(function Scene({ colors, width, x, sun = 1, bare, height = SKY }: Props) {
   const calm = useReducedMotion();
   const land = useMemo(() => hills(colors, width), [colors, width]);
   const cloud = useMemo(() => cloudArt(colors), [colors]);

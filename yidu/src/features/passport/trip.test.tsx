@@ -39,6 +39,13 @@ describe('нова поїздка', () => {
     expect(useStore.getState().drafts.trip).toBeUndefined();
   });
 
+  it('дати щойно знайшлись у фото: це не «минулий раз»', async () => {
+    useStore.getState().keepDraft('trip', { country: 'CZ', who: ['olena'], start: '2026-12-20', end: '2026-12-22', open: false });
+    await open('/trip?from=photos');
+    chosen('radio', 'Чехія').toBeChecked();
+    expect(screen.queryByText(/ще не збережено/)).toBeNull();
+  });
+
   it('людини з чернетки вже немає: поїздка лишається за тим, чий лічильник відкрито', async () => {
     useStore.getState().keepDraft('trip', { country: 'CZ', who: ['gone'], start: null, end: null, open: false });
     await open('/trip');

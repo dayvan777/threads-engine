@@ -41,6 +41,11 @@ async function replace(list: Reminder[]) {
     });
 }
 
+/** Одне сповіщення просто зараз. Нове з тим самим `id` заступає старе, тож вони не збираються в купу. */
+export async function notifyNow({ id, title, body, href }: { id: string; title: string; body: string; href: string }): Promise<void> {
+  await Notifications.scheduleNotificationAsync({ identifier: id, content: { title, body, data: { href } }, trigger: null });
+}
+
 /** Дотик до сповіщення, зокрема той, що запустив застосунок. */
 export function onOpen(go: (href: string) => void): () => void {
   const open = (response: Notifications.NotificationResponse | null) => {

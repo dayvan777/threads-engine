@@ -40,7 +40,7 @@ export const rowOf = ({ trip, start, end, days: n, open }: Sewn): RushnykRow => 
 };
 
 /** Рушник поїздок: заплановане накреслено крейдою, прожите вишито. */
-export function Cloth({ view, today, name, onAdd }: { view: PassportView; today: Day; name: string | null; onAdd: () => void }) {
+export function Cloth({ view, today, name, onAdd, onSearch }: { view: PassportView; today: Day; name: string | null; onAdd: () => void; onSearch: () => void }) {
   const theme = useTheme();
   const { content, wide } = useLayout();
   // Перший кадр малюємо за розрахунком сторінки, а точну ширину дає сам макет: порожнього місця не видно.
@@ -82,7 +82,10 @@ export function Cloth({ view, today, name, onAdd }: { view: PassportView; today:
                     Перша смуга вишиється з першої поїздки. Додай ті, що були за останні 180 днів, і лічильник покаже точне число.
                   </T>
                 </View>
-                <Button icon="plus" label="Додати поїздку" onPress={onAdd} />
+                <View style={{ gap: 8, alignItems: 'center' }}>
+                  <Button icon="plus" label="Додати поїздку" onPress={onAdd} />
+                  <Button kind="secondary" icon="images" label="Знайти їх у фото" onPress={onSearch} />
+                </View>
               </View>
             )}
           </Rushnyk>

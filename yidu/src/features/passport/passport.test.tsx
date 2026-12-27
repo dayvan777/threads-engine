@@ -1,6 +1,8 @@
-import { screen } from '@testing-library/react-native';
+import { act, fireEvent, screen } from '@testing-library/react-native';
 import { renderRouter } from 'expo-router/testing-library';
 import type { Traveler } from '@/domain/travel';
+import { today } from '@/lib/dates';
+import { demoData } from '@/state/demo';
 import { useStore } from '@/state/store';
 
 jest.mock('expo-notifications', () => require('@/testing/notifications').module);
@@ -21,5 +23,22 @@ describe('паспорт без поїздок', () => {
   it('у родині називає, чий це паспорт', async () => {
     await open([person('a', 'Оля'), person('b', 'Марко')]);
     expect(heads()).toContain('Оля: поїздок поки немає');
+  });
+});
+
+describe('поїздки можна не згадувати, а знайти у фото', () => {
+  const find = () => act(async () => void fireEvent.press(screen.getByRole('button', { name: /^Знайти .*у фото/ })));
+
+  it('коли поїздок ще немає', async () => {
+    await open([person('a', 'Я')]);
+    await find();
+    expect(screen).toHavePathname('/photos');
+  });
+
+  it('і коли вони вже є', async () => {
+    useStore.setState({ ...demoData(today()), drafts: {}, onboarded: true, ready: true });
+    await renderRouter('./src/app', { initialUrl: '/passport' });
+    await find();
+    expect(screen).toHavePathname('/photos');
   });
 });

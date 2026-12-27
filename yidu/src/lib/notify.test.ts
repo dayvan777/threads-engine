@@ -1,7 +1,7 @@
 import type { Reminder } from '@/domain/reminders';
 import { center, resetCenter } from '@/testing/notifications';
 import { toDay } from './dates';
-import { schedule } from './notify';
+import { notifyNow, schedule } from './notify';
 
 jest.mock('expo-notifications', () => require('@/testing/notifications').module);
 
@@ -39,4 +39,11 @@ it('збій системи одного разу не зупиняє насту
   await schedule([reminder('lost', TODAY + 1)]);
   await schedule([reminder('kept', TODAY + 1)]);
   expect(planned()).toEqual(['kept']);
+});
+
+it('питання про кордон приходить одразу, веде куди сказано і не займає місця нагадувань', async () => {
+  await schedule([reminder('later', TODAY + 1)]);
+  await notifyNow({ id: 'fence-in', title: 'Схоже, ти вже в Польщі', body: 'Поставити штамп?', href: '/stamp?kind=in&crossing=krakivets-korczowa' });
+  expect(planned()).toEqual(['later', 'fence-in']);
+  expect(center.planned[1]).toMatchObject({ trigger: null, content: { title: 'Схоже, ти вже в Польщі', data: { href: '/stamp?kind=in&crossing=krakivets-korczowa' } } });
 });

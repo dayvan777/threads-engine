@@ -92,6 +92,24 @@
       ["expo-notifications", { "enableRemoteNotifications": false }],
       ["expo-secure-store", { "faceIDPermission": false }],
       [
+        "expo-media-library",
+        {
+          "photosPermission": "Їду читає лише місце й час знімків, щоб скласти з них твої поїздки. Самі фото не відкриває, з телефона нічого не йде.",
+          "savePhotosPermission": "Щоб покласти у Фото картку чи рушник, коли ти їх зберігаєш. Інших знімків Їду при цьому не бачить.",
+          "preventAutomaticLimitedAccessAlert": true
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Щоб знати, які пункти пропуску поруч. Маршрут не записується, місце лишається в телефоні.",
+          "locationAlwaysAndWhenInUsePermission": "Щоб помітити кордон, навіть коли телефон у кишені, і спитати про штамп. Маршрут не записується, місце лишається в телефоні.",
+          "locationAlwaysPermission": "Щоб помітити кордон, навіть коли телефон у кишені, і спитати про штамп. Маршрут не записується, місце лишається в телефоні.",
+          "motionUsagePermission": false,
+          "locationFullAccuracyPermission": false
+        }
+      ],
+      [
         "expo-widgets",
         {
           "bundleIdentifier": "app.yidu.ios.widgets",

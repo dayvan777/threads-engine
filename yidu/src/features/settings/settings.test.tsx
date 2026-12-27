@@ -45,6 +45,12 @@ it('з родини можна показати свої дні рідним', a
   expect(screen).toHavePathname('/kin');
 });
 
+it('поїздки з фото й відмітки на кордоні мають своє місце', async () => {
+  await open();
+  await press(/^Знайти поїздки у фото/);
+  expect(screen).toHavePathname('/photos');
+});
+
 it('джерела даних і шрифтів названо на своїй сторінці', async () => {
   await open();
   await press(/^Подяки/);

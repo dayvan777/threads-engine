@@ -35,17 +35,18 @@ const WEB = process.env.EXPO_OS === 'web';
 
 /** Поїздка: спершу відповідь, редагування в тій самій шторці. */
 export function TripSheet() {
-  const { id } = useLocalSearchParams<{ id?: string }>();
+  const { id, from } = useLocalSearchParams<{ id?: string; from?: 'photos' }>();
   const trip = useStore((s) => s.trips.find((t) => t.id === id));
   const [editing, setEditing] = useState(false);
   // Редактор щоразу відкривається заново: дати могли щойно посунути у відповіді.
-  if (editing || !trip) return <TripEditor trip={trip} onSaved={trip ? () => setEditing(false) : leave} />;
+  if (editing || !trip) return <TripEditor trip={trip} found={from === 'photos'} onSaved={trip ? () => setEditing(false) : leave} />;
   return <TripView trip={trip} onEdit={() => setEditing(true)} />;
 }
 
 const NEW = { country: 'PL', start: null, end: null, open: false } as const;
 
-function TripEditor({ trip, onSaved }: { trip: Trip | undefined; onSaved: () => void }) {
+/** `found`: дати щойно знайшлись у фото, це не забута чернетка. */
+function TripEditor({ trip, found, onSaved }: { trip: Trip | undefined; found: boolean; onSaved: () => void }) {
   const theme = useTheme();
   const today = useToday();
   const me = useActive();
@@ -102,7 +103,7 @@ function TripEditor({ trip, onSaved }: { trip: Trip | undefined; onSaved: () => 
       title={trip ? 'Змінити поїздку' : 'Нова поїздка'}
       footer={<Button icon="check" label="Зберегти поїздку" onPress={save} />}
     >
-      {form.restored && <Restored onClear={form.clear} />}
+      {form.restored && !found && <Restored onClear={form.clear} />}
       <Field label="Країна">
         <CountryPicker value={code} onChange={(next) => form.patch({ country: next })} />
       </Field>

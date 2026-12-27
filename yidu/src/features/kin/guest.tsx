@@ -169,7 +169,7 @@ function Window({ guest }: { guest: Guest }) {
   const { bg, ink } = theme.field[o.state];
   return (
     <View onLayout={(e) => setWidth(e.nativeEvent.layout.width)} style={{ borderRadius: radius.xl, borderCurve: 'continuous', overflow: 'hidden', backgroundColor: bg, paddingHorizontal: 22, paddingTop: 20, paddingBottom: LAND - 40, gap: 8 }}>
-      {width > 0 && <Scene colors={theme.scene[o.state]} width={width} height={LAND + 24} />}
+      {width > 0 && <Scene colors={theme.scene[o.state]} width={width} />}
       <T v="title" color={ink}>
         {guest.traveler.name}
       </T>

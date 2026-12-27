@@ -11,6 +11,7 @@ import { StampHost } from '@/components/stamp-host';
 import { ToastHost } from '@/components/toast';
 import { RecoveryScreen } from '@/features/recovery/screen';
 import { hideSplash, keepSplash } from '@/lib/splash';
+import { useAutoCross } from '@/state/auto';
 import { useKinSync } from '@/state/kin';
 import { usePlusSync } from '@/state/plus';
 import { useReminderLinks, useReminderSync } from '@/state/reminders';
@@ -50,6 +51,7 @@ export default function RootLayout() {
   useReminderSync();
   useWidgetSync();
   usePlusSync();
+  useAutoCross();
 
   useEffect(() => {
     if (show) hideSplash();
@@ -104,6 +106,7 @@ function Screens({ paper }: { paper: string }) {
         <Stack.Screen name="plus" options={sheet} />
         <Stack.Screen name="settings" />
         <Stack.Screen name="widgets" />
+        <Stack.Screen name="photos" />
         <Stack.Screen name="crossing/[id]" />
         <Stack.Screen name="article/[id]" />
         {/* Не модальний: з таймера можна відкрити статтю, а вона не лягає поверх модального екрана. */}

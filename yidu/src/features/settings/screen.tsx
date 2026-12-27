@@ -13,6 +13,7 @@ import { NOTIFY } from '@/lib/notify';
 import { useToday } from '@/state/hooks';
 import { allowReminders, useAccess } from '@/state/reminders';
 import { useStore } from '@/state/store';
+import { AutoSection } from './auto-section';
 import { DataSection } from './data-section';
 import { DemoCard } from './demo-card';
 import { Farewell } from './farewell';
@@ -44,6 +45,7 @@ export function SettingsScreen() {
           <Row icon="device-mobile-fill" tone="navy" title="Віджет і таймер" subtitle="Як це виглядає на iPhone" onPress={() => router.push('/widgets')} />
         </List>
       </Section>
+      <AutoSection />
       <FeelSection />
       <Reminders />
       <QueueSection />

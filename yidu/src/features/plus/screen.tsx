@@ -206,8 +206,8 @@ function Thanks({ style, door }: { style: Style; door?: Door }) {
         Дякую! Тепер усі нитки в нас з тобою. З чого почнемо?
       </Says>
       <List>
-        <Row icon="images-fill" tone="blue" title="Знайти поїздки у фото" subtitle="Рушник вишиється за хвилину" onPress={() => open('/photos' as '/')} />
-        <Row icon="palette-fill" tone="plum" title="Вибрати іконку" subtitle="Клек, ніч, соняшник і ще кілька" onPress={() => open('/icons' as '/')} />
+        <Row icon="images-fill" tone="blue" title="Знайти поїздки у фото" subtitle="Рушник вишиється за хвилину" onPress={() => open('/photos')} />
+        <Row icon="palette-fill" tone="plum" title="Вибрати іконку" subtitle="Клек, ніч, соняшник і ще кілька" onPress={() => open('/icons')} />
         <Row icon="device-mobile-fill" tone="navy" title="Поставити віджет" subtitle="Число видно, коли застосунок закрито" onPress={() => open('/widgets')} />
       </List>
       {SHOP ? (

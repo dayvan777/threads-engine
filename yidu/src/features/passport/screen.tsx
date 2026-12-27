@@ -62,8 +62,10 @@ export function PassportScreen() {
       ))}
     </View>
   );
+  const search = () => router.push('/photos');
   const about = (
     <List>
+      {been.length > 0 && <Row icon="images-fill" tone="yellow" title="Знайти поїздки у фото" subtitle="Раптом якусь забуто. Шукаємо за місцем і часом знімків." onPress={search} />}
       {been.length > 0 && (
         <Row
           icon="file-text-fill"
@@ -87,7 +89,7 @@ export function PassportScreen() {
   const add = () => router.push('/trip');
   const pages =
     look === 'cloth' || been.length === 0 ? (
-      <Cloth view={view} today={today} name={travelers.length > 1 ? me.name : null} onAdd={add} />
+      <Cloth view={view} today={today} name={travelers.length > 1 ? me.name : null} onAdd={add} onSearch={search} />
     ) : (
       years.map((year) => <YearPage key={year} year={year} trips={been.filter((t) => yearMonth(tripStart(t)).year === year)} person={me} today={today} rows={look === 'rows'} />)
     );
