@@ -95,7 +95,7 @@ function Screens({ paper }: { paper: string }) {
   useKinSync();
   return (
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: paper } }}>
-      <Stack.Protected guard={onboarded} redirectTo="/welcome">
+      <Stack.Protected guard={onboarded} redirectTo={{ name: 'welcome' }}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="stamp" options={sheet} />
         <Stack.Screen name="trip" options={sheet} />
@@ -115,7 +115,7 @@ function Screens({ paper }: { paper: string }) {
         <Stack.Screen name="year" options={{ animation: 'fade' }} />
         <Stack.Screen name="kin" />
       </Stack.Protected>
-      <Stack.Protected guard={!onboarded} redirectTo="/">
+      <Stack.Protected guard={!onboarded} redirectTo={{ name: '(tabs)' }}>
         <Stack.Screen name="welcome" />
       </Stack.Protected>
       {/* Код від рідних можуть відкрити ще до знайомства із застосунком. */}

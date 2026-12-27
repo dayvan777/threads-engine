@@ -10,9 +10,12 @@ const TARGET = 'ExpoWidgetsTarget';
  * Віджет і Live Activity це окрема програма в тому ж пакеті: шрифтів застосунку вона не бачить.
  * expo-widgets їх туди не кладе, тож без цього плагіна iOS мовчки взяла б системний шрифт.
  *
+ * `words`: у app.json значення параметра віджета може бути лише латиницею без пробілів, а iOS показує його людині як є.
+ * І до назви налаштування expo-widgets дописує «Configuration». Тому у згенерованому Swift міняємо такі слова на звичайні.
+ *
  * У app.json плагін має стояти перед expo-font і expo-widgets: останнім виконується той, що записаний першим.
  */
-module.exports = function withWidgetFonts(config, { fonts }) {
+module.exports = function withWidgetFonts(config, { fonts, words = {} }) {
   const names = fonts.map((font) => path.basename(font));
 
   config = withDangerousMod(config, [
@@ -23,6 +26,7 @@ module.exports = function withWidgetFonts(config, { fonts }) {
       const info = plist.parse(fs.readFileSync(file, 'utf8'));
       info.UIAppFonts = [...new Set([...(info.UIAppFonts ?? []), ...names])];
       fs.writeFileSync(file, plist.build(info));
+      sayWords(path.dirname(file), words);
       return config;
     },
   ]);
@@ -47,6 +51,16 @@ module.exports = function withWidgetFonts(config, { fonts }) {
     return config;
   });
 };
+
+/** Замінює лише цілі рядкові значення: "Auto", але не "Autobus". */
+function sayWords(folder, words) {
+  for (const name of fs.readdirSync(folder).filter((one) => one.endsWith('.swift'))) {
+    const file = path.join(folder, name);
+    const before = fs.readFileSync(file, 'utf8');
+    const after = Object.entries(words).reduce((text, [from, to]) => text.split(JSON.stringify(from)).join(JSON.stringify(to)), before);
+    if (after !== before) fs.writeFileSync(file, after);
+  }
+}
 
 const unquote = (text) => (typeof text === 'string' ? text.replace(/^"|"$/g, '') : text);
 

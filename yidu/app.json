@@ -35,8 +35,14 @@
           "fonts": [
             "./assets/fonts/DelaGothicOne-Regular.ttf",
             "./assets/fonts/DINish-Medium.ttf",
-            "./assets/fonts/DINish-Bold.ttf"
-          ]
+            "./assets/fonts/DINish-Bold.ttf",
+            "./assets/fonts/YiduStitch-Cloth.ttf",
+            "./assets/fonts/YiduStitch-Back.ttf",
+            "./assets/fonts/YiduStitch-Front.ttf",
+            "./assets/fonts/YiduFelt.ttf",
+            "./assets/fonts/YiduSteam.ttf"
+          ],
+          "words": { "Auto": "Як у застосунку", "Дні на твій вибір Configuration": "Дні на твій вибір" }
         }
       ],
       ["expo-router", { "asyncRoutes": false }],
@@ -55,7 +61,12 @@
           "fonts": [
             "./assets/fonts/DelaGothicOne-Regular.ttf",
             "./assets/fonts/DINish-Medium.ttf",
-            "./assets/fonts/DINish-Bold.ttf"
+            "./assets/fonts/DINish-Bold.ttf",
+            "./assets/fonts/YiduStitch-Cloth.ttf",
+            "./assets/fonts/YiduStitch-Back.ttf",
+            "./assets/fonts/YiduStitch-Front.ttf",
+            "./assets/fonts/YiduFelt.ttf",
+            "./assets/fonts/YiduSteam.ttf"
           ]
         }
       ],
@@ -121,7 +132,41 @@
               "description": "Дні за правилом 90/180 і наступна поїздка.",
               "ios": {
                 "supportedFamilies": ["systemSmall", "systemMedium", "accessoryCircular", "accessoryRectangular", "accessoryInline"],
+                "contentMarginsDisabled": true,
                 "initialLayout": "./src/widgets/days.tsx"
+              }
+            },
+            {
+              "name": "PersonWidget",
+              "displayName": "Дні на твій вибір",
+              "description": "Одна людина чи вся родина. Щоб вибрати, затисни віджет і натисни «Редагувати віджет».",
+              "ios": {
+                "supportedFamilies": ["systemSmall", "systemMedium", "accessoryCircular", "accessoryRectangular", "accessoryInline"],
+                "contentMarginsDisabled": true,
+                "initialLayout": "./src/widgets/days.tsx",
+                "configuration": {
+                  "title": "Дні на твій вибір",
+                  "description": "Чиї дні показати і в якому вигляді.",
+                  "parameters": {
+                    "who": {
+                      "title": "Чиї дні",
+                      "type": "enum",
+                      "dynamic": true,
+                      "values": [{ "name": "Як у застосунку", "value": "Auto" }],
+                      "default": "Auto"
+                    },
+                    "look": {
+                      "title": "Вигляд",
+                      "type": "enum",
+                      "values": [
+                        { "name": "Клаптикова дорога", "value": "road" },
+                        { "name": "Вишивка мого стилю · Плюс", "value": "cloth" },
+                        { "name": "Ніч · Плюс", "value": "night" }
+                      ],
+                      "default": "road"
+                    }
+                  }
+                }
               }
             }
           ]

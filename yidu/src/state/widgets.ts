@@ -1,10 +1,12 @@
 import { useEffect, useRef } from 'react';
 import { AppState } from 'react-native';
 import { create } from 'zustand';
+import { styleOf } from '@/data/embroidery';
 import type { QueueSession } from '@/domain/changes';
-import { widgetTimeline } from '@/domain/widget';
-import { endQueueTimer, runningQueues, showDays, startQueueTimer, updateQueueTimer, WIDGETS } from '@/widgets';
+import { whoseDays, widgetTimeline } from '@/domain/widget';
+import { endQueueTimer, offerPeople, runningQueues, showDays, startQueueTimer, updateQueueTimer, WIDGETS } from '@/widgets';
 import { useToday } from './hooks';
+import { usePlus } from './plus';
 import { useStore } from './store';
 
 /** Чи видно зараз таймер черги на заблокованому екрані. */
@@ -48,14 +50,20 @@ export function useWidgetSync() {
   const travelers = useStore((s) => s.travelers);
   const activeId = useStore((s) => s.activeId);
   const sample = useStore((s) => s.settings.sample);
+  const embroidery = useStore((s) => s.settings.embroidery);
+  const plus = usePlus();
   const queue = useStore((s) => s.queue);
   const before = useRef<QueueSession | null | undefined>(undefined);
 
   useEffect(() => {
     if (!WIDGETS || !ready) return;
-    const timer = setTimeout(() => showDays(widgetTimeline({ trips, travelers, activeId }, today, AHEAD, sample)), 400);
+    const timer = setTimeout(() => showDays(widgetTimeline({ trips, travelers, activeId }, today, AHEAD, sample), { plus, style: styleOf(embroidery) }), 400);
     return () => clearTimeout(timer);
-  }, [ready, trips, travelers, activeId, sample, today]);
+  }, [ready, trips, travelers, activeId, sample, today, plus, embroidery]);
+
+  useEffect(() => {
+    if (WIDGETS && ready) offerPeople(whoseDays(sample ? [] : travelers));
+  }, [ready, travelers, sample]);
 
   useEffect(() => {
     if (!WIDGETS || !ready) return;
