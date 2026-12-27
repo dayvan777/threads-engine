@@ -1,4 +1,4 @@
-import { memo, useId } from 'react';
+import { memo, type Ref, useId } from 'react';
 import type { StyleProp, ViewStyle } from 'react-native';
 import Svg, { ClipPath, Defs, G, Path, Text } from 'react-native-svg';
 import { type Art, isGroup, isWords, moveOf } from '@/art/shape';
@@ -53,14 +53,17 @@ type Props = {
   style?: StyleProp<ViewStyle>;
   /** Що прочитає VoiceOver. Без підпису малюнок для нього невидимий. */
   label?: string;
+  /** Щоб зберегти малюнок картинкою. */
+  ref?: Ref<Svg>;
 };
 
 /** Малюнок із даних `src/art`. Нерухомий: рухаються лише обгортки навколо нього. */
-export const Picture = memo(function Picture({ art, box, width, height = (width * box.height) / box.width, style, label }: Props) {
+export const Picture = memo(function Picture({ art, box, width, height = (width * box.height) / box.width, style, label, ref }: Props) {
   // useId дає знаки, яких url(#…) не розуміє.
   const id = `a${useId().replace(/\W/g, '')}`;
   return (
     <Svg
+      ref={ref}
       width={width}
       height={height}
       viewBox={`${box.x} ${box.y} ${box.width} ${box.height}`}

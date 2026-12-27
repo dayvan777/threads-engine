@@ -120,6 +120,7 @@ function Running({ queue }: { queue: QueueSession }) {
               <T v="strong" color={c.ink} style={{ flex: 1 }} numberOfLines={1}>
                 {from ? `${from} – ${to}` : ''}
               </T>
+              <IconButton icon="share-fat" label="Поділитись чергою" on={c} onPress={() => router.push('/share?what=queue')} />
             </View>
             <View accessible accessibilityRole="timer" accessibilityLabel={`У черзі вже ${duration(minutes)}. ${tea.line}`} style={{ gap: 12, paddingTop: low ? 0 : 8 }}>
               <T v="lead" color={c.ink}>
@@ -164,6 +165,7 @@ function Running({ queue }: { queue: QueueSession }) {
             <IconButton icon="plus" label="Почато на 5 хвилин пізніше" feel="tick" disabled={now - queue.startedAt < 1000} onPress={() => shift(STEP)} />
           </Card>
           <List>
+            <Row icon="chat-circle-text" title="Показати чергу своїм" subtitle="Картка або текст для чату автобуса" onPress={() => router.push('/share?what=queue')} />
             <Row icon="identification-card" title="Що можуть спитати на кордоні" subtitle="Поки чекаєш" onPress={() => router.push('/article/questions')} />
           </List>
           <Button kind="plain" label="Зупинити без запису" onPress={cancel} />

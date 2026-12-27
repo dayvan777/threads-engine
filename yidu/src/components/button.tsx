@@ -1,4 +1,4 @@
-import { type ComponentProps, type ReactNode, useRef } from 'react';
+import { type ComponentProps, createContext, type ReactNode, use, useCallback, useEffect, useRef } from 'react';
 import { type GestureResponderEvent, ScrollView, type ScrollViewInstance, type StyleProp, View, type ViewStyle } from 'react-native';
 import { useDragScroll } from '@/lib/drag-scroll';
 import { type FieldColors, HIT, type PatchColors, radius, RING, type Theme, useLayout, useTheme } from '@/theme';
@@ -118,6 +118,10 @@ export function IconButton({
   );
 }
 
+type Spot = { x: number; width: number };
+/** Рядок, що гортається, сам показує вибрану фішку: її не треба шукати за краєм. */
+const Reveal = createContext<((spot: Spot) => void) | null>(null);
+
 /** Вибір з кількох варіантів: країна, людина, транспорт. Вибраний втиснутий і синій. */
 export function Chip({
   label,
@@ -141,9 +145,22 @@ export function Chip({
 }) {
   const theme = useTheme();
   const { ink, ...colors } = theme.patch[selected ? 'blue' : 'linen'];
+  const reveal = use(Reveal);
+  const spot = useRef<Spot | null>(null);
+  useEffect(() => {
+    if (selected && spot.current) reveal?.(spot.current);
+  }, [selected, reveal]);
   return (
     <Press
       onPress={onPress}
+      onLayout={
+        reveal
+          ? (e) => {
+              spot.current = e.nativeEvent.layout;
+              if (selected) reveal(spot.current);
+            }
+          : undefined
+      }
       feel="tick"
       accessibilityRole={opens ? 'button' : multi ? 'checkbox' : 'radio'}
       accessibilityLabel={label}
@@ -175,19 +192,53 @@ export function ChipRow({ children, label, lead }: { children: ReactNode; label:
   const { gutter } = useLayout();
   const ref = useRef<ScrollViewInstance>(null);
   useDragScroll(ref);
+  const view = useRef({ width: 0, offset: 0, origin: 0, spot: null as Spot | null });
+  const bring = useCallback(() => {
+    const { width, offset, origin, spot } = view.current;
+    if (!spot || !width) return;
+    const left = origin + spot.x - gutter;
+    const right = left + spot.width + gutter * 2;
+    if (left < offset) ref.current?.scrollTo({ x: Math.max(0, left) });
+    else if (right > offset + width) ref.current?.scrollTo({ x: right - width });
+  }, [gutter]);
+  const reveal = useCallback(
+    (spot: Spot) => {
+      view.current.spot = spot;
+      bring();
+    },
+    [bring],
+  );
   return (
+    <Reveal value={reveal}>
     <ScrollView
       ref={ref}
       horizontal
+      onLayout={(e) => {
+        view.current.width = e.nativeEvent.layout.width;
+        bring();
+      }}
+      onScroll={(e) => {
+        view.current.offset = e.nativeEvent.contentOffset.x;
+      }}
+      scrollEventThrottle={32}
       showsHorizontalScrollIndicator={false}
       keyboardShouldPersistTaps="handled"
       style={[{ marginHorizontal: -gutter, marginVertical: -RING, flexGrow: 0 }, WEB && ({ scrollPaddingLeft: gutter, scrollPaddingRight: gutter } as object)]}
       contentContainerStyle={{ gap: 16, paddingHorizontal: gutter, paddingVertical: RING, alignItems: 'center' }}
     >
       {lead}
-      <View role="radiogroup" accessibilityLabel={label} style={{ flexDirection: 'row', gap: 8 }}>
+      <View
+        role="radiogroup"
+        accessibilityLabel={label}
+        onLayout={(e) => {
+          view.current.origin = e.nativeEvent.layout.x;
+          bring();
+        }}
+        style={{ flexDirection: 'row', gap: 8 }}
+      >
         {children}
       </View>
     </ScrollView>
+    </Reveal>
   );
 }

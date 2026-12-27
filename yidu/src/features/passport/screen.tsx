@@ -20,6 +20,7 @@ import { type Day, yearMonth } from '@/lib/dates';
 import { dateRange, dateRangeSmart, days, plural, relativeDay } from '@/lib/uk';
 import { useActive, useToday } from '@/state/hooks';
 import { useStore } from '@/state/store';
+import { YearCard } from '@/features/year/card';
 import { useLayout, useTheme } from '@/theme';
 import { Cloth, GAP, SIDE } from './cloth';
 import { Europe } from './europe';
@@ -89,7 +90,10 @@ export function PassportScreen() {
     <Page
       title="Паспорт"
       actions={
-        <IconButton icon="plus" label="Додати поїздку" kind="go" onPress={add} />
+        <>
+          {been.length > 0 && <IconButton icon="share-fat" label="Поділитись рушником" onPress={() => router.push('/share?what=cloth')} />}
+          <IconButton icon="plus" label="Додати поїздку" kind="go" onPress={add} />
+        </>
       }
     >
       {travelers.length > 1 && (
@@ -106,6 +110,7 @@ export function PassportScreen() {
             {pages}
           </View>
           <View style={{ width: SIDE, gap: 32 }}>
+            <YearCard />
             {look !== 'cloth' && tickets && <Section title="Попереду">{tickets}</Section>}
             <Europe places={view.places} />
             {about}
@@ -116,6 +121,7 @@ export function PassportScreen() {
           {views}
           {look !== 'cloth' && tickets}
           {pages}
+          <YearCard />
           <Europe places={view.places} />
           {about}
         </>

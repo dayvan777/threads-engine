@@ -5,14 +5,15 @@ import { Button, IconButton } from '@/components/button';
 import { Calendar } from '@/components/calendar';
 import { Card, List, Row, Section } from '@/components/card';
 import { Field, Toggle } from '@/components/controls';
-import { Figure } from '@/components/figure';
+import { CountryPatch } from '@/components/land';
 import { CountryPicker, PeoplePicker, TRANSPORT, TransportPicker } from '@/components/pickers';
 import { Restored } from '@/components/restored';
 import { Lifted } from '@/components/scroll';
 import { leave, Sheet, useOpen } from '@/components/sheet';
 import { Stamp } from '@/components/stamp';
+import { Stitched } from '@/components/stitched';
 import { T } from '@/components/text';
-import { country } from '@/data/countries';
+import { country, type CountryCode } from '@/data/countries';
 import { crossing } from '@/data/crossings';
 import { WINDOW } from '@/domain/schengen';
 import { sayPlan } from '@/domain/say';
@@ -27,7 +28,7 @@ import { useDraft } from '@/state/drafts';
 import { useActive, useToday } from '@/state/hooks';
 import { showToast } from '@/state/overlay';
 import { pickData, useStore } from '@/state/store';
-import { type FieldColors, radius, useTheme } from '@/theme';
+import { type FieldColors, radius, useTheme, type Verdict } from '@/theme';
 
 const WEB = process.env.EXPO_OS === 'web';
 
@@ -181,6 +182,8 @@ function TripView({ trip, onEdit }: { trip: Trip; onEdit: () => void }) {
               colors,
               content: (
                 <TripAnswer
+                  code={trip.country}
+                  state={verdict.state}
                   check={check}
                   colors={colors}
                   start={start}
@@ -227,6 +230,14 @@ function TripView({ trip, onEdit }: { trip: Trip; onEdit: () => void }) {
             onPress={() => open(place ? `/crossing/${place.id}` : '/border')}
           />
         )}
+        {state !== 'past' && (
+          <Row
+            icon="share-fat"
+            title={state === 'now' ? 'Написати рідним, що все гаразд' : 'Поділитись поїздкою'}
+            subtitle="Карткою для сторіс або словами"
+            onPress={() => open(`/share?what=trip&id=${trip.id}`)}
+          />
+        )}
         <Row icon="pencil-simple" title="Змінити поїздку" onPress={onEdit} />
         <Row icon="trash" title="Видалити поїздку" danger onPress={remove} />
       </List>
@@ -235,7 +246,8 @@ function TripView({ trip, onEdit }: { trip: Trip; onEdit: () => void }) {
 }
 
 /** Відповідь на всю ширину: скільки днів, коли і чи можна. Виїзд рухається тут же. */
-function TripAnswer({ check, colors: c, start, end, today, onEnd }: { check: PlanCheck; colors: FieldColors; start: Day; end: Day; today: Day; onEnd?: (day: Day) => void }) {
+function TripAnswer({ code, check, state, colors: c, start, end, today, onEnd }: { code: CountryCode; check: PlanCheck; state: Verdict; colors: FieldColors; start: Day; end: Day; today: Day; onEnd?: (day: Day) => void }) {
+  const theme = useTheme();
   const length = end - start + 1;
   const say = sayPlan(check);
   const least = Math.max(start, today);
@@ -248,23 +260,24 @@ function TripAnswer({ check, colors: c, start, end, today, onEnd }: { check: Pla
     : null;
   return (
     <View style={{ gap: 20 }}>
-      <T v="h2" color={c.ink} accessibilityLiveRegion="polite">
-        {say.title}
-      </T>
-      <View accessible accessibilityLabel={`${days(length)}, ${dateRange(start, end)}, ${relativeDay(start, today)}`} style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 14 }}>
-        <Figure width={204} height={88} color={c.ink}>
-          {length}
-        </Figure>
-        <View style={{ flex: 1, marginBottom: -5 }}>
-          <T v="h2" color={c.ink}>
-            {daysWord(length)}
+      <View accessible accessibilityLabel={`${say.title}. ${days(length)}, ${dateRange(start, end)}, ${relativeDay(start, today)}`} accessibilityLiveRegion="polite" style={{ flexDirection: 'row', gap: 12 }}>
+        <View style={{ flex: 1, gap: 12 }}>
+          <T v="lead" color={c.ink}>
+            {say.title}
           </T>
-          <T v="strong" color={c.ink}>
-            {dateRange(start, end)}
-          </T>
-          <T v="small" color={c.sub}>
-            {start > today ? relativeDay(start, today) : 'триває зараз'}
-          </T>
+          <Stitched colors={theme.scene[state]} width={190} height={92}>
+            {length}
+          </Stitched>
+          <View>
+            <T v="lead" color={c.ink}>{`${daysWord(length)}, ${dateRange(start, end)}`}</T>
+            <T v="small" color={c.sub}>
+              {start > today ? relativeDay(start, today) : 'триває зараз'}
+            </T>
+          </View>
+        </View>
+        {/* Нашивка ще не пришита, а приколота: поїздка попереду. */}
+        <View style={{ alignSelf: 'center', transform: [{ rotate: '5deg' }] }}>
+          <CountryPatch code={code} size={112} />
         </View>
       </View>
       {onEnd && (

@@ -135,6 +135,13 @@ export function Hero({ person, day, today, onDay, panel }: Props) {
         <IconButton icon="gear-six" label="Налаштування" on={colors} onPress={() => router.push('/settings')} />
       </View>
 
+      {/* Під шестірнею, в одній колонці з нею: рядок із родиною лишається вільний. */}
+      {day === today && o.over === 0 && o.until !== null && (
+        <View style={{ position: 'absolute', right: pad - 4, top: (panel ? 24 : insets.top + 8) + 56, zIndex: 2 }}>
+          <IconButton icon="share-fat" label="Поділитись числом" on={colors} onPress={() => router.push('/share?what=days')} />
+        </View>
+      )}
+
       {beside ? (
         <View style={{ flexDirection: 'row', gap }}>
           {answer}

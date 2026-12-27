@@ -1,12 +1,13 @@
 import { type Href, router } from 'expo-router';
-import { createContext, type ReactNode, use } from 'react';
-import { View } from 'react-native';
+import { createContext, type ReactNode, use, useState } from 'react';
+import { useWindowDimensions, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { type FieldColors, time, useTheme } from '@/theme';
 import { IconButton } from './button';
 import { Dialog } from './dialog';
 import { useDialogClose } from './dialog-context';
+import { ZIGZAG, Zigzag } from './scene';
 import { FormScroll } from './scroll';
 import { T } from './text';
 import { Weave } from './weave';
@@ -50,13 +51,15 @@ export function Sheet(props: Props) {
 function Body({ title, answer, children, footer }: Props) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
+  const { width: full } = useWindowDimensions();
   const close = useDialogClose();
   const c = answer?.colors;
+  const [width, setWidth] = useState(WEB ? 520 : full);
   // Боковий виріз камери, коли телефон лежить.
   const side = { paddingLeft: 24 + insets.left, paddingRight: 24 + insets.right };
   const tint = { backgroundColor: c?.bg, transitionProperty: 'backgroundColor', transitionDuration: time.base } as const;
   return (
-    <View style={{ flex: WEB ? undefined : 1, flexShrink: 1, backgroundColor: theme.paper }}>
+    <View onLayout={(e) => setWidth(Math.round(e.nativeEvent.layout.width))} style={{ flex: WEB ? undefined : 1, flexShrink: 1, backgroundColor: theme.paper }}>
       <Weave />
       <Animated.View
         style={{
@@ -82,9 +85,12 @@ function Body({ title, answer, children, footer }: Props) {
             {/* Щоб під час відтягування згори не було видно паперу. */}
             <Animated.View style={{ position: 'absolute', left: 0, right: 0, bottom: '100%', height: 600, ...tint }} />
             {answer.content}
+            <View style={{ position: 'absolute', left: 0, right: 0, top: '100%' }}>
+              <Zigzag color={answer.colors.bg} width={width} />
+            </View>
           </Animated.View>
         )}
-        <View style={{ ...side, paddingTop: answer ? 24 : 12, gap: 24 }}>{children}</View>
+        <View style={{ ...side, paddingTop: answer ? 24 + ZIGZAG : 12, gap: 24 }}>{children}</View>
       </FormScroll>
       {footer && (
         <View

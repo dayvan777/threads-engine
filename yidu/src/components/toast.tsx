@@ -20,7 +20,7 @@ export function ToastHost() {
 
   useEffect(() => {
     if (!toast) return;
-    const timer = setTimeout(() => useOverlay.setState({ toast: null }), toast.undo ? 6000 : 3500);
+    const timer = setTimeout(() => useOverlay.setState({ toast: null }), toast.act ? 6000 : 3500);
     return () => clearTimeout(timer);
   }, [toast]);
 
@@ -43,7 +43,7 @@ export function ToastHost() {
           style={{
             minHeight: 56,
             paddingLeft: 18,
-            paddingRight: toast.undo ? 6 : 18,
+            paddingRight: toast.act ? 6 : 18,
             borderRadius: radius.l,
             borderBottomLeftRadius: 4,
             borderCurve: 'continuous',
@@ -58,17 +58,17 @@ export function ToastHost() {
           <T v="smallStrong" color={navy.ink} style={{ flex: 1, paddingVertical: 14 }}>
             {toast.text}
           </T>
-          {toast.undo && (
+          {toast.act && (
             <Press
               onPress={() => {
-                toast.undo?.();
+                toast.act?.run();
                 useOverlay.setState({ toast: null });
               }}
-              accessibilityLabel="Скасувати дію"
+              accessibilityLabel={toast.act.spoken ?? toast.act.label}
               style={{ minHeight: 44, paddingHorizontal: 14, justifyContent: 'center' }}
             >
               <T v="smallStrong" color={navy.ink} style={STITCHED}>
-                Скасувати
+                {toast.act.label}
               </T>
             </Press>
           )}

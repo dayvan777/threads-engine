@@ -5,14 +5,17 @@ import { keepClear, useTabInset } from '@/components/page';
 import { Weave } from '@/components/weave';
 import { DemoCard } from '@/features/settings/demo-card';
 import { currentTrip } from '@/domain/travel';
-import type { Day } from '@/lib/dates';
+import { type Day, yearMonth } from '@/lib/dates';
 import { useActive, useToday } from '@/state/hooks';
 import { useStore } from '@/state/store';
 import { useLayout, useTheme } from '@/theme';
 import { Hero } from './hero';
-import { CheckInCard, NextTripCard, PassportAlert, ReceiptCard, RemindersCard } from './sections';
+import { YearCard } from '@/features/year/card';
+import { CheckInCard, NextTripCard, PassportAlert, ReceiptCard, RemindersCard, WriteHomeCard } from './sections';
 
 const WEB = process.env.EXPO_OS === 'web';
+/** Коли підбивають підсумки року: у грудні й січні «Рік у дорозі» стоїть просто на головному екрані. */
+const YEAR_MONTHS = [12, 1];
 
 /** Патерн: панель показників. Одна відповідь на пів екрана, нижче з чого вона складається і що зробити далі. */
 export function DaysScreen() {
@@ -41,7 +44,9 @@ export function DaysScreen() {
   const next = <NextTripCard person={person} today={today} />;
   const main = (
     <>
+      <WriteHomeCard person={person} today={today} />
       {here ? checkIn : next}
+      {YEAR_MONTHS.includes(yearMonth(today).month) && <YearCard />}
       <PassportAlert person={person} today={today} />
       {here ? next : checkIn}
       <RemindersCard person={person} today={today} />

@@ -2,11 +2,12 @@ import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { View } from 'react-native';
 import { Button } from '@/components/button';
-import { Card, List, Row, Section } from '@/components/card';
+import { Card, List, Row, Section, STITCHED } from '@/components/card';
 import { Equation } from '@/components/equation';
 import { Icon } from '@/components/icon';
 import { Land } from '@/components/land';
 import { Press } from '@/components/press';
+import { Says } from '@/components/says';
 import { SlideButton } from '@/components/slide';
 import { T } from '@/components/text';
 import { Ticket } from '@/components/ticket';
@@ -33,10 +34,45 @@ import { NOTIFY } from '@/lib/notify';
 import { dateRange, dateSpan, dayMonth, dayMonthSmart, dayMonthYear, days, plural, relativeDay } from '@/lib/uk';
 import { allowReminders, useAccess } from '@/state/reminders';
 import { useStore } from '@/state/store';
-import { radius, useTheme } from '@/theme';
+import { HIT, radius, useTheme } from '@/theme';
 import { cross } from './cross';
 
 type Props = { person: Traveler; today: Day };
+
+/** Перший вечір після в'їзду: вдома чекають на два слова. */
+export function WriteHomeCard({ person, today }: Props) {
+  const theme = useTheme();
+  const trips = useStore((s) => s.trips);
+  const wrote = useStore((s) => s.settings.wroteFor);
+  const here = currentTrip(trips, person, today);
+  if (!here || today - tripStart(here) > 1 || wrote === here.id) return null;
+  const done = () => useStore.getState().set({ wroteFor: here.id });
+  return (
+    <Says mood="talk">
+      <View style={{ gap: 2 }}>
+        <T v="strong">Напиши своїм, як доїдеш. Хоч о третій ночі.</T>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 20 }}>
+          <Press
+            onPress={() => {
+              done();
+              router.push(`/share?what=trip&id=${here.id}`);
+            }}
+            style={{ minHeight: HIT, justifyContent: 'center' }}
+          >
+            <T v="smallStrong" color={theme.text.go} style={STITCHED}>
+              Написати рідним
+            </T>
+          </Press>
+          <Press onPress={done} style={{ minHeight: HIT, justifyContent: 'center' }}>
+            <T v="smallStrong" color={theme.sub} style={STITCHED}>
+              Уже написано
+            </T>
+          </Press>
+        </View>
+      </View>
+    </Says>
+  );
+}
 
 /**
  * Головна дія дня: перетягнути автобус через кордон. Країну, людей і транспорт підказують поїздки,

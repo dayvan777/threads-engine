@@ -101,6 +101,8 @@ function Screens({ paper }: { paper: string }) {
         <Stack.Screen name="article/[id]" />
         {/* Не модальний: з таймера можна відкрити статтю, а вона не лягає поверх модального екрана. */}
         <Stack.Screen name="queue" options={{ animation: 'slide_from_bottom' }} />
+        <Stack.Screen name="share" options={{ animation: 'slide_from_bottom' }} />
+        <Stack.Screen name="year" options={{ animation: 'fade' }} />
       </Stack.Protected>
       <Stack.Protected guard={!onboarded}>
         <Stack.Screen name="welcome" />

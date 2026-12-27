@@ -36,6 +36,8 @@ export type Settings = {
   sample: boolean;
   /** Уже питали про сповіщення, більше не набридаємо. */
   remindersAsked: boolean;
+  /** Поїздка, про яку рідним уже написали: Клек більше не нагадує. */
+  wroteFor: string | null;
 };
 
 /** Усе, що застосунок пам'ятає. Живе лише на пристрої. */
@@ -63,6 +65,7 @@ export const defaultSettings: Settings = {
   autoCross: false,
   sample: false,
   remindersAsked: false,
+  wroteFor: null,
 };
 
 export const emptyData = (): Data => ({

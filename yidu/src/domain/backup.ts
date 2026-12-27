@@ -33,6 +33,7 @@ const readSettings = (x: unknown): Settings => {
     autoCross: flag('autoCross'),
     sample: flag('sample'),
     remindersAsked: flag('remindersAsked'),
+    wroteFor: typeof s.wroteFor === 'string' ? s.wroteFor : null,
   };
 };
 
