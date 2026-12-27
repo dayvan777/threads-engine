@@ -17,7 +17,7 @@ import { crossing } from '@/data/crossings';
 import { WINDOW } from '@/domain/schengen';
 import { sayPlan } from '@/domain/say';
 import { checkTrip, countedParts, groupRoom, type PlanCheck, type Traveler, type Trip, untilOf } from '@/domain/travel';
-import { Checklist } from '@/features/guide/checklist';
+import { TripPacking } from '@/features/guide/packing';
 import { Fixes, PeopleAnswer } from '@/features/plan/verdict';
 import { slider } from '@/lib/a11y';
 import { addMonths, type Day, toDay, toISO } from '@/lib/dates';
@@ -215,7 +215,7 @@ function TripView({ trip, onEdit }: { trip: Trip; onEdit: () => void }) {
       )}
       {state === 'plan' && (
         <Section title="Збори">
-          <Checklist trip={trip} />
+          <TripPacking trip={trip} />
         </Section>
       )}
       <List>

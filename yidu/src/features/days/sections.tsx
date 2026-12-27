@@ -5,15 +5,17 @@ import { Button } from '@/components/button';
 import { Card, List, Row, Section } from '@/components/card';
 import { Equation } from '@/components/equation';
 import { Icon } from '@/components/icon';
+import { Land } from '@/components/land';
 import { Press } from '@/components/press';
+import { SlideButton } from '@/components/slide';
 import { T } from '@/components/text';
 import { Ticket } from '@/components/ticket';
 import { country } from '@/data/countries';
+import { crossingNow } from '@/domain/changes';
 import { sayPlan } from '@/domain/say';
 import { LIMIT, WINDOW } from '@/domain/schengen';
 import {
   checkTrip,
-  countedStays,
   countsFor,
   currentTrip,
   nextTrip,
@@ -32,36 +34,46 @@ import { dateRange, dateSpan, dayMonth, dayMonthSmart, dayMonthYear, days, plura
 import { allowReminders, useAccess } from '@/state/reminders';
 import { useStore } from '@/state/store';
 import { radius, useTheme } from '@/theme';
+import { cross } from './cross';
 
 type Props = { person: Traveler; today: Day };
 
-/** Головна дія дня: відмітити перетин кордону. */
+/**
+ * Головна дія дня: перетягнути автобус через кордон. Країну, людей і транспорт підказують поїздки,
+ * тож на самому кордоні досить одного руху. Помилку повертає «Скасувати», а деталі міняє шторка.
+ */
 export function CheckInCard({ person, today }: Props) {
   const theme = useTheme();
   const trips = useStore((s) => s.trips);
+  const travelers = useStore((s) => s.travelers);
   const here = currentTrip(trips, person, today);
-  if (here) {
-    const n = today - tripStart(here) + 1;
-    return (
-      <Card style={{ gap: 16 }}>
-        <View style={{ gap: 4 }}>
-          <T v="h2">{`${person.name} ${country(here.country).in}`}</T>
+  const { kind, country: code, travelerIds, transport } = crossingNow({ trips }, person, today);
+  const company = travelers.filter((t) => t.id !== person.id && travelerIds.includes(t.id)).map((t) => t.name);
+  const sheet = () => router.push(`/stamp?kind=${kind}`);
+  const n = here ? today - tripStart(here) + 1 : 0;
+  return (
+    <Card style={{ gap: 14, paddingBottom: 12 }}>
+      <View style={{ flexDirection: 'row', gap: 16, alignItems: 'center' }}>
+        <View style={{ flex: 1, gap: 4 }}>
+          <T v="h2">{here ? `${person.name} ${country(here.country).in}` : 'Перетинаєш кордон?'}</T>
           <T color={theme.sub}>
-            {`${n}-й день${here.end ? `, виїзд ${relativeDay(toDay(here.end), today)}` : ', дати виїзду ще немає'}`}
-            {!countsFor(here.country, person, { start: today, end: today }) && '. Тут дні не рахуються'}
+            {here
+              ? `${n}-й день${here.end ? `, виїзд ${relativeDay(toDay(here.end), today)}` : ', дати виїзду ще немає'}${countsFor(here.country, person, { start: today, end: today }) ? '' : '. Тут дні не рахуються'}`
+              : code
+                ? `Перетягни автобус, і лічильник піде сам${company.length ? `. З тобою ${company.join(', ')}` : ''}`
+                : "Відміть в'їзд, і лічильник піде сам. День в'їзду вже рахується."}
           </T>
         </View>
-        <Button icon="sign-out" label="Відмітити виїзд" onPress={() => router.push('/stamp?kind=out')} />
-      </Card>
-    );
-  }
-  return (
-    <Card style={{ gap: 16 }}>
-      <View style={{ gap: 4 }}>
-        <T v="h2">Перетинаєш кордон?</T>
-        <T color={theme.sub}>{"Відміть в'їзд, і лічильник піде сам. День в'їзду вже рахується."}</T>
+        {code && <Land code={code} size={64} />}
       </View>
-      <Button icon="stamp" label="Відмітити в'їзд" onPress={() => router.push('/stamp?kind=in')} />
+      <SlideButton
+        key={kind}
+        back={kind === 'out'}
+        label={!code ? "Відмітити в'їзд" : kind === 'out' ? `Виїзд ${country(code).from}` : `В'їзд ${country(code).to}`}
+        hint={code ? 'Записує сьогоднішній день. Можна скасувати' : 'Далі спитаємо, куди'}
+        onDone={() => (code ? cross({ kind, country: code, travelerIds, on: today, transport }) : sheet())}
+      />
+      {code && <Button kind="plain" size="s" label={kind === 'out' ? 'Інший день чи люди' : 'Інша країна, день чи люди'} onPress={sheet} />}
     </Card>
   );
 }
@@ -108,8 +120,8 @@ export function PassportAlert({ person, today }: Props) {
             key={t.id}
             onPress={() => router.push(`/traveler?id=${t.id}`)}
             accessibilityLabel={`${title}. ${line}`}
-            scale={0.99}
-            style={{ flexDirection: 'row', gap: 14, alignItems: 'center', padding: 16, borderRadius: radius.xl, borderCurve: 'continuous', backgroundColor: c.bg }}
+            patch={{ face: c.bg, edge: c.chipEdge, seam: c.ink, radius: radius.xl }}
+            face={{ flexDirection: 'row', gap: 14, alignItems: 'center', padding: 18 }}
           >
             <Icon name="warning" size={24} color={c.ink} />
             <View style={{ flex: 1, gap: 2 }}>
@@ -140,7 +152,6 @@ function useNextTrip(person: Traveler, today: Day) {
 
 export function NextTripCard({ person, today }: Props) {
   const theme = useTheme();
-  const trips = useStore((s) => s.trips);
   const next = useNextTrip(person, today);
   if (!next)
     return (
@@ -158,12 +169,12 @@ export function NextTripCard({ person, today }: Props) {
   return (
     <Section title="Наступна поїздка" action={{ label: 'Усі поїздки', onPress: () => router.navigate('/passport') }}>
       <Ticket
+        code={trip.country}
+        away={start - today}
         title={country(trip.country).name}
         dates={dateRange(start, end)}
         when={relativeDay(start, today)}
         length={days(end - start + 1)}
-        stays={countedStays(trips, person, today, mine?.leave?.by ?? start - 1)}
-        end={end}
         state={state}
         answer={answer}
         onPress={() => router.push(`/trip?id=${trip.id}`)}

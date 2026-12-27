@@ -1,9 +1,12 @@
 import { View } from 'react-native';
 import Animated from 'react-native-reanimated';
+import { signArt } from '@/art/props';
+import { at } from '@/art/shape';
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
 import { Icon } from '@/components/icon';
 import { useOpen } from '@/components/sheet';
+import { Stork, storkSize } from '@/components/stork';
 import { T } from '@/components/text';
 import { country } from '@/data/countries';
 import { sayPerson, sayPlan } from '@/domain/say';
@@ -30,6 +33,11 @@ export function planFixes(check: PlanCheck, start: Day, end: Day): Fix[] {
   return fixes;
 }
 
+/** Клек стоїть на кнопці відповіді: радіє, хвилюється або тримає знак «стоп». */
+const PERCH = 68;
+const HOLD_SIGN = [at(286, 40, signArt, { scale: 0.95 })];
+const MOOD = { go: 'happy', warn: 'worry', stop: 'worry' } as const;
+
 /** Відповідь на вибрані дати разом із тим, що з нею можна зробити просто зараз. */
 export function VerdictCard({ check, start, end, onFix, onSave }: { check: PlanCheck; start: Day; end: Day; onFix: (fix: Fix) => void; onSave: () => void }) {
   const theme = useTheme();
@@ -43,15 +51,19 @@ export function VerdictCard({ check, start, end, onFix, onSave }: { check: PlanC
       testID="verdict"
       entering={rise}
       exiting={sink}
-      style={{ gap: 16, padding: 16, borderRadius: radius.xl, borderCurve: 'continuous', backgroundColor: c.bg, boxShadow: theme.shadow }}
+      style={{ gap: 14, padding: 16, paddingBottom: 18, borderRadius: radius.xl, borderCurve: 'continuous', backgroundColor: c.bg, boxShadow: `0px 5px 0px ${c.chipEdge}, ${theme.shadow}`, marginBottom: 5 }}
     >
-      <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 12, paddingHorizontal: 4 }}>
-        <T v="h2" color={c.ink} accessibilityLiveRegion="polite" style={{ flex: 1 }}>
+      <View style={{ paddingLeft: 4, paddingRight: 96, minHeight: 52, gap: 2, justifyContent: 'center' }}>
+        <T v="h2" color={c.ink} accessibilityLiveRegion="polite">
           {state === 'stop' ? say.line : say.title}
         </T>
-        <T v="smallStrong" color={c.ink}>
+        <T v="smallStrong" color={c.sub}>
           {days(end - start + 1)}
         </T>
+        {/* Стоїть на кнопці, а не над карткою: числа календаря лишаються видимі. */}
+        <View style={{ position: 'absolute', right: 8, bottom: -13, height: storkSize(PERCH).ground }}>
+          <Stork size={PERCH} mood={MOOD[state]} cheer={state === 'go' ? start + end : 0} held={state === 'stop' ? HOLD_SIGN : undefined} flip={state !== 'stop'} />
+        </View>
       </View>
       {state !== 'stop' ? (
         <Button on={c} icon="calendar-check" label="Зберегти поїздку" feel="success" onPress={onSave} />

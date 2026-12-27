@@ -1,5 +1,5 @@
 import { toDay, toISO } from '@/lib/dates';
-import { checkIn, checkOut, emptyData, removeTraveler, saveTrip, type Data } from './changes';
+import { checkIn, checkOut, crossingNow, emptyData, removeTraveler, saveTrip, type Data } from './changes';
 import type { Traveler, Trip } from './travel';
 
 const TODAY = toDay('2026-12-25');
@@ -112,5 +112,28 @@ describe('збереження поїздки', () => {
     const added = saveTrip(data(), trip('t', 1, 2));
     expect(added.trips).toHaveLength(1);
     expect(saveTrip(added, trip('t', 1, 5)).trips).toEqual([trip('t', 1, 5)]);
+  });
+});
+
+describe('кордон одним рухом', () => {
+  const me = person('a');
+
+  it('хто за кордоном, той виїжджає: з тією ж країною і людьми', () => {
+    expect(crossingNow(data([trip('t', -5, null)]), me, TODAY)).toEqual({ kind: 'out', country: 'PL', travelerIds: ['a', 'b'], transport: undefined });
+  });
+
+  it('поїздка вже ось-ось: країну, людей і транспорт беремо з плану', () => {
+    const plan: Trip = { ...trip('plan', 2, 9), country: 'AT', transport: 'train' };
+    expect(crossingNow(data([trip('old', -40, -30), plan]), me, TODAY)).toEqual({ kind: 'in', country: 'AT', travelerIds: ['a', 'b'], transport: 'train' });
+  });
+
+  it('до далекого плану ще рано: їдемо туди, куди їздили востаннє, і лише я', () => {
+    const last: Trip = { ...trip('last', -20, -10), country: 'RO', transport: 'car' };
+    const next = crossingNow(data([trip('old', -90, -80), last, { ...trip('plan', 30, 40), country: 'AT' }]), me, TODAY);
+    expect(next).toEqual({ kind: 'in', country: 'RO', travelerIds: ['a'], transport: 'car' });
+  });
+
+  it('перша поїздка в житті: куди, ще невідомо, треба запитати', () => {
+    expect(crossingNow(data(), me, TODAY)).toEqual({ kind: 'in', country: null, travelerIds: ['a'], transport: undefined });
   });
 });

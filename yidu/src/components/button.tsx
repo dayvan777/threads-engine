@@ -1,5 +1,5 @@
-import { type ComponentProps, useRef } from 'react';
-import { ScrollView, type ScrollViewInstance, type StyleProp, View, type ViewStyle } from 'react-native';
+import { type ComponentProps, type ReactNode, useRef } from 'react';
+import { type GestureResponderEvent, ScrollView, type ScrollViewInstance, type StyleProp, View, type ViewStyle } from 'react-native';
 import { useDragScroll } from '@/lib/drag-scroll';
 import { type FieldColors, HIT, type PatchColors, radius, RING, type Theme, useLayout, useTheme } from '@/theme';
 import { Icon, type IconName } from './icon';
@@ -13,7 +13,7 @@ type Sewn = Exclude<Kind, 'plain'>;
 
 type ButtonProps = {
   label: string;
-  onPress: () => void;
+  onPress: (event?: GestureResponderEvent) => void;
   icon?: IconName;
   /** primary: одна головна дія на екрані. go: рушаємо, жовта. danger: стирає. plain: лише текст. */
   kind?: Kind;
@@ -109,7 +109,8 @@ export function IconButton({
       {...rest}
       {...base}
       patch={{ ...colors, radius: radius.full, thick, plain: true }}
-      face={{ width: size, height: size - thick, alignItems: 'center', justifyContent: 'center' }}
+      // Біла кнопка на білій картці губить верхній край, тому має тонкий обідок.
+      face={{ width: size, height: size - thick, alignItems: 'center', justifyContent: 'center', ...(!on && kind === 'secondary' && { borderWidth: 1.5, borderColor: theme.line }) }}
       style={style}
     >
       <Icon name={icon} size={iconSize} color={ink} />
@@ -123,6 +124,7 @@ export function Chip({
   selected,
   onPress,
   icon,
+  lead,
   multi,
   opens,
 }: {
@@ -130,6 +132,8 @@ export function Chip({
   selected: boolean;
   onPress: () => void;
   icon?: IconName;
+  /** Малюнок замість значка: силует країни. */
+  lead?: ReactNode;
   /** Можна вибрати кілька. */
   multi?: boolean;
   /** Не варіант, а кнопка, яка розгортає ще вибір. */
@@ -147,6 +151,7 @@ export function Chip({
       patch={{ ...colors, radius: radius.m, thick: 4, inset: 4, plain: !selected }}
       face={{ minHeight: HIT - 4, paddingHorizontal: 16, paddingVertical: 9, flexDirection: 'row', alignItems: 'center', gap: 8 }}
     >
+      {lead}
       {icon && <Icon name={icon} size={18} color={ink} />}
       <T v="smallStrong" color={ink}>
         {label}
@@ -157,7 +162,7 @@ export function Chip({
 }
 
 /** Рядок фішок, який переноситься. */
-export function Chips({ children, label, multi }: { children: React.ReactNode; label: string; multi?: boolean }) {
+export function Chips({ children, label, multi }: { children: ReactNode; label: string; multi?: boolean }) {
   return (
     <View role={multi ? 'group' : 'radiogroup'} accessibilityLabel={label} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
       {children}
@@ -166,7 +171,7 @@ export function Chips({ children, label, multi }: { children: React.ReactNode; l
 }
 
 /** Фішки в один рядок до країв екрана, гортаються вбік. `lead`: інший перемикач у тому ж рядку. */
-export function ChipRow({ children, label, lead }: { children: React.ReactNode; label: string; lead?: React.ReactNode }) {
+export function ChipRow({ children, label, lead }: { children: ReactNode; label: string; lead?: ReactNode }) {
   const { gutter } = useLayout();
   const ref = useRef<ScrollViewInstance>(null);
   useDragScroll(ref);

@@ -1,3 +1,4 @@
+import { REGIONS, STYLES } from '@/data/embroidery';
 import { type Data, defaultSettings, type QueueReport, type Settings } from './changes';
 import { isObj, isText, list, MODES, oneOf, readTraveler, readTrip } from './read';
 
@@ -26,6 +27,10 @@ const readSettings = (x: unknown): Settings => {
     limitReminders: flag('limitReminders'),
     passportReminders: flag('passportReminders'),
     haptics: flag('haptics'),
+    sounds: flag('sounds'),
+    embroidery: STYLES.find((e) => e.id === s.embroidery)?.id ?? defaultSettings.embroidery,
+    region: REGIONS.find((r) => r.name === s.region)?.name ?? null,
+    autoCross: flag('autoCross'),
     sample: flag('sample'),
     remindersAsked: flag('remindersAsked'),
   };

@@ -1,19 +1,22 @@
-import { View, type ViewStyle } from 'react-native';
-import type { Stay } from '@/domain/schengen';
+import { View } from 'react-native';
+import { BUS, busArt } from '@/art/icons';
+import { sewButton } from '@/art/scene';
+import type { CountryCode } from '@/data/countries';
 import type { Verdict } from '@/domain/travel';
-import type { Day } from '@/lib/dates';
 import { radius, useTheme } from '@/theme';
 import { Amount } from './amount';
-import { Barcode } from './barcode';
+import { Picture } from './art';
+import { Dash } from './dash';
 import { Icon, type IconName } from './icon';
+import { Land } from './land';
 import { Press } from './press';
 import { T } from './text';
 
 const NOTCH = 9;
 const ICON: Record<Verdict, IconName> = { go: 'check-circle-fill', warn: 'warning-circle-fill', stop: 'x-circle-fill' };
-const SHAPE: ViewStyle = { borderRadius: radius.xl, borderCurve: 'continuous', overflow: 'hidden' };
 
 type Props = {
+  code: CountryCode;
   title: string;
   dates: string;
   /** «через 9 днів» */
@@ -30,16 +33,15 @@ type Props = {
 function Tear({ upright }: { upright?: boolean }) {
   const { paper } = useTheme();
   const hole = { position: 'absolute', width: NOTCH * 2, height: NOTCH * 2, borderRadius: NOTCH, backgroundColor: paper } as const;
-  const dash = { position: 'absolute', borderStyle: 'dashed', borderColor: paper } as const;
   return upright ? (
     <>
-      <View style={[dash, { left: -1, top: NOTCH + 6, bottom: NOTCH + 6, borderLeftWidth: 2 }]} />
+      <Dash upright color={paper} width={2} style={{ position: 'absolute', left: -1, top: NOTCH + 6, bottom: NOTCH + 6 }} />
       <View style={[hole, { left: -NOTCH, top: -NOTCH }]} />
       <View style={[hole, { left: -NOTCH, bottom: -NOTCH }]} />
     </>
   ) : (
     <>
-      <View style={[dash, { left: NOTCH + 6, right: NOTCH + 6, top: -1, borderTopWidth: 2 }]} />
+      <Dash color={paper} width={2} style={{ position: 'absolute', left: NOTCH + 6, right: NOTCH + 6, top: -1 }} />
       <View style={[hole, { top: -NOTCH, left: -NOTCH }]} />
       <View style={[hole, { top: -NOTCH, right: -NOTCH }]} />
     </>
@@ -48,32 +50,59 @@ function Tear({ upright }: { upright?: boolean }) {
 
 const spoken = (p: Props) => `${p.title}, ${p.dates}, ${p.length}, ${p.when}. ${p.answer}`;
 
-/** Запланована поїздка це квиток: смуга 180 днів замість штрихкоду і корінець кольору відповіді. */
-export function Ticket({ stays, end, ...p }: Props & { /** Дні в Шенгені, які потраплять у 180-денне вікно останнього дня поїздки. */ stays: readonly Stay[]; end: Day }) {
+/**
+ * Дорога на квитку: нитка від України до країни, на ній автобус.
+ * Що ближче виїзд, то ближче він до мети: за місяць до поїздки стоїть удома.
+ */
+function Route({ near }: { near: number }) {
   const theme = useTheme();
-  const c = theme.field[p.state];
+  const button = (color: 'yellow' | 'blue') => <Picture art={sewButton(9, { face: theme.patch[color].face, edge: theme.patch[color].edge })} box={{ x: -10, y: -10, width: 20, height: 22 }} width={20} />;
   return (
-    <Press onPress={p.onPress} scale={0.99} accessibilityLabel={spoken(p)} style={SHAPE}>
-      <View style={{ backgroundColor: theme.ink, padding: 20, paddingBottom: 24, gap: 20 }}>
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: 16 }}>
-          <View style={{ flex: 1, gap: 4 }}>
-            <T v="h1" color={theme.card} numberOfLines={2}>
-              {p.title}
-            </T>
-            <T v="strong" color={theme.card}>
-              {p.dates}
-            </T>
-          </View>
-          <View style={{ alignItems: 'flex-end', gap: 6, paddingTop: 4 }}>
-            <Amount color={theme.card}>{p.length}</Amount>
-            <T v="small" color={theme.card} style={{ opacity: 0.75 }}>
-              {p.when}
-            </T>
+    <View aria-hidden style={{ height: 34, flexDirection: 'row', alignItems: 'center' }}>
+      {button('yellow')}
+      <View style={{ flex: 1, height: 34, justifyContent: 'center', marginHorizontal: 4 }}>
+        <Dash color={theme.dark ? theme.faint : theme.edge} />
+        <View style={{ position: 'absolute', left: 0, right: BUS.width, top: 0 }}>
+          <View style={{ position: 'absolute', left: `${Math.round(near * 100)}%`, top: -1 }}>
+            <Picture art={busArt} box={BUS} width={44} />
           </View>
         </View>
-        <Barcode stays={stays} day={end} now={end} color={theme.card} height={30} />
       </View>
-      <View style={{ backgroundColor: c.bg, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 20, paddingTop: 16, paddingBottom: 14, minHeight: 56 }}>
+      {button('blue')}
+    </View>
+  );
+}
+
+const useTicket = (state: Verdict) => {
+  const theme = useTheme();
+  const c = theme.field[state];
+  return { theme, c, patch: { face: theme.card, edge: theme.dark ? theme.edge : theme.patch.linen.edge, seam: c.ink, radius: radius.xl, plain: true } };
+};
+
+/** Запланована поїздка це квиток: звідки, куди, коли, і відривний корінець кольору відповіді. */
+export function Ticket({ away, ...p }: Props & { /** Скільки днів до виїзду. */ away: number }) {
+  const { theme, c, patch } = useTicket(p.state);
+  return (
+    <Press onPress={p.onPress} accessibilityLabel={spoken(p)} patch={patch} face={{ overflow: 'hidden' }}>
+      <View style={{ padding: 20, paddingBottom: 18, gap: 14 }}>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: 16 }}>
+          <View style={{ flex: 1, gap: 4 }}>
+            <T v="h1" numberOfLines={2}>
+              {p.title}
+            </T>
+            <T v="strong">{p.dates}</T>
+            <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8 }}>
+              <Amount v="row">{p.length}</Amount>
+              <T v="small" color={theme.sub}>
+                {p.when}
+              </T>
+            </View>
+          </View>
+          <Land code={p.code} size={92} />
+        </View>
+        <Route near={Math.max(0, Math.min(1, 1 - away / 30))} />
+      </View>
+      <View style={{ backgroundColor: c.bg, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 20, paddingTop: 16, paddingBottom: 15, minHeight: 58 }}>
         <Tear />
         <Icon name={ICON[p.state]} size={20} color={c.ink} />
         <T v="smallStrong" color={c.ink} style={{ flex: 1 }}>
@@ -89,19 +118,19 @@ const SHORT: Record<Verdict, string> = { go: 'можна', warn: 'перевір
 
 /** Той самий квиток одним рядком: корінець збоку. */
 export function TicketStub(p: Props) {
-  const theme = useTheme();
-  const c = theme.field[p.state];
+  const { theme, c, patch } = useTicket(p.state);
   return (
-    <Press onPress={p.onPress} scale={0.99} accessibilityLabel={spoken(p)} style={[SHAPE, { flexDirection: 'row' }]}>
-      <View style={{ flex: 1, backgroundColor: theme.ink, paddingLeft: 20, paddingRight: 16, paddingVertical: 14, gap: 2, justifyContent: 'center' }}>
-        <T v="h2" color={theme.card}>
-          {p.title}
-        </T>
-        <T v="small" color={theme.card}>
-          {p.dates}
-        </T>
+    <Press onPress={p.onPress} accessibilityLabel={spoken(p)} patch={patch} face={{ overflow: 'hidden', flexDirection: 'row' }}>
+      <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', paddingLeft: 14, paddingRight: 14, paddingVertical: 14, gap: 12 }}>
+        <Land code={p.code} size={48} />
+        <View style={{ flex: 1, gap: 2 }}>
+          <T v="h3">{p.title}</T>
+          <T v="small" color={theme.sub}>
+            {p.dates}
+          </T>
+        </View>
       </View>
-      <View style={{ backgroundColor: c.bg, minWidth: 124, paddingLeft: 18, paddingRight: 16, paddingVertical: 14, gap: 2, justifyContent: 'center' }}>
+      <View style={{ backgroundColor: c.bg, minWidth: 122, paddingLeft: 18, paddingRight: 14, paddingVertical: 14, gap: 2, justifyContent: 'center' }}>
         <Tear upright />
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
           <Icon name={ICON[p.state]} size={18} color={c.ink} />

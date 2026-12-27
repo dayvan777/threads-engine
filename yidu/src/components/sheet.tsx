@@ -9,6 +9,7 @@ import { Dialog } from './dialog';
 import { useDialogClose } from './dialog-context';
 import { FormScroll } from './scroll';
 import { T } from './text';
+import { Weave } from './weave';
 
 const WEB = process.env.EXPO_OS === 'web';
 
@@ -56,6 +57,7 @@ function Body({ title, answer, children, footer }: Props) {
   const tint = { backgroundColor: c?.bg, transitionProperty: 'backgroundColor', transitionDuration: time.base } as const;
   return (
     <View style={{ flex: WEB ? undefined : 1, flexShrink: 1, backgroundColor: theme.paper }}>
+      <Weave />
       <Animated.View
         style={{
           flexDirection: 'row',
@@ -90,7 +92,7 @@ function Body({ title, answer, children, footer }: Props) {
             ...side,
             paddingTop: 12,
             paddingBottom: Math.max(insets.bottom, 16),
-            borderTopWidth: 1,
+            borderTopWidth: 1.5,
             borderTopColor: theme.line,
             backgroundColor: theme.paper,
             gap: 8,

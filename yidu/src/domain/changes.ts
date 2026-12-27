@@ -1,6 +1,7 @@
 import type { CountryCode } from '@/data/countries';
+import type { StyleId } from '@/data/embroidery';
 import { type Day, toDay, toISO } from '@/lib/dates';
-import { type Transport, type Traveler, type Trip, tripEnd, tripStart } from './travel';
+import { currentTrip, nextTrip, type Transport, type Traveler, type Trip, tripEnd, tripsOf, tripStart } from './travel';
 
 /** Як людина перетинає кордон. */
 export type Mode = 'bus' | 'car' | 'foot';
@@ -24,6 +25,13 @@ export type Settings = {
   limitReminders: boolean;
   passportReminders: boolean;
   haptics: boolean;
+  sounds: boolean;
+  /** Якою вишивкою вишито рушник поїздок. */
+  embroidery: StyleId;
+  /** «Звідки твій рід?» Назва краю або null, поки не питали. */
+  region: string | null;
+  /** Відмічати кордон самому, за геозонами пунктів пропуску. */
+  autoCross: boolean;
   /** Людина дивиться приклад: люди, поїздки й черги вигадані. */
   sample: boolean;
   /** Уже питали про сповіщення, більше не набридаємо. */
@@ -49,6 +57,10 @@ export const defaultSettings: Settings = {
   limitReminders: true,
   passportReminders: true,
   haptics: true,
+  sounds: true,
+  embroidery: 'naddnipro',
+  region: null,
+  autoCross: false,
   sample: false,
   remindersAsked: false,
 };
@@ -86,6 +98,21 @@ export type CheckIn = {
   transport?: Transport;
   crossingId?: string;
 };
+
+/** Що станеться, якщо людина перетне кордон просто зараз. country: null, коли здогадатись нема з чого. */
+export type Crossing = { kind: 'in' | 'out'; country: CountryCode | null; travelerIds: string[]; transport?: Transport };
+
+export function crossingNow({ trips }: Pick<Data, 'trips'>, me: Traveler, today: Day): Crossing {
+  const of = (kind: Crossing['kind'], t: Trip | undefined, who: string[]): Crossing => ({ kind, country: t?.country ?? null, travelerIds: who, transport: t?.transport });
+  const here = currentTrip(trips, me, today);
+  if (here) return of('out', here, here.travelerIds);
+  const plan = nextTrip(trips, me, today);
+  if (plan && tripStart(plan) <= today + EARLY) return of('in', plan, plan.travelerIds);
+  const last = tripsOf(trips, me)
+    .filter((t) => tripStart(t) <= today)
+    .sort((a, b) => tripStart(b) - tripStart(a))[0];
+  return of('in', last, [me.id]);
+}
 
 /** Після відмітки людині потрібен кордон у зворотний бік. */
 const facing = (data: Data, who: string[], direction: Direction): Data =>

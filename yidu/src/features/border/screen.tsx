@@ -6,10 +6,12 @@ import { Amount } from '@/components/amount';
 import { Button, Chip, ChipRow } from '@/components/button';
 import { Card, List, Row, Section } from '@/components/card';
 import { Icon } from '@/components/icon';
+import { CountryPatch } from '@/components/land';
 import { LinkRow, TextLink } from '@/components/link';
 import { keepClear, useTabInset } from '@/components/page';
 import { Press } from '@/components/press';
 import { T } from '@/components/text';
+import { Weave } from '@/components/weave';
 import { country } from '@/data/countries';
 import { type Crossing, CROSSINGS, type Neighbour } from '@/data/crossings';
 import { fastest, fastestByCountry, levelOf, type Line } from '@/domain/queues';
@@ -21,7 +23,7 @@ import { useStore } from '@/state/store';
 import { radius, useLayout, useTheme } from '@/theme';
 import { AnswerCard } from './answer-card';
 import { CrossingDetail } from './detail';
-import { MetroLine } from './line';
+import { BorderRoad } from './line';
 import { ModeSwitch, WaySwitch } from './switches';
 import { sourceLine, useLines } from './use-lines';
 
@@ -83,7 +85,7 @@ export function BorderScreen() {
       {!best && !sample && <NoData />}
       {others.length > 0 && <Others leaders={others} selected={wide ? place.id : undefined} onOpen={open} />}
       {lines.length > 0 ? (
-        <MetroLine lines={lines} now={now} best={best?.crossing.id} selected={wide ? place.id : undefined} onSelect={open} />
+        <BorderRoad lines={lines} now={now} best={best?.crossing.id} selected={wide ? place.id : undefined} onSelect={open} />
       ) : (
         <Card style={{ gap: 12 }}>
           <T v="h2">{`Пішки ${filter ? country(filter).to : ''} не пускають`}</T>
@@ -98,6 +100,7 @@ export function BorderScreen() {
   if (wide)
     return (
       <View style={{ flex: 1, flexDirection: 'row', backgroundColor: theme.paper, paddingTop: insets.top }}>
+        <Weave />
         <ScrollView style={[{ flex: 1, maxWidth: 460, minWidth: 360 }, keepClear(bottom)]} contentContainerStyle={{ padding: gutter, paddingTop: 32, paddingBottom: bottom }}>
           {list}
         </ScrollView>
@@ -109,18 +112,21 @@ export function BorderScreen() {
     );
 
   return (
-    <ScrollView
-      style={[{ flex: 1, backgroundColor: theme.paper }, keepClear(bottom)]}
-      contentInsetAdjustmentBehavior="never"
-      contentContainerStyle={{ paddingTop: insets.top + 16, paddingBottom: bottom, paddingHorizontal: gutter }}
-    >
-      <View style={{ width: '100%', maxWidth: 640, marginHorizontal: 'auto' }}>{list}</View>
-    </ScrollView>
+    <View style={{ flex: 1, backgroundColor: theme.paper }}>
+      <Weave />
+      <ScrollView
+        style={keepClear(bottom)}
+        contentInsetAdjustmentBehavior="never"
+        contentContainerStyle={{ paddingTop: insets.top + 16, paddingBottom: bottom, paddingHorizontal: gutter }}
+      >
+        <View style={{ width: '100%', maxWidth: 640, marginHorizontal: 'auto' }}>{list}</View>
+      </ScrollView>
+    </View>
   );
 }
 
 function Best({ best, lines, filter, now, onOpen }: { best: Leader; lines: Line[]; filter: Neighbour | null; now: number; onOpen: (c: Crossing) => void }) {
-  const direction = useStore((s) => s.settings.direction);
+  const { direction, mode } = useStore((s) => s.settings);
   const known = lines.filter((l) => l.reading !== null);
   const worst = known.reduce((a, b) => (b.reading!.minutes > a.reading!.minutes ? b : a));
   const gap = worst.reading!.minutes - best.reading.minutes;
@@ -129,7 +135,9 @@ function Best({ best, lines, filter, now, onOpen }: { best: Leader; lines: Line[
     <AnswerCard
       place={best.crossing}
       direction={direction}
+      mode={mode}
       state={levelOf(best.reading.minutes)}
+      minutes={best.reading.minutes}
       label={known.length > 1 ? `Найшвидше${direction === 'out' ? where : ''} зараз` : 'Єдине свіже показання'}
       value={duration(best.reading.minutes)}
       line={best.reading.source !== 'sample' ? sourceLine(best.reading, now) : gap >= 30 ? `${worst.crossing.ua}: на ${duration(gap)} довше` : undefined}
@@ -155,11 +163,14 @@ function Others({ leaders, selected, onOpen }: { leaders: Leader[]; selected?: s
               selected={selected === undefined ? undefined : selected === c.id}
               accessibilityLabel={`${name}: ${route}, ${duration(reading.minutes)}`}
               onPress={() => onOpen(c)}
-              lead={<View style={{ width: 12, height: 12, borderRadius: 6, backgroundColor: theme.dot[levelOf(reading.minutes)] }} />}
+              lead={<CountryPatch code={c.country} size={44} />}
               trail={
-                <Amount v="row" steady>
-                  {duration(reading.minutes)}
-                </Amount>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+                  <Amount v="row" steady>
+                    {duration(reading.minutes)}
+                  </Amount>
+                  <View style={{ width: 12, height: 12, borderRadius: 6, backgroundColor: theme.dot[levelOf(reading.minutes)] }} />
+                </View>
               }
             />
           );
@@ -227,14 +238,15 @@ function Advice() {
   return (
     <>
       <Section title="Коли черг менше">
-        <Card style={{ gap: 12 }}>
-          <T>Вранці в будні більшість пунктів без черги. До обіду й увечері людей більше, найбільше в суботу та неділю.</T>
-          <T>На свята черги виростають удвічі, але в самий день, 25 грудня чи 1 січня, найвільніше.</T>
-          <T>Під час повітряної тривоги пропуск у загрозливих областях зупиняють.</T>
-          <T v="small" color={theme.sub}>
-            За словами ДПСУ, 2025–2026
-          </T>
-        </Card>
+        <List>
+          <Row icon="clock" title="Вранці в будні" subtitle="Більшість пунктів без черги. До обіду й увечері людей більше" />
+          <Row icon="calendar-blank" title="Не на вихідних" subtitle="Найдовше чекають у суботу та неділю" />
+          <Row icon="ticket" title="У саме свято" subtitle="Перед святами черги вдвічі довші, а 25 грудня і 1 січня найвільніше" />
+          <Row icon="bell-ringing" title="Не під час тривоги" subtitle="У загрозливих областях пропуск зупиняють" />
+        </List>
+        <T v="small" color={theme.sub}>
+          За словами ДПСУ, 2025–2026
+        </T>
       </Section>
       <Section title="Офіційні джерела">
         <List>

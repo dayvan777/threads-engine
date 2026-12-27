@@ -1,27 +1,30 @@
 import { type ReactNode, useState } from 'react';
 import { View } from 'react-native';
-import Animated from 'react-native-reanimated';
 import { Amount } from '@/components/amount';
-import { Icon } from '@/components/icon';
+import { Checkpoint } from '@/components/checkpoint';
+import { CountryPatch } from '@/components/land';
 import { Press } from '@/components/press';
-import { RouteLine } from '@/components/route-line';
 import { T } from '@/components/text';
 import { country } from '@/data/countries';
 import type { Crossing } from '@/data/crossings';
-import type { Direction } from '@/domain/changes';
-import { radius, time, useTheme } from '@/theme';
+import type { Direction, Mode } from '@/domain/changes';
+import { EDGE, radius, useTheme } from '@/theme';
 import { amountSize } from '@/theme/figure';
 import type { Verdict } from '@/theme/tokens';
 
 const PAD = 20;
+const PATCH = 64;
 
 type Props = {
   place: Crossing;
   direction: Direction;
+  mode: Mode;
   state: Verdict | 'neutral';
   label: string;
   /** «25 хв», «Зачинено», «Немає даних». */
   value: string;
+  /** Скільки чекати: стільки машин стане перед шлагбаумом. */
+  minutes?: number;
   /** Звідки число або з чим порівняти. */
   line?: string;
   /** Назва пункту заголовком, коли картка відкриває його сторінку. */
@@ -31,39 +34,47 @@ type Props = {
   onPress?: () => void;
 };
 
-/** Відповідь екрана «Кордон»: скільки чекати, і де саме. Колір картки каже те саме, що й число. */
-export function AnswerCard({ place, direction, state, label, value, line, titled, children, onPress }: Props) {
+/** Відповідь екрана «Кордон»: скільки чекати, і де саме. Небо, шлагбаум і черга кажуть те саме, що й число. */
+export function AnswerCard({ place, direction, mode, state, label, value, minutes, line, titled, children, onPress }: Props) {
   const theme = useTheme();
   const c = theme.field[state];
-  const [width, setWidth] = useState(330);
+  const [width, setWidth] = useState(0);
   const [from, to] = direction === 'out' ? [place.ua, place.foreign] : [place.foreign, place.ua];
   const body = (
     <>
-      {titled && (
-        <View style={{ gap: 2 }}>
-          <T v="title" color={c.ink}>
-            {place.ua}
-          </T>
-          <T color={c.sub}>{`${place.foreign}, ${country(place.country).name}`}</T>
+      <View style={{ padding: PAD, paddingBottom: 6, gap: 10, zIndex: 1 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 12 }}>
+          <View style={{ flex: 1, gap: 4 }}>
+            {titled && (
+              <T v="title" color={c.ink}>
+                {place.ua}
+              </T>
+            )}
+            {titled && <T v="strong" color={c.sub}>{`${place.foreign}, ${country(place.country).name}`}</T>}
+            <T v={titled ? 'body' : 'lead'} color={c.ink} style={titled && { marginTop: 8 }}>
+              {label}
+            </T>
+          </View>
+          <View style={{ marginTop: -4, marginRight: -4, transform: [{ rotate: '6deg' }] }}>
+            <CountryPatch code={place.country} size={PATCH} />
+          </View>
         </View>
-      )}
-      <View accessibilityLiveRegion="polite" style={{ gap: 6 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-          <T v="strong" color={c.ink} style={{ flex: 1 }}>
-            {label}
-          </T>
-          {onPress && <Icon name="caret-right" size={18} color={c.ink} />}
+        <View accessibilityLiveRegion="polite" style={{ gap: 6 }}>
+          <Amount size={amountSize(value, (width || 330) - PAD * 2, 84)} color={c.ink}>
+            {value}
+          </Amount>
+          {!titled && <T v="strong" color={c.ink}>{`${from} – ${to}`}</T>}
+          {line && (
+            <T v="small" color={c.sub}>
+              {line}
+            </T>
+          )}
         </View>
-        <Amount size={amountSize(value, width - PAD * 2)} color={c.ink}>
-          {value}
-        </Amount>
-        {line && <T color={c.sub}>{line}</T>}
       </View>
-      {!titled && <RouteLine from={{ name: from }} to={{ name: to }} ink={c.ink} sub={c.sub} bg={c.bg} faint={c.line} />}
-      {children}
+      <Checkpoint state={state} width={width} minutes={minutes} mode={mode} back={direction === 'in'} />
+      {children && <View style={{ padding: 16, backgroundColor: theme.scene[state === 'neutral' ? 'go' : state].road }}>{children}</View>}
     </>
   );
-  const shape = { borderRadius: radius.xl, borderCurve: 'continuous', padding: PAD, gap: 20, backgroundColor: c.bg } as const;
   return (
     <View onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
       {onPress ? (
@@ -71,13 +82,15 @@ export function AnswerCard({ place, direction, state, label, value, line, titled
           onPress={onPress}
           accessibilityLabel={[label, `${from} – ${to}`, value, line].filter(Boolean).join('. ')}
           accessibilityHint="Відкрити пункт пропуску"
-          scale={0.985}
-          style={shape}
+          patch={{ face: c.bg, edge: c.chipEdge, seam: c.ink, radius: radius.xl, inset: 7 }}
+          face={{ overflow: 'hidden' }}
         >
           {body}
         </Press>
       ) : (
-        <Animated.View style={[shape, { transitionProperty: 'backgroundColor', transitionDuration: time.base }]}>{body}</Animated.View>
+        <View style={{ borderRadius: radius.xl, borderCurve: 'continuous', backgroundColor: c.chipEdge, paddingBottom: EDGE }}>
+          <View style={{ borderRadius: radius.xl, borderCurve: 'continuous', backgroundColor: c.bg, overflow: 'hidden' }}>{body}</View>
+        </View>
       )}
     </View>
   );

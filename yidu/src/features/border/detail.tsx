@@ -4,6 +4,7 @@ import { View } from 'react-native';
 import { Button, IconButton } from '@/components/button';
 import { Card, List, Row, Section } from '@/components/card';
 import { Icon } from '@/components/icon';
+import { CountryPatch } from '@/components/land';
 import { LinkRow } from '@/components/link';
 import { T } from '@/components/text';
 import { type Crossing, CROSSINGS_CHECKED, crossing } from '@/data/crossings';
@@ -94,13 +95,15 @@ export function CrossingDetail({ place, onOpen, panel, onBack }: Props) {
           titled
           place={place}
           direction={direction}
+          mode={mode}
+          minutes={reading?.minutes}
           state={reading ? levelOf(reading.minutes) : 'neutral'}
           label={`Черга ${BY[mode]} ${WAY[direction]}`}
           value={reading ? duration(reading.minutes) : open ? 'Немає даних' : 'Зачинено'}
           line={open && hours ? `${source}. Працює ${hours}` : source}
         >
           <Button
-            on={theme.field[reading ? levelOf(reading.minutes) : 'neutral']}
+            kind="go"
             icon="timer"
             label={here ? 'Відкрити таймер' : 'Засікти час у черзі'}
             onPress={start}
@@ -179,7 +182,7 @@ export function CrossingDetail({ place, onOpen, panel, onBack }: Props) {
                   title={n.ua}
                   subtitle={`${n.foreign}, ${Math.round(km)} км`}
                   onPress={() => onOpen(n)}
-                  lead={<View style={{ width: 12, height: 12, borderRadius: 6, backgroundColor: r ? theme.dot[levelOf(r.minutes)] : theme.fillStrong }} />}
+                  lead={<CountryPatch code={n.country} size={40} />}
                   value={r ? duration(r.minutes) : isOpen(n, now) ? undefined : 'зачинено'}
                 />
               );

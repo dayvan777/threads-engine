@@ -1,6 +1,8 @@
 import { View } from 'react-native';
+import Animated from 'react-native-reanimated';
 import { Icon, type IconName } from '@/components/icon';
 import { Press } from '@/components/press';
+import { Seam } from '@/components/seam';
 import { T } from '@/components/text';
 import type { Direction, Mode } from '@/domain/changes';
 import { HIT, radius, time, useTheme } from '@/theme';
@@ -15,13 +17,13 @@ export const WAYS: { value: Direction; label: string }[] = [
   { value: 'in', label: 'В Україну' },
 ];
 
-const INSET = 2;
+const INSET = 4;
 
 /** Чим їдеш: три іконки в один рядок, назва лише у вибраної. `quiet`: назва вже є поруч, у картці. */
 export function ModeSwitch({ value, options = MODES, onChange, quiet }: { value: Mode; options?: typeof MODES; onChange: (mode: Mode) => void; quiet?: boolean }) {
   const theme = useTheme();
   return (
-    <View role="radiogroup" accessibilityLabel="Чим їдеш" style={{ flexDirection: 'row', padding: INSET, borderRadius: radius.full, backgroundColor: theme.fillStrong }}>
+    <View role="radiogroup" accessibilityLabel="Чим їдеш" style={{ flexDirection: 'row', padding: INSET, borderRadius: radius.l, borderCurve: 'continuous', backgroundColor: theme.fillStrong }}>
       {options.map((o) => {
         const on = o.value === value;
         return (
@@ -36,20 +38,24 @@ export function ModeSwitch({ value, options = MODES, onChange, quiet }: { value:
             style={{
               minWidth: HIT,
               height: HIT,
+              paddingBottom: 3,
               paddingHorizontal: on && !quiet ? 14 : 10,
-              borderRadius: radius.full,
-              borderWidth: 1,
-              borderColor: on ? theme.line : 'transparent',
-              backgroundColor: on ? theme.raised : 'transparent',
+              borderRadius: radius.m,
               flexDirection: 'row',
               alignItems: 'center',
               justifyContent: 'center',
               gap: 8,
-              transitionProperty: ['transform', 'opacity', 'backgroundColor'],
-              transitionDuration: time.tap,
             }}
           >
-            <Icon name={o.icon} size={20} color={on ? theme.ink : theme.sub} />
+            {on && (
+              <View aria-hidden style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 3, borderRadius: radius.m, borderCurve: 'continuous', backgroundColor: theme.patch.linen.face, boxShadow: `0px 3px 0px ${theme.patch.linen.edge}` }}>
+                <Seam color={theme.patch.linen.seam} radius={radius.m} inset={3} />
+              </View>
+            )}
+            {/* Без обгортки браузер малює значок під клаптем. */}
+            <View>
+              <Icon name={o.icon} size={20} color={on ? theme.ink : theme.sub} />
+            </View>
             {on && !quiet && (
               <T v="smallStrong" numberOfLines={1}>
                 {o.label}
@@ -67,18 +73,22 @@ export function WaySwitch({ value, onChange }: { value: Direction; onChange: (di
   const theme = useTheme();
   const now = WAYS.find((w) => w.value === value) ?? WAYS[0];
   const other = WAYS.find((w) => w.value !== value) ?? WAYS[1];
+  const { ink, ...linen } = theme.patch.linen;
   return (
     <Press
       tip="Розвернути напрямок"
       feel="tick"
       onPress={() => onChange(other.value)}
       accessibilityLabel={`${now.label}. Розвернути напрямок`}
-      style={{ height: HIT + INSET * 2, paddingLeft: 16, paddingRight: 12, borderRadius: radius.full, backgroundColor: theme.fillStrong, flexDirection: 'row', alignItems: 'center', gap: 8 }}
+      patch={{ ...linen, radius: radius.l, thick: 4, inset: 4 }}
+      face={{ height: HIT + 4, paddingLeft: 16, paddingRight: 14, flexDirection: 'row', alignItems: 'center', gap: 8 }}
     >
-      <T v="smallStrong" numberOfLines={1}>
+      <T v="smallStrong" color={ink} numberOfLines={1}>
         {now.label}
       </T>
-      <Icon name="arrows-left-right" size={18} />
+      <Animated.View style={{ transitionProperty: 'transform', transitionDuration: time.base, transform: [{ rotate: value === 'in' ? '180deg' : '0deg' }] }}>
+        <Icon name="arrow-right" size={18} color={ink} />
+      </Animated.View>
     </Press>
   );
 }

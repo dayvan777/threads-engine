@@ -92,6 +92,9 @@ function Screens({ paper }: { paper: string }) {
         <Stack.Screen name="stamp" options={sheet} />
         <Stack.Screen name="trip" options={sheet} />
         <Stack.Screen name="traveler" options={sheet} />
+        <Stack.Screen name="country/[code]" options={sheet} />
+        <Stack.Screen name="embroidery" options={sheet} />
+        <Stack.Screen name="plus" options={sheet} />
         <Stack.Screen name="settings" />
         <Stack.Screen name="widgets" />
         <Stack.Screen name="crossing/[id]" />

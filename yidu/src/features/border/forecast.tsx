@@ -1,7 +1,9 @@
 import { useMemo, useState } from 'react';
 import { View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
+import { sewButton } from '@/art/scene';
 import { Amount } from '@/components/amount';
+import { Picture } from '@/components/art';
 import { T } from '@/components/text';
 import type { Crossing } from '@/data/crossings';
 import type { Direction, Mode } from '@/domain/changes';
@@ -16,6 +18,8 @@ const HOUR = 3_600_000;
 const HEIGHT = 132;
 /** Місце праворуч для підписів осі. */
 const AXIS = 44;
+const PIN = 11;
+const CLOTH = { go: 'blue', warn: 'yellow', stop: 'red' } as const;
 const isNight = (at: number) => {
   const hour = new Date(at).getHours();
   return hour >= 22 || hour < 6;
@@ -48,7 +52,8 @@ export function Forecast({ crossing, mode, direction, now }: { crossing: Crossin
   }, []);
   const top = Math.max(180, ...points.map((p) => p.minutes ?? 0));
   const step = Math.max(0, width - AXIS) / points.length;
-  const heightOf = (minutes: number) => (minutes / top) * (HEIGHT - 8);
+  const heightOf = (minutes: number) => (minutes / top) * (HEIGHT - PIN * 2 - 4);
+  const pin = useMemo(() => sewButton(PIN, { face: theme.patch.navy.face, edge: theme.patch.navy.edge, thread: theme.patch.navy.ink, thick: 3 }), [theme]);
 
   const select = (index: number) => {
     const next = Math.max(0, Math.min(points.length - 1, index));
@@ -116,19 +121,20 @@ export function Forecast({ crossing, mode, direction, now }: { crossing: Crossin
                   left: i * step + 1,
                   bottom: 0,
                   width: Math.max(2, step - 2),
-                  height: p.minutes === null ? 3 : Math.max(6, heightOf(p.minutes)),
-                  borderTopLeftRadius: 4,
-                  borderTopRightRadius: 4,
-                  backgroundColor: p.minutes === null ? theme.fillStrong : theme.dot[levelOf(p.minutes)],
-                  opacity: i === picked ? 1 : 0.5,
+                  height: p.minutes === null ? 4 : Math.max(8, heightOf(p.minutes)),
+                  borderRadius: 4,
+                  borderBottomWidth: p.minutes === null ? 0 : 3,
+                  borderBottomColor: p.minutes === null ? undefined : theme.patch[CLOTH[levelOf(p.minutes)]].edge,
+                  backgroundColor: p.minutes === null ? theme.fillStrong : theme.patch[CLOTH[levelOf(p.minutes)]].face,
+                  opacity: i === picked ? 1 : 0.42,
                 }}
               />
             ))}
           {width > 0 && (
-            <View
-              pointerEvents="none"
-              style={{ position: 'absolute', left: picked * step + step / 2 - 1.5, top: 0, bottom: 0, width: 3, borderRadius: radius.full, backgroundColor: theme.ink }}
-            />
+            // Ґудзик сидить на стовпчику вибраної години.
+            <View pointerEvents="none" style={{ position: 'absolute', left: picked * step + step / 2 - PIN, bottom: Math.min(HEIGHT - PIN * 2, Math.max(4, heightOf(point.minutes ?? 0) + 2)) }}>
+              <Picture art={pin} box={{ x: -PIN, y: -PIN, width: PIN * 2, height: PIN * 2 + 3 }} width={PIN * 2} />
+            </View>
           )}
         </View>
       </GestureDetector>

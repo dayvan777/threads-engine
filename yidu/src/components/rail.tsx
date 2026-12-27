@@ -1,52 +1,44 @@
-import type { ReactNode } from 'react';
+import { type ReactNode, useMemo } from 'react';
 import { View } from 'react-native';
-import { radius, useTheme } from '@/theme';
+import { sewButton } from '@/art/scene';
+import { radius, useTheme, type Verdict } from '@/theme';
+import { Picture } from './art';
+import { Dash } from './dash';
 
-export const RAIL = 32;
+export const RAIL = 40;
 const TRACK = 20;
 
-/** У темній темі лінія темна, інакше на білому не видно вогників. */
-export function useTrack(): string {
-  const theme = useTheme();
-  return theme.dark ? theme.raised : theme.ink;
-}
-
-/** Відрізок лінії: пункти кордону і майбутні зміни правил нанизані на неї, як станції. */
+/** Відрізок дороги: пункти кордону і майбутні зміни правил пришиті до неї ґудзиками. */
 export function Rail({ up, down, children }: { up: boolean; down: boolean; children?: ReactNode }) {
-  const track = { position: 'absolute' as const, left: (RAIL - TRACK) / 2, width: TRACK, backgroundColor: useTrack() };
-  // Кінці лінії заокруглені й виходять за крайню станцію рівно на половину своєї ширини.
+  const theme = useTheme();
+  const road = theme.dark ? '#090E19' : theme.scene.go.road;
+  const track = { position: 'absolute' as const, left: (RAIL - TRACK) / 2, width: TRACK, backgroundColor: road };
   const cap = TRACK / 2;
   return (
     <View style={{ width: RAIL, alignItems: 'center', justifyContent: 'center' }}>
-      {up && <View style={{ ...track, top: 0, bottom: '50%' }} />}
-      {down && <View style={{ ...track, top: '50%', bottom: 0 }} />}
-      {children && !(up && down) && <View style={{ ...track, top: '50%', marginTop: -cap, height: TRACK, borderRadius: cap }} />}
+      {/* Кінці дороги заокруглені й виходять за крайній пункт рівно на половину її ширини. */}
+      <View style={{ ...track, top: up ? 0 : '50%', bottom: down ? 0 : '50%', marginTop: up ? 0 : -cap, marginBottom: down ? 0 : -cap, borderRadius: 0, borderTopLeftRadius: up ? 0 : cap, borderTopRightRadius: up ? 0 : cap, borderBottomLeftRadius: down ? 0 : cap, borderBottomRightRadius: down ? 0 : cap }} />
+      <Dash upright color="#FFFFFF" opacity={0.38} width={2} dash={[8, 8]} style={{ position: 'absolute', left: RAIL / 2 - 1, top: up ? 0 : '50%', bottom: down ? 0 : '50%' }} />
       {children}
     </View>
   );
 }
 
+const CLOTH: Record<Verdict, 'blue' | 'yellow' | 'red'> = { go: 'blue', warn: 'yellow', stop: 'red' };
+
 /**
- * Вогник станції. Колір лише тоді, коли він щось означає; `faded`: показання вже старе;
- * `main`: сюди зараз найшвидше, лінія тут ширша.
+ * Пункт на дорозі: пришитий ґудзик кольору відповіді. Без показання лише крейдяне коло.
+ * `faded`: показання вже старе; `main`: сюди зараз найшвидше, ґудзик більший.
  */
-export function Node({ color, faded, main }: { color?: string; faded?: boolean; main?: boolean }) {
+export function Node({ state, faded, main }: { state?: Verdict; faded?: boolean; main?: boolean }) {
   const theme = useTheme();
-  const track = useTrack();
-  const lamp = main ? 18 : 10;
+  const r = main ? 17 : 12;
+  const cloth = state && theme.patch[CLOTH[state]];
+  const art = useMemo(() => (cloth ? sewButton(r, { face: cloth.face, edge: cloth.edge, thick: 3 }) : null), [cloth, r]);
+  if (!art) return <View style={{ width: 22, height: 22, borderRadius: radius.full, borderWidth: 1.5, borderStyle: 'dashed', borderColor: '#A9B7CE', backgroundColor: theme.dark ? '#1A2232' : '#33405C' }} />;
   return (
-    <View style={{ width: main ? RAIL : TRACK, height: main ? RAIL : TRACK, borderRadius: radius.full, backgroundColor: main ? track : undefined, alignItems: 'center', justifyContent: 'center' }}>
-      <View
-        style={{
-          width: lamp,
-          height: lamp,
-          borderRadius: radius.full,
-          backgroundColor: color,
-          opacity: faded ? 0.5 : 1,
-          borderWidth: color ? 0 : 2,
-          borderColor: theme.faint,
-        }}
-      />
+    <View style={{ opacity: faded ? 0.55 : 1 }}>
+      <Picture art={art} box={{ x: -r, y: -r, width: r * 2, height: r * 2 + 3 }} width={r * 2} />
     </View>
   );
 }

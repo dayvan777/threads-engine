@@ -82,7 +82,7 @@ export function checklistFor(trip: Trip, people: readonly Traveler[]): CheckItem
 
 const GROUPS: { id: When; title: string }[] = [
   { id: 'ahead', title: 'Оформити заздалегідь' },
-  { id: 'bag', title: 'Покласти в сумку' },
+  { id: 'bag', title: 'Покласти в торбу' },
   { id: 'border', title: 'На кордоні' },
 ];
 

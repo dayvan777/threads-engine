@@ -1,5 +1,5 @@
 import { toDay, toISO } from '@/lib/dates';
-import { sayAnswer, sayForecast, sayPerson, sayPlan, sayRoom, sayShort } from './say';
+import { sayAnswer, sayForecast, sayPerson, sayPlan, sayRoom, sayShort, sayTea, sayPacking } from './say';
 import { checkPlan, type Overview, type Room, type Traveler, type Trip } from './travel';
 
 const TODAY = toDay('2026-12-25');
@@ -250,4 +250,32 @@ describe('коли краще їхати', () => {
     expect(sayForecast(points(null, null, 30, 45))).toEqual({ title: 'Краще о 16:00', line: 'зараз пункт зачинений' });
   });
   it('даних немає', () => expect(sayForecast(points(null, null))).toBeNull());
+});
+
+describe('чергу міряємо чаєм', () => {
+  it('перші двадцять хвилин чай ще гарячий', () => {
+    expect(sayTea(0)).toEqual({ cups: 0, line: 'Перший чай ще гарячий' });
+    expect(sayTea(19.9).cups).toBe(0);
+  });
+  it('далі рахує склянки з правильним закінченням', () => {
+    expect(sayTea(20)).toEqual({ cups: 1, line: 'Це вже 1 чай' });
+    expect(sayTea(65).line).toBe('Це вже 3 чаї');
+    expect(sayTea(100).line).toBe('Це вже 5 чаїв');
+    expect(sayTea(21 * 20).line).toBe('Це вже 21 чай');
+  });
+  it('годинник назад не рахує', () => expect(sayTea(-3).cups).toBe(0));
+});
+
+describe('що каже Клек біля торби', () => {
+  const at = (done: string[], over: Partial<Parameters<typeof sayPacking>[0]> = {}) => sayPacking({ done, total: 12, left: 9, ...over });
+
+  it('порожня торба: з чого почати', () => expect(at([])).toBe('Документи, зарядка, ключі. Решту докупиш'));
+  it('відповідає на останню річ, яку поклали', () => {
+    expect(at(['stay', 'passport'])).toBe('Паспорт на місці. Перевірено всьоме');
+    expect(at(['passport', 'food'])).toBe('Торбу з їжею не обговорюємо. Її беремо');
+  });
+  it('про звичайну річ мовчить про неї, а каже про торбу', () => expect(at(['passport', 'money'])).toBe('Картата сумка бачила більше країн, ніж паспорт'));
+  it('усе зібрано', () => expect(at(Array.from({ length: 12 }, (_, i) => `x${i}`))).toBe('Торба закрилась. Не питай як. Просто не відкривай'));
+  it('у день виїзду кличе присісти', () => expect(at(['passport'], { left: 0 })).toBe('Посидьмо хвилинку. Паспорт? Вода? Їдьмо'));
+  it('напередодні нагадує про ранок', () => expect(at(['money'], { left: 1 })).toBe('Виїзд о п’ятій. Підйом о четвертій. Сон — як вийде'.replace('’', "'")));
 });

@@ -537,6 +537,10 @@ export const ARTICLES: Article[] = [
   },
 ];
 
+/** Що каже довідник про країну поза Шенгеном: одне речення для картки країни. */
+export const outsideRule = (name: string): string | undefined =>
+  article('outside')?.blocks.flatMap((b) => (b.kind === 'table' ? b.rows : [])).find(([title]) => title === name)?.[1];
+
 export const article = (id: string | undefined): Article | undefined => ARTICLES.find((a) => a.id === id);
 
 /** Що вже відомо про майбутні зміни. Після своєї дати рядок зникає сам. */

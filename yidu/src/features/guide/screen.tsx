@@ -1,25 +1,24 @@
 import { router } from 'expo-router';
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { type ScrollViewInstance, View } from 'react-native';
-import { Amount } from '@/components/amount';
-import { Button, IconButton } from '@/components/button';
-import { Card, List, Row, Section } from '@/components/card';
-import { Icon } from '@/components/icon';
+import { Button } from '@/components/button';
+import { Card, List, Section } from '@/components/card';
 import { LinkRow } from '@/components/link';
 import { Page } from '@/components/page';
 import { Press } from '@/components/press';
 import { Node, Rail } from '@/components/rail';
 import { T } from '@/components/text';
-import { country } from '@/data/countries';
-import { ARTICLES, GROUPS, HOTLINES, upcomingChanges } from '@/data/guide';
-import { sayPlan } from '@/domain/say';
-import { checkTrip, currentTrip, nextTrip, type Trip } from '@/domain/travel';
+import { Token } from '@/components/token';
+import { type Article, ARTICLES, GROUPS, HOTLINES, upcomingChanges } from '@/data/guide';
+import { currentTrip, nextTrip } from '@/domain/travel';
 import { toDay } from '@/lib/dates';
-import { dayMonthSmart, days } from '@/lib/uk';
+import { dayMonthSmart } from '@/lib/uk';
 import { useActive, useToday } from '@/state/hooks';
 import { useStore } from '@/state/store';
 import { radius, useLayout, useTheme } from '@/theme';
-import { Checklist } from './checklist';
+import { Packing } from './packing';
+import { Sack } from './sack';
+import { COVER } from './things';
 
 /** Патерн: список. Удома першими стоять збори, за кордоном допомога. */
 export function GuideScreen() {
@@ -40,11 +39,7 @@ export function GuideScreen() {
   );
   const articles = GROUPS.map((group) => (
     <Section key={group.id} title={group.title}>
-      <List>
-        {ARTICLES.filter((a) => a.group === group.id).map((a) => (
-          <Row key={a.id} icon={a.icon} title={a.title} onPress={() => router.push(`/article/${a.id}`)} />
-        ))}
-      </List>
+      <Covers items={ARTICLES.filter((a) => a.group === group.id)} />
     </Section>
   ));
 
@@ -87,62 +82,50 @@ export function GuideScreen() {
   );
 }
 
-/** Скільки лишилось до поїздки, що заважає поїхати і що взяти. */
-function Packing({ trip }: { trip: Trip }) {
-  const theme = useTheme();
-  const today = useToday();
-  const trips = useStore((s) => s.trips);
-  const travelers = useStore((s) => s.travelers);
-  const { start, check, verdict } = checkTrip(trip, { trips, travelers, today });
-  const left = start - today;
-  const when = left === 1 ? 'Завтра' : days(left);
-  const where = country(trip.country).to;
-  const c = theme.field[verdict.state];
-  const [first] = verdict.who;
-  return (
-    <Checklist
-      trip={trip}
-      head={
-        <>
-          <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 12, padding: 20, paddingRight: 12, paddingTop: 16 }}>
-            <View accessible accessibilityLabel={`${when} ${where}`} style={{ flex: 1 }}>
-              <Amount v="numL">{when}</Amount>
-              <T v="h2" style={{ marginTop: -4 }}>
-                {where}
-              </T>
-            </View>
-            <IconButton icon="caret-right" label={`Відкрити поїздку ${where}`} onPress={() => router.push(`/trip?id=${trip.id}`)} />
-          </View>
-          {verdict.state !== 'go' && (
-            <View style={{ backgroundColor: c.bg, padding: 16, paddingLeft: 20, marginBottom: 16, gap: 12 }}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-                <Icon name="warning-circle-fill" size={20} color={c.ink} />
-                <T v="strong" color={c.ink} style={{ flex: 1 }}>
-                  {sayPlan(check).line}
-                </T>
-              </View>
-              {verdict.why === 'passport' ? (
-                <Button on={c} size="s" icon="identification-card" label={`Змінити паспорт: ${first.name}`} onPress={() => router.push(`/traveler?id=${first.id}`)} />
-              ) : (
-                <Button on={c} size="s" icon="calendar-dots" label="Підібрати інші дати" onPress={() => router.push(`/trip?id=${trip.id}`)} />
-              )}
-            </View>
-          )}
-        </>
-      }
-    />
-  );
-}
-
 function NoTrip() {
   const theme = useTheme();
   return (
     <Section title="Збори">
       <Card style={{ gap: 16 }}>
-        <T color={theme.sub}>{"Заплануй поїздку, і тут з'явиться список саме для неї: країна, транспорт, діти й паспорти."}</T>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
+          <Sack packed={NOTHING} total={0} width={112} />
+          <T color={theme.sub} style={{ flex: 1 }}>
+            {"Заплануй поїздку, і тут з'явиться торба зі списком саме для неї: країна, транспорт, діти й паспорти."}
+          </T>
+        </View>
         <Button kind="secondary" icon="calendar-plus" label="Перевірити дати" onPress={() => router.navigate('/plan')} />
       </Card>
     </Section>
+  );
+}
+
+const NOTHING: string[] = [];
+
+/** Обкладинки статей плиткою: шукають оком за кольором і значком, а не читають список. */
+function Covers({ items }: { items: readonly Article[] }) {
+  const theme = useTheme();
+  const { ink, ...cloth } = theme.patch.linen;
+  const [width, setWidth] = useState(0);
+  const count = Math.max(2, Math.floor(width / 190));
+  const tile = Math.floor((width - 12 * (count - 1)) / count);
+  return (
+    <View onLayout={(e) => setWidth(e.nativeEvent.layout.width)} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
+      {items.map((a) => (
+        <Press
+          key={a.id}
+          onPress={() => router.push(`/article/${a.id}`)}
+          accessibilityLabel={a.title}
+          style={{ width: tile > 0 ? tile : '48%' }}
+          patch={{ ...cloth, radius: radius.l }}
+          face={{ padding: 16, gap: 12, minHeight: 128 }}
+        >
+          <Token {...COVER[a.id]} size={42} />
+          <T v="strong" color={ink}>
+            {a.title}
+          </T>
+        </Press>
+      ))}
+    </View>
   );
 }
 
@@ -151,10 +134,10 @@ function Help() {
   return (
     <Section title="Якщо щось сталося">
       <List>
-        {HOTLINES.map((h) => (
-          <LinkRow key={h.call} icon={h.icon} title={h.title} subtitle={h.subtitle} url={`tel:${h.call}`} />
+        {HOTLINES.map((h, i) => (
+          <LinkRow key={h.call} icon={i === 0 ? 'first-aid-fill' : 'phone-fill'} tone={i === 0 ? 'red' : 'blue'} title={h.title} subtitle={h.subtitle} url={`tel:${h.call}`} />
         ))}
-        <LinkRow icon="globe-hemisphere-west" title="Записатись до консула" subtitle="e-consul.gov.ua" url="https://e-consul.gov.ua" />
+        <LinkRow icon="globe-hemisphere-west-fill" tone="green" title="Записатись до консула" subtitle="e-consul.gov.ua" url="https://e-consul.gov.ua" />
       </List>
       <T v="small" color={theme.sub}>
         Номери звірено з сайтами МЗС і ДПСУ 25 грудня 2026.

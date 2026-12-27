@@ -8,7 +8,7 @@ import { THREAD as C } from './thread';
 export const PATCH = { x: 0, y: 0, width: 120, height: 126 } as const;
 
 type Color = { face: string; edge: string; seam: string };
-const COLOR = {
+export const COLOR = {
   red: { face: C.red, edge: C.redEdge, seam: '#FFC2B8' },
   blue: { face: C.blue, edge: C.blueEdge, seam: C.blueSeam },
   sky: { face: '#8FC1FF', edge: '#5E93DA', seam: '#FFFFFF' },
@@ -32,7 +32,7 @@ const FORM = {
 type Look = { form: keyof typeof FORM; base: keyof typeof COLOR; land: keyof typeof COLOR };
 
 /** Кольори кожної країни ближчі до її прапора, але складені так, щоб разом це був один килим. */
-const LOOK: Record<CountryCode, Look> = {
+export const LOOK: Record<CountryCode, Look> = {
   PL: { form: 'shield', base: 'red', land: 'white' },
   RO: { form: 'arch', base: 'blue', land: 'yellow' },
   HU: { form: 'comb', base: 'green', land: 'white' },

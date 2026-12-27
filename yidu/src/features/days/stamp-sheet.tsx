@@ -10,16 +10,15 @@ import { leave, Sheet } from '@/components/sheet';
 import { T } from '@/components/text';
 import { type CountryCode, country } from '@/data/countries';
 import { crossing } from '@/data/crossings';
-import { checkIn, checkOut } from '@/domain/changes';
+import { checkIn, checkOut, crossingNow } from '@/domain/changes';
 import { sayShort } from '@/domain/say';
-import { countsFor, currentTrip, nextTrip, overview, type Transport, tripStart } from '@/domain/travel';
+import { countsFor, currentTrip, overview, type Transport, tripStart } from '@/domain/travel';
 import type { Day } from '@/lib/dates';
-import { newId } from '@/lib/id';
 import { dayMonth } from '@/lib/uk';
 import { useActive, useToday } from '@/state/hooks';
-import { showStamp, showToast } from '@/state/overlay';
 import { pickData, useStore } from '@/state/store';
 import { useTheme } from '@/theme';
+import { cross } from './cross';
 
 /** Відмітка перетину кордону. Відповідь видно ще до того, як поставити штамп. */
 export function StampSheet() {
@@ -33,15 +32,15 @@ export function StampSheet() {
 
   const place = crossing(params.crossing);
   const here = currentTrip(trips, me, today);
-  const planned = nextTrip(trips, me, today);
+  const guess = crossingNow({ trips }, me, today);
   const inside = travelers.filter((t) => currentTrip(trips, t, today));
   const people = out ? inside : travelers;
 
-  const [code, setCode] = useState<CountryCode>(place?.country ?? planned?.country ?? 'PL');
+  const [code, setCode] = useState<CountryCode>(place?.country ?? (out ? null : guess.country) ?? 'PL');
   const [who, setWho] = useState<string[]>(() =>
-    out ? (here?.travelerIds ?? inside.map((t) => t.id)) : (planned?.travelerIds ?? [me.id]),
+    out ? (here?.travelerIds ?? inside.map((t) => t.id)) : guess.kind === 'in' ? guess.travelerIds : [me.id],
   );
-  const [transport, setTransport] = useState<Transport | undefined>(planned?.transport ?? 'bus');
+  const [transport, setTransport] = useState<Transport | undefined>(guess.transport ?? 'bus');
   const [day, setDay] = useState<Day>(today);
   const [other, setOther] = useState(false);
 
@@ -55,14 +54,8 @@ export function StampSheet() {
   const after = out ? checkOut(data, who, on, () => 'preview-2') : checkIn(data, input);
 
   const save = () => {
-    const store = useStore.getState();
-    const before = pickData(store);
-    if (out) store.checkOut(who, on);
-    else store.checkIn({ ...input, id: newId() });
+    cross({ kind: out ? 'out' : 'in', country: code, travelerIds: who, on, transport, crossingId: params.crossing });
     leave();
-    if (out) showStamp({ country: closing[0].country, start: tripStart(closing[0]), end: on, transport: closing[0].transport });
-    else showStamp({ country: code, start: on, end: null, transport });
-    showToast(out ? `Виїзд ${dayMonth(on)} записано` : `В'їзд ${dayMonth(on)} записано`, () => useStore.getState().restore(before));
   };
 
   return (

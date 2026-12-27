@@ -8,6 +8,7 @@ import { Chip, ChipRow, Chips } from './button';
 import { List, Row } from './card';
 import { Input } from './controls';
 import type { IconName } from './icon';
+import { Land } from './land';
 import { useLift } from './scroll';
 import { T } from './text';
 
@@ -40,7 +41,7 @@ export function CountryPicker({
   };
 
   const items = [
-    ...chips.map((code) => <Chip key={code} label={country(code).name} selected={code === value} onPress={() => choose(code)} />),
+    ...chips.map((code) => <Chip key={code} lead={<Land code={code} size={22} color={code === value ? 'white' : undefined} />} label={country(code).name} selected={code === value} onPress={() => choose(code)} />),
     <Chip key="other" opens icon="magnifying-glass" label="Інша" selected={open} onPress={() => setOpen(!open)} />,
   ];
 

@@ -1,4 +1,4 @@
-import { type ReactNode, useState } from 'react';
+import { useState } from 'react';
 import { View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { Amount } from '@/components/amount';
@@ -9,21 +9,18 @@ import { Icon } from '@/components/icon';
 import { Press } from '@/components/press';
 import { useOpen } from '@/components/sheet';
 import { T } from '@/components/text';
+import { Token } from '@/components/token';
 import { article } from '@/data/guide';
-import { byTime, type CheckItem, checklistFor, progress, type When } from '@/domain/checklist';
+import { byTime, type CheckItem, progress, type When } from '@/domain/checklist';
 import type { Trip } from '@/domain/travel';
 import { haptic } from '@/lib/haptics';
 import { useStore } from '@/state/store';
-import { HIT, radius, time, useTheme } from '@/theme';
-
-const none: string[] = [];
+import { HIT, time, useTheme } from '@/theme';
+import { thing } from './things';
 
 /** Список саме для цієї поїздки, розкладений за часом. Відкрита група, до якої дійшла черга. */
-export function Checklist({ trip, head }: { trip: Trip; head?: ReactNode }) {
+export function Checklist({ trip, items, checked }: { trip: Trip; items: readonly CheckItem[]; checked: readonly string[] }) {
   const theme = useTheme();
-  const travelers = useStore((s) => s.travelers);
-  const checked = useStore((s) => s.checks[trip.id] ?? none);
-  const items = checklistFor(trip, travelers.filter((t) => trip.travelerIds.includes(t.id)));
   const groups = byTime(items);
   const { done, total } = progress(items, checked);
   // Далі групи відкриває людина: якби вони згортались самі, рядки стрибали б під пальцем.
@@ -40,36 +37,18 @@ export function Checklist({ trip, head }: { trip: Trip; head?: ReactNode }) {
 
   return (
     <Card pad={0} style={{ overflow: 'hidden' }}>
-      {head}
-      <View style={{ paddingHorizontal: 20, paddingTop: head ? 4 : 20, paddingBottom: 20, gap: 10 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 12 }} accessibilityLiveRegion="polite">
-          <T v="smallStrong" style={{ flex: 1 }}>
-            {done === total ? 'Усе зібрано' : 'Зібрано'}
-          </T>
-          <T v="smallStrong" style={{ fontVariant: ['tabular-nums'] }}>{`${done} з ${total}`}</T>
-        </View>
-        <View style={{ height: 8, borderRadius: radius.full, backgroundColor: theme.fillStrong, overflow: 'hidden' }}>
-          <Animated.View
-            style={{
-              height: 8,
-              borderRadius: radius.full,
-              backgroundColor: theme.ink,
-              transformOrigin: 'left',
-              transform: [{ scaleX: total ? done / total : 0 }],
-              transitionProperty: 'transform',
-              transitionDuration: time.base,
-              transitionTimingFunction: 'ease-out',
-            }}
-          />
-        </View>
-      </View>
-      {groups.map((group) => {
+      {groups.map((group, i) => {
         const on = open.includes(group.id);
-        const count = progress(group.items, checked);
         return (
-          <View key={group.id}>
-            <GroupHead title={group.title} {...count} open={on} onPress={() => setOpen(on ? open.filter((x) => x !== group.id) : [...open, group.id])} />
-            {on && group.items.map((item) => <Item key={item.id} item={item} on={checked.includes(item.id)} onToggle={() => toggle(item)} />)}
+          <View key={group.id} style={i > 0 && { borderTopWidth: 1.5, borderTopColor: theme.line }}>
+            <GroupHead title={group.title} {...progress(group.items, checked)} open={on} onPress={() => setOpen(on ? open.filter((x) => x !== group.id) : [...open, group.id])} />
+            {on && (
+              <View style={{ paddingBottom: 8 }}>
+                {group.items.map((item) => (
+                  <Item key={item.id} item={item} on={checked.includes(item.id)} onToggle={() => toggle(item)} />
+                ))}
+              </View>
+            )}
           </View>
         );
       })}
@@ -79,7 +58,6 @@ export function Checklist({ trip, head }: { trip: Trip; head?: ReactNode }) {
 
 function GroupHead({ title, done, total, open, onPress }: { title: string; done: number; total: number; open: boolean; onPress: () => void }) {
   const theme = useTheme();
-  const ready = done === total;
   return (
     <Press
       onPress={onPress}
@@ -87,16 +65,12 @@ function GroupHead({ title, done, total, open, onPress }: { title: string; done:
       row
       aria-expanded={open}
       accessibilityLabel={`${title}, ${done} з ${total}`}
-      style={{ minHeight: HIT + 12, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 20, paddingVertical: 12, borderTopWidth: 1, borderTopColor: theme.line }}
+      style={{ minHeight: HIT + 16, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 20, paddingVertical: 12 }}
     >
       <T v="h3" style={{ flex: 1 }}>
         {title}
       </T>
-      {ready ? (
-        <Icon name="check-circle-fill" size={22} color={theme.dot.go} />
-      ) : (
-        <Amount v="row">{`${done} з ${total}`}</Amount>
-      )}
+      {done === total ? <Check on size={24} /> : <Amount v="row">{`${done} з ${total}`}</Amount>}
       <Animated.View style={{ transform: [{ rotate: open ? '180deg' : '0deg' }], transitionProperty: 'transform', transitionDuration: time.quick }}>
         <Icon name="caret-down" size={18} color={theme.sub} />
       </Animated.View>
@@ -104,6 +78,7 @@ function GroupHead({ title, done, total, open, onPress }: { title: string; done:
   );
 }
 
+/** Річ обведено крейдою, поки її немає в торбі. Поклали, і вона пришита. */
 function Item({ item, on, onToggle }: { item: CheckItem; on: boolean; onToggle: () => void }) {
   const theme = useTheme();
   const about = article(item.article);
@@ -117,9 +92,16 @@ function Item({ item, on, onToggle }: { item: CheckItem; on: boolean; onToggle: 
         accessibilityRole="checkbox"
         aria-checked={on}
         accessibilityLabel={[item.title, item.alert, item.hint].filter(Boolean).join('. ')}
-        style={{ flex: 1, minHeight: HIT + 12, flexDirection: 'row', alignItems: 'center', gap: 14, paddingLeft: 20, paddingRight: 12, paddingVertical: 10 }}
+        style={{ flex: 1, minHeight: HIT + 16, flexDirection: 'row', alignItems: 'center', gap: 14, paddingLeft: 20, paddingRight: 8, paddingVertical: 8 }}
       >
-        <Check on={on} />
+        <View>
+          <Token {...thing(item.id)} chalk={!on} size={42} />
+          {on && (
+            <View style={{ position: 'absolute', right: -7, bottom: -5, borderRadius: 8, backgroundColor: theme.card, padding: 2, paddingBottom: 0 }}>
+              <Check on size={19} />
+            </View>
+          )}
+        </View>
         <View style={{ flex: 1, gap: 2 }}>
           <T v="strong" color={on ? theme.sub : theme.ink}>
             {item.title}
@@ -137,9 +119,7 @@ function Item({ item, on, onToggle }: { item: CheckItem; on: boolean; onToggle: 
           )}
         </View>
       </Press>
-      {about && (
-        <IconButton icon="info" label={`Стаття «${about.title}»`} kind="ghost" onPress={() => open(`/article/${about.id}`)} />
-      )}
+      {about && <IconButton icon="info" label={`Стаття «${about.title}»`} kind="ghost" onPress={() => open(`/article/${about.id}`)} />}
     </View>
   );
 }

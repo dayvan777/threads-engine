@@ -5,6 +5,7 @@ import { EDGE, HIT, radius, useTheme } from '@/theme';
 import { Icon, type IconName } from './icon';
 import { Press } from './press';
 import { T } from './text';
+import { type Spool, Token } from './token';
 
 /** Клапоть полотна з товщиною знизу. Без шва: шов мають лише речі, які натискаються. */
 export function useCloth(): ViewStyle {
@@ -46,6 +47,8 @@ type RowProps = {
   subtitle?: string;
   /** Іконка зліва. */
   icon?: IconName;
+  /** Та сама іконка на кольоровому клаптику. */
+  tone?: Spool;
   lead?: ReactNode;
   /** Значення справа. */
   value?: string;
@@ -57,12 +60,12 @@ type RowProps = {
   selected?: boolean;
 };
 
-export function Row({ title, subtitle, icon, lead, value, trail, onPress, danger, selected, ...a11y }: RowProps) {
+export function Row({ title, subtitle, icon, tone, lead, value, trail, onPress, danger, selected, ...a11y }: RowProps) {
   const theme = useTheme();
   const color = danger ? theme.text.stop : theme.ink;
   const body = (
     <>
-      {lead ?? (icon && <Icon name={icon} size={22} color={color} />)}
+      {lead ?? (icon && (tone ? <Token icon={icon} color={tone} size={36} /> : <Icon name={icon} size={22} color={color} />))}
       <View style={{ flex: 1, gap: 2 }}>
         <T v="strong" color={color}>
           {title}

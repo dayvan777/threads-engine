@@ -1,5 +1,5 @@
 import { emptyData, type Data } from './changes';
-import { parseBackup, toBackup } from './backup';
+import { parseBackup, readData, toBackup } from './backup';
 
 const full: Data = {
   ...emptyData(),
@@ -56,4 +56,14 @@ it('відкидає поїздки з неможливими датами аб�
   );
   const r = parseBackup(JSON.stringify(bad));
   expect(r.ok && r.data.trips.map((t) => t.id)).toEqual(['t']);
+});
+
+describe('вишивка роду і звуки у збережених налаштуваннях', () => {
+  const read = (settings: object) => readData({ ...full, settings: { ...full.settings, ...settings } })!.settings;
+  it('зберігаються', () => expect(read({ embroidery: 'kosmach', region: 'Івано-Франківщина', sounds: false, autoCross: true })).toMatchObject({ embroidery: 'kosmach', region: 'Івано-Франківщина', sounds: false, autoCross: true }));
+  it('невідома вишивка чи край не ламають рушник', () => expect(read({ embroidery: 'xx', region: 'Атлантида' })).toMatchObject({ embroidery: 'naddnipro', region: null }));
+  it('старий запис без цих полів теж читається', () => {
+    const { embroidery: _, region: __, sounds: ___, autoCross: ____, ...old } = full.settings;
+    expect(readData({ ...full, settings: old })!.settings).toMatchObject({ embroidery: 'naddnipro', region: null, sounds: true, autoCross: false });
+  });
 });

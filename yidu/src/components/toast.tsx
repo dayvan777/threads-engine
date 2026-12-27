@@ -1,17 +1,21 @@
 import { useEffect } from 'react';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { useOverlay } from '@/state/overlay';
 import { radius, useTheme } from '@/theme';
 import { rise, sink } from '@/theme/motion';
 import { Above } from './above';
+import { STITCHED } from './card';
+import { useBarHeight } from './page';
 import { Press } from './press';
+import { Peek } from './says';
 import { T } from './text';
 
 /** Коротке підтвердження з можливістю повернути все назад. */
 export function ToastHost() {
   const theme = useTheme();
-  const insets = useSafeAreaInsets();
+  const bottom = useBarHeight() + 12;
+  const { navy } = theme.patch;
   const toast = useOverlay((s) => s.toast);
 
   useEffect(() => {
@@ -29,41 +33,46 @@ export function ToastHost() {
         exiting={sink}
         accessibilityLiveRegion="polite"
         role="status"
-        style={{
-          position: 'absolute',
-          left: 16,
-          right: 16,
-          bottom: insets.bottom + 88,
-          maxWidth: 480,
-          marginHorizontal: 'auto',
-          minHeight: 52,
-          paddingLeft: 20,
-          paddingRight: 8,
-          borderRadius: radius.xl,
-          borderCurve: 'continuous',
-          backgroundColor: theme.ink,
-          flexDirection: 'row',
-          alignItems: 'center',
-          gap: 8,
-        }}
+        style={{ position: 'absolute', left: 12, right: 12, bottom, maxWidth: 480, marginHorizontal: 'auto', paddingLeft: 58 }}
       >
-        <T v="small" color={theme.card} style={{ flex: 1, paddingVertical: 14 }}>
-          {toast.text}
-        </T>
-        {toast.undo && (
-          <Press
-            onPress={() => {
-              toast.undo?.();
-              useOverlay.setState({ toast: null });
-            }}
-            accessibilityLabel="Скасувати дію"
-            style={{ minHeight: 44, paddingHorizontal: 14, justifyContent: 'center' }}
-          >
-            <T v="smallStrong" color={theme.card} style={{ textDecorationLine: 'underline' }}>
-              Скасувати
-            </T>
-          </Press>
-        )}
+        {/* Повідомляє Клек: визирає зліва, з його дзьоба і хмаринка. */}
+        <View style={{ position: 'absolute', left: 0, bottom: 0 }}>
+          <Peek size={72} mood="talk" cheer={toast.id} />
+        </View>
+        <View
+          style={{
+            minHeight: 56,
+            paddingLeft: 18,
+            paddingRight: toast.undo ? 6 : 18,
+            borderRadius: radius.l,
+            borderBottomLeftRadius: 4,
+            borderCurve: 'continuous',
+            backgroundColor: navy.face,
+            boxShadow: `0px 4px 0px ${navy.edge}, ${theme.shadow}`,
+            marginBottom: 4,
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 8,
+          }}
+        >
+          <T v="smallStrong" color={navy.ink} style={{ flex: 1, paddingVertical: 14 }}>
+            {toast.text}
+          </T>
+          {toast.undo && (
+            <Press
+              onPress={() => {
+                toast.undo?.();
+                useOverlay.setState({ toast: null });
+              }}
+              accessibilityLabel="Скасувати дію"
+              style={{ minHeight: 44, paddingHorizontal: 14, justifyContent: 'center' }}
+            >
+              <T v="smallStrong" color={navy.ink} style={STITCHED}>
+                Скасувати
+              </T>
+            </Press>
+          )}
+        </View>
       </Animated.View>
     </Above>
   );

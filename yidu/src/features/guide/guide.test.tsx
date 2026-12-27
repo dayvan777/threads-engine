@@ -25,13 +25,13 @@ it('зверху видно, скільки лишилось до поїздки
 it('збори розкладені за часом, відкрита лише група, до якої дійшла черга', async () => {
   await open();
   expect(button(/^Оформити заздалегідь, 0 з \d/)).toBeExpanded();
-  expect(button(/^Покласти в сумку, 0 з \d/)).toBeCollapsed();
+  expect(button(/^Покласти в торбу, 0 з \d/)).toBeCollapsed();
   expect(screen.getByRole('checkbox', { name: /^Медична страховка/ })).toBeOnTheScreen();
   expect(screen.queryByRole('checkbox', { name: /^Вода і їжа/ })).toBeNull();
-  await fireEvent.press(button(/^Покласти в сумку/));
+  await fireEvent.press(button(/^Покласти в торбу/));
   expect(screen.getByRole('checkbox', { name: /^Вода і їжа/ })).toBeOnTheScreen();
   await fireEvent.press(screen.getByRole('checkbox', { name: /^Вода і їжа/ }));
-  expect(button(/^Покласти в сумку, 1 з \d/)).toBeOnTheScreen();
+  expect(button(/^Покласти в торбу, 1 з \d/)).toBeOnTheScreen();
 });
 
 it('коли людина вже за кордоном, першою стоїть допомога, а не збори', async () => {

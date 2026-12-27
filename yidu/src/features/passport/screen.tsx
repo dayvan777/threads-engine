@@ -1,9 +1,10 @@
 import { router } from 'expo-router';
-import { type ReactNode, useState } from 'react';
+import { type ReactNode, useMemo, useState } from 'react';
 import { View } from 'react-native';
 import { Amount } from '@/components/amount';
-import { Button, Chip, ChipRow, IconButton } from '@/components/button';
+import { Chip, ChipRow, IconButton } from '@/components/button';
 import { Card, List, Row, Section } from '@/components/card';
+import { Segmented } from '@/components/controls';
 import { Page } from '@/components/page';
 import { TRANSPORT } from '@/components/pickers';
 import { Press } from '@/components/press';
@@ -11,21 +12,31 @@ import { Stamp } from '@/components/stamp';
 import { T } from '@/components/text';
 import { TicketStub } from '@/components/ticket';
 import { country } from '@/data/countries';
+import { passportOf } from '@/domain/passport';
 import { stayReport } from '@/domain/report';
 import { sayPlan } from '@/domain/say';
-import { checkTrip, countedDays, daysAway, type Traveler, type Trip, tripEnd, tripsOf, tripStart } from '@/domain/travel';
+import { checkTrip, countedDays, daysAway, type Traveler, type Trip, tripEnd, tripStart } from '@/domain/travel';
 import { type Day, yearMonth } from '@/lib/dates';
 import { dateRange, dateRangeSmart, days, plural, relativeDay } from '@/lib/uk';
 import { useActive, useToday } from '@/state/hooks';
 import { useStore } from '@/state/store';
 import { useLayout, useTheme } from '@/theme';
+import { Cloth, GAP, SIDE } from './cloth';
+import { Europe } from './europe';
 import { EXPORT_LABEL, exportReport } from './export';
 import { Guilloche } from './guilloche';
 import { stampPage } from './page-layout';
 
+type Look = 'cloth' | 'stamps' | 'rows';
+const LOOKS: { value: Look; label: string }[] = [
+  { value: 'cloth', label: 'Рушник' },
+  { value: 'stamps', label: 'Штампи' },
+  { value: 'rows', label: 'Список' },
+];
+
 const isNow = (trip: Trip, today: Day) => trip.end === null || tripEnd(trip, today) >= today;
 
-/** Патерн: список. Заплановане квитками, минуле сторінками паспорта, по одній на рік. */
+/** Патерн: список. Поїздки рушником, штампами або рядками, а поруч мапа і нашивки країн. */
 export function PassportScreen() {
   const { wide } = useLayout();
   const today = useToday();
@@ -33,11 +44,11 @@ export function PassportScreen() {
   const travelers = useStore((s) => s.travelers);
   const trips = useStore((s) => s.trips);
   const setActive = useStore((s) => s.setActive);
-  const [rows, setRows] = useState(false);
+  const [look, setLook] = useState<Look>('cloth');
 
-  const mine = tripsOf(trips, me).sort((a, b) => tripStart(b) - tripStart(a));
-  const been = mine.filter((t) => tripStart(t) <= today);
-  const planned = mine.filter((t) => tripStart(t) > today).reverse();
+  const view = useMemo(() => passportOf(trips, me, today), [trips, me, today]);
+  const been = view.sewn.map((t) => t.trip);
+  const planned = view.chalk.map((t) => t.trip).reverse();
   const years = [...new Set(been.map((t) => yearMonth(tripStart(t)).year))];
 
   const tickets = planned.length > 0 && (
@@ -65,22 +76,20 @@ export function PassportScreen() {
       />
     </List>
   );
-  const pages = been.length ? (
-    years.map((year) => <YearPage key={year} year={year} trips={been.filter((t) => yearMonth(tripStart(t)).year === year)} person={me} today={today} rows={rows} />)
-  ) : (
-    <Empty name={travelers.length > 1 ? me.name : null} planned={planned.length > 0} today={today} onAdd={() => router.push('/trip')} />
-  );
+  const add = () => router.push('/trip');
+  const pages =
+    look === 'cloth' || been.length === 0 ? (
+      <Cloth view={view} today={today} name={travelers.length > 1 ? me.name : null} onAdd={add} />
+    ) : (
+      years.map((year) => <YearPage key={year} year={year} trips={been.filter((t) => yearMonth(tripStart(t)).year === year)} person={me} today={today} rows={look === 'rows'} />)
+    );
+  const views = been.length > 0 && <Segmented label="Як показати поїздки" value={look} options={LOOKS} onChange={setLook} />;
 
   return (
     <Page
       title="Паспорт"
       actions={
-        <>
-          {been.length > 0 && (
-            <IconButton icon={rows ? 'stamp' : 'list-bullets'} label={rows ? 'Показати штампами' : 'Показати списком'} feel="tick" onPress={() => setRows(!rows)} />
-          )}
-          <IconButton icon="plus" label="Додати поїздку" kind="go" onPress={() => router.push('/trip')} />
-        </>
+        <IconButton icon="plus" label="Додати поїздку" kind="go" onPress={add} />
       }
     >
       {travelers.length > 1 && (
@@ -91,17 +100,23 @@ export function PassportScreen() {
         </ChipRow>
       )}
       {wide ? (
-        <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 24 }}>
-          <View style={{ flex: 1, gap: 24 }}>{pages}</View>
-          <View style={{ width: 380, gap: 24 }}>
-            {tickets && <Section title="Попереду">{tickets}</Section>}
+        <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: GAP }}>
+          <View style={{ flex: 1, gap: 24 }}>
+            {views}
+            {pages}
+          </View>
+          <View style={{ width: SIDE, gap: 32 }}>
+            {look !== 'cloth' && tickets && <Section title="Попереду">{tickets}</Section>}
+            <Europe places={view.places} />
             {about}
           </View>
         </View>
       ) : (
         <>
-          {tickets}
+          {views}
+          {look !== 'cloth' && tickets}
           {pages}
+          <Europe places={view.places} />
           {about}
         </>
       )}
@@ -115,6 +130,7 @@ function Planned({ trip, today }: { trip: Trip; today: Day }) {
   const { start, end, check, verdict } = checkTrip(trip, { trips, travelers, today });
   return (
     <TicketStub
+      code={trip.country}
       title={country(trip.country).name}
       dates={`${dateRangeSmart(start, end, today)}, ${days(end - start + 1)}`}
       length={days(end - start + 1)}
@@ -213,25 +229,4 @@ function TripRows({ trips, person, today }: PageProps): ReactNode {
       </View>
     );
   });
-}
-
-/** `name` потрібне лише в родині: коли людина одна, і так зрозуміло, чий паспорт. */
-function Empty({ name, planned, today, onAdd }: { name: string | null; planned: boolean; today: Day; onAdd: () => void }) {
-  const theme = useTheme();
-  const none = planned ? 'минулих поїздок немає' : 'поїздок поки немає';
-  return (
-    <Card pad={0} style={{ overflow: 'hidden' }}>
-      <Guilloche />
-      <View style={{ alignItems: 'center', gap: 24, padding: 32 }}>
-        <Stamp seed="empty" code="PL" start={today} end={today + 6} count={7} state="plan" width={206} />
-        <View style={{ gap: 4, alignItems: 'center' }}>
-          <T v="h2" center>{name ? `${name}: ${none}` : none[0].toUpperCase() + none.slice(1)}</T>
-          <T color={theme.sub} center style={{ maxWidth: 340 }}>
-            Додай поїздки за останні 180 днів, і лічильник покаже точне число.
-          </T>
-        </View>
-        <Button icon="plus" label="Додати поїздку" onPress={onAdd} />
-      </View>
-    </Card>
-  );
 }

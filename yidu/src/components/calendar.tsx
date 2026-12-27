@@ -4,9 +4,11 @@ import { pressed } from '@/lib/a11y';
 import { addMonths, type Day, dayOfMonth, monthStart, yearMonth } from '@/lib/dates';
 import { dayMonthYear, MONTHS, WEEKDAYS_SHORT } from '@/lib/uk';
 import { radius, useTheme } from '@/theme';
+import { Dash } from './dash';
 import { IconButton } from './button';
 import { type Band, type CalendarTrip, monthWeeks, type Range, type Week, weekBands, weekTrips } from './calendar-layout';
 import { Press } from './press';
+import { Seam } from './seam';
 import { T } from './text';
 
 export type { CalendarTrip, Range } from './calendar-layout';
@@ -126,7 +128,7 @@ const span = ({ from, to, left, right }: Pick<Band, 'from' | 'to' | 'left' | 'ri
   marginLeft: left === 'edge' ? -PILL / 2 : left === 'flat' ? -1 : 0,
   marginRight: right === 'edge' ? -PILL / 2 : 0,
 });
-const CORNER = { edge: 14, row: 8, flat: 0 } as const;
+const CORNER = { edge: 14, row: 10, flat: 0 } as const;
 
 function WeekRow({ week, value, onPick, today, allowedUntil, trips = [], min, max, note, tall }: Props & { week: Week; note?: (day: Day) => Note | null; tall?: boolean }) {
   const theme = useTheme();
@@ -134,10 +136,12 @@ function WeekRow({ week, value, onPick, today, allowedUntil, trips = [], min, ma
   const height = tall ? TALL : LOW;
   const bands = weekBands(week, value, allowedUntil);
   const spans = weekTrips(week, trips);
+  const { yellow, red } = theme.patch;
+  /** Вибрані дні це пришита стрічка, понад ліміт вона червона. Крейдою показано, докуди ще можна тягнути. */
   const paint = {
-    range: theme.fillStrong,
-    over: theme.dot.stop,
-    free: theme.field.go.bg,
+    range: { face: yellow.face, line: yellow.seam },
+    over: { face: red.face, line: red.seam },
+    free: { face: theme.dark ? 'rgba(75,139,255,0.18)' : 'rgba(37,103,222,0.1)', line: theme.dot.go },
   };
   return (
     <View style={{ flexDirection: 'row', height: height + 4 }}>
@@ -150,15 +154,21 @@ function WeekRow({ week, value, onPick, today, allowedUntil, trips = [], min, ma
             {
               top: 2,
               height,
-              backgroundColor: paint[b.kind],
-              opacity: b.kind === 'free' && !theme.dark ? 0.22 : 1,
+              backgroundColor: paint[b.kind].face,
               borderTopLeftRadius: CORNER[b.left],
               borderBottomLeftRadius: CORNER[b.left],
               borderTopRightRadius: CORNER[b.right],
               borderBottomRightRadius: CORNER[b.right],
+              justifyContent: 'space-between',
+              paddingVertical: b.kind === 'free' ? 0 : 3,
+              paddingLeft: b.left === 'flat' ? 0 : 8,
+              paddingRight: b.right === 'flat' ? 0 : 8,
             },
           ]}
-        />
+        >
+          <Dash color={paint[b.kind].line} width={1.6} dash={[6, 4.5]} opacity={0.75} />
+          <Dash color={paint[b.kind].line} width={1.6} dash={[6, 4.5]} opacity={0.75} />
+        </View>
       ))}
       {spans.map((s) => (
         <View
@@ -174,7 +184,7 @@ function WeekRow({ week, value, onPick, today, allowedUntil, trips = [], min, ma
               marginRight: s.last ? 3 : 0,
               paddingHorizontal: 6,
               justifyContent: 'center',
-              backgroundColor: theme.ink,
+              backgroundColor: theme.patch.navy.face,
               borderTopLeftRadius: s.first ? radius.full : 0,
               borderBottomLeftRadius: s.first ? radius.full : 0,
               borderTopRightRadius: s.last ? radius.full : 0,
@@ -183,7 +193,7 @@ function WeekRow({ week, value, onPick, today, allowedUntil, trips = [], min, ma
           ]}
         >
           {tall && (s.to > s.from || (s.first && s.last)) && (
-            <T v="metaStrong" color={theme.card} center={s.to === s.from} numberOfLines={1} maxFontSizeMultiplier={1} style={{ letterSpacing: 0 }}>
+            <T v="metaStrong" color={theme.patch.navy.ink} center={s.to === s.from} numberOfLines={1} maxFontSizeMultiplier={1} style={{ letterSpacing: 0 }}>
               {s.to > s.from ? s.trip.name : s.trip.code}
             </T>
           )}
@@ -207,7 +217,7 @@ function WeekRow({ week, value, onPick, today, allowedUntil, trips = [], min, ma
             disabled={(min !== undefined && day < min) || (max !== undefined && day > max)}
             edge={edge}
             over={beyond && inside}
-            free={end === null && start !== null && day > start && !beyond && allowedUntil !== undefined}
+            inside={inside}
             off={(beyond && !inside) || (mark?.off ?? false)}
             // Порожній підпис лишає місце для стрічки поїздки.
             note={!tall ? undefined : edge ? edgeNote(edge, end) : there ? '' : mark?.text || undefined}
@@ -234,18 +244,20 @@ type CellProps = {
   edge: 'start' | 'end' | 'both' | null;
   /** Вибраний день понад ліміт. */
   over: boolean;
-  /** До цього дня вибір ще можна тягнути. */
-  free: boolean;
+  /** День лежить на стрічці вибору. */
+  inside: boolean;
   off: boolean;
   note?: string;
   say?: string;
   tone?: Note['tone'];
 };
 
-const DayCell = memo(function DayCell({ day, onPick, height, today, trip, disabled, edge, over, free, off, note, say, tone }: CellProps) {
+const DayCell = memo(function DayCell({ day, onPick, height, today, trip, disabled, edge, over, inside, off, note, say, tone }: CellProps) {
   const theme = useTheme();
-  const solid = edge !== null && !over;
-  const color = solid ? theme.card : over ? '#0D1411' : free && theme.dark ? theme.field.go.ink : off || disabled ? theme.faint : theme.ink;
+  const solid = edge !== null;
+  const { ink, ...patch } = over ? { ...theme.patch.red, face: theme.dark ? '#A3220F' : '#8E1D0C', edge: '#5E1207' } : theme.patch.blue;
+  /** Числа на жовтій стрічці темні в обох темах, на червоній білі. */
+  const color = solid ? ink : over ? theme.patch.red.ink : inside ? theme.patch.yellow.ink : off || disabled ? theme.faint : theme.ink;
   const label = [
     dayMonthYear(day),
     today && 'сьогодні',
@@ -274,18 +286,21 @@ const DayCell = memo(function DayCell({ day, onPick, height, today, trip, disabl
           borderRadius: CORNER.edge,
           alignItems: 'center',
           justifyContent: 'center',
-          backgroundColor: solid ? theme.ink : undefined,
-          borderWidth: today && !solid ? 1.5 : 0,
-          borderColor: over ? '#0D1411' : theme.ink,
+          backgroundColor: solid ? patch.face : undefined,
+          boxShadow: solid ? `0px 3px 0px ${patch.edge}` : undefined,
+          borderWidth: today && !solid ? 1.8 : 0,
+          borderStyle: 'dashed',
+          borderColor: color,
         }}
       >
+        {solid && <Seam color={patch.seam} radius={CORNER.edge} inset={3} width={1.3} />}
         <T v={edge || over || today ? 'strong' : 'body'} color={color} maxFontSizeMultiplier={1.1} style={{ lineHeight: 20, fontVariant: ['tabular-nums'] }}>
           {dayOfMonth(day)}
         </T>
         {note !== undefined && (
           <T
             v={edge || tone ? 'metaStrong' : 'meta'}
-            color={edge ? color : tone === 'warn' ? theme.text.warn : tone === 'strong' ? theme.ink : theme.sub}
+            color={edge || inside ? color : tone === 'warn' ? theme.text.warn : tone === 'strong' ? theme.ink : theme.sub}
             numberOfLines={1}
             maxFontSizeMultiplier={1.05}
             style={{ letterSpacing: 0, minHeight: 16 }}

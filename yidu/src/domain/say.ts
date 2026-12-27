@@ -156,3 +156,31 @@ export function sayForecast(points: readonly HourPoint[]): { title: string; line
   if (saves < WORTH) return { title: 'Можна їхати зараз', line: 'протягом доби суттєво менше не буде' };
   return { title, line: `на ${duration(saves)} менше, ніж зараз` };
 }
+
+/** За скільки хвилин у черзі випивають склянку чаю. */
+const TEA = 20;
+
+/** Черга, поміряна чаєм: годинник і так перед очима, а це вже можна розповісти рідним. */
+export function sayTea(minutes: number): { cups: number; line: string } {
+  const cups = Math.max(0, Math.floor(minutes / TEA));
+  return { cups, line: cups === 0 ? 'Перший чай ще гарячий' : `Це вже ${cups} ${plural(cups, 'чай', 'чаї', 'чаїв')}` };
+}
+
+/** Про які речі Клек має що сказати окремо. Решту вкладають мовчки. */
+const ABOUT: Record<string, string> = {
+  passport: 'Паспорт на місці. Перевірено всьоме',
+  food: 'Торбу з їжею не обговорюємо. Її беремо',
+  ticket: 'Місце біля вікна. Краєвид безкоштовний',
+  birth: 'Свідоцтво є. Тепер питання, скільки разів спитають «ще довго?»',
+  roaming: 'Роумінг є. Пообіцяй писати своїм',
+};
+
+/** Що каже Клек біля торби. `done`: що вже поклали, в тому порядку, в якому клали. */
+export function sayPacking({ done, total, left }: { done: readonly string[]; total: number; left: number }): string {
+  if (done.length >= total) return 'Торба закрилась. Не питай як. Просто не відкривай';
+  if (left <= 0) return 'Посидьмо хвилинку. Паспорт? Вода? Їдьмо';
+  if (left === 1) return "Виїзд о п'ятій. Підйом о четвертій. Сон — як вийде";
+  const last = done.at(-1);
+  if (!last) return 'Документи, зарядка, ключі. Решту докупиш';
+  return ABOUT[last] ?? 'Картата сумка бачила більше країн, ніж паспорт';
+}

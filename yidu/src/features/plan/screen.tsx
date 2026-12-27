@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useMemo, useRef, useState } from 'react';
 import { type ScrollViewInstance, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -7,12 +7,14 @@ import { type CalendarTrip, MonthList, type Note, type Range } from '@/component
 import { Card } from '@/components/card';
 import { Field } from '@/components/controls';
 import { Icon } from '@/components/icon';
+import { Land } from '@/components/land';
 import { useBarHeight, useTabInset } from '@/components/page';
 import { CountryPicker, PeoplePicker } from '@/components/pickers';
 import { Press } from '@/components/press';
 import { FormScroll } from '@/components/scroll';
 import { T } from '@/components/text';
-import { country, type CountryCode } from '@/data/countries';
+import { Weave } from '@/components/weave';
+import { country, type CountryCode, isCountryCode } from '@/data/countries';
 import { sayIfLeft, sayRoom } from '@/domain/say';
 import { checkPlan, groupRoom, stillIn, type Traveler, type Trip, tripEnd, tripStart, untilOf, WARN_AT } from '@/domain/travel';
 import { addMonths, type Day, monthStart, toISO, yearMonth } from '@/lib/dates';
@@ -51,6 +53,13 @@ export function PlanScreen() {
   const saveTrip = useStore((s) => s.saveTrip);
 
   const [code, setCode] = useState<CountryCode>('PL');
+  // З картки країни сюди приходять уже з вибраною країною.
+  const { country: asked } = useLocalSearchParams<{ country?: string }>();
+  const [heard, setHeard] = useState<string>();
+  if (asked !== heard) {
+    setHeard(asked);
+    if (isCountryCode(asked)) setCode(asked);
+  }
   const [ids, setIds] = useState<string[]>([]);
   const [picked, setPicked] = useState(NONE);
   // Опівночі вибраний сьогоднішній день стає вчорашнім, і поїхати ним уже не вийде.
@@ -158,7 +167,7 @@ export function PlanScreen() {
             {head.line}
           </T>
         </View>
-        {start !== null && <IconButton icon="x" label="Скинути дати" iconSize={18} onPress={clear} style={{ marginTop: -4 }} />}
+        {start !== null && <IconButton icon="x" kind="ghost" label="Скинути дати" iconSize={20} onPress={clear} style={{ marginTop: -4 }} />}
       </View>
       <View style={{ paddingHorizontal: 8 }}>
         <MonthList
@@ -203,6 +212,7 @@ export function PlanScreen() {
   const under = bottom + (check && !wide ? dock + 8 : 0);
   return (
     <View style={{ flex: 1, backgroundColor: theme.paper }}>
+      <Weave />
       <FormScroll
         ref={scroll}
         top={insets.top}
@@ -265,24 +275,32 @@ function Party({ people, who, code, onCode, onWho }: PartyProps) {
   const theme = useTheme();
   const [open, setOpen] = useState(false);
   const names = people.length > 1 ? who.map((t) => t.name).join(', ') : '';
+  const { ink, ...patch } = theme.patch.linen;
   return (
-    <Card pad={0} style={{ borderRadius: 27, overflow: 'hidden' }}>
+    <View style={{ gap: 12 }}>
       <Press
         onPress={() => setOpen(!open)}
         aria-expanded={open}
         accessibilityLabel={[country(code).name, names].filter(Boolean).join(', ')}
         accessibilityHint="Змінити країну і склад"
-        row
-        style={{ minHeight: 52, paddingHorizontal: 20, flexDirection: 'row', alignItems: 'center', gap: 12 }}
+        patch={{ ...patch, radius: radius.l }}
+        face={{ minHeight: 64, paddingLeft: 14, paddingRight: 18, flexDirection: 'row', alignItems: 'center', gap: 14 }}
       >
-        <T v="strong">{country(code).name}</T>
-        <T color={theme.sub} numberOfLines={1} style={{ flex: 1 }}>
-          {names}
-        </T>
-        <Icon name={open ? 'caret-up' : 'caret-down'} size={16} />
+        <Land code={code} size={42} />
+        <View style={{ flex: 1, paddingVertical: 10 }}>
+          <T v="h3" color={ink}>
+            {country(code).name}
+          </T>
+          {names !== '' && (
+            <T v="small" color={theme.sub} numberOfLines={1}>
+              {names}
+            </T>
+          )}
+        </View>
+        <Icon name={open ? 'caret-up' : 'caret-down'} size={18} />
       </Press>
       {open && (
-        <View style={{ padding: 16, paddingTop: 8, gap: 20 }}>
+        <Card style={{ gap: 20 }}>
           <Field label="Куди">
             <CountryPicker value={code} onChange={onCode} />
           </Field>
@@ -291,9 +309,9 @@ function Party({ people, who, code, onCode, onWho }: PartyProps) {
               <PeoplePicker people={people} value={who.map((t) => t.id)} onChange={onWho} />
             </Field>
           )}
-          <Button kind="secondary" size="s" label="Показати дати" onPress={() => setOpen(false)} style={{ borderRadius: radius.full }} />
-        </View>
+          <Button kind="secondary" size="s" label="Показати дати" onPress={() => setOpen(false)} />
+        </Card>
       )}
-    </Card>
+    </View>
   );
 }

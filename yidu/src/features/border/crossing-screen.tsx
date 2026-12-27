@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button, IconButton } from '@/components/button';
 import { leave } from '@/components/sheet';
 import { T } from '@/components/text';
+import { Weave } from '@/components/weave';
 import { crossing } from '@/data/crossings';
 import { useLayout, useTheme } from '@/theme';
 import { CrossingDetail } from './detail';
@@ -16,9 +17,11 @@ export function CrossingScreen() {
   const { gutter } = useLayout();
   const place = crossing(id);
   return (
+    <View style={{ flex: 1, backgroundColor: theme.paper }}>
+    <Weave />
     <ScrollView
       role="main"
-      style={{ flex: 1, backgroundColor: theme.paper }}
+      style={{ flex: 1 }}
       contentInsetAdjustmentBehavior="never"
       contentContainerStyle={{ paddingTop: insets.top + 8, paddingBottom: insets.bottom + 48, paddingHorizontal: gutter }}
     >
@@ -35,5 +38,6 @@ export function CrossingScreen() {
         )}
       </View>
     </ScrollView>
+    </View>
   );
 }

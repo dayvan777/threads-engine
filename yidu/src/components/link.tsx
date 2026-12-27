@@ -4,6 +4,7 @@ import { HIT, useTheme } from '@/theme';
 import { Icon, type IconName } from './icon';
 import { Press } from './press';
 import { T } from './text';
+import { type Spool, Token } from './token';
 
 const WEB = process.env.EXPO_OS === 'web';
 
@@ -17,7 +18,7 @@ export const linkProps = (url: string): object => {
 };
 
 /** Рядок списку, який веде на інший сайт або в іншу програму. */
-export function LinkRow({ title, subtitle, icon, url }: { title: string; subtitle?: string; icon?: IconName; url: string }) {
+export function LinkRow({ title, subtitle, icon, tone, url }: { title: string; subtitle?: string; icon?: IconName; /** Значок на кольоровому клаптику. */ tone?: Spool; url: string }) {
   const theme = useTheme();
   return (
     <Press
@@ -27,7 +28,7 @@ export function LinkRow({ title, subtitle, icon, url }: { title: string; subtitl
       row
       style={{ minHeight: HIT + 12, paddingHorizontal: 20, paddingVertical: 12, flexDirection: 'row', alignItems: 'center', gap: 14 }}
     >
-      {icon && <Icon name={icon} size={22} color={theme.ink} />}
+      {icon && (tone ? <Token icon={icon} color={tone} size={36} /> : <Icon name={icon} size={22} color={theme.ink} />)}
       <View style={{ flex: 1, gap: 2 }}>
         <T v="strong">{title}</T>
         {subtitle && (

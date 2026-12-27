@@ -1,26 +1,42 @@
 import { type ReactNode, useEffect, useState } from 'react';
-import { ScrollView, View } from 'react-native';
-import Animated, { useReducedMotion } from 'react-native-reanimated';
+import { type GestureResponderEvent, ScrollView, useWindowDimensions, View } from 'react-native';
+import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { LAND, sunRise } from '@/art/scene';
 import { Amount } from '@/components/amount';
-import { Barcode } from '@/components/barcode';
-import { Button, IconButton } from '@/components/button';
+import { Button, Chip, Chips, IconButton } from '@/components/button';
 import { Calendar } from '@/components/calendar';
-import { Card, List, Row } from '@/components/card';
+import { Card, List, Row, Section } from '@/components/card';
+import { Dash } from '@/components/dash';
 import { Equation } from '@/components/equation';
-import { Figure } from '@/components/figure';
+import { useFlood } from '@/components/flood';
 import { Form, useForm } from '@/components/form';
-import { Icon } from '@/components/icon';
+import { Icon, type IconName } from '@/components/icon';
+import { CountryPatch } from '@/components/land';
+import { Logo, logoHeight } from '@/components/logo';
 import { CountryPicker } from '@/components/pickers';
 import { Press } from '@/components/press';
+import { Node } from '@/components/rail';
+import { Rushnyk } from '@/components/rushnyk';
+import { Says } from '@/components/says';
+import { Scene, ZIGZAG, Zigzag } from '@/components/scene';
 import { FormScroll } from '@/components/scroll';
+import { Stitched } from '@/components/stitched';
+import { Stork, storkSize } from '@/components/stork';
 import { T } from '@/components/text';
+import { type Spool, Token } from '@/components/token';
+import { Weave } from '@/components/weave';
 import { country, type CountryCode } from '@/data/countries';
+import { REGIONS, type StyleId, styleOf } from '@/data/embroidery';
 import { emptyData } from '@/domain/changes';
+import { passportOf } from '@/domain/passport';
+import { FIRST, regionStyles } from '@/domain/plus';
 import { PermitFields, useStatusKind } from '@/features/family/status';
+import { rowOf } from '@/features/passport/cloth';
+import { Preview } from '@/features/rushnyk/picker';
 import { sayAnswer } from '@/domain/say';
 import { LIMIT, WINDOW } from '@/domain/schengen';
-import { countedStays, overview, type Status, tally, type Traveler, type Trip, tripEnd, tripStart, WARN_AT } from '@/domain/travel';
+import { overview, type Status, tally, type Traveler, type Trip, tripEnd, tripStart, WARN_AT } from '@/domain/travel';
 import { type Day, toISO } from '@/lib/dates';
 import { haptic } from '@/lib/haptics';
 import { newId } from '@/lib/id';
@@ -29,94 +45,126 @@ import { demoData } from '@/state/demo';
 import { useDraft } from '@/state/drafts';
 import { useToday } from '@/state/hooks';
 import { useStore } from '@/state/store';
-import { type FieldColors, HIT, radius, time, useLayout, useTheme } from '@/theme';
-import { appear } from '@/theme/motion';
+import { HIT, radius, time, useLayout, useTheme } from '@/theme';
 
-type Step = 'hello' | 'status' | 'trips' | 'answer';
+type Step = 'hello' | 'status' | 'trips' | 'kin' | 'answer';
 
-/** Патерн: покрокова форма. Від першого дотику до власного числа: два питання, без реєстрації. */
+/** Патерн: покрокова форма. Від першого дотику до власного числа: три питання, без реєстрації. */
 export function WelcomeScreen() {
   const theme = useTheme();
   const today = useToday();
   const start = useStore((s) => s.start);
   const [step, setStep] = useState<Step>('hello');
   const [first] = useState(newId);
+  const [kin, setKin] = useState<Kin>({ region: null, embroidery: FIRST });
   // Поїздки згадують довго, тож уже введене чекає, навіть якщо застосунок закрили посеред знайомства.
   const { value, patch } = useDraft('welcome', { id: first, status: { kind: 'visaFree' }, trips: [] });
   const { id, status, trips } = value;
   const me: Traveler = { id, name: 'Я', child: false, status, passport: {} };
+  const { layer, flood } = useFlood();
+  const begin = () => {
+    const data = emptyData();
+    start({ ...data, travelers: [me], activeId: id, trips, settings: { ...data.settings, ...kin } });
+  };
 
   return (
     <View role="main" style={{ flex: 1, backgroundColor: theme.paper }}>
-      {step === 'hello' && <Hello onStart={() => setStep('status')} onDemo={() => start(demoData(today))} />}
+      {step === 'hello' && <Hello onStart={(e) => flood(theme.patch.yellow.face, e, () => setStep('status'))} onDemo={() => start(demoData(today))} />}
       {step === 'status' && <StatusStep value={status} onChange={(next) => patch({ status: next })} onBack={() => setStep('hello')} onDone={() => setStep('trips')} />}
       {step === 'trips' && (
-        <TripsStep me={me} trips={trips} onChange={(next) => patch({ trips: next })} today={today} onBack={() => setStep('status')} onDone={() => setStep('answer')} />
+        <TripsStep me={me} trips={trips} onChange={(next) => patch({ trips: next })} today={today} onBack={() => setStep('status')} onDone={() => setStep('kin')} />
       )}
-      {step === 'answer' && (
-        <Answer me={me} trips={trips} today={today} onDone={() => start({ ...emptyData(), travelers: [me], activeId: id, trips })} onBack={() => setStep('trips')} />
-      )}
+      {step === 'kin' && <KinStep value={kin} onChange={setKin} onBack={() => setStep('trips')} onDone={() => setStep('answer')} />}
+      {step === 'answer' && <Answer me={me} trips={trips} kin={kin} today={today} onDone={(e) => flood(theme.patch.yellow.face, e, begin)} onBack={() => setStep('kin')} />}
+      {layer}
     </View>
   );
 }
 
-function Hello({ onStart, onDemo }: { onStart: () => void; onDemo: () => void }) {
+/** Скільки Клек летить і шиє назву. */
+const FLIGHT = 1700;
+const KLEK = 118;
+
+/** Клек прилітає, на льоту зшиває назву і сідає на дорогу. */
+function Hello({ onStart, onDemo }: { onStart: (event?: GestureResponderEvent) => void; onDemo: () => void }) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
-  const { height, gutter, content } = useLayout();
-  const room = Math.min(content - 8, 560);
+  const calm = useReducedMotion();
+  const { width: full } = useWindowDimensions();
+  const { height, gutter, content, low } = useLayout();
+  const c = theme.field.go;
+  const scene = theme.scene.go;
+  const logo = Math.min(content * 0.86, 460, height * 0.42);
+  const [landed, setLanded] = useState(calm);
+  const t = useSharedValue(calm ? 1 : 0);
+  const parked = useSharedValue(180);
+  useEffect(() => {
+    if (calm) return;
+    t.set(withDelay(80, withTiming(1, { duration: FLIGHT, easing: Easing.inOut(Easing.quad) })));
+    const timer = setTimeout(() => {
+      setLanded(true);
+      haptic.stamp();
+    }, FLIGHT + 80);
+    return () => clearTimeout(timer);
+  }, [calm, t]);
+
+  const klek = storkSize(KLEK);
+  const seat = full * 0.47 - klek.feet;
+  const top = insets.top + (low ? 16 : Math.max(32, height * 0.07));
+  // Летить уздовж назви, а в кінці круто сідає на дорогу.
+  const flight = useAnimatedStyle(() => {
+    const p = t.get();
+    const x = -klek.width + (seat + klek.width) * Math.min(1, p * 1.12);
+    const up = (1 - p ** 3) * -(height * 0.46);
+    return { transform: [{ translateX: x }, { translateY: up + Math.sin(p * 14) * 5 * (1 - p) }, { rotate: `${(1 - p) * -10}deg` }] };
+  });
+  const sewn = useAnimatedStyle(() => ({ width: Math.max(0, Math.min(1, (t.get() - 0.14) / 0.6)) * (logo + 4) }));
+
   return (
-    <ScrollView contentContainerStyle={{ flexGrow: 1, paddingTop: insets.top + 24, paddingBottom: Math.max(insets.bottom, 24), paddingHorizontal: gutter + 4 }}>
-      <Animated.View entering={appear} style={{ flex: 1, width: '100%', maxWidth: 560, marginHorizontal: 'auto', justifyContent: 'space-between', gap: 32 }}>
-        <T v="h1" accessibilityRole="none">
-          Їду
-        </T>
-        <View style={{ gap: 14 }}>
-          <T v="lead">
-            Без візи в Європі можна бути
-          </T>
-          <Figure width={room} height={height * 0.24}>
-            90
-          </Figure>
-          <T v="lead">
-            днів за будь-які 180
-          </T>
-          <View style={{ paddingTop: 14 }}>
-            <Barcode
-              stays={EXAMPLE}
-              day={0}
-              now={0}
-              color={theme.ink}
-              height={64}
-              label="180 рисок, одна риска один день. Високі риски це дні в Шенгені"
-            />
+    <View style={{ flex: 1, backgroundColor: c.bg }}>
+      <ScrollView contentContainerStyle={{ flexGrow: 1 }}>
+        <View style={{ flexGrow: 1, paddingTop: top, minHeight: low ? 420 : undefined }}>
+          <View style={{ alignItems: 'center', gap: low ? 8 : 20, paddingHorizontal: gutter + 4 }}>
+            <View accessible accessibilityRole="header" accessibilityLabel="Їду" style={{ width: logo, height: logoHeight(logo) }}>
+              <Animated.View style={[{ overflow: 'hidden' }, sewn]}>
+                <Logo width={logo} />
+              </Animated.View>
+            </View>
+            <T v="h1" center color={c.ink} style={{ maxWidth: 380 }}>
+              Скільки ще можна бути в Європі, і чи можна їхати
+            </T>
           </View>
         </View>
-        <View style={{ gap: 20 }}>
-          <T color={theme.sub}>
-            {"«Їду» рахує дні кожному в родині, каже, чи можна їхати в ці дати, і показує, де краще перетнути кордон. Без реєстрації: усе лишається на телефоні."}
-          </T>
-          <View style={{ gap: 8 }}>
-            <Button label="Порахувати мої дні" onPress={onStart} />
-            <Button kind="plain" label="Спробувати з прикладом" onPress={onDemo} />
+        <View style={{ height: LAND }}>
+          <Scene colors={scene} width={full} x={parked} />
+          <Animated.View style={[{ position: 'absolute', left: 0, bottom: klek.ground - klek.height - 6, marginLeft: 0 }, flight]}>
+            <Stork size={KLEK} fly={!landed} mood={landed ? 'happy' : 'ok'} cheer={landed && !calm ? 1 : 0} />
+          </Animated.View>
+        </View>
+        <View style={{ backgroundColor: scene.road, paddingTop: 18, paddingHorizontal: gutter + 4, paddingBottom: Math.max(insets.bottom, 20), alignItems: 'center' }}>
+          <Dash color={scene.onRoad} opacity={0.4} width={3} dash={[16, 11]} style={{ position: 'absolute', left: 0, right: 0, top: 8 }} />
+          <View style={{ width: '100%', maxWidth: 480, gap: 4, marginTop: 10 }}>
+            <Button kind="go" label="Порахувати мої дні" onPress={onStart} />
+            <Button kind="plain" on={{ ...c, ink: scene.onRoad }} label="Спробувати з прикладом" onPress={onDemo} />
+            <T v="small" center color={theme.patch.navy.ink} style={{ opacity: 0.86 }}>
+              Без реєстрації. Усе лишається на твоєму телефоні
+            </T>
           </View>
         </View>
-      </Animated.View>
-    </ScrollView>
+      </ScrollView>
+    </View>
   );
 }
 
-const EXAMPLE = [
-  { start: -168, end: -150 },
-  { start: -121, end: -114 },
-  { start: -92, end: -70 },
-  { start: -41, end: -36 },
-  { start: -12, end: -3 },
-];
-
 type FrameProps = {
   title: string;
-  hint: string;
+  /** Що каже Клек: питання або що робити зараз. */
+  says: string;
+  /** Поруч зі словами Клека. */
+  trail?: ReactNode;
+  cheer?: number;
+  /** Який це крок із трьох. */
+  step: number;
   children: ReactNode;
   footer: ReactNode;
   onBack: () => void;
@@ -124,42 +172,65 @@ type FrameProps = {
   aside?: ReactNode;
 };
 
-function Frame({ title, hint, children, footer, onBack, aside }: FrameProps) {
+const STEPS = 3;
+
+/** Нитка знайомства: пройдені кроки пришито, далі голка чекає. */
+function Thread({ step }: { step: number }) {
+  const theme = useTheme();
+  return (
+    <View accessible accessibilityRole="progressbar" accessibilityLabel={`Крок ${step} з ${STEPS}`} style={{ flex: 1, maxWidth: 150, height: HIT, flexDirection: 'row', alignItems: 'center' }}>
+      {Array.from({ length: STEPS }, (_, i) => (
+        <View key={i} style={{ flexDirection: 'row', alignItems: 'center', flex: i ? 1 : undefined }}>
+          {i > 0 && <Dash round color={i < step ? theme.patch.blue.face : theme.faint} opacity={i < step ? 1 : 0.5} width={3} dash={[5, 6]} style={{ flex: 1, marginHorizontal: 4 }} />}
+          {i < step ? (
+            <Node state="go" main={i === step - 1} />
+          ) : (
+            <View style={{ width: 22, height: 22, borderRadius: radius.full, borderWidth: 1.8, borderStyle: 'dashed', borderColor: theme.faint }} />
+          )}
+        </View>
+      ))}
+    </View>
+  );
+}
+
+function Frame({ title, says, trail, cheer, step, children, footer, onBack, aside }: FrameProps) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   // Телефон боком: закріплена кнопка забрала б чверть екрана, тож вона їде разом із вмістом.
   const { gutter, low } = useLayout();
   return (
-    <Animated.View entering={appear} style={{ flex: 1 }}>
+    <View style={{ flex: 1 }}>
+      <Weave />
       <FormScroll top={insets.top} contentContainerStyle={{ paddingTop: insets.top + 8, paddingBottom: 32, paddingHorizontal: gutter }}>
         <View style={{ width: '100%', maxWidth: 560, marginHorizontal: 'auto', gap: 24 }}>
-          <View style={{ gap: 16 }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+          <View style={{ gap: 14 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 16 }}>
               <IconButton icon="arrow-left" label="Назад" onPress={onBack} />
-              {aside}
+              <Thread step={step} />
+              <View style={{ minWidth: HIT, alignItems: 'flex-end' }}>{aside}</View>
             </View>
-            <View style={{ gap: 4 }}>
-              <T v="title">{title}</T>
-              <T color={theme.sub}>{hint}</T>
-            </View>
+            <T v="title">{title}</T>
+            <Says live cheer={cheer} trail={trail}>
+              {says}
+            </Says>
           </View>
           {children}
           {low && footer}
         </View>
       </FormScroll>
       {!low && (
-        <View style={{ paddingHorizontal: gutter, paddingTop: 12, paddingBottom: Math.max(insets.bottom, 16), borderTopWidth: 1, borderTopColor: theme.line }}>
+        <View style={{ paddingHorizontal: gutter, paddingTop: 12, paddingBottom: Math.max(insets.bottom, 16), borderTopWidth: 1.5, borderTopColor: theme.line, backgroundColor: theme.paper }}>
           <View style={{ width: '100%', maxWidth: 560, marginHorizontal: 'auto' }}>{footer}</View>
         </View>
       )}
-    </Animated.View>
+    </View>
   );
 }
 
-const OPTIONS: { kind: Status['kind']; title: string; text: string }[] = [
-  { kind: 'visaFree', title: 'Безвіз', text: 'Їжджу за біометричним паспортом. Дні рахуються в усьому Шенгені.' },
-  { kind: 'protection', title: 'Тимчасовий захист', text: 'Є зараз або закінчився недавно. У країні захисту дні не рахуються.' },
-  { kind: 'residence', title: 'Посвідка або віза D', text: 'Діє зараз або закінчилась недавно. У країні документа дні не рахуються.' },
+const OPTIONS: { kind: Status['kind']; title: string; text: string; icon: IconName; color: Spool }[] = [
+  { kind: 'visaFree', title: 'Безвіз', text: 'Їжджу за біометричним паспортом. Дні рахуються в усьому Шенгені.', icon: 'identification-card-fill', color: 'red' },
+  { kind: 'protection', title: 'Тимчасовий захист', text: 'Є зараз або закінчився недавно. У країні захисту дні не рахуються.', icon: 'shield-check-fill', color: 'plum' },
+  { kind: 'residence', title: 'Посвідка або віза D', text: 'Діє зараз або закінчилась недавно. У країні документа дні не рахуються.', icon: 'house-fill', color: 'orange' },
 ];
 
 type StatusProps = { value: Status; onChange: (status: Status) => void; onBack: () => void; onDone: () => void };
@@ -170,40 +241,36 @@ function StatusStep({ value, onChange, onBack, onDone }: StatusProps) {
   const choose = useStatusKind(value, onChange);
   return (
     <Frame
-      title="На якій підставі ти в Європі?"
-      hint="Від цього залежить, які дні рахуються."
+      step={1}
+      title="Твоя підстава"
+      says="На якій підставі ти в Європі? Від цього залежить, які дні рахувати."
       onBack={onBack}
       footer={<Button label="Додати поїздки" onPress={() => fields.valid() && onDone()} />}
     >
       <View role="radiogroup" accessibilityLabel="Підстава для перебування" style={{ gap: 12 }}>
         {OPTIONS.map((o) => {
           const on = o.kind === value.kind;
+          const { ink, ...cloth } = theme.patch[on ? 'blue' : 'linen'];
           return (
             <Press
               key={o.kind}
               feel="tick"
-              scale={0.985}
               accessibilityRole="radio"
               accessibilityLabel={`${o.title}. ${o.text}`}
               aria-checked={on}
               onPress={() => choose(o.kind)}
-              style={{
-                padding: 20,
-                borderRadius: radius.xl,
-                borderCurve: 'continuous',
-                borderWidth: 2,
-                borderColor: on ? theme.ink : 'transparent',
-                backgroundColor: theme.card,
-                flexDirection: 'row',
-                gap: 16,
-                alignItems: 'center',
-              }}
+              patch={{ ...cloth, radius: radius.xl, inset: 6 }}
+              face={{ padding: 18, flexDirection: 'row', gap: 16, alignItems: 'center' }}
             >
+              <Token icon={o.icon} color={o.color} size={48} />
               <View style={{ flex: 1, gap: 2 }}>
-                <T v="h2">{o.title}</T>
-                <T color={theme.sub}>{o.text}</T>
+                <T v="h3" color={ink}>
+                  {o.title}
+                </T>
+                <T v="small" color={on ? ink : theme.sub}>
+                  {o.text}
+                </T>
               </View>
-              <Icon name={on ? 'check-circle-fill' : 'circle-fill'} size={26} color={on ? theme.ink : theme.fillStrong} />
             </Press>
           );
         })}
@@ -222,10 +289,8 @@ type TripsProps = { me: Traveler; trips: Trip[]; onChange: (trips: Trip[]) => vo
 /** Країна, день в'їзду, день виїзду, і так для кожної поїздки. Календар не рухається з місця, скільки б їх не додали. */
 function TripsStep({ me, trips, onChange, today, onBack, onDone }: TripsProps) {
   const theme = useTheme();
-  const { height } = useLayout();
   const [code, setCode] = useState<CountryCode>('PL');
   const [start, setStart] = useState<Day | null>(null);
-  const stays = countedStays(trips, me, today);
   const { used } = overview(trips, me, today, today);
 
   const add = (from: Day, to: Day | null) => {
@@ -235,69 +300,101 @@ function TripsStep({ me, trips, onChange, today, onBack, onDone }: TripsProps) {
   };
   const been = trips.map((t) => ({ id: t.id, start: tripStart(t), end: tripEnd(t, today), name: country(t.country).name, code: t.country }));
 
+  const says = start === null ? (trips.length ? "Ще поїздка? Вибери день в'їзду" : "Вибери країну, а в календарі день в'їзду") : 'Тепер день виїзду';
   return (
     <Frame
+      step={2}
       title="Поїздки за 180 днів"
-      hint="Країни Шенгену. Дати можна буде виправити."
+      says={says}
+      cheer={trips.length}
+      trail={
+        start !== null && (
+          <Press
+            onPress={() => setStart(null)}
+            feel="tick"
+            accessibilityLabel={`Скинути день в'їзду, ${dayMonth(start)}`}
+            style={{ height: HIT, flexDirection: 'row', alignItems: 'center', gap: 8, paddingLeft: 14, paddingRight: 10, borderRadius: radius.full, backgroundColor: theme.fillStrong }}
+          >
+            <T v="smallStrong">{`з ${dayMonth(start)}`}</T>
+            <Icon name="x" size={16} />
+          </Press>
+        )
+      }
       onBack={onBack}
       aside={
         <View accessible accessibilityLiveRegion="polite" accessibilityLabel={`Використано ${used} з ${LIMIT} днів`}>
-          <Amount>{`${used} з ${LIMIT} днів`}</Amount>
+          <Amount>{`${used} з ${LIMIT}`}</Amount>
         </View>
       }
       footer={
         start === null ? (
-          <Button label={trips.length ? 'Показати, скільки лишилось' : 'Поїздок не було'} onPress={onDone} />
+          <Button label={trips.length ? 'Вибрати вишивку' : 'Поїздок не було'} onPress={onDone} />
         ) : (
           <Button kind="secondary" label="Виїзду ще не було, я там" onPress={() => add(start, null)} />
         )
       }
     >
       <View style={{ gap: 16 }}>
-        {height >= 760 && <Barcode stays={stays} day={today} now={today} color={theme.ink} height={44} label={`Використано ${used} з ${LIMIT} днів`} />}
         <CountryPicker row schengen value={code} onChange={setCode} />
-        <View style={{ gap: 4 }}>
-          {/* Висота рядка стала: інакше календар стрибав би під пальцем. */}
-          <View style={{ height: HIT, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-            <T v="strong" accessibilityLiveRegion="polite">
-              {start === null ? (trips.length ? "Ще поїздка: день в'їзду" : "Вибери день в'їзду") : 'Тепер день виїзду'}
-            </T>
-            {start !== null && (
-              <Press
-                onPress={() => setStart(null)}
-                feel="tick"
-                accessibilityLabel={`Скинути день в'їзду, ${dayMonth(start)}`}
-                style={{ height: HIT, flexDirection: 'row', alignItems: 'center', gap: 8, paddingLeft: 16, paddingRight: 12, borderRadius: radius.full, backgroundColor: theme.fill }}
-              >
-                <T v="smallStrong">{`з ${dayMonth(start)}`}</T>
-                <Icon name="x" size={16} />
-              </Press>
-            )}
-          </View>
-          <Card pad={12}>
-            <Calendar
-              value={{ start, end: null }}
-              onPick={(day) => (start === null || day < start ? setStart(day) : add(start, day))}
-              today={today}
-              trips={been}
-              min={today - WINDOW + 1}
-              max={today}
-            />
-          </Card>
-        </View>
+        <Card pad={12}>
+          <Calendar
+            value={{ start, end: null }}
+            onPick={(day) => (start === null || day < start ? setStart(day) : add(start, day))}
+            today={today}
+            trips={been}
+            min={today - WINDOW + 1}
+            max={today}
+          />
+        </Card>
         {trips.length > 0 && (
           <List>
             {trips.map((t) => (
               <Row
                 key={t.id}
+                lead={<CountryPatch code={t.country} size={40} />}
                 title={country(t.country).name}
                 subtitle={`${dateRange(tripStart(t), tripEnd(t, today))}, ${t.end === null ? 'ще там' : days(tripEnd(t, today) - tripStart(t) + 1)}`}
-                trail={<IconButton icon="x" label={`Прибрати поїздку ${country(t.country).to}`} iconSize={18} onPress={() => onChange(trips.filter((x) => x.id !== t.id))} />}
+                trail={<IconButton kind="ghost" icon="x" label={`Прибрати поїздку ${country(t.country).to}`} iconSize={18} onPress={() => onChange(trips.filter((x) => x.id !== t.id))} />}
               />
             ))}
           </List>
         )}
       </View>
+    </Frame>
+  );
+}
+
+export type Kin = { region: string | null; embroidery: StyleId };
+
+/** «Звідки твій рід?» Один дотик, і рушник поїздок стає своїм. */
+function KinStep({ value, onChange, onBack, onDone }: { value: Kin; onChange: (kin: Kin) => void; onBack: () => void; onDone: () => void }) {
+  const theme = useTheme();
+  const style = styleOf(value.embroidery);
+  const own = regionStyles(value.region);
+  const choose = (name: string) => {
+    haptic.tick();
+    onChange({ region: name, embroidery: regionStyles(name)[0] ?? value.embroidery });
+  };
+  return (
+    <Frame
+      step={3}
+      title="Звідки твій рід?"
+      says="Кожна поїздка лягає смугою на твій рушник. Вишию її візерунком твого краю."
+      cheer={value.region ? REGIONS.findIndex((r) => r.name === value.region) + 1 : 0}
+      onBack={onBack}
+      footer={<Button label={value.region ? 'Показати, скільки лишилось' : 'Пропустити'} kind={value.region ? 'primary' : 'secondary'} onPress={onDone} />}
+    >
+      <View style={{ gap: 8 }}>
+        <Preview style={style} />
+        <T v="small" color={theme.sub} accessibilityLiveRegion="polite">
+          {value.region && !own.length ? 'Орьнек, орнамент кримських татар, має малювати кримськотатарський художник. Ми його шукаємо, а поки відкрили тобі всі вишивки.' : style.label}
+        </T>
+      </View>
+      <Chips label="Край">
+        {REGIONS.map((r) => (
+          <Chip key={r.name} label={r.name} selected={r.name === value.region} onPress={() => choose(r.name)} />
+        ))}
+      </Chips>
     </Frame>
   );
 }
@@ -326,81 +423,99 @@ function useRoll(to: number | null) {
   return n;
 }
 
-function Answer({ me, trips, today, onDone, onBack }: { me: Traveler; trips: Trip[]; today: Day; onDone: () => void; onBack: () => void }) {
+type AnswerProps = { me: Traveler; trips: Trip[]; kin: Kin; today: Day; onDone: (event?: GestureResponderEvent) => void; onBack: () => void };
+
+function Answer({ me, trips, kin, today, onDone, onBack }: AnswerProps) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
-  const { height, gutter, content } = useLayout();
+  const { width: full } = useWindowDimensions();
+  const { height, gutter, content, low } = useLayout();
   const o = overview(trips, me, today, today);
   const { rows, used, back, left } = tally(trips, me, today, today);
   const { headline, number, line } = sayAnswer(o, today, today);
   const rolling = useRoll(o.until === null ? null : number);
   const state = o.until !== null && rolling !== null && rolling > WARN_AT ? 'go' : o.state;
   const c = theme.field[state];
+  const scene = theme.scene[state];
+  const parked = useSharedValue(420);
   const room = Math.min(content - 8, 560);
-  const low = height < 760;
+  const settled = rolling === null || rolling === number;
+  const view = passportOf(trips, me, today);
   const shown = rows.length > ROWS + 1 ? rows.slice(-ROWS) : rows;
   const rest = rows.slice(0, rows.length - shown.length);
+  const klek = storkSize(96);
   return (
-    <Animated.View
-      entering={appear}
-      style={{ flex: 1, backgroundColor: c.bg, transitionProperty: 'backgroundColor', transitionDuration: time.slow }}
-    >
-      <ScrollView contentContainerStyle={{ flexGrow: 1, paddingTop: insets.top + 8, paddingBottom: Math.max(insets.bottom, 24), paddingHorizontal: gutter + 4 }}>
-        <View style={{ flex: 1, width: '100%', maxWidth: 560, marginHorizontal: 'auto', justifyContent: 'space-between', gap: 24 }}>
-          <IconButton icon="arrow-left" label="Назад" on={c} onPress={onBack} style={{ marginLeft: -4 }} />
-          <View style={{ gap: 24 }}>
+    <View style={{ flex: 1, backgroundColor: theme.paper }}>
+      <Weave />
+      <ScrollView contentContainerStyle={{ paddingBottom: 32 }}>
+        <Animated.View style={{ backgroundColor: c.bg, paddingTop: insets.top + 8, transitionProperty: 'backgroundColor', transitionDuration: time.slow }}>
+          <View style={{ position: 'absolute', left: 0, right: 0, bottom: '100%', height: 600, backgroundColor: c.bg }} />
+          <View style={{ width: '100%', maxWidth: 568, marginHorizontal: 'auto', paddingHorizontal: gutter + 4, gap: 14, zIndex: 1 }}>
+            <IconButton icon="arrow-left" label="Назад" on={c} onPress={onBack} style={{ marginLeft: -4, alignSelf: 'flex-start' }} />
             <View accessible accessibilityRole="header" accessibilityLabel={`${headline} ${number} ${line}`} style={{ gap: 14 }}>
               <T v="lead" color={c.ink}>
                 {headline}
               </T>
-              <Figure color={c.ink} width={room} height={height * (low ? 0.2 : 0.24)}>
+              <Stitched colors={scene} width={room} height={height * (low ? 0.3 : 0.18)}>
                 {rolling ?? number}
-              </Figure>
+              </Stitched>
               <T v="lead" color={c.ink}>
                 {line}
               </T>
             </View>
-            {rows.length > 0 && (
-              <View style={{ gap: 16 }}>
-                <Barcode stays={countedStays(trips, me, today)} day={today} now={today} color={c.ink} height={low ? 40 : 52} label={`Використано ${used} з ${LIMIT} днів`} />
-                {left !== null && <Equation used={used} back={back} left={left} state={o.state} on={c} />}
-                <View style={{ gap: 4 }}>
-                  {rest.length > 0 && (
-                    <Line on={c} title={`Ще ${rest.length} ${plural(rest.length, 'поїздка', 'поїздки', 'поїздок')} до того`} value={days(rest.reduce((sum, r) => sum + r.days, 0))} />
-                  )}
-                  {shown.map(({ trip, days: n, counts }) => (
-                    <Line
-                      key={trip.id}
-                      on={c}
-                      title={`${country(trip.country).name}, ${trip.end === null ? `з ${dayMonth(tripStart(trip))}` : dateSpan(tripStart(trip), tripEnd(trip, today))}`}
-                      value={!counts ? 'не рахуються' : n === 0 ? 'уже враховано' : days(n)}
-                    />
-                  ))}
-                </View>
+          </View>
+          <View style={{ height: 158 }}>
+            <Scene colors={scene} width={full} x={parked} sun={sunRise(rolling ?? 0)} />
+            <View style={{ position: 'absolute', left: full * 0.36, bottom: klek.ground - klek.height - 6 }}>
+              <Stork size={96} mood={settled ? (state === 'go' ? 'happy' : 'worry') : 'wow'} cheer={settled ? 1 : 0} />
+            </View>
+          </View>
+          <View style={{ height: 18, backgroundColor: scene.road }} />
+          <View style={{ position: 'absolute', left: 0, right: 0, top: '100%' }}>
+            <Zigzag color={scene.road} width={full} />
+          </View>
+        </Animated.View>
+        <View style={{ width: '100%', maxWidth: 568, marginHorizontal: 'auto', paddingHorizontal: gutter, paddingTop: ZIGZAG + 24, gap: 24 }}>
+          {rows.length > 0 && (
+            <Card style={{ gap: 16 }}>
+              {left !== null && <Equation used={used} back={back} left={left} state={o.state} />}
+              <View style={{ gap: 6 }}>
+                {rest.length > 0 && <Line title={`Ще ${rest.length} ${plural(rest.length, 'поїздка', 'поїздки', 'поїздок')} до того`} value={days(rest.reduce((sum, r) => sum + r.days, 0))} />}
+                {shown.map(({ trip, days: n, counts }) => (
+                  <Line
+                    key={trip.id}
+                    title={`${country(trip.country).name}, ${trip.end === null ? `з ${dayMonth(tripStart(trip))}` : dateSpan(tripStart(trip), tripEnd(trip, today))}`}
+                    value={!counts ? 'не рахуються' : n === 0 ? 'уже враховано' : days(n)}
+                  />
+                ))}
               </View>
-            )}
-          </View>
-          <View style={{ gap: 16 }}>
-            <T v="small" color={c.sub}>
-              Колір екрана завжди відповідає: зелений можна, жовтий обережно, червоний стоп.
-            </T>
-            <Button on={c} label="Відкрити мій лічильник" onPress={onDone} />
-          </View>
+            </Card>
+          )}
+          {view.sewn.length > 0 && (
+            <Section title="Твій рушник">
+              <Rushnyk rows={view.sewn.slice(0, ROWS).map(rowOf)} style={styleOf(kin.embroidery)} width={Math.min(full - gutter * 2, 568 - gutter * 2)} sew />
+            </Section>
+          )}
+          <Says mood="talk">Небо завжди відповідає: синє можна, бурштинове обережно, червоне стоп.</Says>
         </View>
       </ScrollView>
-    </Animated.View>
+      <View style={{ paddingHorizontal: gutter, paddingTop: 12, paddingBottom: Math.max(insets.bottom, 16), borderTopWidth: 1.5, borderTopColor: theme.line, backgroundColor: theme.paper }}>
+        <View style={{ width: '100%', maxWidth: 560, marginHorizontal: 'auto' }}>
+          <Button kind="go" label="Рушаймо!" onPress={onDone} />
+        </View>
+      </View>
+    </View>
   );
 }
 
-function Line({ on, title, value }: { on: FieldColors; title: string; value: string }) {
+function Line({ title, value }: { title: string; value: string }) {
+  const theme = useTheme();
   return (
     <View accessible accessibilityLabel={`${title}: ${value}`} style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 16 }}>
-      <T v="small" color={on.ink} style={{ flexShrink: 1 }}>
+      <T v="small" color={theme.sub} style={{ flexShrink: 1 }}>
         {title}
       </T>
-      <T v="smallStrong" color={on.ink}>
-        {value}
-      </T>
+      <T v="smallStrong">{value}</T>
     </View>
   );
 }
