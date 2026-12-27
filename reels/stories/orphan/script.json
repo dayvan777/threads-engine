@@ -1,0 +1,53 @@
+{
+ "title": "The wave nobody sent",
+ "voice": "onwK4e9ZLuTAKqWW03F9",
+ "engine": "elevenlabs:eleven_multilingual_v2",
+ "lines": [
+  {
+   "text": "Midnight, January seventeen hundred. A tsunami hits Japan. But nobody felt an earthquake.",
+   "cap": "Midnight, January 1700. A tsunami hits Japan. But nobody felt an earthquake.",
+   "pause": 0.3
+  },
+  {
+   "text": "So, who sent it?",
+   "pause": 0.45
+  },
+  {
+   "text": "For almost three hundred years, it was a cold case. The orphan tsunami.",
+   "cap": "For almost 300 years, it was a cold case. The orphan tsunami.",
+   "pause": 0.35
+  },
+  {
+   "text": "The usual suspects: South America, Kamchatka, Alaska. All had an alibi.",
+   "pause": 0.4
+  },
+  {
+   "text": "So scientists ran the clock backwards. Ten hours, across the Pacific, as fast as a jet.",
+   "cap": "So scientists ran the clock backwards. 10 hours, across the Pacific, as fast as a jet.",
+   "pause": 0.3
+  },
+  {
+   "text": "And it ends here. North America. Nine PM.",
+   "cap": "And it ends here. North America. 9 PM.",
+   "pause": 0.5
+  },
+  {
+   "text": "The proof was still standing. Dead cedars, drowned by the sea. Last ring: sixteen ninety-nine.",
+   "cap": "The proof was still standing. Dead cedars, drowned by the sea. Last ring: 1699.",
+   "pause": 0.45
+  },
+  {
+   "text": "And the people here never forgot. One winter night, the ground shook, and the sea took a whole village.",
+   "pause": 0.5
+  },
+  {
+   "text": "Magnitude nine. And that fault is loading again. Ten to fifteen percent, in the next fifty years.",
+   "cap": "Magnitude 9. And that fault is loading again. 10 to 15 percent, in the next 50 years.",
+   "pause": 0.4
+  },
+  {
+   "text": "Vancouver, Seattle, Portland. Would you live there? Like, follow, and keep your shoes by the bed.",
+   "pause": 1.0
+  }
+ ]
+}

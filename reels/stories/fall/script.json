@@ -1,0 +1,110 @@
+{
+ "title": "The fall into the deepest hole on Earth, in real time",
+ "at": [
+  0.15,
+  3.0,
+  5.2,
+  8.05,
+  10.1,
+  12.9,
+  15.3,
+  21.1,
+  23.0,
+  27.7,
+  28.6,
+  30.1,
+  32.7,
+  34.95,
+  37.0,
+  40.0,
+  42.5,
+  43.9,
+  47.5
+ ],
+ "lines": [
+  {
+   "text": "This video ends when the ball hits the bottom.",
+   "pause": 0.12
+  },
+  {
+   "text": "Of the deepest hole on Earth.",
+   "pause": 0.12
+  },
+  {
+   "text": "Nine inches wide. Fifty seconds deep.",
+   "pause": 0.09,
+   "cap": "9 inches wide. 50 seconds deep."
+  },
+  {
+   "text": "There goes the Eiffel Tower.",
+   "pause": 0.34
+  },
+  {
+   "text": "The Soviets started drilling in nineteen seventy.",
+   "pause": 0.4,
+   "cap": "The Soviets started drilling in 1970."
+  },
+  {
+   "text": "The tallest building on Earth.",
+   "pause": 0.34
+  },
+  {
+   "text": "No oil. No gold. They just wanted to see how deep they could go.",
+   "pause": 2.09
+  },
+  {
+   "text": "The deepest cave.",
+   "pause": 0.55
+  },
+  {
+   "text": "And with no air in here, nothing slows it down.",
+   "pause": 2.2
+  },
+  {
+   "text": "The Titanic.",
+   "pause": 0.12
+  },
+  {
+   "text": "The deepest mine.",
+   "pause": 0.3
+  },
+  {
+   "text": "From here on, no humans.",
+   "pause": 0.3
+  },
+  {
+   "text": "At six kilometers, they found fossils.",
+   "pause": 0.19,
+   "cap": "At 6 kilometers, they found fossils."
+  },
+  {
+   "text": "Faster than sound.",
+   "pause": 0.23
+  },
+  {
+   "text": "Nineteen years of drilling. Then the rock got too hot.",
+   "pause": 0.18,
+   "cap": "19 years of drilling. Then the rock got too hot."
+  },
+  {
+   "text": "Ten seconds left. Like and follow.",
+   "pause": 0.11,
+   "cap": "10 seconds left. Like and follow."
+  },
+  {
+   "text": "That was Mount Everest.",
+   "pause": 0.24
+  },
+  {
+   "text": "And it's not even one percent of the way to the center.",
+   "pause": 0.9,
+   "cap": "And it's not even 1% of the way to the center."
+  },
+  {
+   "text": "So, what should we drop next?",
+   "pause": 0.3
+  }
+ ],
+ "voice": "onwK4e9ZLuTAKqWW03F9",
+ "engine": "elevenlabs:eleven_multilingual_v2"
+}

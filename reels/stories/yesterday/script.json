@@ -1,0 +1,54 @@
+{
+ "title": "The flight that lands last year",
+ "voice": "onwK4e9ZLuTAKqWW03F9",
+ "engine": "elevenlabs:eleven_multilingual_v2",
+ "lines": [
+  {
+   "text": "This plane takes off in twenty twenty-seven, and lands in twenty twenty-six.",
+   "cap": "This plane takes off in 2027, and lands in 2026.",
+   "pause": 0.45
+  },
+  {
+   "text": "Tokyo, January first, twelve fifty AM. Ten hours later, Los Angeles. December thirty-first, five fifty PM.",
+   "cap": "Tokyo, January 1st, 12:50 AM. 10 hours later, Los Angeles. December 31st, 5:50 PM.",
+   "pause": 0.35
+  },
+  {
+   "text": "You land seven hours before you took off.",
+   "cap": "You land 7 hours before you took off.",
+   "pause": 0.45
+  },
+  {
+   "text": "This New Year, nineteen flights will do it.",
+   "cap": "This New Year, 19 flights will do it.",
+   "pause": 0.4
+  },
+  {
+   "text": "They all cross one line. And no treaty ever drew it. Every country just picks a side.",
+   "pause": 0.4
+  },
+  {
+   "text": "In twenty eleven, Samoa switched. The whole country went to bed on Thursday, and woke up on Saturday.",
+   "cap": "In 2011, Samoa switched. The whole country went to bed on Thursday, and woke up on Saturday.",
+   "pause": 0.4
+  },
+  {
+   "text": "Friday, December thirtieth, never happened. By law, workers still got paid for it.",
+   "cap": "Friday, December 30th, never happened. By law, workers still got paid for it.",
+   "pause": 0.45
+  },
+  {
+   "text": "But American Samoa, right next door, stayed in yesterday.",
+   "pause": 0.35
+  },
+  {
+   "text": "So you can ring in the New Year on one beach, fly thirty-five minutes, and do it all over again.",
+   "cap": "So you can ring in the New Year on one beach, fly 35 minutes, and do it all over again.",
+   "pause": 0.5
+  },
+  {
+   "text": "Would you live the same day twice? Like, follow, and see you last year.",
+   "pause": 1.0
+  }
+ ]
+}

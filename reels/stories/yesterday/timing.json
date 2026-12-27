@@ -1,0 +1,745 @@
+{
+ "duration": 56.706,
+ "lines": [
+  {
+   "i": 0,
+   "text": "This plane takes off in twenty twenty-seven, and lands in twenty twenty-six.",
+   "cap": "This plane takes off in 2027, and lands in 2026.",
+   "start": 0.35,
+   "end": 4.6,
+   "words": [
+    {
+     "w": "This",
+     "s": 0.4,
+     "e": 0.52
+    },
+    {
+     "w": "plane",
+     "s": 0.58,
+     "e": 0.9
+    },
+    {
+     "w": "takes",
+     "s": 1.0,
+     "e": 1.24
+    },
+    {
+     "w": "off",
+     "s": 1.32,
+     "e": 1.48
+    },
+    {
+     "w": "in",
+     "s": 1.52,
+     "e": 1.62
+    },
+    {
+     "w": "2027,",
+     "s": 1.68,
+     "e": 2.6
+    },
+    {
+     "w": "and",
+     "s": 2.98,
+     "e": 3.06
+    },
+    {
+     "w": "lands",
+     "s": 3.12,
+     "e": 3.4
+    },
+    {
+     "w": "in",
+     "s": 3.44,
+     "e": 3.54
+    },
+    {
+     "w": "2026.",
+     "s": 3.58,
+     "e": 4.48
+    }
+   ]
+  },
+  {
+   "i": 1,
+   "text": "Tokyo, January first, twelve fifty AM. Ten hours later, Los Angeles. December thirty-first, five fifty PM.",
+   "cap": "Tokyo, January 1st, 12:50 AM. 10 hours later, Los Angeles. December 31st, 5:50 PM.",
+   "start": 5.05,
+   "end": 14.217,
+   "words": [
+    {
+     "w": "Tokyo,",
+     "s": 5.12,
+     "e": 5.58
+    },
+    {
+     "w": "January",
+     "s": 6.04,
+     "e": 6.48
+    },
+    {
+     "w": "1st,",
+     "s": 6.62,
+     "e": 7.36
+    },
+    {
+     "w": "12:50",
+     "s": 7.36,
+     "e": 8.1
+    },
+    {
+     "w": "AM.",
+     "s": 8.26,
+     "e": 8.66
+    },
+    {
+     "w": "10",
+     "s": 9.1,
+     "e": 9.26
+    },
+    {
+     "w": "hours",
+     "s": 9.34,
+     "e": 9.6
+    },
+    {
+     "w": "later,",
+     "s": 9.68,
+     "e": 9.96
+    },
+    {
+     "w": "Los",
+     "s": 10.4,
+     "e": 10.56
+    },
+    {
+     "w": "Angeles.",
+     "s": 10.66,
+     "e": 11.2
+    },
+    {
+     "w": "December",
+     "s": 11.6,
+     "e": 11.94
+    },
+    {
+     "w": "31st,",
+     "s": 12.0,
+     "e": 12.81
+    },
+    {
+     "w": "5:50",
+     "s": 12.81,
+     "e": 13.62
+    },
+    {
+     "w": "PM.",
+     "s": 13.7,
+     "e": 14.1
+    }
+   ]
+  },
+  {
+   "i": 2,
+   "text": "You land seven hours before you took off.",
+   "cap": "You land 7 hours before you took off.",
+   "start": 14.567,
+   "end": 16.85,
+   "words": [
+    {
+     "w": "You",
+     "s": 14.64,
+     "e": 14.72
+    },
+    {
+     "w": "land",
+     "s": 14.78,
+     "e": 15.08
+    },
+    {
+     "w": "7",
+     "s": 15.16,
+     "e": 15.34
+    },
+    {
+     "w": "hours",
+     "s": 15.42,
+     "e": 15.7
+    },
+    {
+     "w": "before",
+     "s": 15.74,
+     "e": 16.02
+    },
+    {
+     "w": "you",
+     "s": 16.079,
+     "e": 16.16
+    },
+    {
+     "w": "took",
+     "s": 16.219,
+     "e": 16.379
+    },
+    {
+     "w": "off.",
+     "s": 16.46,
+     "e": 16.72
+    }
+   ]
+  },
+  {
+   "i": 3,
+   "text": "This New Year, nineteen flights will do it.",
+   "cap": "This New Year, 19 flights will do it.",
+   "start": 17.3,
+   "end": 19.856,
+   "words": [
+    {
+     "w": "This",
+     "s": 17.34,
+     "e": 17.5
+    },
+    {
+     "w": "New",
+     "s": 17.56,
+     "e": 17.7
+    },
+    {
+     "w": "Year,",
+     "s": 17.76,
+     "e": 17.98
+    },
+    {
+     "w": "19",
+     "s": 18.44,
+     "e": 18.84
+    },
+    {
+     "w": "flights",
+     "s": 18.94,
+     "e": 19.22
+    },
+    {
+     "w": "will",
+     "s": 19.26,
+     "e": 19.42
+    },
+    {
+     "w": "do",
+     "s": 19.48,
+     "e": 19.58
+    },
+    {
+     "w": "it.",
+     "s": 19.62,
+     "e": 19.76
+    }
+   ]
+  },
+  {
+   "i": 4,
+   "text": "They all cross one line. And no treaty ever drew it. Every country just picks a side.",
+   "cap": "They all cross one line. And no treaty ever drew it. Every country just picks a side.",
+   "start": 20.256,
+   "end": 26.637,
+   "words": [
+    {
+     "w": "They",
+     "s": 20.28,
+     "e": 20.4
+    },
+    {
+     "w": "all",
+     "s": 20.5,
+     "e": 20.72
+    },
+    {
+     "w": "cross",
+     "s": 20.78,
+     "e": 21.08
+    },
+    {
+     "w": "one",
+     "s": 21.18,
+     "e": 21.34
+    },
+    {
+     "w": "line.",
+     "s": 21.4,
+     "e": 21.76
+    },
+    {
+     "w": "And",
+     "s": 22.16,
+     "e": 22.28
+    },
+    {
+     "w": "no",
+     "s": 22.34,
+     "e": 22.52
+    },
+    {
+     "w": "treaty",
+     "s": 22.58,
+     "e": 22.9
+    },
+    {
+     "w": "ever",
+     "s": 23.36,
+     "e": 23.54
+    },
+    {
+     "w": "drew",
+     "s": 23.6,
+     "e": 23.76
+    },
+    {
+     "w": "it.",
+     "s": 23.8,
+     "e": 23.94
+    },
+    {
+     "w": "Every",
+     "s": 24.4,
+     "e": 24.6
+    },
+    {
+     "w": "country",
+     "s": 24.7,
+     "e": 25.06
+    },
+    {
+     "w": "just",
+     "s": 25.56,
+     "e": 25.74
+    },
+    {
+     "w": "picks",
+     "s": 25.8,
+     "e": 25.98
+    },
+    {
+     "w": "a",
+     "s": 26.04,
+     "e": 26.1
+    },
+    {
+     "w": "side.",
+     "s": 26.18,
+     "e": 26.58
+    }
+   ]
+  },
+  {
+   "i": 5,
+   "text": "In twenty eleven, Samoa switched. The whole country went to bed on Thursday, and woke up on Saturday.",
+   "cap": "In 2011, Samoa switched. The whole country went to bed on Thursday, and woke up on Saturday.",
+   "start": 27.037,
+   "end": 33.972,
+   "words": [
+    {
+     "w": "In",
+     "s": 27.1,
+     "e": 27.2
+    },
+    {
+     "w": "2011,",
+     "s": 27.26,
+     "e": 27.88
+    },
+    {
+     "w": "Samoa",
+     "s": 28.38,
+     "e": 28.76
+    },
+    {
+     "w": "switched.",
+     "s": 28.9,
+     "e": 29.3
+    },
+    {
+     "w": "The",
+     "s": 29.7,
+     "e": 29.76
+    },
+    {
+     "w": "whole",
+     "s": 29.82,
+     "e": 30.0
+    },
+    {
+     "w": "country",
+     "s": 30.1,
+     "e": 30.4
+    },
+    {
+     "w": "went",
+     "s": 30.44,
+     "e": 30.56
+    },
+    {
+     "w": "to",
+     "s": 30.6,
+     "e": 30.68
+    },
+    {
+     "w": "bed",
+     "s": 30.72,
+     "e": 30.86
+    },
+    {
+     "w": "on",
+     "s": 30.9,
+     "e": 31.04
+    },
+    {
+     "w": "Thursday,",
+     "s": 31.08,
+     "e": 31.56
+    },
+    {
+     "w": "and",
+     "s": 31.96,
+     "e": 32.08
+    },
+    {
+     "w": "woke",
+     "s": 32.159,
+     "e": 32.36
+    },
+    {
+     "w": "up",
+     "s": 32.439,
+     "e": 32.8
+    },
+    {
+     "w": "on",
+     "s": 32.86,
+     "e": 33.02
+    },
+    {
+     "w": "Saturday.",
+     "s": 33.08,
+     "e": 33.54
+    }
+   ]
+  },
+  {
+   "i": 6,
+   "text": "Friday, December thirtieth, never happened. By law, workers still got paid for it.",
+   "cap": "Friday, December 30th, never happened. By law, workers still got paid for it.",
+   "start": 34.372,
+   "end": 39.934,
+   "words": [
+    {
+     "w": "Friday,",
+     "s": 34.46,
+     "e": 34.84
+    },
+    {
+     "w": "December",
+     "s": 34.92,
+     "e": 35.26
+    },
+    {
+     "w": "30th,",
+     "s": 35.32,
+     "e": 35.76
+    },
+    {
+     "w": "never",
+     "s": 36.22,
+     "e": 36.44
+    },
+    {
+     "w": "happened.",
+     "s": 36.5,
+     "e": 36.9
+    },
+    {
+     "w": "By",
+     "s": 37.26,
+     "e": 37.44
+    },
+    {
+     "w": "law,",
+     "s": 37.54,
+     "e": 37.78
+    },
+    {
+     "w": "workers",
+     "s": 38.24,
+     "e": 38.6
+    },
+    {
+     "w": "still",
+     "s": 38.72,
+     "e": 38.94
+    },
+    {
+     "w": "got",
+     "s": 38.98,
+     "e": 39.14
+    },
+    {
+     "w": "paid",
+     "s": 39.24,
+     "e": 39.46
+    },
+    {
+     "w": "for",
+     "s": 39.52,
+     "e": 39.66
+    },
+    {
+     "w": "it.",
+     "s": 39.72,
+     "e": 39.84
+    }
+   ]
+  },
+  {
+   "i": 7,
+   "text": "But American Samoa, right next door, stayed in yesterday.",
+   "cap": "But American Samoa, right next door, stayed in yesterday.",
+   "start": 40.384,
+   "end": 44.262,
+   "words": [
+    {
+     "w": "But",
+     "s": 40.4,
+     "e": 40.48
+    },
+    {
+     "w": "American",
+     "s": 40.54,
+     "e": 40.94
+    },
+    {
+     "w": "Samoa,",
+     "s": 41.04,
+     "e": 41.46
+    },
+    {
+     "w": "right",
+     "s": 42.0,
+     "e": 42.2
+    },
+    {
+     "w": "next",
+     "s": 42.24,
+     "e": 42.44
+    },
+    {
+     "w": "door,",
+     "s": 42.5,
+     "e": 42.74
+    },
+    {
+     "w": "stayed",
+     "s": 43.26,
+     "e": 43.48
+    },
+    {
+     "w": "in",
+     "s": 43.54,
+     "e": 43.64
+    },
+    {
+     "w": "yesterday.",
+     "s": 43.68,
+     "e": 44.16
+    }
+   ]
+  },
+  {
+   "i": 8,
+   "text": "So you can ring in the New Year on one beach, fly thirty-five minutes, and do it all over again.",
+   "cap": "So you can ring in the New Year on one beach, fly 35 minutes, and do it all over again.",
+   "start": 44.612,
+   "end": 50.517,
+   "words": [
+    {
+     "w": "So",
+     "s": 44.7,
+     "e": 44.82
+    },
+    {
+     "w": "you",
+     "s": 44.88,
+     "e": 44.94
+    },
+    {
+     "w": "can",
+     "s": 44.98,
+     "e": 45.1
+    },
+    {
+     "w": "ring",
+     "s": 45.14,
+     "e": 45.26
+    },
+    {
+     "w": "in",
+     "s": 45.3,
+     "e": 45.36
+    },
+    {
+     "w": "the",
+     "s": 45.4,
+     "e": 45.48
+    },
+    {
+     "w": "New",
+     "s": 45.54,
+     "e": 45.68
+    },
+    {
+     "w": "Year",
+     "s": 45.8,
+     "e": 46.04
+    },
+    {
+     "w": "on",
+     "s": 46.1,
+     "e": 46.22
+    },
+    {
+     "w": "one",
+     "s": 46.32,
+     "e": 46.46
+    },
+    {
+     "w": "beach,",
+     "s": 46.56,
+     "e": 46.86
+    },
+    {
+     "w": "fly",
+     "s": 47.26,
+     "e": 47.5
+    },
+    {
+     "w": "35",
+     "s": 47.62,
+     "e": 48.14
+    },
+    {
+     "w": "minutes,",
+     "s": 48.22,
+     "e": 48.54
+    },
+    {
+     "w": "and",
+     "s": 48.92,
+     "e": 49.02
+    },
+    {
+     "w": "do",
+     "s": 49.08,
+     "e": 49.16
+    },
+    {
+     "w": "it",
+     "s": 49.2,
+     "e": 49.38
+    },
+    {
+     "w": "all",
+     "s": 49.5,
+     "e": 49.68
+    },
+    {
+     "w": "over",
+     "s": 49.76,
+     "e": 49.94
+    },
+    {
+     "w": "again.",
+     "s": 50.02,
+     "e": 50.4
+    }
+   ]
+  },
+  {
+   "i": 9,
+   "text": "Would you live the same day twice? Like, follow, and see you last year.",
+   "cap": "Would you live the same day twice? Like, follow, and see you last year.",
+   "start": 51.017,
+   "end": 55.156,
+   "words": [
+    {
+     "w": "Would",
+     "s": 51.04,
+     "e": 51.16
+    },
+    {
+     "w": "you",
+     "s": 51.2,
+     "e": 51.28
+    },
+    {
+     "w": "live",
+     "s": 51.32,
+     "e": 51.46
+    },
+    {
+     "w": "the",
+     "s": 51.5,
+     "e": 51.6
+    },
+    {
+     "w": "same",
+     "s": 51.66,
+     "e": 51.9
+    },
+    {
+     "w": "day",
+     "s": 51.94,
+     "e": 52.1
+    },
+    {
+     "w": "twice?",
+     "s": 52.18,
+     "e": 52.58
+    },
+    {
+     "w": "Like,",
+     "s": 53.04,
+     "e": 53.22
+    },
+    {
+     "w": "follow,",
+     "s": 53.32,
+     "e": 53.6
+    },
+    {
+     "w": "and",
+     "s": 53.96,
+     "e": 54.06
+    },
+    {
+     "w": "see",
+     "s": 54.18,
+     "e": 54.32
+    },
+    {
+     "w": "you",
+     "s": 54.36,
+     "e": 54.46
+    },
+    {
+     "w": "last",
+     "s": 54.52,
+     "e": 54.78
+    },
+    {
+     "w": "year.",
+     "s": 54.84,
+     "e": 55.06
+    }
+   ]
+  }
+ ]
+}

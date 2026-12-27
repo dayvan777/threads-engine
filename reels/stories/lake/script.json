@@ -1,0 +1,60 @@
+{
+ "title": "Somebody pulled the plug on this lake",
+ "voice": "onwK4e9ZLuTAKqWW03F9",
+ "engine": "elevenlabs:eleven_multilingual_v2",
+ "lines": [
+  {
+   "text": "In nineteen eighty, somebody pulled the plug on this lake.",
+   "cap": "In 1980, somebody pulled the plug on this lake.",
+   "pause": 0.5
+  },
+  {
+   "text": "Louisiana. On top, an oil rig. Right below it, a salt mine. About fifty people inside.",
+   "pause": 0.4,
+   "cap": "Louisiana. On top, an oil rig. Right below it, a salt mine. About 50 people inside."
+  },
+  {
+   "text": "Twelve hundred feet down, the drill gets stuck.",
+   "cap": "1,200 feet down, the drill gets stuck.",
+   "pause": 0.5
+  },
+  {
+   "text": "Then the rig tips over, and disappears. In ten feet of water.",
+   "cap": "Then the rig tips over, and disappears. In 10 feet of water.",
+   "pause": 0.45
+  },
+  {
+   "text": "The hole is fourteen inches wide. But salt dissolves in water. So it keeps growing.",
+   "cap": "The hole is 14 inches wide. But salt dissolves in water. So it keeps growing.",
+   "pause": 0.35
+  },
+  {
+   "text": "It swallows eleven barges. A tugboat. A house. Sixty-five acres of land.",
+   "cap": "It swallows 11 barges. A tugboat. A house. 65 acres of land.",
+   "pause": 0.5
+  },
+  {
+   "text": "Down in the mine, the lights flash three times. Get out! And everybody does.",
+   "pause": 0.45,
+   "cap": "Down in the mine, the lights flash 3 times. Get out! And everybody does."
+  },
+  {
+   "text": "In three hours, the lake is gone. And its canal runs backwards. Now the sea is falling in.",
+   "pause": 0.45,
+   "cap": "In 3 hours, the lake is gone. And its canal runs backwards. Now the sea is falling in."
+  },
+  {
+   "text": "Two days later, the lake was full again. And nine barges popped back up.",
+   "pause": 0.45,
+   "cap": "2 days later, the lake was full again. And 9 barges popped back up."
+  },
+  {
+   "text": "Was the rig in the wrong spot? Was the map wrong? Or was the mine already cracking? Nobody ever proved it.",
+   "pause": 0.4
+  },
+  {
+   "text": "So, who pulled the plug? Like, follow, and tell me.",
+   "pause": 1.2
+  }
+ ]
+}

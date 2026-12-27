@@ -92,7 +92,7 @@ const VERT = (water, lift, flat) => `${COMMON}
   void main() {
     float a = uA * pow(position.x, uG), z = position.y;
     vec3 p = normalize(uC * cos(a) + (uE * sin(z) + uN * cos(z)) * sin(a)); vP = p;
-    ${water ? 'float r = 1. + uX * F(lev(ll(p)));' : `vec2 q = ll(p); vec2 u = ruv(q); float k = inside(u), h = 0.; WHEN(k < 1.) { h = textureLod(uWh, wuv(q), uGlobe).r; } WHEN(k > 0.) { float hr = textureLod(uRh, u, 0.).r; ${S.fake ? 'float fk = fkAt(q); WHEN(fk > 0.) hr += fk * textureLod(uFh, u, 0.).r;' : ''} h = mix(h, hr, k); } ${lift ? 'float r = 1. + uX * F(max(h, 0.)) + uPick * uLH;' : flat ? 'float r = 1. + uX * F(h) * (1. - smoothstep(0., 1., uGlobe));' : 'float r = 1. + uX * F(h);'}`}
+    ${water ? 'float r = 1. + uX * F(lev(ll(p)));' : `vec2 q = ll(p); vec2 u = ruv(q); float k = inside(u), h = 0.; WHEN(k < 1.) { h = textureLod(uWh, wuv(q), uGlobe).r; } WHEN(k > 0.) { float hr = textureLod(uRh, u, 0.).r; ${S.fake ? 'float fk = fkAt(q); WHEN(fk > 0.) hr += fk * textureLod(uFh, u, 0.).r;' : ''} h = mix(h, hr, k); } ${lift ? 'float r = 1. + uX * F(max(h, 0.)) + uPick * uLH;' : flat ? (S.flatSea === 2 ? 'float r = 1.;' : 'float r = 1. + uX * F(h) * (1. - smoothstep(0., 1., uGlobe));') : 'float r = 1. + uX * F(h);'}`}
     vW = p * r; gl_Position = projectionMatrix * viewMatrix * vec4(vW, 1.);
   }`;
 // one height tap first; 'skip' lets the land pass drop everything under water before the costly part, so no pixel is shaded twice
@@ -114,7 +114,7 @@ const landFrag = lift => `
   vec3 ramp(float d) { // newly dry seabed: gold on the shelf, through ochre and rust, to dark umber in the deep
     vec3 c = mix(vec3(.925, .735, .335), vec3(.862, .612, .225), smoothstep(0., 160., d)); c = mix(c, vec3(.760, .455, .200), smoothstep(160., 1500., d));
     c = mix(c, vec3(.580, .275, .165), smoothstep(1500., 3600., d)); return mix(c, vec3(.300, .170, .140), smoothstep(3600., 6500., d)); }
-  void main() { gl_FragColor = vec4(0.); float op = 1.; ${CLIP(lift)} ${lift ? QUAD('liftAt(vP, uPick) >= .5') : ''} ${SAMPLE(lift ? 'h = max(h, 1.);' : QUAD('h >= LV - 1. - abs(LV) * .012'))}
+  void main() { gl_FragColor = vec4(0.); float op = 1.; ${CLIP(lift)} ${lift ? QUAD('liftAt(vP, uPick) >= .5') : ''} ${SAMPLE(lift ? 'h = max(h, 1.);' : (S.flatSea === 2 ? 'if (dot(vW, vW) > 1.000008) h = max(h, 1.); ' : '') + QUAD('h >= LV - 1. - abs(LV) * .012'))}
     vec3 paper = mix(vec3(.965, .938, .872), vec3(.905, .860, .765), smoothstep(150., 1400., h)); paper = mix(paper, vec3(.800, .735, .625), smoothstep(1400., 3600., h));
     paper = mix(paper, mix(vec3(.800, .838, .640), mix(vec3(.945, .858, .640), vec3(.800, .690, .560), smoothstep(700., 2600., h)), smoothstep(40., 800., h)), uSat); paper = mix(paper, vec3(.975, .970, .955), uSat * smoothstep(2500., 4200., h));
     ${S.cut ? 'WHEN(k * fk > .01) { float fd = textureGrad(uFh, ur, rx, ry).r; paper = mix(paper, vec3(.72, .44, .27), fk * smoothstep(-1., -14., fd)); paper = mix(paper, vec3(.80, .60, .42), fk * smoothstep(4., 30., fd) * .8); }' : S.fake ? 'WHEN(fk > 0.) { paper = mix(paper, vec3(.62, .555, .50), fk * smoothstep(700., 1700., h)); paper = mix(paper, vec3(1., 1., 1.), fk * smoothstep(2300., 3000., h)); }' : ''}
@@ -156,7 +156,7 @@ const sea = mat(`
     float sph = dot(P, uSun); c *= mix(1., mix(.46, 1.08, smoothstep(-.35, .85, sph)), uGlobe * .5);
     float rim = 1. - max(dot(P, V), 0.); c = mix(c, vec3(.80, .86, .84), pow(rim, 4.) * .55 * uGlobe * .5);
     vec3 bed = vec3(.80, .77, .69) * clamp(pow(lt.r / .60, 1.25), .4, 1.1);  // the seabed showing through the shallows
-    c = mix(bed, c, max(mix(.62, 1., smoothstep(0., 26., s)), foam)); ${GLL('sea')} gl_FragColor = vec4(c, op); ${QEND} ${CLIP(false, 1)} }`, false, false, S.flatSea);   // the sea is drawn on the relief of its floor; S.flatSea: from far away it is a smooth ball, so the edge of the globe is clean
+    c = mix(bed, c, max(mix(.62, 1., smoothstep(0., 26., s)), foam)); ${GLL('sea')} gl_FragColor = vec4(c, op); ${QEND} ${CLIP(false, 1)} }`, false, false, S.flatSea);   // the sea is drawn on the relief of its floor; S.flatSea: from far away it is a smooth ball, so the edge of the globe is clean; 2 = flat at any distance, for things that lie on the water
 // S.ground = 'grid': the land is a quadtree of lon/lat tiles nailed to the globe. The ring mesh above travels with the camera, so sharp
 // peaks change shape from frame to frame; here a vertex never moves, and detail fades between levels (each odd vertex slides to the coarse surface).
 const GRID = (qs.get('ground') || S.ground) === 'grid', TN = 32, TK = +(qs.get('tk') || S.gridK || 30), TMAX = 6000; let gridGeo = null, gridVert = null, tiles = 0;

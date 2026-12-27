@@ -1,0 +1,776 @@
+{
+ "duration": 49.999,
+ "lines": [
+  {
+   "i": 0,
+   "text": "This video ends when the ball hits the bottom.",
+   "cap": "This video ends when the ball hits the bottom.",
+   "start": 0.35,
+   "end": 3.006,
+   "words": [
+    {
+     "w": "This",
+     "s": 0.38,
+     "e": 0.52
+    },
+    {
+     "w": "video",
+     "s": 0.58,
+     "e": 0.84
+    },
+    {
+     "w": "ends",
+     "s": 0.96,
+     "e": 1.2
+    },
+    {
+     "w": "when",
+     "s": 1.46,
+     "e": 1.58
+    },
+    {
+     "w": "the",
+     "s": 1.6,
+     "e": 1.7
+    },
+    {
+     "w": "ball",
+     "s": 1.74,
+     "e": 2.0
+    },
+    {
+     "w": "hits",
+     "s": 2.2,
+     "e": 2.4
+    },
+    {
+     "w": "the",
+     "s": 2.44,
+     "e": 2.5
+    },
+    {
+     "w": "bottom.",
+     "s": 2.56,
+     "e": 2.92
+    }
+   ]
+  },
+  {
+   "i": 1,
+   "text": "Of the deepest hole on Earth.",
+   "cap": "Of the deepest hole on Earth.",
+   "start": 3.126,
+   "end": 5.095,
+   "words": [
+    {
+     "w": "Of",
+     "s": 3.18,
+     "e": 3.24
+    },
+    {
+     "w": "the",
+     "s": 3.28,
+     "e": 3.34
+    },
+    {
+     "w": "deepest",
+     "s": 3.44,
+     "e": 3.74
+    },
+    {
+     "w": "hole",
+     "s": 3.8,
+     "e": 4.059
+    },
+    {
+     "w": "on",
+     "s": 4.12,
+     "e": 4.26
+    },
+    {
+     "w": "Earth.",
+     "s": 4.34,
+     "e": 4.66
+    }
+   ]
+  },
+  {
+   "i": 2,
+   "text": "Nine inches wide. Fifty seconds deep.",
+   "cap": "9 inches wide. 50 seconds deep.",
+   "start": 5.215,
+   "end": 7.897,
+   "words": [
+    {
+     "w": "9",
+     "s": 5.32,
+     "e": 5.58
+    },
+    {
+     "w": "inches",
+     "s": 5.64,
+     "e": 5.92
+    },
+    {
+     "w": "wide.",
+     "s": 5.98,
+     "e": 6.34
+    },
+    {
+     "w": "50",
+     "s": 6.76,
+     "e": 7.0
+    },
+    {
+     "w": "seconds",
+     "s": 7.1,
+     "e": 7.44
+    },
+    {
+     "w": "deep.",
+     "s": 7.5,
+     "e": 7.76
+    }
+   ]
+  },
+  {
+   "i": 3,
+   "text": "There goes the Eiffel Tower.",
+   "cap": "There goes the Eiffel Tower.",
+   "start": 7.987,
+   "end": 9.553,
+   "words": [
+    {
+     "w": "There",
+     "s": 8.06,
+     "e": 8.3
+    },
+    {
+     "w": "goes",
+     "s": 8.36,
+     "e": 8.62
+    },
+    {
+     "w": "the",
+     "s": 8.66,
+     "e": 8.74
+    },
+    {
+     "w": "Eiffel",
+     "s": 8.8,
+     "e": 9.04
+    },
+    {
+     "w": "Tower.",
+     "s": 9.14,
+     "e": 9.46
+    }
+   ]
+  },
+  {
+   "i": 4,
+   "text": "The Soviets started drilling in nineteen seventy.",
+   "cap": "The Soviets started drilling in 1970.",
+   "start": 9.893,
+   "end": 12.343,
+   "words": [
+    {
+     "w": "The",
+     "s": 9.92,
+     "e": 10.02
+    },
+    {
+     "w": "Soviets",
+     "s": 10.08,
+     "e": 10.46
+    },
+    {
+     "w": "started",
+     "s": 10.52,
+     "e": 10.78
+    },
+    {
+     "w": "drilling",
+     "s": 10.86,
+     "e": 11.16
+    },
+    {
+     "w": "in",
+     "s": 11.2,
+     "e": 11.32
+    },
+    {
+     "w": "1970.",
+     "s": 11.36,
+     "e": 12.24
+    }
+   ]
+  },
+  {
+   "i": 5,
+   "text": "The tallest building on Earth.",
+   "cap": "The tallest building on Earth.",
+   "start": 12.743,
+   "end": 14.557,
+   "words": [
+    {
+     "w": "The",
+     "s": 12.76,
+     "e": 12.84
+    },
+    {
+     "w": "tallest",
+     "s": 12.92,
+     "e": 13.24
+    },
+    {
+     "w": "building",
+     "s": 13.28,
+     "e": 13.56
+    },
+    {
+     "w": "on",
+     "s": 13.6,
+     "e": 13.74
+    },
+    {
+     "w": "Earth.",
+     "s": 13.84,
+     "e": 14.16
+    }
+   ]
+  },
+  {
+   "i": 6,
+   "text": "No oil. No gold. They just wanted to see how deep they could go.",
+   "cap": "No oil. No gold. They just wanted to see how deep they could go.",
+   "start": 14.897,
+   "end": 18.904,
+   "words": [
+    {
+     "w": "No",
+     "s": 14.98,
+     "e": 15.1
+    },
+    {
+     "w": "oil.",
+     "s": 15.24,
+     "e": 15.48
+    },
+    {
+     "w": "No",
+     "s": 15.92,
+     "e": 16.059
+    },
+    {
+     "w": "gold.",
+     "s": 16.16,
+     "e": 16.52
+    },
+    {
+     "w": "They",
+     "s": 16.9,
+     "e": 17.02
+    },
+    {
+     "w": "just",
+     "s": 17.08,
+     "e": 17.22
+    },
+    {
+     "w": "wanted",
+     "s": 17.26,
+     "e": 17.42
+    },
+    {
+     "w": "to",
+     "s": 17.46,
+     "e": 17.54
+    },
+    {
+     "w": "see",
+     "s": 17.6,
+     "e": 17.74
+    },
+    {
+     "w": "how",
+     "s": 17.8,
+     "e": 17.92
+    },
+    {
+     "w": "deep",
+     "s": 18.0,
+     "e": 18.18
+    },
+    {
+     "w": "they",
+     "s": 18.22,
+     "e": 18.32
+    },
+    {
+     "w": "could",
+     "s": 18.34,
+     "e": 18.5
+    },
+    {
+     "w": "go.",
+     "s": 18.56,
+     "e": 18.82
+    }
+   ]
+  },
+  {
+   "i": 7,
+   "text": "The deepest cave.",
+   "cap": "The deepest cave.",
+   "start": 20.994,
+   "end": 22.045,
+   "words": [
+    {
+     "w": "The",
+     "s": 21.02,
+     "e": 21.12
+    },
+    {
+     "w": "deepest",
+     "s": 21.16,
+     "e": 21.5
+    },
+    {
+     "w": "cave.",
+     "s": 21.58,
+     "e": 21.98
+    }
+   ]
+  },
+  {
+   "i": 8,
+   "text": "And with no air in here, nothing slows it down.",
+   "cap": "And with no air in here, nothing slows it down.",
+   "start": 22.595,
+   "end": 25.393,
+   "words": [
+    {
+     "w": "And",
+     "s": 22.62,
+     "e": 22.72
+    },
+    {
+     "w": "with",
+     "s": 22.76,
+     "e": 22.88
+    },
+    {
+     "w": "no",
+     "s": 22.94,
+     "e": 23.1
+    },
+    {
+     "w": "air",
+     "s": 23.18,
+     "e": 23.28
+    },
+    {
+     "w": "in",
+     "s": 23.32,
+     "e": 23.42
+    },
+    {
+     "w": "here,",
+     "s": 23.48,
+     "e": 23.64
+    },
+    {
+     "w": "nothing",
+     "s": 24.08,
+     "e": 24.36
+    },
+    {
+     "w": "slows",
+     "s": 24.48,
+     "e": 24.72
+    },
+    {
+     "w": "it",
+     "s": 24.76,
+     "e": 24.86
+    },
+    {
+     "w": "down.",
+     "s": 24.94,
+     "e": 25.3
+    }
+   ]
+  },
+  {
+   "i": 9,
+   "text": "The Titanic.",
+   "cap": "The Titanic.",
+   "start": 27.593,
+   "end": 28.291,
+   "words": [
+    {
+     "w": "The",
+     "s": 27.6,
+     "e": 27.68
+    },
+    {
+     "w": "Titanic.",
+     "s": 27.72,
+     "e": 28.22
+    }
+   ]
+  },
+  {
+   "i": 10,
+   "text": "The deepest mine.",
+   "cap": "The deepest mine.",
+   "start": 28.411,
+   "end": 29.64,
+   "words": [
+    {
+     "w": "The",
+     "s": 28.44,
+     "e": 28.52
+    },
+    {
+     "w": "deepest",
+     "s": 28.58,
+     "e": 28.9
+    },
+    {
+     "w": "mine.",
+     "s": 28.98,
+     "e": 29.28
+    }
+   ]
+  },
+  {
+   "i": 11,
+   "text": "From here on, no humans.",
+   "cap": "From here on, no humans.",
+   "start": 29.94,
+   "end": 31.894,
+   "words": [
+    {
+     "w": "From",
+     "s": 29.98,
+     "e": 30.12
+    },
+    {
+     "w": "here",
+     "s": 30.18,
+     "e": 30.36
+    },
+    {
+     "w": "on,",
+     "s": 30.42,
+     "e": 30.56
+    },
+    {
+     "w": "no",
+     "s": 31.04,
+     "e": 31.22
+    },
+    {
+     "w": "humans.",
+     "s": 31.3,
+     "e": 31.78
+    }
+   ]
+  },
+  {
+   "i": 12,
+   "text": "At six kilometers, they found fossils.",
+   "cap": "At 6 kilometers, they found fossils.",
+   "start": 32.194,
+   "end": 34.775,
+   "words": [
+    {
+     "w": "At",
+     "s": 32.24,
+     "e": 32.38
+    },
+    {
+     "w": "6",
+     "s": 32.46,
+     "e": 32.68
+    },
+    {
+     "w": "kilometers,",
+     "s": 32.72,
+     "e": 33.24
+    },
+    {
+     "w": "they",
+     "s": 33.62,
+     "e": 33.76
+    },
+    {
+     "w": "found",
+     "s": 33.84,
+     "e": 34.1
+    },
+    {
+     "w": "fossils.",
+     "s": 34.2,
+     "e": 34.68
+    }
+   ]
+  },
+  {
+   "i": 13,
+   "text": "Faster than sound.",
+   "cap": "Faster than sound.",
+   "start": 34.965,
+   "end": 36.464,
+   "words": [
+    {
+     "w": "Faster",
+     "s": 35.06,
+     "e": 35.42
+    },
+    {
+     "w": "than",
+     "s": 35.46,
+     "e": 35.58
+    },
+    {
+     "w": "sound.",
+     "s": 35.72,
+     "e": 36.1
+    }
+   ]
+  },
+  {
+   "i": 14,
+   "text": "Nineteen years of drilling. Then the rock got too hot.",
+   "cap": "19 years of drilling. Then the rock got too hot.",
+   "start": 36.694,
+   "end": 39.788,
+   "words": [
+    {
+     "w": "19",
+     "s": 36.76,
+     "e": 37.18
+    },
+    {
+     "w": "years",
+     "s": 37.28,
+     "e": 37.54
+    },
+    {
+     "w": "of",
+     "s": 37.58,
+     "e": 37.66
+    },
+    {
+     "w": "drilling.",
+     "s": 37.72,
+     "e": 38.06
+    },
+    {
+     "w": "Then",
+     "s": 38.42,
+     "e": 38.54
+    },
+    {
+     "w": "the",
+     "s": 38.58,
+     "e": 38.66
+    },
+    {
+     "w": "rock",
+     "s": 38.7,
+     "e": 38.88
+    },
+    {
+     "w": "got",
+     "s": 38.92,
+     "e": 39.1
+    },
+    {
+     "w": "too",
+     "s": 39.16,
+     "e": 39.36
+    },
+    {
+     "w": "hot.",
+     "s": 39.42,
+     "e": 39.7
+    }
+   ]
+  },
+  {
+   "i": 15,
+   "text": "Ten seconds left. Like and follow.",
+   "cap": "10 seconds left. Like and follow.",
+   "start": 39.968,
+   "end": 42.311,
+   "words": [
+    {
+     "w": "10",
+     "s": 40.0,
+     "e": 40.18
+    },
+    {
+     "w": "seconds",
+     "s": 40.3,
+     "e": 40.62
+    },
+    {
+     "w": "left.",
+     "s": 40.66,
+     "e": 40.96
+    },
+    {
+     "w": "Like",
+     "s": 41.34,
+     "e": 41.56
+    },
+    {
+     "w": "and",
+     "s": 41.72,
+     "e": 41.82
+    },
+    {
+     "w": "follow.",
+     "s": 41.92,
+     "e": 42.22
+    }
+   ]
+  },
+  {
+   "i": 16,
+   "text": "That was Mount Everest.",
+   "cap": "That was Mount Everest.",
+   "start": 42.421,
+   "end": 43.712,
+   "words": [
+    {
+     "w": "That",
+     "s": 42.52,
+     "e": 42.7
+    },
+    {
+     "w": "was",
+     "s": 42.76,
+     "e": 42.86
+    },
+    {
+     "w": "Mount",
+     "s": 42.92,
+     "e": 43.1
+    },
+    {
+     "w": "Everest.",
+     "s": 43.16,
+     "e": 43.62
+    }
+   ]
+  },
+  {
+   "i": 17,
+   "text": "And it's not even one percent of the way to the center.",
+   "cap": "And it's not even 1% of the way to the center.",
+   "start": 43.952,
+   "end": 46.302,
+   "words": [
+    {
+     "w": "And",
+     "s": 43.98,
+     "e": 44.06
+    },
+    {
+     "w": "it's",
+     "s": 44.1,
+     "e": 44.22
+    },
+    {
+     "w": "not",
+     "s": 44.26,
+     "e": 44.4
+    },
+    {
+     "w": "even",
+     "s": 44.46,
+     "e": 44.66
+    },
+    {
+     "w": "1%",
+     "s": 44.72,
+     "e": 45.12
+    },
+    {
+     "w": "of",
+     "s": 45.16,
+     "e": 45.2
+    },
+    {
+     "w": "the",
+     "s": 45.24,
+     "e": 45.28
+    },
+    {
+     "w": "way",
+     "s": 45.32,
+     "e": 45.5
+    },
+    {
+     "w": "to",
+     "s": 45.56,
+     "e": 45.62
+    },
+    {
+     "w": "the",
+     "s": 45.66,
+     "e": 45.74
+    },
+    {
+     "w": "center.",
+     "s": 45.8,
+     "e": 46.22
+    }
+   ]
+  },
+  {
+   "i": 18,
+   "text": "So, what should we drop next?",
+   "cap": "So, what should we drop next?",
+   "start": 47.202,
+   "end": 49.149,
+   "words": [
+    {
+     "w": "So,",
+     "s": 47.3,
+     "e": 47.52
+    },
+    {
+     "w": "what",
+     "s": 47.96,
+     "e": 48.08
+    },
+    {
+     "w": "should",
+     "s": 48.12,
+     "e": 48.24
+    },
+    {
+     "w": "we",
+     "s": 48.28,
+     "e": 48.36
+    },
+    {
+     "w": "drop",
+     "s": 48.4,
+     "e": 48.6
+    },
+    {
+     "w": "next?",
+     "s": 48.66,
+     "e": 49.02
+    }
+   ]
+  }
+ ]
+}
