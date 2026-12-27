@@ -1,4 +1,4 @@
-import { readKinCode, snapshotCode } from './code';
+import { linkTo, readKinCode, snapshotCode } from './code';
 
 jest.mock('expo-crypto', () => ({ getRandomBytes: (n: number) => crypto.getRandomValues(new Uint8Array(n)) }));
 
@@ -11,16 +11,17 @@ describe('код', () => {
   const live = `${'A'.repeat(22)}.${'B'.repeat(42)}A`;
 
   it('знімок читається з самого коду, без сервера', () => {
-    expect(readKinCode(snapshotCode(shared))).toEqual({ kind: 'still', shared });
+    const code = snapshotCode(shared);
+    expect(readKinCode(code)).toEqual({ kind: 'still', code, shared });
   });
 
   it('живий код дає лише адресу й ключ', () => {
-    expect(readKinCode(live)).toMatchObject({ kind: 'live', id: 'A'.repeat(22) });
+    expect(readKinCode(live)).toMatchObject({ kind: 'live', code: live, id: 'A'.repeat(22) });
   });
 
   it.each([
-    ['посилання застосунку', (code: string) => `yidu://kin?f=${code}`],
-    ['посилання сайту', (code: string) => `https://example.com/kin#${code}`],
+    ['посилання для QR', linkTo],
+    ['посилання сайту', (code: string) => `https://example.com/r#${code}`],
     ['ціле повідомлення', (code: string) => `Дивись мої дні в «Їду».\nВідкрий «Рідні» і встав:\n${code}\nЦілую!`],
     ['пробіли довкола', (code: string) => `  ${code}\n`],
   ])('%s', (_, wrap) => {

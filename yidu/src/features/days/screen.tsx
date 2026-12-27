@@ -10,6 +10,7 @@ import { useActive, useToday } from '@/state/hooks';
 import { useStore } from '@/state/store';
 import { useLayout, useTheme } from '@/theme';
 import { Hero } from './hero';
+import { KinSection } from '@/features/kin/section';
 import { YearCard } from '@/features/year/card';
 import { CheckInCard, NextTripCard, PassportAlert, ReceiptCard, RemindersCard, WriteHomeCard } from './sections';
 
@@ -49,6 +50,7 @@ export function DaysScreen() {
       {YEAR_MONTHS.includes(yearMonth(today).month) && <YearCard />}
       <PassportAlert person={person} today={today} />
       {here ? next : checkIn}
+      <KinSection today={today} />
       <RemindersCard person={person} today={today} />
     </>
   );

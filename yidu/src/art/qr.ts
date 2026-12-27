@@ -23,6 +23,8 @@ const HEART = `
 
 /** Довгому коду тісно, тож запас у нього менший: інакше клітинки стали б задрібні для камери. */
 const SHORT = 110;
+/** Довший код дав би клітинки, менші за три точки екрана: камера такі вже не розбирає. */
+export const QR_ROOM = 620;
 
 const square = (x: number, y: number) => `M${x * CELL} ${y * CELL}h${CELL}v${CELL}h-${CELL}z`;
 const stitch = (x: number, y: number) => {

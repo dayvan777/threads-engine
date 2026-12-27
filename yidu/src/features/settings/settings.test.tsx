@@ -39,6 +39,12 @@ it('біля людини стоїть її число днів', async () => {
   expect(screen.getByRole('button', { name: /^Олена, \d+ д.+, до / })).toBeTruthy();
 });
 
+it('з родини можна показати свої дні рідним', async () => {
+  await open();
+  await press(/^Показати дні рідним/);
+  expect(screen).toHavePathname('/kin');
+});
+
 it('джерела даних і шрифтів названо на своїй сторінці', async () => {
   await open();
   await press(/^Подяки/);

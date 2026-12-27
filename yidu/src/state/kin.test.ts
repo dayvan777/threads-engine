@@ -216,6 +216,31 @@ describe('мої дні', () => {
     expect(withdrawing).not.toHaveBeenCalled();
   });
 
+  it('застосунок видалили й поставили знову: старий код рідним уже нічого не показує', async () => {
+    await shareDays(['olena']);
+    const { link } = useKin.getState().mine!;
+    // iPhone стирає файли застосунку, а зв'язку ключів лишає.
+    await AsyncStorage.clear();
+    useKin.setState({ list: [], mine: null });
+    await wakeKin();
+    expect(withdrawing).toHaveBeenCalledWith(link);
+    withdrawing.mockClear();
+    await wakeKin();
+    expect(withdrawing).not.toHaveBeenCalled();
+  });
+
+  it('записи не прочитались: чинний код через це не забираємо', async () => {
+    await shareDays(['olena']);
+    const reading = jest.mocked(AsyncStorage.getItem);
+    const unlocked = reading.getMockImplementation()!;
+    reading.mockRejectedValue(new Error('locked'));
+    const waking = wakeKin();
+    await jest.advanceTimersByTimeAsync(2_000);
+    await waking;
+    reading.mockReset().mockImplementation(unlocked);
+    expect(withdrawing).not.toHaveBeenCalled();
+  });
+
   it('забрати не вийшло: каже про це і код пам\'ятає', async () => {
     await shareDays(['olena']);
     withdrawing.mockResolvedValue('down');

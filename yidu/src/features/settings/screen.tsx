@@ -73,6 +73,7 @@ function Family() {
           return <Row key={t.id} lead={<DayPatch o={o} />} title={t.name} subtitle={sayShort(o)} onPress={() => router.push(`/traveler?id=${t.id}`)} />;
         })}
         <Row lead={<Token icon="user-plus" size={44} chalk />} title="Додати людину" onPress={() => router.push('/traveler')} />
+        <Row lead={<Token icon="heart-fill" color="red" size={44} />} title="Показати дні рідним" subtitle="Тим, хто на іншому телефоні" onPress={() => router.push('/kin')} />
       </List>
     </Section>
   );

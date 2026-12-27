@@ -7,6 +7,7 @@ import { Scene, Zigzag } from '@/components/scene';
 import { Stork, storkSize } from '@/components/stork';
 import { T } from '@/components/text';
 import { Weave } from '@/components/weave';
+import { eraseAll } from '@/state/erase';
 import { askConfirm } from '@/state/overlay';
 import { useStore } from '@/state/store';
 import { useLayout, useTheme } from '@/theme';
@@ -69,7 +70,7 @@ export function RecoveryScreen() {
                 title: 'Стерти дані й почати заново?',
                 message: 'Люди, поїздки і списки на цьому пристрої зникнуть. Якщо є копія, її можна відновити в налаштуваннях.',
                 action: 'Стерти дані',
-                onConfirm: () => useStore.getState().reset(),
+                onConfirm: () => void eraseAll(),
               })
             }
           />

@@ -19,6 +19,12 @@ it('політика каже про все, до чого застосунок 
   for (const word of ['Фото', 'Місце', 'Сповіщення', 'App Store']) expect(all('privacy')).toContain(word);
 });
 
+it('політика каже, хто бачить дні для рідних і як їх забрати', () => {
+  const said = all('privacy');
+  expect(said).toMatch(/код/i);
+  expect(said).toMatch(/Стерти всі дані[^"]*із сервера/);
+});
+
 it('умови називають правила підписки', () => {
   for (const word of ['поновлюється', 'скасувати', 'повернення коштів', 'stdeula']) expect(all('terms').toLowerCase()).toContain(word);
 });

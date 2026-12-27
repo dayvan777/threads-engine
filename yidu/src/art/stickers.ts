@@ -63,7 +63,7 @@ function postage(x: number, y: number, across: number, down: number, r: number):
   return `M${x} ${y}${side(across, 1, 0)}${side(down, 0, 1)}${side(across, -1, 0)}${side(down, 0, -1)}Z`;
 }
 
-const envelope: Art[] = [
+export const envelope: Art[] = [
   ...felt(rect(0, 0, 112, 76, 8), { fill: C.white, edge: '#9FB4D6', thick: 5 }),
   { d: 'M5 7L56 46L107 7', stroke: '#9FB4D6', width: 4 },
   at(56, 44, sewButton(14, { face: C.red, edge: C.redEdge, thread: C.white, thick: 3 })),

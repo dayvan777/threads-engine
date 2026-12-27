@@ -92,7 +92,7 @@ const mix = (hex: string, other: string, k: number) => {
 export const clothGround = (style: Style): Ground => {
   const thread = style.stitching === 'relief' ? '#8C6A3A' : style.main[0];
   const face = thread;
-  return { bg: style.cloth, ink: INK, sub: INK_SUB, thread, threadBack: mix(thread, style.cloth, 0.42), under: mix(style.cloth, '#5A4020', 0.2), logo: { face, edge: mix(face, '#000000', 0.32), seam: mix(face, '#FFFFFF', 0.6), button: '#FFFFFF', buttonEdge: '#C9BEA8', thread: face } };
+  return { bg: style.cloth, ink: INK, sub: INK_SUB, thread, threadBack: mix(thread, style.cloth, 0.42), under: mix(style.cloth, '#5A4020', 0.2), logo: { face, edge: mix(face, '#000000', 0.32), seam: mix(face, '#FFFFFF', 0.6), button: C.yellow, buttonEdge: C.yellowEdge, thread: C.navy } };
 };
 
 /** Тло кольору нитки: на ньому світлий рушник видно найкраще. */

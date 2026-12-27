@@ -6,6 +6,8 @@ import { Input } from '@/components/controls';
 import { parseBackup, toBackup } from '@/domain/backup';
 import type { Data } from '@/domain/changes';
 import { plural } from '@/lib/uk';
+import { eraseAll } from '@/state/erase';
+import { useKin } from '@/state/kin';
 import { askConfirm, showToast } from '@/state/overlay';
 import { pickData, useStore } from '@/state/store';
 import { PASTE, pickBackup, SAVE_FAILED, shareBackup } from './backup-files';
@@ -18,10 +20,12 @@ const WHY = {
 
 const people = (n: number) => `${n} ${plural(n, 'людина', 'людини', 'людей')}`;
 const trips = (n: number) => `${n} ${plural(n, 'поїздка', 'поїздки', 'поїздок')}`;
+const kin = () => useKin.getState().list.length > 0 || useKin.getState().mine !== null;
 const summary = (d: Data) => `${people(d.travelers.length)}, ${trips(d.trips.length)}`;
 
 /** Дані живуть лише тут, тому копія і видалення у власних руках. */
 export function DataSection() {
+  const shown = useKin((s) => s.mine?.link != null);
   const [pasting, setPasting] = useState(false);
   const [text, setText] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -68,13 +72,16 @@ export function DataSection() {
   const erase = () =>
     askConfirm({
       title: 'Стерти всі дані?',
-      message: `Зникнуть ${summary(pickData(useStore.getState()))}, списки й записані черги. Повернути їх можна буде лише з копії.`,
+      message: `Зникнуть ${summary(pickData(useStore.getState()))}, списки й записані черги. Повернути їх можна буде лише з копії${kin() ? ', а рідних додаси новим кодом' : ''}.`,
       action: 'Стерти дані',
-      onConfirm: () => useStore.getState().reset(),
+      onConfirm: () => void eraseAll(),
     });
 
   return (
-    <Section title="Мої дані" hint="Усе зберігається лише на цьому пристрої. Без акаунта і без сервера.">
+    <Section
+      title="Мої дані"
+      hint={shown ? 'Усе зберігається на цьому пристрої, без акаунта. На сервері лише дні для рідних, зашифровані.' : 'Усе зберігається лише на цьому пристрої. Без акаунта і без сервера.'}
+    >
       <List>
         <Row icon="floppy-disk-fill" tone="blue" title="Зберегти копію" subtitle={PASTE ? 'Текст у буфер обміну' : 'Файл, який можна надіслати собі'} onPress={() => void save()} />
         <Row icon="folder-open-fill" tone="navy" title="Відновити з копії" onPress={() => void open()} />

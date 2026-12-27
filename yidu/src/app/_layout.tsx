@@ -11,6 +11,7 @@ import { StampHost } from '@/components/stamp-host';
 import { ToastHost } from '@/components/toast';
 import { RecoveryScreen } from '@/features/recovery/screen';
 import { hideSplash, keepSplash } from '@/lib/splash';
+import { useKinSync } from '@/state/kin';
 import { usePlusSync } from '@/state/plus';
 import { useReminderLinks, useReminderSync } from '@/state/reminders';
 import { useShortcuts } from '@/state/shortcuts';
@@ -89,9 +90,10 @@ function Screens({ paper }: { paper: string }) {
   const onboarded = useStore((s) => s.onboarded);
   useReminderLinks();
   useShortcuts();
+  useKinSync();
   return (
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: paper } }}>
-      <Stack.Protected guard={onboarded}>
+      <Stack.Protected guard={onboarded} redirectTo="/welcome">
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="stamp" options={sheet} />
         <Stack.Screen name="trip" options={sheet} />
@@ -108,10 +110,13 @@ function Screens({ paper }: { paper: string }) {
         <Stack.Screen name="queue" options={{ animation: 'slide_from_bottom' }} />
         <Stack.Screen name="share" options={{ animation: 'slide_from_bottom' }} />
         <Stack.Screen name="year" options={{ animation: 'fade' }} />
+        <Stack.Screen name="kin" />
       </Stack.Protected>
-      <Stack.Protected guard={!onboarded}>
+      <Stack.Protected guard={!onboarded} redirectTo="/">
         <Stack.Screen name="welcome" />
       </Stack.Protected>
+      {/* Код від рідних можуть відкрити ще до знайомства із застосунком. */}
+      <Stack.Screen name="r" />
     </Stack>
   );
 }

@@ -1,15 +1,16 @@
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
 import { AppState } from 'react-native';
 import { create } from 'zustand';
-import { pack, type Shared, shareable, unpack } from '@/domain/kin';
+import { pack, type Shared, shareable, type SharedTrip, unpack } from '@/domain/kin';
 import { isObj, isText, list as listOf } from '@/domain/read';
-import { today } from '@/lib/dates';
+import { type Day, today, toISO } from '@/lib/dates';
 import { newId } from '@/lib/id';
 import { secret } from '@/lib/secret';
 import { storage } from '@/lib/storage';
 import { readKinCode } from '@/live/code';
 import { type FamilyLink, fetchLink, newLink, publish, withdraw } from '@/live/links';
 import { SERVER } from '@/live/server';
+import { useToday } from './hooks';
 import { useStore } from './store';
 
 /** Рідні з іншого телефона. live: дні приходять самі. still: знімок, поки не надішлють новий код. */
@@ -67,12 +68,20 @@ const readOwn = async (name: string): Promise<FamilyLink | null> => {
   return link?.owner ? { ...link, owner: link.owner } : null;
 };
 
+/** Записів немає, а ключ від мого коду є: застосунок видаляли. Стирали дані, отже, й рідним їх показувати годі. */
+async function forgetOld(): Promise<void> {
+  const link = await readOwn(MINE);
+  if (link && (await withdraw(link)) === 'ok') await secret.remove(MINE);
+}
+
 export async function wakeKin(): Promise<void> {
   const left = await readOwn(LEAVE);
   if (left && (await withdraw(left)) === 'ok') await secret.remove(LEAVE);
   let saved: unknown = null;
   try {
-    saved = JSON.parse((await storage.getItem(KEY)) ?? 'null');
+    const text = await storage.getItem(KEY);
+    if (text === null) return forgetOld();
+    saved = JSON.parse(text);
   } catch {
     // Запис не читається: рідних додадуть кодом ще раз.
   }
@@ -97,6 +106,30 @@ export async function wakeKin(): Promise<void> {
       sentAt: typeof mine.sentAt === 'number' ? mine.sentAt : 0,
     },
   });
+}
+
+export const DEMO = 'demo';
+/** Приклад рідних: у вигаданої родини теж є хтось на іншому телефоні. */
+export function demoKin(now: Day): Kin {
+  const iso = (offset: number) => toISO(now + offset);
+  const trip = (country: SharedTrip['country'], start: number, end: number | null) => ({ country, start: iso(start), end: end === null ? null : iso(end) });
+  return {
+    id: DEMO,
+    kind: 'live',
+    name: 'Мама',
+    shared: {
+      at: Date.now(),
+      people: [{ name: 'Мама', child: false, status: { kind: 'visaFree' }, passport: { expires: iso(1700) }, trips: [trip('IT', -128, -97), trip('PL', -5, 6)] }],
+    },
+  };
+}
+
+/** Рідні на екрані: у прикладі це вигадана мама, поки не додали когось справжнього. */
+export function useKinList(): Kin[] {
+  const list = useKin((s) => s.list);
+  const sample = useStore((s) => s.settings.sample);
+  const day = useToday();
+  return useMemo(() => (sample && !list.length ? [demoKin(day)] : list), [sample, list, day]);
 }
 
 export type Meeting = { kind: 'found'; shared: Shared; link: { id: string; key: string } | null } | { kind: 'unknown' | 'gone' | 'down' | 'broken' };
