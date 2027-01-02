@@ -1,4 +1,9 @@
-type Config = { ios: { bundleIdentifier: string; associatedDomains?: string[] }; experiments: { baseUrl?: string; typedRoutes: boolean } };
+type Reason = { NSPrivacyAccessedAPIType: string; NSPrivacyAccessedAPITypeReasons: string[] };
+type Privacy = { NSPrivacyTracking: boolean; NSPrivacyCollectedDataTypes: unknown[]; NSPrivacyAccessedAPITypes: Reason[] };
+type Config = {
+  ios: { bundleIdentifier: string; associatedDomains?: string[]; privacyManifests: Privacy };
+  experiments: { baseUrl?: string; typedRoutes: boolean };
+};
 const config = (env: Record<string, string> = {}): Config => {
   const before = process.env;
   process.env = { ...before, ...env };
@@ -23,5 +28,29 @@ describe('налаштування збірки', () => {
   it('вебверсія для сайту збирається в теку /app, а решта дослідів лишається', () => {
     const { experiments } = config({ YIDU_WEB_BASE: '/app' });
     expect(experiments).toMatchObject({ baseUrl: '/app', typedRoutes: true });
+  });
+
+  it('Apple знає, що Їду нікого не відстежує і навіщо ділить налаштування з віджетом', () => {
+    const { privacyManifests: privacy } = config().ios;
+    expect(privacy).toMatchObject({ NSPrivacyTracking: false, NSPrivacyCollectedDataTypes: [] });
+    const reasons = Object.fromEntries(
+      privacy.NSPrivacyAccessedAPITypes.map((one) => [one.NSPrivacyAccessedAPIType, one.NSPrivacyAccessedAPITypeReasons]),
+    );
+    // 1C8F.1: спільна група застосунку й віджета. Бібліотеки самі про неї не кажуть.
+    expect(reasons.NSPrivacyAccessedAPICategoryUserDefaults).toEqual(expect.arrayContaining(['CA92.1', '1C8F.1']));
+  });
+
+  it('зі своїм сервером чесно каже Apple, що збирає', () => {
+    const { NSPrivacyCollectedDataTypes: types } = config({ EXPO_PUBLIC_YIDU_URL: 'https://db.yidu.test' }).ios.privacyManifests;
+    expect(types).toEqual([
+      expect.objectContaining({
+        NSPrivacyCollectedDataType: 'NSPrivacyCollectedDataTypeOtherUserContent',
+        NSPrivacyCollectedDataTypeLinked: false,
+      }),
+      expect.objectContaining({
+        NSPrivacyCollectedDataType: 'NSPrivacyCollectedDataTypeDeviceID',
+        NSPrivacyCollectedDataTypeTracking: false,
+      }),
+    ]);
   });
 });
