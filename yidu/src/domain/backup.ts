@@ -1,6 +1,6 @@
 import { REGIONS, STYLES } from '@/data/embroidery';
 import { type Data, defaultSettings, type QueueReport, type Settings } from './changes';
-import { isDate, isObj, isText, list, MODES, oneOf, readTraveler, readTrip } from './read';
+import { isDate, isObj, isText, list, MODES, oneOf, readPocket, readTraveler, readTrip } from './read';
 
 const VERSION = 1;
 
@@ -29,6 +29,8 @@ const readSettings = (x: unknown): Settings => {
     embroidery: STYLES.find((e) => e.id === s.embroidery)?.id ?? defaultSettings.embroidery,
     region: REGIONS.find((r) => r.name === s.region)?.name ?? null,
     autoCross: flag('autoCross'),
+    autoWrite: flag('autoWrite'),
+    phoneOf: isText(s.phoneOf) ? s.phoneOf : null,
     shareWaits: typeof s.shareWaits === 'boolean' ? s.shareWaits : null,
     sample: flag('sample'),
     remindersAsked: flag('remindersAsked'),
@@ -64,6 +66,7 @@ export function readData(x: unknown): Data | null {
       startedAt: queue.at,
       ...(queue.minutes > 0 && { expected: queue.minutes }),
     },
+    pocket: readPocket(x.pocket, people),
     settings: readSettings(x.settings),
   };
 }

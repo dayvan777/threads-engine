@@ -3,7 +3,7 @@ import { AppState } from 'react-native';
 import { create } from 'zustand';
 import { styleOf } from '@/data/embroidery';
 import type { QueueSession } from '@/domain/changes';
-import { whoseDays, widgetTimeline } from '@/domain/widget';
+import { AHEAD, whoseDays, widgetTimeline } from '@/domain/widget';
 import { endQueueTimer, offerPeople, runningQueues, showDays, startQueueTimer, updateQueueTimer, WIDGETS } from '@/widgets';
 import { useToday } from './hooks';
 import { usePlus } from './plus';
@@ -11,9 +11,6 @@ import { useStore } from './store';
 
 /** Чи видно зараз таймер черги на заблокованому екрані. */
 export const useLockScreen = create<{ timer: boolean }>(() => ({ timer: false }));
-
-/** На скільки днів наперед віджет знає відповідь сам. */
-const AHEAD = 60;
 
 /** Стільки живе таймер на заблокованому екрані, далі iOS прибирає його сама. */
 const LIFE = 8 * 3_600_000;

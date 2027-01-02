@@ -1,5 +1,6 @@
 import { emptyData, type Data } from './changes';
 import { parseBackup, readData, toBackup } from './backup';
+import { pocketOf, recordPocket, undoPocket } from './pocket';
 
 const full: Data = {
   ...emptyData(),
@@ -83,24 +84,59 @@ it('відкидає поїздки з неможливими датами аб�
   expect(r.ok && r.data.trips.map((t) => t.id)).toEqual(['t']);
 });
 
+describe('записане без дотику', () => {
+  const at = 1_798_200_000_000;
+  const auto = recordPocket(
+    { ...full, trips: [] },
+    ['a'],
+    [{ kind: 'in', country: 'PL', on: 20812, doubt: 20811, at, crossingId: 'chop-tysa-zahony' }],
+  );
+
+  it('переживає диск разом із можливістю скасувати', () => {
+    const read = readData(JSON.parse(JSON.stringify(auto)))!;
+    expect(pocketOf(read)).toEqual(pocketOf(auto));
+    expect(undoPocket(read).trips).toEqual([]);
+  });
+
+  it('зіпсоване або старе забуваємо, а поїздка лишається', () => {
+    for (const pocket of [
+      undefined,
+      7,
+      { passes: [] },
+      { ...auto.pocket, passes: [{ kind: 'in' }] },
+      { ...auto.pocket, before: [{ id: 'x' }] },
+    ]) {
+      const read = readData({ ...JSON.parse(JSON.stringify(auto)), pocket })!;
+      expect(read.pocket).toBeNull();
+      expect(read.trips).toHaveLength(1);
+    }
+  });
+});
+
 describe('вишивка роду і звуки у збережених налаштуваннях', () => {
   const read = (settings: object) => readData({ ...full, settings: { ...full.settings, ...settings } })!.settings;
   it('зберігаються', () =>
-    expect(read({ embroidery: 'kosmach', region: 'Івано-Франківщина', sounds: false, autoCross: true })).toMatchObject({
+    expect(
+      read({ embroidery: 'kosmach', region: 'Івано-Франківщина', sounds: false, autoCross: true, autoWrite: true, phoneOf: 'a' }),
+    ).toMatchObject({
       embroidery: 'kosmach',
       region: 'Івано-Франківщина',
       sounds: false,
       autoCross: true,
+      autoWrite: true,
+      phoneOf: 'a',
     }));
   it('невідома вишивка чи край не ламають рушник', () =>
     expect(read({ embroidery: 'xx', region: 'Атлантида' })).toMatchObject({ embroidery: 'naddnipro', region: null }));
   it('старий запис без цих полів теж читається', () => {
-    const { embroidery: _, region: __, sounds: ___, autoCross: ____, ...old } = full.settings;
+    const { embroidery: _, region: __, sounds: ___, autoCross: ____, autoWrite: _____, phoneOf: ______, ...old } = full.settings;
     expect(readData({ ...full, settings: old })!.settings).toMatchObject({
       embroidery: 'naddnipro',
       region: null,
       sounds: true,
       autoCross: false,
+      autoWrite: false,
+      phoneOf: null,
     });
   });
 });

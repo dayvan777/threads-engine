@@ -1,17 +1,6 @@
-import { CROSSINGS, crossing } from '@/data/crossings';
+import { CROSSINGS } from '@/data/crossings';
 import { toDay, toISO } from '@/lib/dates';
-import {
-  arm,
-  type FenceContext,
-  type FenceEvent,
-  type Fences,
-  MAX_ZONES,
-  newFences,
-  onFence,
-  pickZones,
-  readFences,
-  sideOf,
-} from './fences';
+import { arm, type FenceContext, type FenceEvent, type Fences, LEASH, newFences, onFence, readFences } from './fences';
 import type { Place } from './scan';
 import type { Traveler, Trip } from './travel';
 
@@ -22,92 +11,6 @@ const NOON = today * 86_400_000 + 12 * HOUR;
 const me: Traveler = { id: 'me', name: 'Марта', child: false, status: { kind: 'visaFree' }, passport: {} };
 const trip = (more: Partial<Trip>): Trip => ({ id: 't1', travelerIds: ['me'], country: 'PL', start: '2026-12-10', end: null, ...more });
 
-const LVIV = { lat: 49.84, lon: 24.03 };
-const CHERNIVTSI = { lat: 48.29, lon: 25.94 };
-const ODESA = { lat: 46.48, lon: 30.73 };
-
-describe('за якими пунктами стежити', () => {
-  const pick = (at: Place | null, trips: Trip[] = [], used: string[] = []) => pickZones({ at, trips, me, today, used });
-
-  it('не більше двадцяти, і всі справжні', () => {
-    for (const at of [LVIV, CHERNIVTSI, ODESA, null]) {
-      const ids = pick(at);
-      expect(ids).toHaveLength(MAX_ZONES);
-      expect(new Set(ids).size).toBe(MAX_ZONES);
-      expect(ids.every((id) => crossing(id))).toBe(true);
-    }
-  });
-
-  it('найближчі до людини є завжди', () => {
-    expect(pick(LVIV)).toEqual(
-      expect.arrayContaining([
-        'krakivets-korczowa',
-        'shehyni-medyka',
-        'rava-ruska-hrebenne',
-        'hrushiv-budomierz',
-        'nyzhankovychi-malhowice',
-        'smilnytsia-kroscienko',
-      ]),
-    );
-    expect(pick(CHERNIVTSI)).toEqual(expect.arrayContaining(['porubne-siret', 'diakivtsi-racovat', 'krasnoilsk-vicovu-de-sus']));
-  });
-
-  it('пункт із запланованої поїздки не губиться, хоч би де була людина', () => {
-    const quiet = 'mali-selmentsi-velke-slemence';
-    expect(pick(ODESA)).not.toContain(quiet);
-    expect(pick(ODESA, [trip({ country: 'SK', start: '2027-01-03', end: '2027-01-09', crossingId: quiet })])).toContain(quiet);
-  });
-
-  it('де людина вже їздила, там стежимо теж', () => {
-    const quiet = 'dzvinkove-lonya';
-    expect(pick(ODESA)).not.toContain(quiet);
-    expect(pick(ODESA, [trip({ country: 'HU', start: '2026-10-01', end: '2026-10-05', crossingId: quiet })])).toContain(quiet);
-    expect(pick(ODESA, [], [quiet])).toContain(quiet);
-  });
-
-  it('за тих самих умов вибір той самий: зони не треба переставляти', () => {
-    expect(pick(LVIV)).toEqual(pick({ lat: 49.8401, lon: 24.0301 }));
-  });
-});
-
-describe('з якого боку кордону людина', () => {
-  // Міста й села обабіч пунктів. Мапа тут помиляється на кілька кілометрів, тому питаємо не її, а напрямок від пункту.
-  it.each<[string, Place, Place]>([
-    ['krakivets-korczowa', { lat: 49.966, lon: 23.16 }, { lat: 49.945, lon: 23.07 }],
-    ['shehyni-medyka', { lat: 49.797, lon: 22.99 }, { lat: 49.804, lon: 22.93 }],
-    ['rava-ruska-hrebenne', { lat: 50.233, lon: 23.628 }, { lat: 50.287, lon: 23.567 }],
-    ['yahodyn-dorohusk', { lat: 51.21, lon: 23.94 }, { lat: 51.165, lon: 23.785 }],
-    ['uzhhorod-vysne-nemecke', { lat: 48.624, lon: 22.295 }, { lat: 48.667, lon: 22.245 }],
-    ['chop-tysa-zahony', { lat: 48.432, lon: 22.206 }, { lat: 48.401, lon: 22.17 }],
-    ['luzhanka-beregsurany', { lat: 48.19, lon: 22.62 }, { lat: 48.155, lon: 22.545 }],
-    ['porubne-siret', { lat: 48.03, lon: 26.05 }, { lat: 47.95, lon: 26.067 }],
-    ['solotvyno-sighetu', { lat: 47.962, lon: 23.87 }, { lat: 47.922, lon: 23.893 }],
-  ])('%s', (id, home, away) => {
-    expect(sideOf(crossing(id)!, home)).toBe('home');
-    expect(sideOf(crossing(id)!, away)).toBe('away');
-  });
-
-  it('для кожного пункту знає, куди веде дорога з України', () => {
-    for (const c of CROSSINGS) {
-      const around = Array.from({ length: 8 }, (_, i) =>
-        sideOf(c, { lat: c.lat + 0.03 * Math.cos((i * Math.PI) / 4), lon: c.lon + 0.045 * Math.sin((i * Math.PI) / 4) }),
-      );
-      expect([c.id, around.includes('home'), around.includes('away')]).toEqual([c.id, true, true]);
-    }
-  });
-
-  it('далеко від пункту вірить уже мапі', () => {
-    const krakivets = crossing('krakivets-korczowa')!;
-    expect(sideOf(krakivets, LVIV)).toBe('home');
-    expect(sideOf(krakivets, { lat: 50.04, lon: 22.0 })).toBe('away');
-  });
-
-  it('на самій лінії не вгадує', () => {
-    const c = crossing('krakivets-korczowa')!;
-    expect(sideOf(c, { lat: c.lat, lon: c.lon })).toBeNull();
-  });
-});
-
 const KRAKIVETS = 'krakivets-korczowa';
 const UA = { lat: 49.966, lon: 23.16 };
 const PL = { lat: 49.945, lon: 23.07 };
@@ -115,7 +18,7 @@ const AT_HOME: FenceContext = { trips: [], me, today, queue: null };
 const ABROAD: FenceContext = { ...AT_HOME, trips: [trip({})] };
 const ready = arm(
   newFences(),
-  CROSSINGS.slice(0, 20).map((c) => c.id),
+  CROSSINGS.slice(0, 19).map((c) => c.id),
   NOON - 5 * HOUR,
 );
 
@@ -230,7 +133,7 @@ describe('після кордону', () => {
       [0, 'enter', UA],
       [200, 'exit', PL],
     ]);
-    expect(said[1]).toMatchObject({ title: 'Схоже, ти вже в Польщі', href: '/stamp?kind=in&crossing=krakivets-korczowa' });
+    expect(said[1]).toMatchObject({ title: 'Схоже, ти вже в Польщі', href: '/stamp?kind=in&crossing=krakivets-korczowa&on=2026-12-25' });
     expect(said[1]!.body).toContain('Поставити штамп?');
   });
 
@@ -242,7 +145,7 @@ describe('після кордону', () => {
       ],
       ABROAD,
     );
-    expect(said[1]).toMatchObject({ title: 'Схоже, ти вже в Україні', href: '/stamp?kind=out&crossing=krakivets-korczowa' });
+    expect(said[1]).toMatchObject({ title: 'Схоже, ти вже в Україні', href: '/stamp?kind=out&crossing=krakivets-korczowa&on=2026-12-25' });
   });
 
   it('зони, у яких людини не було, теж «кінчаються», коли iPhone їх ставить: це не подія', () => {
@@ -319,7 +222,7 @@ describe('після кордону', () => {
         [0, 'enter', null],
         [160, 'exit', null],
       ]).said[1],
-    ).toMatchObject({ title: 'Кордон уже позаду?', href: '/stamp?kind=in&crossing=krakivets-korczowa' });
+    ).toMatchObject({ title: 'Кордон уже позаду?', href: '/stamp?kind=in&crossing=krakivets-korczowa&on=2026-12-25' });
     expect(
       play(
         [
@@ -328,7 +231,7 @@ describe('після кордону', () => {
         ],
         ABROAD,
       ).said[1],
-    ).toMatchObject({ title: 'Кордон уже позаду?', href: '/stamp?kind=out&crossing=krakivets-korczowa' });
+    ).toMatchObject({ title: 'Кордон уже позаду?', href: '/stamp?kind=out&crossing=krakivets-korczowa&on=2026-12-25' });
   });
 
   it('знає лише, де людина тепер: цього досить, щоб звірити з записами', () => {
@@ -344,6 +247,65 @@ describe('після кордону', () => {
         [160, 'exit', UA],
       ]).words[1],
     ).toBeNull();
+  });
+});
+
+describe('iPhone помиляється', () => {
+  /** Пів кілометра за пунктом на мапі, але це досі та сама черга: координати пунктів приблизні. */
+  const BOOTH = { lat: 49.954, lon: 23.118 };
+
+  it('на мить загубив місце в черзі й сказав «вийшли»: телефон досі біля пункту, тож чекаємо справжнього виходу', () => {
+    const { words, state } = play([
+      [0, 'enter', UA],
+      [60, 'exit', BOOTH],
+    ]);
+    expect(words[1]).toBeNull();
+    expect(state.inside[KRAKIVETS]).toBeDefined();
+    expect(play([[120, 'exit', PL]], AT_HOME, state).words).toEqual(['Схоже, ти вже в Польщі']);
+  });
+
+  it('місце невідоме вже другу добу: питає і просить звірити день', () => {
+    const { said } = play([
+      [0, 'enter', null],
+      [30 * 60, 'exit', null],
+    ]);
+    expect(said[1]).toMatchObject({ title: 'Кордон уже позаду?', body: 'Якщо так, постав штамп і звір день.' });
+  });
+});
+
+describe('коло навколо телефона', () => {
+  const KYIV = { lat: 50.45, lon: 30.52 };
+  const wake = (state: Fences, kind: FenceEvent['kind'], seconds: number, place: Place | null) =>
+    onFence(state, { id: LEASH, kind, at: NOON + seconds * 1000, place }, AT_HOME);
+
+  it('стає навколо телефона, щойно відкрили застосунок, і далеко від кордону воно велике', () => {
+    const { state, arm } = wake(newFences(), 'look', 0, KYIV);
+    expect(arm).toBe(true);
+    expect(state.leash).toMatchObject({ ...KYIV, radius: 50_000 });
+    expect(wake(state, 'look', 600, { lat: 50.46, lon: 30.5 })).toMatchObject({ arm: false, state: { leash: state.leash } });
+  });
+
+  it('«вхід» у нього iPhone повідомляє сам після кожного встановлення: це не подія', () => {
+    const { state } = wake(newFences(), 'look', 0, KYIV);
+    expect(wake(state, 'enter', 1, KYIV).state).toBe(state);
+  });
+
+  it('щойно поставлене вже «пройдено»: росте, доки iPhone не погодиться, але не без кінця', () => {
+    let { state } = wake(newFences(), 'look', 0, UA);
+    const sizes = [state.leash!.radius];
+    for (let i = 1; i < 12; i++) {
+      const out = wake(state, 'exit', i, UA);
+      if (!out.arm) break;
+      state = out.state;
+      sizes.push(state.leash!.radius);
+    }
+    expect(sizes).toEqual([3000, 6000, 12_000, 24_000, 48_000, 50_000]);
+  });
+
+  it('вийшли, а місця не видно: коло більшає, щоб колись таки прокинутись', () => {
+    const { state } = wake(newFences(), 'look', 0, UA);
+    const out = wake(state, 'exit', 900, null);
+    expect(out).toMatchObject({ arm: true, say: null, state: { leash: { ...UA, radius: 6000 } } });
   });
 });
 

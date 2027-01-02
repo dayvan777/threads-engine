@@ -1,6 +1,6 @@
 import { SHAPES } from '@/data/shapes';
 import { bounds } from '@/art/shape';
-import { countryAt } from './where';
+import { countryAt, spotAt } from './where';
 
 test.each([
   ['Краків', 50.06, 19.94, 'PL'],
@@ -42,4 +42,29 @@ test('кожен силует лежить у своєму полі 100×100', (
     expect([code, b.x >= -0.1 && b.y >= -0.1 && b.x + b.width <= 100.1 && b.y + b.height <= 100.1]).toEqual([code, true]);
     expect([code, Math.max(b.width, b.height) > 97]).toEqual([code, true]);
   }
+});
+
+describe('наскільки певно видно країну', () => {
+  const at = (lat: number, lon: number) => spotAt(lat, lon);
+
+  test('до чужої землі рахує кілометри, а не градуси', () => {
+    expect(at(49.84, 24.03)).toMatchObject({ code: 'UA', firm: true });
+    expect(at(49.84, 24.03).edge).toBeCloseTo(57.4, 0);
+    expect(at(47.01, 28.86)).toMatchObject({ code: 'MD', firm: true });
+    expect(at(47.01, 28.86).edge).toBeGreaterThan(45);
+    expect(at(49.945, 23.07).edge).toBeLessThan(3);
+  });
+
+  test('набережна це ще країна, а чужа земля за кордоном, якої немає в списку, вже ні', () => {
+    // Центр Лісабона на спрощеній мапі трохи за берегом, але далі там лише океан.
+    expect(at(38.72, -9.14)).toMatchObject({ code: 'PT', firm: true });
+    // Берестя: мапа каже «майже Польща», бо Білорусі в нашому списку немає.
+    expect(at(52.09, 23.69)).toMatchObject({ code: 'PL', firm: false });
+  });
+
+  test('у морі країни немає, але видно, скільки до найближчої', () => {
+    const sea = at(43.5, 34);
+    expect(sea.code).toBeNull();
+    expect(sea.edge).toBeGreaterThan(50);
+  });
 });

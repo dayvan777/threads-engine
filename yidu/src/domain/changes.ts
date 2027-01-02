@@ -1,6 +1,7 @@
 import type { CountryCode } from '@/data/countries';
 import type { StyleId } from '@/data/embroidery';
 import { type Day, type ISODate, toDay, toISO } from '@/lib/dates';
+import type { Pocket } from './pocket';
 import { currentTrip, nextTrip, type Transport, type Traveler, type Trip, tripEnd, tripsOf, tripStart } from './travel';
 
 /** Як людина перетинає кордон. */
@@ -30,8 +31,12 @@ export type Settings = {
   embroidery: StyleId;
   /** «Звідки твій рід?» Назва краю або null, поки не питали. */
   region: string | null;
-  /** Відмічати кордон самому, за геозонами пунктів пропуску. */
+  /** Помічати кордон самому, за геозонами. */
   autoCross: boolean;
+  /** Помітили й певні: записати самостійно, а не питати. */
+  autoWrite: boolean;
+  /** Чий це телефон, якщо людей у застосунку кілька. null: того, на чиї дні зараз дивляться. */
+  phoneOf: string | null;
   /** Чи показувати іншим свій час у черзі, без імені. null: ще не питали. */
   shareWaits: boolean | null;
   /** Людина дивиться приклад: люди, поїздки й черги вигадані. */
@@ -53,6 +58,8 @@ export type Data = {
   checks: Record<string, string[]>;
   reports: QueueReport[];
   queue: QueueSession | null;
+  /** Записане без дотику й ще не підтверджене. */
+  pocket: Pocket | null;
   settings: Settings;
 };
 
@@ -67,6 +74,8 @@ export const defaultSettings: Settings = {
   embroidery: 'naddnipro',
   region: null,
   autoCross: false,
+  autoWrite: false,
+  phoneOf: null,
   shareWaits: null,
   sample: false,
   remindersAsked: false,
@@ -81,6 +90,7 @@ export const emptyData = (): Data => ({
   checks: {},
   reports: [],
   queue: null,
+  pocket: null,
   settings: { ...defaultSettings },
 });
 
@@ -95,7 +105,7 @@ export function removeTrip(data: Data, id: string): Data {
 }
 
 /** За скільки днів до плану відмітка про в'їзд ще вважається початком цієї поїздки. */
-const EARLY = 3;
+export const EARLY = 3;
 
 export type CheckIn = {
   id: string;
