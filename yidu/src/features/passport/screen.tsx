@@ -28,6 +28,7 @@ import { useLayout, useTheme } from '@/theme';
 import { Cloth, GAP, SIDE } from './cloth';
 import { Europe } from './europe';
 import { EXPORT_LABEL, exportReport } from './export';
+import { Find } from './find';
 import { Guilloche } from './guilloche';
 import { stampPage } from './page-layout';
 
@@ -63,18 +64,8 @@ export function PassportScreen() {
       ))}
     </View>
   );
-  const search = () => router.push('/photos');
   const about = (
     <List>
-      {been.length > 0 && (
-        <Row
-          icon="images-fill"
-          tone="yellow"
-          title="Знайти поїздки у фото"
-          subtitle="Раптом якусь забуто. Шукаємо за місцем і часом знімків."
-          onPress={search}
-        />
-      )}
       {been.length > 0 && (
         <Row
           icon="file-text-fill"
@@ -98,7 +89,9 @@ export function PassportScreen() {
   const add = () => router.push('/trip');
   const pages =
     look === 'cloth' || been.length === 0 ? (
-      <Cloth view={view} today={today} name={travelers.length > 1 ? me.name : null} onAdd={add} onSearch={search} />
+      <Cloth view={view} today={today} name={travelers.length > 1 ? me.name : null} onAdd={add}>
+        {been.length === 0 && !wide && <Find />}
+      </Cloth>
     ) : (
       years.map((year) => (
         <YearPage
@@ -137,9 +130,11 @@ export function PassportScreen() {
             {pages}
           </View>
           <View style={{ width: SIDE, gap: 32 }}>
+            {been.length === 0 && <Find />}
             <YearCard />
             {look !== 'cloth' && tickets && <Section title="Попереду">{tickets}</Section>}
             <Europe places={view.places} />
+            {been.length > 0 && <Find />}
             {offer}
             {about}
           </View>
@@ -151,6 +146,7 @@ export function PassportScreen() {
           {pages}
           <YearCard />
           <Europe places={view.places} />
+          {been.length > 0 && <Find />}
           {offer}
           {about}
         </>

@@ -17,7 +17,10 @@ const clock = () => style.mock.calls.at(-1)?.[0];
 beforeEach(() => {
   style = jest.spyOn(StatusBar, 'setStyle').mockImplementation(() => {});
 });
-afterEach(() => style.mockRestore());
+afterEach(() => {
+  jest.useRealTimers();
+  style.mockRestore();
+});
 
 it('закриває рівно місце під годинником, тож картки не проїжджають крізь час і заряд', async () => {
   await renderRouter({
@@ -77,5 +80,25 @@ it('«Рік у дорозі»: на синій сторінці годинни�
   await next();
   expect(clock()).toBe('light');
   await act(() => router.push('/share?what=year&page=title'));
+  expect(clock()).toBe('dark');
+});
+
+it('знайомство: на небі годинник білий, на папері темний', async () => {
+  useStore.setState({ ...demoData(today()), drafts: {}, onboarded: false, ready: true });
+  await renderRouter('./src/app', { initialUrl: '/welcome' });
+  expect(clock()).toBe('light');
+  jest.useFakeTimers();
+  await fireEvent.press(screen.getByRole('button', { name: 'Порахувати мої дні' }));
+  await act(() => jest.advanceTimersByTime(1000));
+  expect(clock()).toBe('dark');
+  expect(screen.getByTestId('brow', { includeHiddenElements: true })).toBeTruthy();
+});
+
+it.each(['/timeline', '/photos'])('%s: поки видно небо, годинник білий, а далі темний', async (initialUrl) => {
+  useStore.setState({ ...demoData(today()), drafts: {}, onboarded: true, ready: true });
+  await renderRouter('./src/app', { initialUrl });
+  expect(clock()).toBe('light');
+  await fireEvent(screen.getByTestId('sky'), 'layout', { nativeEvent: { layout: { x: 0, y: 0, width: 393, height: 420 } } });
+  await fireEvent.scroll(screen.getByTestId('found'), { nativeEvent: { contentOffset: { x: 0, y: 500 } } });
   expect(clock()).toBe('dark');
 });

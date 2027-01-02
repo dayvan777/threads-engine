@@ -15,11 +15,12 @@ import { countedDays, type Traveler } from '@/domain/travel';
 import type { Day } from '@/lib/dates';
 import { dateRangeSmart, dateSpan, dayMonth, dayMonthSmart, days } from '@/lib/uk';
 import { HIT, time, useTheme } from '@/theme';
+import type { WORDS } from './words';
 
 /** Клітинки під один день, від великої: беремо найбільшу, з якою поїздка вміщається в один рядок. */
 const CELLS = [16, 12, 10, 8];
 
-/** Дні поїздки хрестиками: товстий там, де є знімок, а де знімків немає, лише крейда. */
+/** Дні поїздки хрестиками: товстий там, де є точка, а де її немає, лише крейда. */
 const DayStrip = memo(function DayStrip({ seen, start, end, width }: { seen: readonly Day[]; start: Day; end: Day; width: number }) {
   const theme = useTheme();
   const { art, height } = useMemo(() => {
@@ -40,6 +41,7 @@ const DayStrip = memo(function DayStrip({ seen, start, end, width }: { seen: rea
 
 type Props = {
   found: Found;
+  words: (typeof WORDS)['photos'];
   /** Дати після виправлень. */
   dates: Span;
   on: boolean;
@@ -50,11 +52,11 @@ type Props = {
   onToggle: () => void;
   onDates: (dates: Span) => void;
   /** Додати лише цю: відкриває звичайну форму. Для неточних дат виправляє їх одразу. */
-  onAlone: () => void;
+  onAlone?: () => void;
 };
 
 /** Одна знахідка. Доки її не вибрано, нашивку лише накреслено крейдою. */
-export function StayCard({ found: f, dates, on, me, today, width, onToggle, onDates, onAlone }: Props) {
+export function StayCard({ found: f, words, dates, on, me, today, width, onToggle, onDates, onAlone }: Props) {
   const theme = useTheme();
   const [edit, setEdit] = useState(false);
   const { start, end } = dates;
@@ -64,14 +66,14 @@ export function StayCard({ found: f, dates, on, me, today, width, onToggle, onDa
   const free = countedDays(f.country, me, dates) === 0;
   const blank = guessed({ ...dates, seen: f.seen });
   const notes = [
-    f.edge && 'Знімки біля самого кордону: може, це ще Україна.',
-    f.was && `Зараз записано ${dateSpan(f.was.start, f.was.end)}, а знімки є і в інші дні.`,
+    f.edge && words.edge,
+    f.was && words.was(dateSpan(f.was.start, f.was.end)),
     f.transit && 'Проїздом.',
     free && `${c.in[0].toLocaleUpperCase('uk')}${c.in.slice(1)} дні не рахуються.`,
     f.via.length > 0 && `Дорогою: ${f.via.map((code) => country(code).name).join(', ')}.`,
   ].filter(Boolean);
   const name = `${c.name}, ${when}`;
-  const guess = blank > 0 && `${days(blank)} без знімків: це припущення`;
+  const guess = blank > 0 && `${days(blank)} ${words.blank}`;
   const size = 60;
   const column = width - 32 - size - 14 - 3;
   return (
@@ -132,7 +134,7 @@ export function StayCard({ found: f, dates, on, me, today, width, onToggle, onDa
             day={start}
             min={start - 60}
             max={end}
-            note={f.left === null ? undefined : `Останній знімок удома ${dayMonth(f.left)}`}
+            note={f.left === null ? undefined : `${words.left} ${dayMonth(f.left)}`}
             onChange={(day) => onDates({ start: day, end })}
           />
           {!f.open && (
@@ -141,7 +143,7 @@ export function StayCard({ found: f, dates, on, me, today, width, onToggle, onDa
               day={end}
               min={start}
               max={today}
-              note={f.back === null ? undefined : `Перший знімок удома ${dayMonth(f.back)}`}
+              note={f.back === null ? undefined : `${words.back} ${dayMonth(f.back)}`}
               onChange={(day) => onDates({ start, end: day })}
             />
           )}
@@ -155,10 +157,10 @@ export function StayCard({ found: f, dates, on, me, today, width, onToggle, onDa
               spoken={`${edit ? 'Готово' : 'Змінити дати'}: ${name}`}
               onPress={() => setEdit(!edit)}
             />
-            <Action label="Додати окремо" spoken={`Додати окремо: ${name}`} onPress={onAlone} />
+            {onAlone && <Action label="Додати окремо" spoken={`Додати окремо: ${name}`} onPress={onAlone} />}
           </>
         ) : (
-          <Action label="Виправити дати" spoken={`Виправити дати: ${name}`} onPress={onAlone} />
+          onAlone && <Action label="Виправити дати" spoken={`Виправити дати: ${name}`} onPress={onAlone} />
         )}
       </View>
     </Card>

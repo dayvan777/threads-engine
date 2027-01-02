@@ -116,6 +116,19 @@ it('з екрана картки Плюс веде назад до картки'
   expect(screen.queryByRole('button', { name: 'Вибрати вишивку' })).toBeNull();
 });
 
+it.each(['photos', 'timeline'])('від знайдених поїздок (%s) повертає до них же', async (from) => {
+  await open(`/plus?from=${from}`);
+  store.answer = bought({ productId: LIFE.id });
+  await press(/^Назавжди/, 'radio');
+  await press('Купити назавжди');
+  expect(screen.getByRole('button', { name: 'Повернутись до поїздок' })).toBeTruthy();
+});
+
+it('не продає того, що й так безкоштовне: знайдені поїздки можна додавати по одній', async () => {
+  await open();
+  expect(screen.getByText(/По одній безкоштовно/)).toBeTruthy();
+});
+
 it('відкриває з тією вишивкою, яку людина хотіла', async () => {
   await open('/plus?from=embroidery&style=kosmach');
   expect(screen.getByRole('radio', { name: 'Космацька', checked: true })).toBeTruthy();

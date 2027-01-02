@@ -18,6 +18,7 @@ import { crossing } from '@/data/crossings';
 import { WINDOW } from '@/domain/schengen';
 import { sayPlan } from '@/domain/say';
 import { checkTrip, countedParts, groupRoom, type PlanCheck, type Traveler, type Trip, untilOf } from '@/domain/travel';
+import type { Origin } from '@/features/found/target';
 import { TripPacking } from '@/features/guide/packing';
 import { Fixes, PeopleAnswer } from '@/features/plan/verdict';
 import { slider } from '@/lib/a11y';
@@ -35,17 +36,17 @@ const WEB = process.env.EXPO_OS === 'web';
 
 /** Поїздка: спершу відповідь, редагування в тій самій шторці. */
 export function TripSheet() {
-  const { id, from } = useLocalSearchParams<{ id?: string; from?: 'photos' }>();
+  const { id, from } = useLocalSearchParams<{ id?: string; from?: Origin }>();
   const trip = useStore((s) => s.trips.find((t) => t.id === id));
   const [editing, setEditing] = useState(false);
   // Редактор щоразу відкривається заново: дати могли щойно посунути у відповіді.
-  if (editing || !trip) return <TripEditor trip={trip} found={from === 'photos'} onSaved={trip ? () => setEditing(false) : leave} />;
+  if (editing || !trip) return <TripEditor trip={trip} found={from !== undefined} onSaved={trip ? () => setEditing(false) : leave} />;
   return <TripView trip={trip} onEdit={() => setEditing(true)} />;
 }
 
 const NEW = { country: 'PL', start: null, end: null, open: false } as const;
 
-/** `found`: дати щойно знайшлись у фото, це не забута чернетка. */
+/** `found`: дати щойно знайшлись у фото чи у Хронології, це не забута чернетка. */
 function TripEditor({ trip, found, onSaved }: { trip: Trip | undefined; found: boolean; onSaved: () => void }) {
   const theme = useTheme();
   const today = useToday();

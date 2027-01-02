@@ -120,11 +120,12 @@ export function clockTime(at: number): string {
   return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
 }
 
-/** Нерозривні пробіли: число не відривається від слова, прийменник не висить у кінці рядка. */
+/** Нерозривні пробіли: число не відривається від слова, прийменник не висить у кінці рядка, назва файла ціла. */
 export const glue = (text: string): string =>
   text
     .replace(/(?<=^|[\s(«])([а-яіїєґ]{1,2}) /gi, '$1\u00A0')
     .replace(/(\d) (?=[а-яіїєґ])/gi, '$1\u00A0')
     .replace(/год (?=\d)/g, 'год\u00A0')
     .replace(/ (?=–)/g, '\u00A0')
-    .replace(/(\d)–(?=\d)/g, '$1\u2060–\u2060');
+    .replace(/(\d)–(?=\d)/g, '$1\u2060–\u2060')
+    .replace(/-(?=\w+\.json)/g, '-\u2060');

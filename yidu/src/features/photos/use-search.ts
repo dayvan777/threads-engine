@@ -5,6 +5,7 @@ import { scan } from '@/domain/scan';
 import { type Depth, type Shot, SINCE } from '@/domain/stays';
 import type { Traveler, Trip } from '@/domain/travel';
 import { countryAt } from '@/domain/where';
+import { BEFORE, BLINK, LANDING } from '@/features/found/pace';
 import type { Day } from '@/lib/dates';
 import { askPhotos, phoneLibrary, pickPhotos } from '@/lib/photos';
 import { exampleLibrary, exampleShots } from './example';
@@ -22,19 +23,14 @@ type State = {
   limited: boolean;
 };
 
-/** Поїздка могла початись до потрібного нам часу: зазираємо ще на місяць, щоб знайти її справжній перший день. */
-const BEFORE = 30;
-/** Останній нашивці треба впасти, перш ніж показати результат. */
-const LANDING = 900;
-/** Екран не встигає за телефоном: досить дванадцяти змін за секунду. */
-const BLINK = 80;
 /** Скільки триває вигаданий пошук. Без руху чекати нема чого. */
 const PACE: Record<Depth, number> = { count: 640, europe: 190 };
 
 /** Пошук поїздок у знімках: дозвіл, хід, зупинка. `example`: шукати у вигаданих знімках цих людей. */
 export function useSearch(today: Day, example: { trips: readonly Trip[]; me: Traveler } | null) {
   const calm = useReducedMotion();
-  const [state, setState] = useState<State>({ stage: 'start', depth: 'count', shots: [], lands: [], day: today, done: 0, limited: false });
+  const blank: State = { stage: 'start', depth: 'count', shots: [], lands: [], day: today, done: 0, limited: false };
+  const [state, setState] = useState(blank);
   const run = useRef<AbortController | null>(null);
   const waiting = useRef<(() => void) | null>(null);
   const trips = example?.trips;
@@ -95,6 +91,12 @@ export function useSearch(today: Day, example: { trips: readonly Trip[]; me: Tra
     start,
     /** Досить: лишаємо те, що вже знайшлось. */
     stop: () => run.current?.abort(),
+    /** Забути цей пошук. */
+    reset() {
+      run.current?.abort();
+      run.current = null;
+      setState(blank);
+    },
     setDepth: (depth: Depth) => setState((s) => ({ ...s, depth })),
     /** Відкрити застосунку більше знімків і пошукати ще раз. */
     pickMore: () => {

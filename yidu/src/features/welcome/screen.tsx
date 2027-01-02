@@ -4,6 +4,7 @@ import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, w
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LAND, sunRise } from '@/art/scene';
 import { Amount } from '@/components/amount';
+import { Brow, useSky } from '@/components/brow';
 import { Button, Chip, Chips, IconButton } from '@/components/button';
 import { Calendar } from '@/components/calendar';
 import { Card, List, Row, Section } from '@/components/card';
@@ -30,9 +31,14 @@ import { REGIONS, type StyleId, styleOf } from '@/data/embroidery';
 import { emptyData } from '@/domain/changes';
 import { passportOf } from '@/domain/passport';
 import { FIRST, regionStyles } from '@/domain/plus';
+import { addFound } from '@/domain/stays';
 import { KindCards, PermitFields } from '@/features/family/status';
+import { type Target, trips as tripsWord } from '@/features/found/target';
 import { rowOf } from '@/features/passport/cloth';
+import { PhotosFlow } from '@/features/photos/screen';
+import { useSearch } from '@/features/photos/use-search';
 import { Preview } from '@/features/rushnyk/picker';
+import { TimelineFlow } from '@/features/timeline/screen';
 import { sayAnswer } from '@/domain/say';
 import { LIMIT, WINDOW } from '@/domain/schengen';
 import { overview, type Status, tally, type Traveler, type Trip, tripEnd, tripStart, WARN_AT } from '@/domain/travel';
@@ -45,6 +51,7 @@ import { useDraft } from '@/state/drafts';
 import { useToday } from '@/state/hooks';
 import { useStore } from '@/state/store';
 import { HIT, radius, time, useLayout, useTheme } from '@/theme';
+import { FindCard, FindMore } from './find';
 
 type Step = 'hello' | 'status' | 'trips' | 'kin' | 'answer';
 
@@ -61,11 +68,41 @@ export function WelcomeScreen() {
   const { id, status, trips } = value;
   const me: Traveler = { id, name: 'Я', child: false, status, passport: {} };
   const { layer, flood } = useFlood();
+  const photos = useSearch(today, null);
+  const [maps, setMaps] = useState(false);
+  /** Скільки поїздок принесла остання розвідка. */
+  const [found, setFound] = useState(0);
+  const back = () => {
+    photos.reset();
+    setMaps(false);
+  };
+  /** Знайдене лягає в чернетку цього кроку: до «Рушаймо!» нічого ще не записано. */
+  const target: Target = {
+    me,
+    travelers: [me],
+    trips,
+    first: true,
+    add(picks) {
+      patch({ trips: addFound({ ...emptyData(), travelers: [me], trips }, picks, [id], today, newId).trips });
+      haptic.sew();
+      setFound(picks.length);
+      back();
+    },
+    go(origin) {
+      back();
+      if (origin === 'timeline') setMaps(true);
+      else void photos.start();
+    },
+    byHand: back,
+    leave: back,
+  };
   const begin = () => {
     const data = emptyData();
     start({ ...data, travelers: [me], activeId: id, trips, settings: { ...data.settings, ...kin } });
   };
 
+  if (photos.stage !== 'start') return <PhotosFlow search={photos} target={target} example={false} />;
+  if (maps) return <TimelineFlow target={target} />;
   return (
     <View role="main" style={{ flex: 1, backgroundColor: theme.paper }}>
       {step === 'hello' && (
@@ -83,7 +120,12 @@ export function WelcomeScreen() {
         <TripsStep
           me={me}
           trips={trips}
-          onChange={(next) => patch({ trips: next })}
+          found={found}
+          onFind={target.go}
+          onChange={(next) => {
+            setFound(0);
+            patch({ trips: next });
+          }}
           today={today}
           onBack={() => setStep('status')}
           onDone={() => setStep('kin')}
@@ -186,6 +228,7 @@ function Hello({ onStart, onDemo }: { onStart: (event?: GestureResponderEvent) =
           </View>
         </View>
       </ScrollView>
+      <Brow sky={c} />
     </View>
   );
 }
@@ -194,8 +237,7 @@ type FrameProps = {
   title: string;
   /** Що каже Клек: питання або що робити зараз. */
   says: string;
-  /** Поруч зі словами Клека. */
-  trail?: ReactNode;
+  /** Щоразу, як число міняється, Клек підстрибує. */
   cheer?: number;
   /** Який це крок із трьох. */
   step: number;
@@ -250,7 +292,7 @@ function Thread({ step }: { step: number }) {
   );
 }
 
-function Frame({ title, says, trail, cheer, step, children, footer, onBack, aside }: FrameProps) {
+function Frame({ title, says, cheer, step, children, footer, onBack, aside }: FrameProps) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   // Телефон боком: закріплена кнопка забрала б чверть екрана, тож вона їде разом із вмістом.
@@ -267,7 +309,7 @@ function Frame({ title, says, trail, cheer, step, children, footer, onBack, asid
               <View style={{ minWidth: HIT, alignItems: 'flex-end' }}>{aside}</View>
             </View>
             <T v="title">{title}</T>
-            <Says live cheer={cheer} trail={trail}>
+            <Says live cheer={cheer}>
               {says}
             </Says>
           </View>
@@ -289,6 +331,7 @@ function Frame({ title, says, trail, cheer, step, children, footer, onBack, asid
           <View style={{ width: '100%', maxWidth: 560, marginHorizontal: 'auto' }}>{footer}</View>
         </View>
       )}
+      <Brow />
     </View>
   );
 }
@@ -315,13 +358,28 @@ function StatusStep({ value, onChange, onBack, onDone }: StatusProps) {
   );
 }
 
-type TripsProps = { me: Traveler; trips: Trip[]; onChange: (trips: Trip[]) => void; today: Day; onBack: () => void; onDone: () => void };
+type TripsProps = {
+  me: Traveler;
+  trips: Trip[];
+  /** Скільки з них щойно знайшлось. */
+  found: number;
+  onFind: Target['go'];
+  onChange: (trips: Trip[]) => void;
+  today: Day;
+  onBack: () => void;
+  onDone: () => void;
+};
 
-/** Країна, день в'їзду, день виїзду, і так для кожної поїздки. Календар не рухається з місця, скільки б їх не додали. */
-function TripsStep({ me, trips, onChange, today, onBack, onDone }: TripsProps) {
+/**
+ * Поїздки знаходяться самі або людина ставить їх у календарі: країна, день в'їзду, день виїзду.
+ * Що вже було, лежить згори, а поставлене щойно лягає під календар: він не рухається з місця, скільки б їх не додали.
+ */
+function TripsStep({ me, trips, found, onFind, onChange, today, onBack, onDone }: TripsProps) {
   const theme = useTheme();
   const [code, setCode] = useState<CountryCode>('PL');
   const [start, setStart] = useState<Day | null>(null);
+  const [early] = useState(() => new Set(trips.map((t) => t.id)));
+  const ready = trips.filter((t) => early.has(t.id)).sort((a, b) => tripStart(b) - tripStart(a));
   const { used } = overview(trips, me, today, today);
 
   const add = (from: Day, to: Day | null) => {
@@ -337,36 +395,18 @@ function TripsStep({ me, trips, onChange, today, onBack, onDone }: TripsProps) {
     code: t.country,
   }));
 
-  const says =
-    start === null ? (trips.length ? "Ще поїздка? Вибери день в'їзду" : "Вибери країну, а в календарі день в'їзду") : 'Тепер день виїзду';
+  const says = found
+    ? `Додано ${tripsWord(found)}. Усе\u00a0правильно?`
+    : ready.length
+      ? 'Ось твої поїздки. Усе\u00a0правильно?'
+      : 'Можна не згадувати: пошукаю\u00a0сам';
+  const remove = (trip: Trip) => onChange(trips.filter((t) => t.id !== trip.id));
   return (
     <Frame
       step={2}
       title="Поїздки за 180 днів"
       says={says}
       cheer={trips.length}
-      trail={
-        start !== null && (
-          <Press
-            onPress={() => setStart(null)}
-            feel="tick"
-            accessibilityLabel={`Скинути день в'їзду, ${dayMonth(start)}`}
-            style={{
-              height: HIT,
-              flexDirection: 'row',
-              alignItems: 'center',
-              gap: 8,
-              paddingLeft: 14,
-              paddingRight: 10,
-              borderRadius: radius.full,
-              backgroundColor: theme.fillStrong,
-            }}
-          >
-            <T v="smallStrong">{`з ${dayMonth(start)}`}</T>
-            <Icon name="x" size={16} />
-          </Press>
-        )
-      }
       onBack={onBack}
       aside={
         <View accessible accessibilityLiveRegion="polite" accessibilityLabel={`Використано ${used} з ${LIMIT} днів`}>
@@ -375,47 +415,85 @@ function TripsStep({ me, trips, onChange, today, onBack, onDone }: TripsProps) {
       }
       footer={
         start === null ? (
-          <Button label={trips.length ? 'Вибрати вишивку' : 'Поїздок не було'} onPress={onDone} />
+          <Button
+            kind={trips.length ? 'primary' : 'secondary'}
+            label={trips.length ? 'Вибрати вишивку' : 'Поїздок не було'}
+            onPress={onDone}
+          />
         ) : (
           <Button kind="secondary" label="Виїзду ще не було, я там" onPress={() => add(start, null)} />
         )
       }
     >
-      <View style={{ gap: 16 }}>
-        <CountryPicker row schengen value={code} onChange={setCode} />
-        <Card pad={12}>
-          <Calendar
-            value={{ start, end: null }}
-            onPick={(day) => (start === null || day < start ? setStart(day) : add(start, day))}
-            today={today}
-            trips={been}
-            min={today - WINDOW + 1}
-            max={today}
-          />
-        </Card>
-        {trips.length > 0 && (
-          <List>
-            {trips.map((t) => (
-              <Row
-                key={t.id}
-                lead={<CountryPatch code={t.country} size={40} />}
-                title={country(t.country).name}
-                subtitle={`${dateRange(tripStart(t), tripEnd(t, today))}, ${t.end === null ? 'ще там' : days(tripEnd(t, today) - tripStart(t) + 1)}`}
-                trail={
-                  <IconButton
-                    kind="ghost"
-                    icon="x"
-                    label={`Прибрати поїздку ${country(t.country).to}`}
-                    iconSize={18}
-                    onPress={() => onChange(trips.filter((x) => x.id !== t.id))}
-                  />
-                }
-              />
-            ))}
-          </List>
-        )}
-      </View>
+      {ready.length ? <TripList trips={ready} today={today} onRemove={remove} /> : <FindCard onFind={onFind} />}
+      <Section title={ready.length ? 'Бракує якоїсь?' : 'Або познач у календарі'}>
+        <View style={{ gap: 16 }}>
+          {ready.length > 0 && <FindMore onFind={onFind} />}
+          <View style={{ minHeight: HIT, marginVertical: -8, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+            <T accessibilityLiveRegion="polite" style={{ flex: 1 }}>
+              {start === null ? "Вибери країну й день в'їзду" : 'Тепер день виїзду'}
+            </T>
+            {start !== null && (
+              <Press
+                onPress={() => setStart(null)}
+                feel="tick"
+                accessibilityLabel={`Скинути день в'їзду, ${dayMonth(start)}`}
+                style={{
+                  height: HIT,
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  gap: 8,
+                  paddingLeft: 14,
+                  paddingRight: 10,
+                  borderRadius: radius.full,
+                  backgroundColor: theme.fillStrong,
+                }}
+              >
+                <T v="smallStrong">{`з ${dayMonth(start)}`}</T>
+                <Icon name="x" size={16} />
+              </Press>
+            )}
+          </View>
+          <CountryPicker row schengen value={code} onChange={setCode} />
+          <Card pad={12}>
+            <Calendar
+              value={{ start, end: null }}
+              onPick={(day) => (start === null || day < start ? setStart(day) : add(start, day))}
+              today={today}
+              trips={been}
+              min={today - WINDOW + 1}
+              max={today}
+            />
+          </Card>
+          <TripList trips={trips.filter((t) => !early.has(t.id))} today={today} onRemove={remove} />
+        </View>
+      </Section>
     </Frame>
+  );
+}
+
+function TripList({ trips, today, onRemove }: { trips: Trip[]; today: Day; onRemove: (trip: Trip) => void }) {
+  if (trips.length === 0) return null;
+  return (
+    <List>
+      {trips.map((t) => (
+        <Row
+          key={t.id}
+          lead={<CountryPatch code={t.country} size={40} />}
+          title={country(t.country).name}
+          subtitle={`${dateRange(tripStart(t), tripEnd(t, today))}, ${t.end === null ? 'ще там' : days(tripEnd(t, today) - tripStart(t) + 1)}`}
+          trail={
+            <IconButton
+              kind="ghost"
+              icon="x"
+              label={`Прибрати поїздку ${country(t.country).to}`}
+              iconSize={18}
+              onPress={() => onRemove(t)}
+            />
+          }
+        />
+      ))}
+    </List>
   );
 }
 
@@ -524,11 +602,13 @@ function Answer({ me, trips, kin, today, onDone, onBack }: AnswerProps) {
   const shown = rows.length > ROWS + 1 ? rows.slice(-ROWS) : rows;
   const rest = rows.slice(0, rows.length - shown.length);
   const klek = storkSize(96);
+  const sky = useSky();
   return (
     <View style={{ flex: 1, backgroundColor: theme.paper }}>
       <Weave />
-      <ScrollView contentContainerStyle={{ paddingBottom: 32 }}>
+      <ScrollView onScroll={sky.onScroll} scrollEventThrottle={16} contentContainerStyle={{ paddingBottom: 32 }}>
         <Animated.View
+          onLayout={sky.onLayout}
           style={{
             backgroundColor: c.bg,
             paddingTop: insets.top + 8,
@@ -612,6 +692,7 @@ function Answer({ me, trips, kin, today, onDone, onBack }: AnswerProps) {
           <Button kind="go" label="Рушаймо!" onPress={onDone} />
         </View>
       </View>
+      <Brow sky={sky.over && c} />
     </View>
   );
 }
