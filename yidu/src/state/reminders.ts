@@ -28,14 +28,14 @@ export function useReminderSync() {
   const ready = useStore((s) => s.ready);
   const trips = useStore((s) => s.trips);
   const travelers = useStore((s) => s.travelers);
-  const { limitReminders: limit, passportReminders: passport, sample } = useStore((s) => s.settings);
+  const { limitReminders: limit, passportReminders: passport, greenCard, sample } = useStore((s) => s.settings);
   // Поза покупкою це null, тож перемикач не чіпає решту нагадувань.
   const renewal = usePlusStore((s) => (s.remind ? s.renewal : null));
   const plan = useMemo(() => {
     // Вигадані люди з прикладу нікого не повинні будити.
-    const own = sample ? [] : planReminders({ trips, travelers, now: today, limit, passport });
+    const own = sample ? [] : planReminders({ trips, travelers, now: today, limit, passport, greenCard });
     return JSON.stringify(renewal ? [...own, renewalReminder(renewal)] : own);
-  }, [trips, travelers, today, limit, passport, sample, renewal]);
+  }, [trips, travelers, today, limit, passport, greenCard, sample, renewal]);
 
   useEffect(() => {
     if (!NOTIFY) return;

@@ -139,4 +139,9 @@ describe('вишивка роду і звуки у збережених нала
       phoneOf: null,
     });
   });
+
+  it('строк Зеленої картки зберігається, а зіпсований не читається', () => {
+    expect(read({ greenCard: '2027-03-12' }).greenCard).toBe('2027-03-12');
+    expect(read({ greenCard: '12.03.2027' }).greenCard).toBeNull();
+  });
 });

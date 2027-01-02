@@ -9,7 +9,9 @@ import { Token } from '@/components/token';
 import { sayShort } from '@/domain/say';
 import { overview } from '@/domain/travel';
 import { EmbroideryRow, PlusCard } from '@/features/plus/card';
+import { toDay } from '@/lib/dates';
 import { NOTIFY } from '@/lib/notify';
+import { dayMonthYear } from '@/lib/uk';
 import { useToday } from '@/state/hooks';
 import { allowReminders, useAccess } from '@/state/reminders';
 import { useStore } from '@/state/store';
@@ -113,14 +115,24 @@ function Family() {
 }
 
 function Reminders() {
-  const { limitReminders, passportReminders, sample } = useStore((s) => s.settings);
+  const { limitReminders, passportReminders, greenCard, sample } = useStore((s) => s.settings);
   const set = useStore((s) => s.set);
   const access = useAccess((s) => s.access);
 
+  const card = (
+    <Row
+      icon="car-fill"
+      tone="green"
+      title="Зелена картка"
+      subtitle={greenCard ? `Діє до ${dayMonthYear(toDay(greenCard))}` : 'Запиши строк, і за тиждень нагадаю про нову'}
+      onPress={() => router.push('/green-card')}
+    />
+  );
   if (!NOTIFY)
     return (
       <Section title="Нагадування">
         <Says mood="sleep">Нагадую лише в застосунку на iPhone. Сторінка в браузері так не вміє.</Says>
+        <List>{card}</List>
       </Section>
     );
 
@@ -136,7 +148,7 @@ function Reminders() {
           icon="bell-fill"
           tone="yellow"
           title="Про дні й поїздки"
-          subtitle="За 14, 7, 3 і 1 день до ліміту та напередодні дороги"
+          subtitle="За 14, 7, 3 і 1 день до ліміту, за 10 днів про дорогу додому і напередодні поїздки"
           value={on && limitReminders}
           onChange={(value) => change({ limitReminders: value })}
         />
@@ -148,6 +160,7 @@ function Reminders() {
           value={on && passportReminders}
           onChange={(value) => change({ passportReminders: value })}
         />
+        {card}
         {access === 'denied' && (
           <Row
             icon="gear-fill"

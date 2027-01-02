@@ -11,6 +11,7 @@ export function DateInput({
   onChange,
   hint,
   check,
+  required,
 }: {
   label: string;
   /** Повна назва для VoiceOver, коли на екрані досить короткої. */
@@ -20,6 +21,8 @@ export function DateInput({
   hint?: string;
   /** Чому ця дата не підходить. null: підходить. */
   check?: (value: ISODate) => string | null;
+  /** Що сказати, коли без цієї дати зберігати нічого. */
+  required?: string;
 }) {
   const [text, setText] = useState(() => isoToInput(value));
   return (
@@ -34,7 +37,7 @@ export function DateInput({
       inputAccessoryViewButtonLabel="Готово"
       maxLength={10}
       check={(typed) => {
-        if (typed === '') return null;
+        if (typed === '') return required ?? null;
         const iso = parseDateInput(typed);
         return iso ? (check?.(iso) ?? null) : 'Такої дати немає. Напиши як 05.01.2027';
       }}

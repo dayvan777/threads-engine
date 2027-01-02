@@ -35,6 +35,7 @@ const readSettings = (x: unknown): Settings => {
     sample: flag('sample'),
     remindersAsked: flag('remindersAsked'),
     wroteFor: typeof s.wroteFor === 'string' ? s.wroteFor : null,
+    greenCard: isDate(s.greenCard) ? s.greenCard : null,
     reviewAsked: isDate(s.reviewAsked) ? s.reviewAsked : null,
   };
 };

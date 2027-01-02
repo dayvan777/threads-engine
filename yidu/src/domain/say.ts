@@ -55,7 +55,8 @@ export function sayShort(o: Overview): string {
   return o.inside && o.days === 0 ? 'останній день' : `${days(o.days)}, до ${dayMonth(o.until)}`;
 }
 
-const names = (list: readonly { name: string }[]) =>
+/** «Олена, Андрій та Софійка» */
+export const names = (list: readonly { name: string }[]) =>
   list
     .map((p) => p.name)
     .join(', ')

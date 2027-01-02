@@ -29,9 +29,11 @@ const KLEK = 104;
 export function Packing({ trip }: { trip: Trip }) {
   const travelers = useStore((s) => s.travelers);
   const checked = useStore((s) => s.checks[trip.id] ?? none);
+  const greenCard = useStore((s) => s.settings.greenCard);
   const items = checklistFor(
     trip,
     travelers.filter((t) => trip.travelerIds.includes(t.id)),
+    greenCard,
   );
   return (
     <View style={{ gap: 16 }}>
@@ -45,9 +47,11 @@ export function Packing({ trip }: { trip: Trip }) {
 export function TripPacking({ trip }: { trip: Trip }) {
   const travelers = useStore((s) => s.travelers);
   const checked = useStore((s) => s.checks[trip.id] ?? none);
+  const greenCard = useStore((s) => s.settings.greenCard);
   const items = checklistFor(
     trip,
     travelers.filter((t) => trip.travelerIds.includes(t.id)),
+    greenCard,
   );
   const packed = checked.filter((id) => items.some((x) => x.id === id));
   return (

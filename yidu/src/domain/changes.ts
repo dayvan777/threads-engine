@@ -45,6 +45,8 @@ export type Settings = {
   remindersAsked: boolean;
   /** Поїздка, про яку рідним уже написали: Клек більше не нагадує. */
   wroteFor: string | null;
+  /** До якого дня діє Зелена картка на авто. null: не записано. */
+  greenCard: ISODate | null;
   /** Коли востаннє просили App Store показати вікно з відгуком. */
   reviewAsked: ISODate | null;
 };
@@ -80,6 +82,7 @@ export const defaultSettings: Settings = {
   sample: false,
   remindersAsked: false,
   wroteFor: null,
+  greenCard: null,
   reviewAsked: null,
 };
 

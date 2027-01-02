@@ -3,7 +3,7 @@ import { View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { Amount } from '@/components/amount';
 import { IconButton } from '@/components/button';
-import { Card } from '@/components/card';
+import { Card, STITCHED } from '@/components/card';
 import { Check } from '@/components/check';
 import { Icon } from '@/components/icon';
 import { TextLink } from '@/components/link';
@@ -12,7 +12,7 @@ import { useOpen } from '@/components/sheet';
 import { T } from '@/components/text';
 import { Token } from '@/components/token';
 import { article } from '@/data/guide';
-import { shop } from '@/data/shops';
+import { PAID_NOTE, shop } from '@/data/shops';
 import { byTime, type CheckItem, progress, type When } from '@/domain/checklist';
 import type { Trip } from '@/domain/travel';
 import { haptic } from '@/lib/haptics';
@@ -105,6 +105,7 @@ function Item({ item, on, onToggle }: { item: CheckItem; on: boolean; onToggle: 
   const about = article(item.article);
   const open = useOpen();
   const buy = item.shop && !on && shop(item.shop);
+  const written = useStore((s) => s.settings.greenCard !== null);
   return (
     <View>
       <View style={{ flexDirection: 'row', alignItems: 'center', paddingRight: 12 }}>
@@ -163,12 +164,23 @@ function Item({ item, on, onToggle }: { item: CheckItem; on: boolean; onToggle: 
         </Press>
         {about && <IconButton icon="info" label={`Стаття «${about.title}»`} kind="ghost" onPress={() => open(`/article/${about.id}`)} />}
       </View>
+      {item.term && (
+        <Press
+          onPress={() => open('/green-card')}
+          accessibilityLabel={written ? 'Змінити строк Зеленої картки' : 'Записати строк Зеленої картки'}
+          style={{ alignSelf: 'flex-start', minHeight: HIT, justifyContent: 'center', marginLeft: 76, marginTop: -6 }}
+        >
+          <T v="smallStrong" color={theme.text.go} style={STITCHED}>
+            {written ? 'Змінити строк' : 'Записати, до якого числа діє'}
+          </T>
+        </Press>
+      )}
       {buy && (
         <View style={{ paddingLeft: 76, paddingRight: 20, paddingBottom: 10 }}>
           <TextLink title={buy.label} url={buy.url} />
           {buy.paid && (
             <T v="meta" color={theme.sub}>
-              Партнерське посилання: ціна для тебе та сама, а Їду отримає відсоток.
+              {PAID_NOTE}
             </T>
           )}
         </View>

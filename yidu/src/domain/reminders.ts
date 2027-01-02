@@ -1,11 +1,14 @@
 import { country } from '@/data/countries';
-import { addMonths, at, type Day, toDay } from '@/lib/dates';
+import { addMonths, at, type Day, type ISODate, toDay } from '@/lib/dates';
 import { dateRange, dayMonth, dayMonthYear, days } from '@/lib/uk';
-import { countedParts, currentTrip, overview, permitOn, type Traveler, type Trip, tripEnd, tripStart } from './travel';
+import { uncovered } from './green-card';
+import { HOME_AT, homeDays, lastDay } from './homeward';
+import { names } from './say';
+import { permitOn, type Traveler, type Trip, tripEnd, tripStart } from './travel';
 
 export type Reminder = {
   id: string;
-  kind: 'limit' | 'trip' | 'passport' | 'plus';
+  kind: 'limit' | 'home' | 'trip' | 'passport' | 'car' | 'plus';
   day: Day;
   title: string;
   body: string;
@@ -19,29 +22,29 @@ type Input = {
   now: Day;
   limit: boolean;
   passport: boolean;
+  /** До якого дня діє Зелена картка, якщо людина це записала. */
+  greenCard?: ISODate | null;
 };
 
 const BEFORE_LIMIT = [14, 7, 3, 1];
+/** За скільки днів до кінця Зеленої картки шукати нову. */
+export const CARD_AT = 7;
 const HOUR = 10;
 
 /** Десята ранку того дня за годинником телефона. */
 export const fireAt = (day: Day): Date => at(day, HOUR);
 
 /** Які сповіщення варто поставити зараз. Сьогоднішні теж тут: чи минула вже їхня година, вирішує той, хто ставить. */
-export function planReminders({ trips, travelers, now, limit, passport }: Input): Reminder[] {
+export function planReminders({ trips, travelers, now, limit, passport, greenCard }: Input): Reminder[] {
   const list: Reminder[] = [];
   const add = (r: Reminder) => r.day >= now && list.push(r);
 
   if (limit) {
     for (const person of travelers) {
-      const here = currentTrip(trips, person, now);
-      if (!here) continue;
-      // Поки діє захист чи посвідка, дні не йдуть. Рахуємо від першого, який уже рахується.
-      const [counted] = countedParts(here.country, person, { start: now, end: here.end === null ? Infinity : tripEnd(here, now) });
-      if (!counted) continue;
-      const { until } = overview(trips, person, counted.start, now);
       // Якщо людина й так виїжджає раніше, лякати її лімітом немає сенсу.
-      if (until === null || (here.end !== null && tripEnd(here, now) < until)) continue;
+      const last = lastDay(trips, person, now);
+      if (!last) continue;
+      const { until } = last;
       for (const n of BEFORE_LIMIT)
         add({
           id: `limit-${person.id}-${n}`,
@@ -52,6 +55,16 @@ export function planReminders({ trips, travelers, now, limit, passport }: Input)
           href: '/',
         });
     }
+
+    for (const { trip, who, until } of homeDays(trips, travelers, now))
+      add({
+        id: `home-${trip.id}`,
+        kind: 'home',
+        day: until - HOME_AT,
+        title: `${names(who)}: час додому`,
+        body: `Останній день у Шенгені ${dayMonth(until)}. Вибери день дороги із запасом на чергу.`,
+        href: '/',
+      });
 
     for (const trip of trips) {
       const start = tripStart(trip);
@@ -89,6 +102,22 @@ export function planReminders({ trips, travelers, now, limit, passport }: Input)
         });
       }
     }
+  }
+
+  // Строк людина записала сама, саме щоб про нього нагадали, тож окремого перемикача тут немає.
+  if (greenCard) {
+    const until = toDay(greenCard);
+    const trip = uncovered(greenCard, trips, now);
+    add({
+      id: 'green-card',
+      kind: 'car',
+      day: until - CARD_AT,
+      title: `Зелена картка діє до ${dayMonth(until)}`,
+      body: trip
+        ? `На поїздку ${country(trip.country).to}, ${dateRange(tripStart(trip), tripEnd(trip, now))}, її не вистачить. Оформи нову завчасно.`
+        : 'Знову за кермо? Нова починає діяти лише наступного дня після покупки.',
+      href: '/green-card',
+    });
   }
 
   return list.sort((a, b) => a.day - b.day);

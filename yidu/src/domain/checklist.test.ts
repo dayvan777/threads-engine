@@ -101,3 +101,27 @@ it('розкладає пункти за часом і нічого не губ�
 it('порожніх груп не показує', () => {
   expect(byTime(checklistFor(trip({ country: 'MD' }), [person()])).map((g) => g.id)).toEqual(['ahead', 'bag']);
 });
+
+describe('строк Зеленої картки', () => {
+  const card = (t: Partial<Trip>, until: string | null) =>
+    checklistFor(trip({ transport: 'car', ...t }), [person()], until).find((x) => x.id === 'green-card');
+
+  it('не записано: підказує купити й дає записати строк', () => {
+    expect(card({}, null)).toMatchObject({ hint: 'Діє з наступного дня після покупки', shop: 'green-card' });
+    expect(card({}, null)?.alert).toBeUndefined();
+  });
+
+  it('вистачає до останнього дня поїздки: купувати нічого', () => {
+    expect(card({}, iso(16))).toMatchObject({ hint: `Діє до 10 січня 2027, на поїздку вистачить` });
+    expect(card({}, iso(16))?.shop).toBeUndefined();
+  });
+
+  it('скінчиться в дорозі: попереджає і показує, де оформити', () => {
+    expect(card({}, iso(15))).toMatchObject({ alert: 'Діє лише до 9 січня 2027. На цю поїздку не вистачить', shop: 'green-card' });
+  });
+
+  it('дати виїзду ще немає: досить, щоб діяла на день в’їзду', () => {
+    expect(card({ end: null }, iso(9))?.alert).toBeUndefined();
+    expect(card({ end: null }, iso(8))?.alert).toBeDefined();
+  });
+});

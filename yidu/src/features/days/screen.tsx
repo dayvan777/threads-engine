@@ -11,6 +11,7 @@ import { useActive, useToday } from '@/state/hooks';
 import { useStore } from '@/state/store';
 import { useLayout, useTheme } from '@/theme';
 import { Hero } from './hero';
+import { HomeCard } from './home-card';
 import { AskCard, PocketCard, useOpenAsk } from './pocket';
 import { KinSection } from '@/features/kin/section';
 import { YearCard } from '@/features/year/card';
@@ -55,6 +56,7 @@ export function DaysScreen() {
       <PocketCard />
       {ask && <AskCard ask={ask} />}
       <WriteHomeCard person={person} today={today} />
+      <HomeCard person={person} today={today} />
       {here ? checkIn : next}
       {YEAR_MONTHS.includes(yearMonth(today).month) && <YearCard />}
       <PassportAlert person={person} today={today} />

@@ -1,8 +1,9 @@
 import { country, type CountryCode } from '@/data/countries';
 import type { ArticleId } from '@/data/guide';
 import type { ShopId } from '@/data/shops';
-import { toDay } from '@/lib/dates';
+import { type ISODate, toDay } from '@/lib/dates';
 import { dayMonthYear } from '@/lib/uk';
+import { covers } from './green-card';
 import { checkPassport, permitsOn, type Traveler, type Trip, tripStart } from './travel';
 
 /** Коли про це думати: за тижні до поїздки, напередодні чи вже на кордоні. */
@@ -19,6 +20,8 @@ export type CheckItem = {
   article?: ArticleId;
   /** Де це оформити. */
   shop?: ShopId;
+  /** Має строк, який можна записати, щоб про нього нагадали. */
+  term?: boolean;
 };
 
 /** Скільки грошей вважають достатнім. */
@@ -43,8 +46,17 @@ function passportAlert(trip: Trip, people: readonly Traveler[]): string | undefi
   return problems.length ? problems.join('. ') : undefined;
 }
 
-/** Що взяти саме в цю поїздку: залежить від транспорту, країни і того, хто їде. */
-export function checklistFor(trip: Trip, people: readonly Traveler[]): CheckItem[] {
+/** Купувати нову картку треба, лише поки старої немає або її не вистачить. */
+function greenCardItem(trip: Trip, until: ISODate | null): Pick<CheckItem, 'hint' | 'alert' | 'shop'> {
+  if (!until) return { hint: 'Діє з наступного дня після покупки', shop: 'green-card' };
+  const date = dayMonthYear(toDay(until));
+  return covers(until, trip)
+    ? { hint: `Діє до ${date}, на поїздку вистачить` }
+    : { alert: `Діє лише до ${date}. На цю поїздку не вистачить`, shop: 'green-card' };
+}
+
+/** Що взяти саме в цю поїздку: залежить від транспорту, країни і того, хто їде. `greenCard`: до якого дня вона діє, якщо записано. */
+export function checklistFor(trip: Trip, people: readonly Traveler[], greenCard: ISODate | null = null): CheckItem[] {
   const place = country(trip.country);
   const car = trip.transport === 'car';
   const items: (CheckItem | false)[] = [
@@ -105,9 +117,9 @@ export function checklistFor(trip: Trip, people: readonly Traveler[]): CheckItem
       id: 'green-card',
       when: 'ahead',
       title: 'Зелена картка',
-      hint: 'Діє з наступного дня після покупки',
+      ...greenCardItem(trip, greenCard),
       article: 'car',
-      shop: 'green-card',
+      term: true,
     },
     car && {
       id: 'licence',

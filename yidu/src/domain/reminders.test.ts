@@ -18,7 +18,7 @@ it('поки людина в Шенгені, нагадує за 14, 7, 3 і 1 �
 
 it('сьогоднішнє лишається в плані: чи минула вже десята, знає лише телефон', () => {
   const trips: Trip[] = [{ id: 't', travelerIds: ['a'], country: 'PL', start: iso(-75), end: null }]; // останній день за 14 днів
-  expect(planReminders({ ...base, trips }).map((r) => r.day)).toEqual([TODAY, TODAY + 7, TODAY + 11, TODAY + 13]);
+  expect(planReminders({ ...base, trips }).map((r) => r.day)).toEqual([TODAY, TODAY + 4, TODAY + 7, TODAY + 11, TODAY + 13]);
   const tomorrow: Trip[] = [{ id: 'u', travelerIds: ['a'], country: 'AT', start: iso(1), end: iso(4) }];
   expect(planReminders({ ...base, trips: tomorrow }).map((r) => r.day)).toEqual([TODAY]);
 });
@@ -59,6 +59,66 @@ it('паспорт: за шість і за три місяці до кінця 
   const p = { ...olena, passport: { expires: '2027-05-01' } };
   const list = planReminders({ ...base, travelers: [p], trips: [] }).filter((r) => r.kind === 'passport');
   expect(list.map((r) => toISO(r.day))).toEqual(['2027-02-01']);
+});
+
+describe('дорога додому', () => {
+  const home = (trips: Trip[], travelers = [olena]) => planReminders({ ...base, travelers, trips }).filter((r) => r.kind === 'home');
+  const open: Trip = { id: 't', travelerIds: ['a'], country: 'PL', start: iso(-59), end: null }; // останній день за 30 днів
+
+  it('за десять днів до останнього каже, що час додому, і веде туди, де рейси й черги', () => {
+    expect(home([open])).toEqual([
+      {
+        id: 'home-t',
+        kind: 'home',
+        day: TODAY + 20,
+        title: 'Олена: час додому',
+        body: 'Останній день у Шенгені 24 січня. Вибери день дороги із запасом на чергу.',
+        href: '/',
+      },
+    ]);
+  });
+
+  it('дату виїзду вже записано: мовчить, бо дорогу додому людина вже має', () => {
+    expect(home([{ ...open, end: iso(30) }])).toEqual([]);
+    expect(home([{ ...open, end: iso(12) }])).toEqual([]);
+  });
+
+  it('родина їде разом: одне сповіщення, за днем того, у кого дні скінчаться першими', () => {
+    const andrii: Traveler = { ...olena, id: 'b', name: 'Андрій' };
+    const both: Trip = { ...open, travelerIds: ['a', 'b'] };
+    expect(home([both], [olena, andrii]).map((r) => r.title)).toEqual(['Олена та Андрій: час додому']);
+    const before: Trip = { id: 'u', travelerIds: ['b'], country: 'CZ', start: iso(-75), end: iso(-66) };
+    expect(home([both, before], [olena, andrii])).toMatchObject([{ title: 'Андрій: час додому', day: TODAY + 10 }]);
+  });
+});
+
+describe('Зелена картка', () => {
+  const card = (greenCard: string | null, trips: Trip[] = []) =>
+    planReminders({ ...base, trips, greenCard }).filter((r) => r.kind === 'car');
+
+  it('за тиждень до кінця нагадує оформити нову', () => {
+    expect(card(iso(20))).toEqual([
+      {
+        id: 'green-card',
+        kind: 'car',
+        day: TODAY + 13,
+        title: 'Зелена картка діє до 14 січня',
+        body: 'Знову за кермо? Нова починає діяти лише наступного дня після покупки.',
+        href: '/green-card',
+      },
+    ]);
+  });
+
+  it('якщо попереду поїздка на авто, якій картки не вистачить, називає саме її', () => {
+    const car: Trip = { id: 'c', travelerIds: ['a'], country: 'AT', start: iso(18), end: iso(25), transport: 'car' };
+    expect(card(iso(20), [car])[0].body).toBe('На поїздку до Австрії, 12–19 січня, її не вистачить. Оформи нову завчасно.');
+    expect(card(iso(20), [{ ...car, transport: 'bus' }])[0].body).toContain('Знову за кермо?');
+  });
+
+  it('строку не записано або він минув: мовчить', () => {
+    expect(card(null)).toEqual([]);
+    expect(card(iso(-1))).toEqual([]);
+  });
 });
 
 it('вимкнені нагадування не створюються, а ідентифікатори не повторюються', () => {

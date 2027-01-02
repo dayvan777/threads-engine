@@ -127,7 +127,7 @@ export function RemindersCard({ person, today }: Props) {
     <Card style={{ gap: 16 }}>
       <View style={{ gap: 4 }}>
         <T v="h2">Нагадати до ліміту?</T>
-        <T color={theme.sub}>За 14, 7, 3 і 1 день до останнього дня. І напередодні дороги, щоб перевірити документи.</T>
+        <T color={theme.sub}>За 14, 7, 3 і 1 день до останнього дня. За 10 днів про дорогу додому, а напередодні поїздки про документи.</T>
       </View>
       <View style={{ gap: 4 }}>
         <Button kind="secondary" icon="bell-ringing" label="Увімкнути нагадування" onPress={() => void allowReminders()} />

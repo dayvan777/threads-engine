@@ -19,6 +19,9 @@ const SHOPS: Record<ShopId, { label: string; url: string; partner?: string }> = 
   bus: { label: 'Знайти рейс на INFOBUS', url: 'https://infobus.eu/', partner: process.env.EXPO_PUBLIC_YIDU_BUS },
 };
 
+/** Чесно про гроші: цей рядок стоїть біля кожного партнерського посилання. */
+export const PAID_NOTE = 'Партнерське посилання: ціна для тебе та сама, а Їду отримає відсоток.';
+
 export function shop(id: ShopId): Shop {
   const { label, url, partner } = SHOPS[id];
   const paid = partner?.startsWith('https://') ?? false;
