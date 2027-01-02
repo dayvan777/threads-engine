@@ -12,10 +12,10 @@ module.exports = {
     '^@/assets/(.*)$': '<rootDir>/assets/$1',
     '^@/(.*)$': '<rootDir>/src/$1',
   },
-  // fast-check, pure-rand і @noble приходять як ESM, їх треба перетворити.
+  // fast-check і pure-rand приходять як ESM, їх треба перетворити.
   // Перший екран у холодному кеші збирається довше за типові п'ять секунд.
   testTimeout: 30000,
   transformIgnorePatterns: preset.transformIgnorePatterns.map((p) =>
-    p.replace('node_modules/(?!', 'node_modules/(?!(fast-check|pure-rand|@noble)|'),
+    p.replace('node_modules/(?!', 'node_modules/(?!(fast-check|pure-rand)|'),
   ),
 };

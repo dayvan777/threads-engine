@@ -15,7 +15,7 @@ import {
 import { rpc, ServerError } from './server';
 
 jest.mock('./server', () => ({ ...jest.requireActual('./server'), rpc: jest.fn() }));
-jest.mock('expo-crypto', () => ({ getRandomBytes: (n: number) => crypto.getRandomValues(new Uint8Array(n)) }));
+jest.mock('expo-crypto', () => require('@/testing/crypto').module);
 
 const ask = jest.mocked(rpc);
 beforeEach(() => ask.mockReset());
@@ -68,50 +68,51 @@ describe('base64url', () => {
 describe('замок', () => {
   it('відчиняється тим самим ключем і дає те саме', async () => {
     await fc.assert(
-      fc.property(fc.jsonValue(), fc.uint8Array({ minLength: 32, maxLength: 32 }), (value, key) => {
-        const body = seal(value, key);
+      fc.asyncProperty(fc.jsonValue(), fc.uint8Array({ minLength: 32, maxLength: 32 }), async (value, key) => {
+        const body = await seal(value, key);
         expect(body).toMatch(/^[\w-]+$/);
-        expect(open(body, key)).toEqual(JSON.parse(JSON.stringify(value)));
+        expect(await open(body, key)).toEqual(JSON.parse(JSON.stringify(value)));
       }),
     );
   });
 
-  it('однаковий вміст щоразу виглядає інакше, тож сервер не бачить, чи щось змінилось', () => {
-    expect(new Set(Array.from({ length: 50 }, () => seal(payload, KEY))).size).toBe(50);
+  it('однаковий вміст щоразу виглядає інакше, тож сервер не бачить, чи щось змінилось', async () => {
+    expect(new Set(await Promise.all(Array.from({ length: 50 }, () => seal(payload, KEY)))).size).toBe(50);
   });
 
-  it('читається лише ключем: самого вмісту в рядку немає', () => {
-    const body = seal(payload, KEY);
+  it('читається лише ключем: самого вмісту в рядку немає', async () => {
+    const body = await seal(payload, KEY);
     const raw = String.fromCharCode(...fromBase64url(body)!);
     for (const word of ['Леся', 'trips', '2026']) expect(raw).not.toContain(String.fromCharCode(...new TextEncoder().encode(word)));
-    expect(open(body, bytes(32))).toBeNull();
+    expect(await open(body, bytes(32))).toBeNull();
   });
 
-  it('зайвого лише 40 байтів: випадковий початок і печатка', () => {
+  it('зайвого лише 28 байтів: випадковий початок і печатка', async () => {
     const plain = new TextEncoder().encode(JSON.stringify(payload)).length;
-    expect(fromBase64url(seal(payload, KEY))!.length).toBe(plain + 40);
+    expect(fromBase64url(await seal(payload, KEY))!.length).toBe(plain + 28);
   });
 
   it('змінений бодай в одному знаку не відчиняється', async () => {
-    const body = seal(payload, KEY);
+    const body = await seal(payload, KEY);
     await fc.assert(
-      fc.property(fc.nat(body.length - 1), fc.constantFrom(...'ABCxyz0189-_'), (i, char) => {
+      fc.asyncProperty(fc.nat(body.length - 1), fc.constantFrom(...'ABCxyz0189-_'), async (i, char) => {
         fc.pre(body[i] !== char);
-        expect(open(body.slice(0, i) + char + body.slice(i + 1), KEY)).toBeNull();
+        expect(await open(body.slice(0, i) + char + body.slice(i + 1), KEY)).toBeNull();
       }),
     );
   });
 
   it('обрізаний, порожній чи випадковий: нічого, а не помилка', async () => {
-    const body = seal(payload, KEY);
-    for (let n = 0; n < body.length; n += 7) expect(open(body.slice(0, n), KEY)).toBeNull();
-    await fc.assert(fc.property(fc.string(), (text) => expect(open(text, KEY)).toBeNull()));
-    expect(open(body, bytes(16))).toBeNull();
+    const body = await seal(payload, KEY);
+    for (let n = 0; n < body.length; n += 7) expect(await open(body.slice(0, n), KEY)).toBeNull();
+    await fc.assert(fc.asyncProperty(fc.string(), async (text) => expect(await open(text, KEY)).toBeNull()));
+    expect(await open(body, bytes(16))).toBeNull();
+    expect(await open(body, bytes(5))).toBeNull();
   });
 
-  it('формат загальний, а не наш: таке посилання прочитає будь-яка наступна версія', () => {
+  it('формат загальний, а не наш: таке посилання прочитає будь-яка наступна версія', async () => {
     const key = fromBase64url('AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8')!;
-    expect(open(SAMPLE, key)).toEqual({ v: 1, name: 'Леся' });
+    expect(await open(SAMPLE, key)).toEqual({ v: 1, name: 'Леся' });
   });
 });
 
@@ -186,7 +187,7 @@ describe('обмін із сервером', () => {
     expect(name).toBe('put_link');
     expect(args).toEqual({ id: link.id, owner: link.owner, body: expect.any(String), days: 180 });
     expect(JSON.stringify(args)).not.toContain(link.key);
-    expect(open(args.body as string, fromBase64url(link.key)!)).toEqual(payload);
+    expect(await open(args.body as string, fromBase64url(link.key)!)).toEqual(payload);
   });
 
   it.each(['ok', 'denied', 'invalid', 'limited'])('відповідь сервера «%s» передає як є', async (said) => {
@@ -204,7 +205,7 @@ describe('обмін із сервером', () => {
   });
 
   it('рідні читають те, що опубліковано, і бачать, коли', async () => {
-    const body = seal(payload, fromBase64url(link.key)!);
+    const body = await seal(payload, fromBase64url(link.key)!);
     ask.mockResolvedValue([{ body, updated_at: '2026-12-25T12:30:05+00:00' }]);
     expect(await fetchLink(link.id, link.key)).toEqual({ payload, updatedAt: Date.UTC(2026, 11, 25, 12, 30, 5) });
     // Ключ лишається в телефоні.
@@ -217,12 +218,12 @@ describe('обмін із сервером', () => {
   });
 
   it.each([
-    ['ключ не від цього посилання', () => newLink().key, seal(payload, KEY), '2026-12-25T12:30:00+00:00'],
-    ['ключ не ключ', () => 'abc', seal(payload, KEY), '2026-12-25T12:30:00+00:00'],
-    ['вмісту немає', () => link.key, null, '2026-12-25T12:30:00+00:00'],
-    ['невідомо, від коли', () => link.key, seal(payload, fromBase64url(link.key)!), null],
+    ['ключ не від цього посилання', () => newLink().key, () => seal(payload, KEY), '2026-12-25T12:30:00+00:00'],
+    ['ключ не ключ', () => 'abc', () => seal(payload, KEY), '2026-12-25T12:30:00+00:00'],
+    ['вмісту немає', () => link.key, () => null, '2026-12-25T12:30:00+00:00'],
+    ['невідомо, від коли', () => link.key, () => seal(payload, fromBase64url(link.key)!), null],
   ])('%s: «broken»', async (_, key, body, updated_at) => {
-    ask.mockResolvedValue([{ body, updated_at }]);
+    ask.mockResolvedValue([{ body: await body(), updated_at }]);
     expect(await fetchLink(link.id, key())).toBe('broken');
   });
 
@@ -240,5 +241,5 @@ describe('обмін із сервером', () => {
   });
 });
 
-/** Зашифровано іншою бібліотекою (libsodium): ключ 00…1f, випадковий початок 40…57. */
-const SAMPLE = 'QEFCQ0RFRkdISUpLTE1OT1BRUlNUVVZXrxtzUurRVTThlerbjaZHQglqGBWSiNy4FxLBSgTFVJCemIIoZAnDm68';
+/** Зашифровано двома іншими бібліотеками (OpenSSL і cryptography), однаково: ключ 00…1f, випадковий початок 40…4b. */
+const SAMPLE = 'QEFCQ0RFRkdISUpLmZvYARwNqyGjpXpTuV4xi-IW54025IABCl8pt416MbO20BdE-h_KIb0';

@@ -1,5 +1,4 @@
-import { xchacha20poly1305 } from '@noble/ciphers/chacha.js';
-import { getRandomBytes } from 'expo-crypto';
+import { aesDecryptAsync, aesEncryptAsync, AESEncryptionKey, AESSealedData, getRandomBytes } from 'expo-crypto';
 import { isObj, isText } from '@/domain/read';
 import { rpc } from './server';
 
@@ -41,25 +40,21 @@ export function fromBase64url(text: string): Uint8Array | null {
   return size < 6 && bits === 0 ? data : null;
 }
 
-/** Випадковий початок XChaCha20. Він такий довгий, що випадкові не повторяться, скільки б разів ми не оновлювали. */
-const NONCE = 24;
-
-/** Випадковий початок, а за ним шифр із печаткою, яка виказує будь-яку зміну. */
-export function seal(payload: unknown, key: Uint8Array): string {
-  const nonce = getRandomBytes(NONCE);
-  const sealed = xchacha20poly1305(key, nonce).encrypt(new TextEncoder().encode(JSON.stringify(payload)));
-  const body = new Uint8Array(NONCE + sealed.length);
-  body.set(nonce);
-  body.set(sealed, NONCE);
-  return toBase64url(body);
+/**
+ * AES-256-GCM самої системи: CryptoKit на iPhone, Web Crypto у браузері. Власного шифрування застосунок не несе,
+ * тож і Apple не питає про експорт криптографії. У рядку випадковий початок, шифр і печатка, яка виказує будь-яку зміну.
+ */
+export async function seal(payload: unknown, key: Uint8Array): Promise<string> {
+  const sealed = await aesEncryptAsync(new TextEncoder().encode(JSON.stringify(payload)), await AESEncryptionKey.import(key));
+  return toBase64url(await sealed.combined());
 }
 
 /** null: ключ не той, дані змінені або обрізані. */
-export function open(body: string, key: Uint8Array): unknown | null {
+export async function open(body: string, key: Uint8Array): Promise<unknown | null> {
   const data = fromBase64url(body);
   if (!data) return null;
   try {
-    const plain = xchacha20poly1305(key, data.subarray(0, NONCE)).decrypt(data.subarray(NONCE));
+    const plain = await aesDecryptAsync(AESSealedData.fromCombined(data), await AESEncryptionKey.import(key));
     return JSON.parse(new TextDecoder().decode(plain));
   } catch {
     return null;
@@ -79,7 +74,7 @@ const ANSWERS = ['ok', 'denied', 'invalid', 'limited'] as const;
 
 /** Створює посилання або оновлює своє. Строк у днях щоразу починається спочатку. */
 export async function publish(link: FamilyLink, payload: unknown, days: number): Promise<(typeof ANSWERS)[number] | 'down'> {
-  const body = seal(payload, fromBase64url(link.key)!);
+  const body = await seal(payload, fromBase64url(link.key)!);
   const said = await rpc('put_link', { id: link.id, owner: link.owner, body, days }).catch(() => 'down');
   return ANSWERS.find((x) => x === said) ?? 'down';
 }
@@ -92,7 +87,7 @@ export async function fetchLink(id: string, key: string): Promise<{ payload: unk
   const [row] = rows;
   const secret = fromBase64url(key);
   if (!secret || !isObj(row) || !isText(row.body) || !isText(row.updated_at)) return 'broken';
-  const payload = open(row.body, secret);
+  const payload = await open(row.body, secret);
   const updatedAt = Date.parse(row.updated_at);
   return payload === null || Number.isNaN(updatedAt) ? 'broken' : { payload, updatedAt };
 }

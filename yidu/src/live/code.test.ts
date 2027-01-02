@@ -1,6 +1,6 @@
 import { linkTo, readKinCode, snapshotCode } from './code';
 
-jest.mock('expo-crypto', () => ({ getRandomBytes: (n: number) => crypto.getRandomValues(new Uint8Array(n)) }));
+jest.mock('expo-crypto', () => require('@/testing/crypto').module);
 
 const shared = {
   at: Date.UTC(2026, 11, 25, 12),

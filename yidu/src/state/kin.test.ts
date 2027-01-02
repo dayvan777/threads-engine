@@ -8,7 +8,7 @@ import { demoData } from './demo';
 import { acceptKin, dropKin, meetKin, refreshKin, resetKin, shareDays, stopSharing, useKin, wakeKin } from './kin';
 import { useStore } from './store';
 
-jest.mock('expo-crypto', () => ({ getRandomBytes: (n: number) => crypto.getRandomValues(new Uint8Array(n)) }));
+jest.mock('expo-crypto', () => require('@/testing/crypto').module);
 jest.mock('expo-secure-store', () => {
   const box = new Map<string, string>();
   return {

@@ -14,7 +14,7 @@ import { useOverlay } from '@/state/overlay';
 import { useStore } from '@/state/store';
 
 jest.mock('expo-notifications', () => require('@/testing/notifications').module);
-jest.mock('expo-crypto', () => ({ getRandomBytes: (n: number) => crypto.getRandomValues(new Uint8Array(n)) }));
+jest.mock('expo-crypto', () => require('@/testing/crypto').module);
 jest.mock('@/live/links', () => ({ ...jest.requireActual('@/live/links'), fetchLink: jest.fn() }));
 jest.mock('@/lib/send', () => ({ SEND_LABEL: 'Надіслати словами', sendText: jest.fn(async () => {}) }));
 
