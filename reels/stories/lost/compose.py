@@ -17,14 +17,14 @@ BRK, PARA, TOUCH, ONE, SWI, EXPL, PART, STILL, DIG = w(7, 'breaks') + .06, 46.7,
 M = Band(f'{R}/out/lost', END, cuts=[(DNT + .42, NO[0] - .30), (EXPL + .02, 51.40)]); n = M.n; rn = random.Random(5)
 # ---------- the tune: (beat, length, semitones above F)
 TUNE = [(0, .95, 7), (1, .6, 4), (1.66, .3, 7), (2, .95, 12), (3, .9, 9), (4, .95, 7), (5, .6, 4), (5.66, .3, 2), (6, 1.5, 4), (7.66, .3, 5), (8, .95, 7), (9, .6, 9), (9.66, .3, 7), (10, .9, 5), (11, .5, 2)]
-MIN = {4: 3, 9: 8, 11: 10}; mi = lambda k: 12 * (k // 12) + MIN.get(k % 12, k % 12); MAJ = [0, 2, 4, 5, 7, 9, 11]; PEN = [0, 3, 5, 7, 10]; deg = lambda i, S=MAJ: 12 * (i // len(S)) + S[i % len(S)]
+MIN = {4: 3, 9: 8, 11: 10}; mi = lambda k: 12 * (k // 12) + MIN.get(k % 12, k % 12); MAJ = [0, 2, 4, 5, 7, 9, 11]; PEN = [0, 3, 5, 7, 10]; PMA = [0, 2, 4, 7, 9]; deg = lambda i, S=MAJ: 12 * (i // len(S)) + S[i % len(S)]
 def crash(t, r, ch, v=1.0, cym=49, d=.6):
     for k in ch: n('brass', t, d, k, 100 * v); n('low', t, d * 1.6, k, 92 * v)
     for k in (ch[0] - 12, *ch[1:3]): n('hit', t, .5, k, 88 * v)
     n('timp', t, 1.3, r + (12 if r < 36 else 0), 122 * v); n('taiko', t, .9, 36, 120 * v); n('bass', t, .6, r, 114 * v); n('tuba', t, d, r if r > 30 else r + 12, 104 * v); cym and n('drm', t, 1.8, cym, 92 * v)
 def nope(t, v=1.0):   # NOT FOUND: the chord before the last one, cut short
     for k in (48, 58, 64, 67): n('tbn', t, .17, k, 104 * v); n('pizz', t, .14, k + 12, 92 * v)
-    for k in (52, 58, 61): n('hit', t, .2, k, 70 * v)
+    for k in (52, 58, 64): n('hit', t, .2, k, 70 * v)
     n('tuba', t, .2, 36, 112 * v); n('timp', t, .5, 36, 112 * v); n('taiko', t, .4, 38, 108 * v); n('bsn', t, .17, 48, 96 * v)
 def gliss(p, t, d, a, b, v0=60, v1=90, S=MAJ, ln=.3):   # degrees a to b above F3
     m = abs(b - a) + 1
@@ -33,10 +33,10 @@ def gliss(p, t, d, a, b, v0=60, v1=90, S=MAJ, ln=.3):   # degrees a to b above F
 B0, BL = DNT / 11, (END - LIKE) / 7; at = lambda b: b * B0 if b >= -1e-9 else END + b * BL
 def lead(b, l, k, v=1.0):
     t, d = at(b), l * B0; n('vib', t, d, 65 + k, 112 * v); n('glo', t, d * .6, 77 + k, 58 * v); n('whi', t, d * .86, 77 + k, 84 * v); n('clar', t, d * .8, 65 + k - 12 if k > 9 else 65 + k, 50 * v)
-PICK = [(-7, .7, 9), (round((FOL - END) / BL, 3), 1.05, 12), (-5, .6, 9), (-4.34, .3, 7), (-4, .6, 5), (-3.34, .3, 7), (-3, .6, 9), (-2.34, .3, 5), (-2, .6, 7), (-1.34, .3, 9), (-1, .6, 11), (-.34, .3, 14)]
+PICK = [(-7, .7, 9), (round((FOL - END) / BL, 3), 1.05, 12), (-5, .6, 9), (-4.34, .3, 7), (-4, .6, 4), (-3.34, .3, 7), (-3, .6, 9), (-2.34, .3, 5), (-2, .6, 7), (-1.34, .3, 9), (-1, .6, 11), (-.34, .3, 14)]
 for q in PICK + TUNE[:-1]: lead(*q)
-CHD = {-7: (58, 62, 65, 67), -6: (58, 62, 65, 67), -5: (58, 61, 65, 67), -4: (57, 60, 65, 67), -3: (57, 60, 62, 66), -2: (58, 62, 65, 69), -1: (58, 60, 64, 69), 0: (57, 60, 62, 65), 1: (57, 60, 62, 65), 2: (57, 60, 62, 65), 3: (57, 60, 62, 65), 4: (57, 60, 62, 65), 5: (56, 59, 62, 65), 6: (58, 62, 65, 69), 7: (58, 62, 64, 69), 8: (57, 60, 62, 65), 9: (57, 60, 62, 66), 10: (58, 62, 65, 67)}
-BASS = {-7: 34, -6: 46, -5: 37, -4: 36, -3: 38, -2: 43, -1: 36, 0: 41, 1: 45, 2: 38, 3: 41, 4: 45, 5: 44, 6: 43, 7: 36, 8: 41, 9: 38, 10: 43}
+CHD = {-7: (58, 62, 65, 67), -6: (58, 62, 65, 67), -5: (59, 62, 65, 68), -4: (57, 60, 65, 67), -3: (57, 60, 62, 66), -2: (58, 62, 65, 69), -1: (58, 60, 64, 69), 0: (57, 60, 62, 65), 1: (57, 60, 62, 65), 2: (57, 60, 62, 65), 3: (57, 60, 62, 65), 4: (57, 60, 62, 65), 5: (57, 60, 62, 66), 6: (58, 62, 65, 69), 7: (58, 62, 64, 69), 8: (57, 60, 62, 65), 9: (57, 60, 62, 66), 10: (58, 62, 65, 67)}
+BASS = {-7: 34, -6: 46, -5: 35, -4: 36, -3: 38, -2: 43, -1: 36, 0: 41, 1: 45, 2: 38, 3: 41, 4: 45, 5: 42, 6: 43, 7: 36, 8: 41, 9: 38, 10: 43}
 for b in range(-7, 11):
     t, d = at(b), (B0 if b >= 0 else BL); n('ub', t, d * .92, BASS[b], 112); n('pizz', t, .12, BASS[b] + 12, 46)
     for k in CHD[b]: n('jg', t, d * (.55 if b % 2 else .30), k, 80 if b % 2 else 52)
@@ -47,11 +47,11 @@ crash(DNT, 37, (55, 59, 65, 71), .84, 49, .30); n('tbn', DNT, .36, 49, 112); n('
 # ---------- 2. six cartons, six notes
 B2 = .64; s2 = lambda b: NO[0] + b * B2
 for i, t in enumerate(NO): k = (62, 64, 65, 67, 69, 70)[i]; n('xyl', t, .22, k + 12, 104 + 3 * i); n('pizz', t, .12, k, 104); n('glo', t, .4, k + 24, 62 + 3 * i); n('bsn', t, .12, k - 12, 72); n('wood', t, .05, 76, 72)
-for b, r, ch in ((-.5, 38, ()), (0, 38, (57, 59, 62, 65)), (1, 45, (57, 59, 62, 65)), (2, 38, (57, 59, 62, 65)), (3, 43, (55, 58, 62, 64)), (4, 45, (55, 58, 61, 64))):
+for b, r, ch in ((-.5, 38, ()), (0, 38, (57, 59, 62)), (1, 45, (57, 59, 62, 65)), (2, 38, (62, 65)), (3, 43, (55, 58, 62, 64)), (4, 45, (55, 58, 61, 64))):
     n('ub', s2(b), .5, r, 112); n('ub', s2(b) + B2 * .66, .12, r + 7 if r < 43 else r - 5, 60); n('brus', s2(b), .2, 40, 62); n('brus', s2(b) + B2 / 2, .1, 38, 70)
     for k in ch: n('jg', s2(b) + B2 / 2, .13, k, 78); n('clar', s2(b) + B2 / 2, .10, k, 40)
     for q in range(4): n('brus', s2(b) + q * B2 / 4, .05, 42, 52 if q % 2 == 0 else 34)
-for t, k in ((w(1, 'nuclear'), 61), (w(1, 'weapons'), 62), (w(1, 'weapons') + .26, 61)): n('bsn', t, .24, k - 12, 88); n('pizz', t, .2, k, 78)
+for t, k in ((w(1, 'nuclear'), 62), (w(1, 'weapons'), 61), (w(1, 'weapons') + .26, 64)): n('bsn', t, .24, k - 12, 88); n('pizz', t, .2, k, 78)
 for k in (45, 52, 58, 61): n('trem', SIX - .62, .62, k, 60)
 for j in range(6): n('xyl', SIX + .045 * j, .07, 69 + (0, 1, 4, 7, 10, 13)[j], 88 + 5 * j); n('pizz', SIX + .045 * j, .06, 57 + (0, 1, 4, 7, 10, 13)[j], 90)
 for k in (50, 57, 62, 65): n('hit', SIX + .28, .3, k, 84); n('brass', SIX + .28, .18, k, 92)
@@ -69,7 +69,7 @@ m = 19
 for j in range(m): x = j / m; t = REL + (SEA - REL) * (1 - (1 - x) ** 1.25); n('trem', t, .10, 96 - j * 2, 50 + 2.2 * j); n('vln', t, .09, 96 - j * 2, 46 + 2 * j); n('cel', t, .2, 96 - j * 2, 56)
 for q in range(14): n('timp', SEA - .70 + .05 * q, .06, 36, 36 + 5 * q)
 crash(SEA, 36, (48, 55, 60), .92, 0, .4)
-for j in range(16): t = SEA + .30 + .055 * j + rn.random() * .03; k = 77 + deg(rn.randrange(0, 12)); n('cel', t, .3, k, 84 - 2 * j); j % 2 == 0 and n('glo', t, .3, k, 58); n('pizz', t, .06, k - 12, 52)
+for j in range(16): t = SEA + .30 + .055 * j + rn.random() * .03; k = 77 + deg(rn.randrange(0, 9), PMA); n('cel', t, .3, k, 84 - 2 * j); j % 2 == 0 and n('glo', t, .3, k, 58); n('pizz', t, .06, k - 12, 52)
 # ---------- 4. ten weeks: one note for every four days, faster and slower with the counter
 day = [TEN + (NOTH - .06 - TEN) * math.acos(1 - 2 * (j / 17)) / math.pi for j in range(18)]
 for j, t in enumerate(day): k = deg((0, 2, 1, 3, 2, 4, 3, 5, 4, 6, 5, 7, 6, 8, 7, 9, 8, 10)[j]); n('pizz', t, .07, 60 + k, 88 + j); n('xyl', t, .07, 72 + k, 74 + 2 * j); n('clar', t, .07, 60 + k, 58 + j); n('bsn', t, .07, 48, 62); n('brus', t, .05, 42, 58)
@@ -90,7 +90,7 @@ for t, k in ((E1, 45), (E2, 43)): n('hit', t, .25, k, 74); n('timp', t, .5, k - 
 n('cb', 21.75, 2.0, 41, 70); [n('trem', 21.75 + .2 * j, .22, 53 + j, 42 + 6 * j) for j in range(5)]; [n('trem', 21.75 + .2 * j, .22, 60 + j, 40 + 6 * j) for j in range(5)]
 for a, b in ((DUMP, SPL[0]), (DUMP + .40, SPL[1])):
     for j in range(13): t = a + (b - a) * (1 - (1 - j / 13) ** 1.3); n('cel', t, .15, 89 - 2 * j, 70 + j); n('pizz', t, .06, 77 - 2 * j, 60 + 2 * j); n('trem', t, .08, 77 - 2 * j, 46 + 3 * j)
-for t, r in zip(SPL, (41, 36)): n('timp', t, .9, r, 118); n('taiko', t, .6, 36, 112); n('bass', t, .5, r, 112); [n('hit', t, .3, r + 12 + k, 80) for k in (0, 7, 12)]; [n('cel', t + .22 + .06 * j, .3, 77 + deg(rn.randrange(0, 10)), 66 - 3 * j) for j in range(7)]
+for t, r in zip(SPL, (41, 36)): n('timp', t, .9, r, 118); n('taiko', t, .6, 36, 112); n('bass', t, .5, r, 112); [n('hit', t, .3, r + 12 + k, 80) for k in (0, 7, 12)]; [n('cel', t + .22 + .06 * j, .3, 77 + deg(rn.randrange(0, 8), PMA), 66 - 3 * j) for j in range(7)]
 for t, k in zip(FLAG, (72, 77, 81)): n('pizz', t, .12, k - 12, 96); n('xyl', t, .15, k, 92); n('glo', t, .4, k + 12, 58); n('clar', t, .1, k - 12, 60)
 nope(STAMP[1]); nope(STAMP[2], 1.06)
 # ---------- 6. the navy: a march that stops when the jet begins to roll. From here to the splash there is only one low note
@@ -111,13 +111,13 @@ for k in (53, 60, 65, 69, 72): n('horn', LAND_, .5, k, 82); n('brass', LAND_, .4
 n('tuba', LAND_, .5, 41, 108); n('timp', LAND_, .8, 41, 110); n('orch', LAND_, .8, 49, 74); n('orch', LAND_, .2, 36, 96)
 for j in range(9): t = IT + .02 + (N80 + .04 - IT) * (1 - (1 - j / 9) ** .6); n('mar', t, .08, 77 - deg(j), 94); n('pizz', t, .07, 77 - deg(j), 90); n('xyl', t, .06, 89 - deg(j), 62)
 n('tuba', N80 + .05, .6, 35, 110); n('bsn', N80 + .05, .5, 47, 104); n('timp', N80 + .05, .9, 35 + 12, 96); n('hit', N80 + .05, .3, 47, 74); n('trem', N80 + .05, .62, 59, 62); n('trem', N80 + .05, .62, 65, 62); n('cb', N80 + .05, .7, 35, 82)
-for j in range(9): t = FROM - .10 + .062 * j; n('harp', t, .6, 53 + deg(j, PEN), 76 + 2 * j); n('vib', t, .4, 65 + deg(j, PEN), 46)
+for j in range(9): t = FROM - .10 + .062 * j; n('harp', t, .3, 53 + deg(j, PEN), 76 + 2 * j); n('vib', t, .2, 65 + deg(j, PEN), 46)
 n('glo', JAP, .7, 84, 84); n('cel', JAP, .6, 72, 84); nope(STAMP[3])
 # ---------- 8. ninety-nine men: one note for every thousand feet
 dep = PchipInterpolator([34.9, DOWN, 36.6, 38.5, 39.6, 40.42], [0, .035, .22, .55, .78, 1]); G = [34.9 + i * .01 for i in range(553)]; feet = [next(t for t in G if dep(t) >= min(.999, f * 1000 / 9800)) for f in range(1, 10)]
-for a, b, r, ch in ((34.5, MEN, 41, (53, 60)), (MEN, 38.04, 37, (53, 56, 61)), (38.04, 39.5, 34, (53, 58, 61)), (39.5, 41.3, 36, (52, 55, 60))): n('cb', a, b - a, r if r > 36 else r, 78); [n('low', a, b - a, k, 56) for k in ch]; [n('chor', a, b - a, k, 46) for k in ch if a > 36]
-for t, k in zip(feet, (72, 70, 68, 67, 65, 63, 61, 60, 58)): n('vib', t, 1.5, k, 88); n('harp', t, 1.4, k, 70); n('vlc', t, .55, k - 12, 50)
-n('vib', 40.42, 1.3, 53, 92); n('harp', 40.42, 1.4, 41, 86); n('timp', 40.42, 1.4, 41, 74); n('low', 40.42, .9, 41, 66); n('sub', 40.42, .9, 29, 66)
+for a, b, r, ch in ((34.5, MEN, 41, (53, 60)), (MEN, 38.04, 37, (53, 56, 65)), (38.04, 39.5, 34, (53, 58, 65)), (39.5, 40.42, 36, (53, 56, 60)), (40.42, 41.3, 41, (48, 53, 56))): n('cb', a, b - a, r, 78); [n('low', a, b - a, k, 56) for k in ch]; [n('chor', a, b - a, k, 46) for k in ch if a > 36]
+for t, k in zip(feet, (72, 70, 68, 65, 63, 60, 58, 56, 53)): n('vib', t, 1.5, k, 88); n('harp', t, 1.4, k, 70); n('vlc', t, .55, k - 12, 50)
+n('vib', 40.42, 1.3, 48, 96); n('harp', 40.42, 1.4, 41, 90); n('timp', 40.42, 1.4, 41, 74); n('low', 40.42, .9, 41, 66); n('sub', 40.42, .9, 29, 66)
 for t in STAMP[4:]: n('timp', t, .8, 36, 82); n('low', t, .18, 48, 72); n('low', t, .18, 58, 58); n('taiko', t, .4, 36, 78)
 for i in range(6): n('mar', KSIX + .05 * i, .1, 60 + (0, 4, 7, 10, 12, 16)[i], 72 + 4 * i); n('pizz', KSIX + .05 * i, .08, 60 + (0, 4, 7, 10, 12, 16)[i], 58)
 n('pizz', w(6, 'And'), .2, 36, 74); n('pizz', w(6, 'then'), .2, 43, 66)
@@ -130,7 +130,7 @@ n('cb', 45.1, PARA - 45.1 + 2.3, 29, 78); n('sub', 45.1, 4.2, 29, 54); n('rev', 
 for j in range(8): t = 45.35 + (BRK - 45.35) * j / 8; n('trem', t, .12, 65 + j, 44 + 6 * j); n('trem', t, .12, 71 + j, 42 + 6 * j); n('low', t, .12, 53 + j, 50 + 6 * j); n('timp', t, .1, 41, 42 + 6 * j)
 crash(BRK, 29, (53, 59, 64, 68, 76), .96, 49, .5)
 FLOAT = [72, 68, 65, 73, 70, 65, 72, 67, 64, 68, 65]; B10 = (TOUCH - PARA - .12) / 11
-for j, k in enumerate(FLOAT): t = PARA + .12 + j * B10; n('mbox', t, .9, k + 12, 102 - 2 * j); n('cel', t, .7, k + 12, 60); j % 3 == 0 and n('harp', t, 1.0, (53, 49, 48, 53)[j // 3], 70)
+for j, k in enumerate(FLOAT): t = PARA + .12 + j * B10; n('mbox', t, .34, k + 12, 102 - 2 * j); n('cel', t, .24, k + 12, 60); j % 3 == 0 and n('harp', t, 1.0, (53, 49, 48, 53)[j // 3], 70)
 n('mbox', TOUCH, 1.0, 72, 88); n('harp', TOUCH, 1.0, 41, 84); n('timp', TOUCH, .7, 41, 62); n('pizz', TOUCH, .2, 53, 70)
 for t in (ONE - .10, ONE + .36, ONE + .78, ONE + 1.14): t < EXPL and (n('taiko', t, .3, 36, 96), n('taiko', t + .16, .3, 36, 70), n('bass', t, .14, 29, 96), n('bass', t + .16, .12, 29, 70))
 m = 13
@@ -139,11 +139,11 @@ for j in range(9): n('wood', ONE + .14 + .125 * j, .04, 76, 60 + 6 * j)
 # ---------- 11. below the field
 for j, r in enumerate((41, 40, 39, 38, 37, 36)): t = 51.52 + .26 * j; n('vlc', t, .30, r, 84); n('cb', t, .30, r - 12 if r - 12 >= 28 else r, 84); n('bsn', t, .24, r, 66)
 for j in range(8): n('harp', 51.45 + .05 * j, .5, 77 - 3 * j, 66)
-for k in (48, 53, 56, 61): n('low', STILL - .05, 2.1, k, 54)
-n('sub', STILL - .05, 2.2, 29, 72); n('chor', STILL - .05, 1.3, 53, 44)
-for i in range(4): t = STILL + .02 + .55 * i; t < 55 and (n('bass', t, .16, 29, 88), n('bass', t + .15, .12, 29, 64), n('pizz', t, .2, 41, 70))
-n('vlc', STILL, .9, 48, 70); n('vlc', STILL + .9, .34, 49, 74)
-nope(DIG, 1.05); n('pizz', w(7, 'not'), .1, 48, 86); n('pizz', w(7, 'allowed'), .1, 41, 88); n('bsn', w(7, 'not'), .12, 48, 74); n('bsn', w(7, 'allowed'), .2, 41, 78)
+for k in (49, 53, 56, 61): n('low', STILL - .05, DIG - STILL, k, 54)
+n('sub', STILL - .05, DIG - STILL, 29, 72); n('chor', STILL - .05, 1.3, 53, 44)
+for i in range(4): t = STILL + .02 + .55 * i; t < DIG - .2 and (n('bass', t, .16, 29, 88), n('bass', t + .15, .12, 29, 64), n('pizz', t, .2, 41, 70))
+n('vlc', STILL, .84, 53, 72); n('vlc', STILL + .88, .34, 51, 76)
+nope(DIG, 1.05); n('pizz', w(7, 'not'), .1, 48, 86); n('pizz', w(7, 'allowed'), .1, 36, 90); n('bsn', w(7, 'not'), .12, 48, 74); n('bsn', w(7, 'allowed'), .2, 36, 80)
 # ---------- 12. which one? Five names, five notes, and a question that waits for an answer
 gliss('harp', 55.48, .52, 0, 14, 50, 86); n('rev', 55.98 - .8, .8, 64, 70); [n('trem', 55.98, LIKE - 56.0, k, 46) for k in (58, 62, 65, 67)]; n('ub', 55.98, .8, 36, 104); n('timp', 55.98, .8, 36, 76)
 for i in range(5): t = WHICH + .12 + .09 * i; k = (60, 65, 69, 72, 77)[i]; n('mar', t, .2, k, 98); n('xyl', t, .15, k + 12, 76); n('pizz', t, .1, k, 88)
