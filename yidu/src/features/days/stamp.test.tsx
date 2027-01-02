@@ -105,3 +105,38 @@ describe('відповідь до штампа', () => {
     expect(screen.getByText(/^7 днів, до/)).toBeOnTheScreen();
   });
 });
+
+describe('штамп, про який спитав телефон', () => {
+  const ask = (query: string) => renderRouter('./src/app', { initialUrl: `/stamp?${query}` });
+  const stamp = () => fireEvent.press(screen.getByRole('button', { name: 'Поставити штамп' }));
+  const last = () => useStore.getState().trips.at(-1);
+
+  it('пункту немає: країну й день уже вибрано', async () => {
+    await ask('kind=in&country=MD&on=2026-12-24');
+    expect(day('Вчора')).toBeChecked();
+    await stamp();
+    expect(last()).toMatchObject({ country: 'MD', start: '2026-12-24', end: null, travelerIds: ['olena'] });
+  });
+
+  it('є пункт: країна від нього, а давніший день видно одразу', async () => {
+    await ask('kind=in&crossing=krakivets-korczowa&on=2026-12-21');
+    expect(day('21 грудня')).toBeChecked();
+    await stamp();
+    expect(last()).toMatchObject({ country: 'PL', start: '2026-12-21', crossingId: 'krakivets-korczowa' });
+  });
+
+  it('зіпсоване посилання нічого не ламає: сьогодні й звична країна', async () => {
+    await ask('kind=in&country=XX&on=2026-13-45');
+    expect(day('Сьогодні')).toBeChecked();
+    await stamp();
+    expect(last()).toMatchObject({ country: 'PL', start: TODAY });
+  });
+
+  it('ідеться про того, чий телефон, хоч зараз дивляться на дні іншого', async () => {
+    useStore.setState({ activeId: 'andrii', trips: [] });
+    useStore.getState().set({ phoneOf: 'olena' });
+    await ask('kind=in&country=RO&on=2026-12-25');
+    await stamp();
+    expect(last()).toMatchObject({ country: 'RO', travelerIds: ['olena'] });
+  });
+});

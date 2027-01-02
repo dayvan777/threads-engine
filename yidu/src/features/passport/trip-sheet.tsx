@@ -18,6 +18,8 @@ import { crossing } from '@/data/crossings';
 import { WINDOW } from '@/domain/schengen';
 import { sayPlan } from '@/domain/say';
 import { checkTrip, countedParts, groupRoom, type PlanCheck, type Traveler, type Trip, untilOf } from '@/domain/travel';
+import { pocketOf } from '@/domain/pocket';
+import { PocketCard } from '@/features/days/pocket';
 import { TripPacking } from '@/features/guide/packing';
 import { Fixes, PeopleAnswer } from '@/features/plan/verdict';
 import { slider } from '@/lib/a11y';
@@ -35,9 +37,9 @@ const WEB = process.env.EXPO_OS === 'web';
 
 /** Поїздка: спершу відповідь, редагування в тій самій шторці. */
 export function TripSheet() {
-  const { id, from } = useLocalSearchParams<{ id?: string; from?: 'photos' }>();
+  const { id, from, edit } = useLocalSearchParams<{ id?: string; from?: 'photos'; edit?: '1' }>();
   const trip = useStore((s) => s.trips.find((t) => t.id === id));
-  const [editing, setEditing] = useState(false);
+  const [editing, setEditing] = useState(edit === '1');
   // Редактор щоразу відкривається заново: дати могли щойно посунути у відповіді.
   if (editing || !trip) return <TripEditor trip={trip} found={from === 'photos'} onSaved={trip ? () => setEditing(false) : leave} />;
   return <TripView trip={trip} onEdit={() => setEditing(true)} />;
@@ -194,6 +196,7 @@ function TripView({ trip, onEdit }: { trip: Trip; onEdit: () => void }) {
   const place = crossing(trip.crossingId);
   const check = state === 'past' ? null : seen.check;
   const colors = check && theme.field[verdict.state];
+  const auto = useStore((s) => pocketOf(s)?.after.some((t) => t.id === trip.id) ?? false);
 
   const move = (from: Day, to: Day) => useStore.getState().saveTrip({ ...trip, start: toISO(from), end: toISO(to) });
   const remove = () => {
@@ -227,6 +230,7 @@ function TripView({ trip, onEdit }: { trip: Trip; onEdit: () => void }) {
           : undefined
       }
     >
+      {auto && <PocketCard sheet={{ edit: onEdit, leave }} />}
       {check ? (
         <>
           {state === 'now' && trip.end === null && (

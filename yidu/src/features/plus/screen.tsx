@@ -53,7 +53,12 @@ const INSIDE = [
     title: 'Поїздки з фото',
     subtitle: 'Телефон пам’ятає місце й день, тож рушник вишиється за хвилину',
   },
-  { icon: 'map-pin-fill', tone: 'green', title: 'Кордон відмічається сам', subtitle: 'Біля пункту пропуску Їду спитає, чи ставити штамп' },
+  {
+    icon: 'map-pin-fill',
+    tone: 'green',
+    title: 'Кордон відмічається сам',
+    subtitle: 'Телефон у кишені, а Їду спитає про штамп або запише поїздку',
+  },
   { icon: 'device-mobile-fill', tone: 'navy', title: 'Віджети й іконки', subtitle: 'Вишиті, нічні, з Клеком' },
   { icon: 'sparkle-fill', tone: 'plum', title: 'Зимові й вечірні картки', subtitle: 'Для сторіс і шпалер' },
 ] as const;
