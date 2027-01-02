@@ -1,6 +1,6 @@
 import type { CountryCode } from '@/data/countries';
 import type { StyleId } from '@/data/embroidery';
-import { type Day, toDay, toISO } from '@/lib/dates';
+import { type Day, type ISODate, toDay, toISO } from '@/lib/dates';
 import { currentTrip, nextTrip, type Transport, type Traveler, type Trip, tripEnd, tripsOf, tripStart } from './travel';
 
 /** Як людина перетинає кордон. */
@@ -40,6 +40,8 @@ export type Settings = {
   remindersAsked: boolean;
   /** Поїздка, про яку рідним уже написали: Клек більше не нагадує. */
   wroteFor: string | null;
+  /** Коли востаннє просили App Store показати вікно з відгуком. */
+  reviewAsked: ISODate | null;
 };
 
 /** Усе, що застосунок пам'ятає. Живе лише на пристрої. */
@@ -69,6 +71,7 @@ export const defaultSettings: Settings = {
   sample: false,
   remindersAsked: false,
   wroteFor: null,
+  reviewAsked: null,
 };
 
 export const emptyData = (): Data => ({

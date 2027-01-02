@@ -64,6 +64,13 @@ it('для кожної країни й транспорту пункти не �
     }
 });
 
+it('каже, де оформити страховку, зелену картку й автобус назад', () => {
+  const shops = (t: Trip) => Object.fromEntries(checklistFor(t, [person()]).flatMap((x) => (x.shop ? [[x.id, x.shop]] : [])));
+  expect(shops(trip())).toEqual({ insurance: 'insurance', return: 'bus' });
+  expect(shops(trip({ transport: 'car' }))).toEqual({ insurance: 'insurance', 'green-card': 'green-card' });
+  expect(shops(trip({ transport: 'plane' }))).toEqual({ insurance: 'insurance' });
+});
+
 it('рахує лише пункти, які зараз є у списку', () => {
   const items = checklistFor(trip(), [person()]);
   expect(progress(items, ['passport', 'green-card'])).toEqual({ done: 1, total: items.length });

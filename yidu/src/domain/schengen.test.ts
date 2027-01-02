@@ -268,12 +268,14 @@ describe("на скільки днів можна в'їхати кожного �
 
   it('дні, які закриває посвідка, ліміту не забирають', () => {
     // Діє ще п'ять днів, а далі знову повні 90.
-    expect(longestStays([], 0, 1, { start: -Infinity, end: 4 })).toEqual([95, 94]);
+    expect(longestStays([], 0, 1, [{ start: -Infinity, end: 4 }])).toEqual([95, 94]);
     // Без кінця дії не обмежує взагалі.
-    expect(longestStays([], 0, 0, { start: -Infinity, end: Infinity })).toEqual([Infinity]);
+    expect(longestStays([], 0, 0, [{ start: -Infinity, end: Infinity }])).toEqual([Infinity]);
     // Почне діяти за 20 днів: доти має вистачити звичайних.
-    expect(longestStays([{ start: -60, end: -1 }], 0, 0, { start: 20, end: Infinity })).toEqual([Infinity]);
-    expect(longestStays([{ start: -80, end: -1 }], 0, 0, { start: 20, end: Infinity })).toEqual([10]);
+    expect(longestStays([{ start: -60, end: -1 }], 0, 0, [{ start: 20, end: Infinity }])).toEqual([Infinity]);
+    expect(longestStays([{ start: -80, end: -1 }], 0, 0, [{ start: 20, end: Infinity }])).toEqual([10]);
+    // Дві посвідки поспіль: лічильник чекає на перерві між ними.
+    expect(longestStays([], 0, 0, [{ start: -Infinity, end: 4 }, { start: 15, end: 24 }])).toEqual([105]);
   });
 
   it('із посвідкою теж збігається з перевіркою кожної довжини окремо', async () => {
@@ -285,7 +287,7 @@ describe("на скільки днів можна в'їхати кожного �
           [{ start, end: Math.min(end, free.start - 1) }, { start: Math.max(start, free.end + 1), end }].filter((x) => x.end >= x.start);
         let n = 0;
         while (n < 200 && assessTrip(stays, { start, end: start + n }, parts(start + n)).ok) n++;
-        expect(longestStays(stays, start, start, free)).toEqual([n]);
+        expect(longestStays(stays, start, start, [free])).toEqual([n]);
       }),
       { numRuns: 60 },
     );

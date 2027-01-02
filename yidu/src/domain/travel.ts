@@ -2,19 +2,17 @@ import { type CountryCode, isSchengen } from '@/data/countries';
 import { addMonths, type Day, type ISODate, toDay, toISO } from '@/lib/dates';
 import { assessTrip, type Assessment, earliestStart, lastWhere, LIMIT, longestStays, maxStay, mergeStays, NO_LIMIT, overstay, type Stay, usedOn, violations, WINDOW } from './schengen';
 
-/**
- * Підстава, на якій людина перебуває в Шенгені. Дні в країні тимчасового захисту,
- * посвідки або візи D не входять у «90 зі 180», дні в решті країн входять.
- */
-export type Status =
-  | { kind: 'visaFree' }
-  | {
-      kind: 'protection' | 'residence';
-      country: CountryCode;
-      /** Перший і останній день дії. Без дати цей край не обмежений: дні поза строком рахуються, як за безвізом. */
-      since?: ISODate;
-      until?: ISODate;
-    };
+/** Тимчасовий захист, посвідка або віза D. Дні в країні документа не входять у «90 зі 180», дні в решті країн входять. */
+export type Permit = {
+  kind: 'protection' | 'residence';
+  country: CountryCode;
+  /** Перший і останній день дії. Без дати цей край не обмежений: дні поза строком рахуються, як за безвізом. */
+  since?: ISODate;
+  until?: ISODate;
+};
+
+/** Підстава, на якій людина перебуває в Шенгені. */
+export type Status = { kind: 'visaFree' } | Permit;
 
 export type Passport = { issued?: ISODate; expires?: ISODate };
 
@@ -23,6 +21,8 @@ export type Traveler = {
   name: string;
   child: boolean;
   status: Status;
+  /** Інші документи, які діяли раніше або діють поруч: захист в одній країні, а потім посвідка в іншій. */
+  earlier?: Permit[];
   passport: Passport;
 };
 
@@ -36,6 +36,8 @@ export type Trip = {
   start: ISODate;
   /** День виїзду. null: людина ще там. */
   end: ISODate | null;
+  /** Дати записано з пам'яті: рахуємо за ними, але просимо уточнити. */
+  rough?: boolean;
   transport?: Transport;
   /** Пункт пропуску, через який їдуть туди. */
   crossingId?: string;
@@ -45,21 +47,26 @@ export const tripStart = (t: Trip): Day => toDay(t.start);
 /** Поїздка без дати виїзду триває щонайменше до сьогодні. */
 export const tripEnd = (t: Trip, now: Day): Day => (t.end ? toDay(t.end) : Math.max(now, toDay(t.start)));
 
-/** Коли статус людини знімає дні в цій країні з рахунку. */
-function freeIn(code: CountryCode, { status }: Traveler): Stay | null {
-  if (status.kind === 'visaFree' || status.country !== code) return null;
-  return { start: status.since ? toDay(status.since) : -Infinity, end: status.until ? toDay(status.until) : Infinity };
-}
+/** Усі документи людини: теперішній перший. */
+export const permitsOf = ({ status, earlier = [] }: Pick<Traveler, 'status' | 'earlier'>): Permit[] => (status.kind === 'visaFree' ? earlier : [status, ...earlier]);
+const term = ({ since, until }: Permit): Stay => ({ start: since ? toDay(since) : -Infinity, end: until ? toDay(until) : Infinity });
+
+/** Коли документи людини знімають дні в цій країні з рахунку. */
+const freeIn = (code: CountryCode, traveler: Traveler): Stay[] => permitsOf(traveler).filter((p) => p.country === code).map(term);
 
 /** Частини перебування в країні, які входять у «90 зі 180» цієї людини. */
 export function countedParts(code: CountryCode, traveler: Traveler, stay: Stay): Stay[] {
   if (!isSchengen(code)) return [];
-  const free = freeIn(code, traveler);
-  if (!free) return [stay];
-  return [
-    { start: stay.start, end: Math.min(stay.end, free.start - 1) },
-    { start: Math.max(stay.start, free.end + 1), end: stay.end },
-  ].filter((s) => s.end >= s.start && s.start < Infinity);
+  return freeIn(code, traveler).reduce(
+    (parts, free) =>
+      parts
+        .flatMap((s) => [
+          { start: s.start, end: Math.min(s.end, free.start - 1) },
+          { start: Math.max(s.start, free.end + 1), end: s.end },
+        ])
+        .filter((s) => s.end >= s.start && s.start < Infinity),
+    [stay],
+  );
 }
 
 /** Скільки з цих днів у цій країні рахується цій людині. */
@@ -69,13 +76,11 @@ export const countedDays = (code: CountryCode, traveler: Traveler, stay: Stay): 
 /** Чи рахується хоч один. */
 export const countsFor = (code: CountryCode, traveler: Traveler, stay: Stay): boolean => countedDays(code, traveler, stay) > 0;
 
-/** Чи діє цього дня захист або посвідка, хоч би якої країни. */
-export const statusOn = ({ status }: Traveler, day: Day): boolean =>
-  status.kind !== 'visaFree' && (!status.since || toDay(status.since) <= day) && (!status.until || toDay(status.until) >= day);
+/** Документи, які діють цього дня: спершу теперішній, потім решта. */
+export const permitsOn = (traveler: Traveler, day: Day): Permit[] => permitsOf(traveler).filter((p) => term(p).start <= day && term(p).end >= day);
 
-/** Те саме для країни Шенгену: з таким документом вимоги до паспорта на кордоні інші. */
-export const permitOn = (traveler: Traveler, day: Day): boolean =>
-  traveler.status.kind !== 'visaFree' && isSchengen(traveler.status.country) && statusOn(traveler, day);
+/** Чи діє цього дня захист або посвідка країни Шенгену: з таким документом вимоги до паспорта на кордоні інші. */
+export const permitOn = (traveler: Traveler, day: Day): boolean => permitsOn(traveler, day).some((p) => isSchengen(p.country));
 
 export const tripsOf = (trips: readonly Trip[], traveler: Traveler): Trip[] =>
   trips.filter((t) => t.travelerIds.includes(traveler.id));
@@ -444,7 +449,7 @@ export function groupRoom({
 }: Pick<PlanInput, 'trips' | 'travelers' | 'country' | 'today'> & { from: Day; to: Day }): Room[] | null {
   const people = travelers
     .filter((t) => countsFor(country, t, { start: from, end: Infinity }))
-    .map((who) => ({ who, longest: longestStays(countedStays(trips, who, today), from, to, freeIn(country, who) ?? undefined) }));
+    .map((who) => ({ who, longest: longestStays(countedStays(trips, who, today), from, to, freeIn(country, who)) }));
   if (people.length === 0) return null;
   return Array.from({ length: to - from + 1 }, (_, i) =>
     people

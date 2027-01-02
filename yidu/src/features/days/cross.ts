@@ -1,7 +1,9 @@
 import type { CountryCode } from '@/data/countries';
+import { happyEnd } from '@/domain/review';
 import { currentTrip, type Transport, tripStart } from '@/domain/travel';
-import type { Day } from '@/lib/dates';
+import { type Day, today, toISO } from '@/lib/dates';
 import { newId } from '@/lib/id';
+import { askReview } from '@/lib/review';
 import { dayMonth } from '@/lib/uk';
 import { showStamp, showToast } from '@/state/overlay';
 import { pickData, useStore } from '@/state/store';
@@ -22,6 +24,11 @@ export function cross({ kind, country, travelerIds, on, transport, crossingId }:
   // Штамп належить поїздці того, хто виїхав: вона вже може бути не тією, що в активної людини.
   const trip = store.travelers.filter((t) => travelerIds.includes(t.id)).flatMap((t) => currentTrip(store.trips, t, on) ?? [])[0];
   store.checkOut(travelerIds, on);
-  if (trip) showStamp({ country: trip.country, start: tripStart(trip), end: on, transport: trip.transport });
+  const after = () => {
+    if (!happyEnd(useStore.getState(), travelerIds, today())) return;
+    useStore.getState().set({ reviewAsked: toISO(today()) });
+    void askReview();
+  };
+  if (trip) showStamp({ country: trip.country, start: tripStart(trip), end: on, transport: trip.transport, after });
   showToast(`Виїзд ${dayMonth(on)} записано`, undo);
 }

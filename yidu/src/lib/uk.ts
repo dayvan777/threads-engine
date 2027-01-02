@@ -62,6 +62,9 @@ export function dateRangeSmart(start: Day, end: Day, now: Day): string {
   return year === yearMonth(end).year && year !== yearMonth(now).year ? `${text} ${year}` : text;
 }
 
+/** Дати, записані з пам'яті, так і називаємо: від них залежить рахунок. */
+export const roughly = (rough: boolean | undefined, dates: string): string => (rough ? `приблизно ${dates}` : dates);
+
 export function relativeDay(day: Day, now: Day): string {
   const d = day - now;
   if (d === 0) return 'сьогодні';

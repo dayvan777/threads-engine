@@ -30,7 +30,7 @@ describe('«Поділитись»', () => {
   it('картинка йде в системне меню, а слова окремо', async () => {
     await open('/share?what=days');
     await act(async () => press('Поділитись'));
-    expect(sharePicture).toHaveBeenCalledWith(expect.objectContaining({ width: 1080, height: 1920, name: 'yidu-days' }));
+    expect(sharePicture).toHaveBeenCalledWith(expect.objectContaining({ width: 1080, height: 1920, name: 'card-days' }));
     await act(async () => press('Надіслати словами'));
     expect(sendText).toHaveBeenCalledWith(expect.stringContaining('75'));
   });

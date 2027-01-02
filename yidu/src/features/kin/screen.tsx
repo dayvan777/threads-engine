@@ -92,7 +92,7 @@ function MyCode() {
   };
   const send = async () => {
     if (!card) return;
-    const shot: Shot = { svg: picture.current, art, width: card.width, height: card.height, name: 'yidu-ridni' };
+    const shot: Shot = { svg: picture.current, art, width: card.width, height: card.height, name: 'card-ridni' };
     if (!CAN_SAVE) return setShown(shot);
     try {
       await sharePicture(shot);

@@ -1,4 +1,4 @@
-import { fireEvent, screen } from '@testing-library/react-native';
+import { act, fireEvent, screen } from '@testing-library/react-native';
 import { renderRouter } from 'expo-router/testing-library';
 import type { Trip } from '@/domain/travel';
 import { today } from '@/lib/dates';
@@ -7,6 +7,8 @@ import { useOverlay } from '@/state/overlay';
 import { useStore } from '@/state/store';
 
 jest.mock('expo-notifications', () => require('@/testing/notifications').module);
+const mockReview = jest.fn(async () => {});
+jest.mock('expo-store-review', () => ({ isAvailableAsync: async () => true, requestReview: () => mockReview() }));
 
 const TODAY = '2026-12-25';
 const there = (id: string, travelerIds: string[], start: string): Trip => ({ id, travelerIds, country: 'PL', start, end: null });
@@ -38,6 +40,29 @@ describe('виїзд', () => {
     expect(day('Сьогодні')).toBeChecked();
     await fireEvent.press(screen.getByRole('button', { name: 'Відмітити виїзд' }));
     expect(ends()).toEqual([TODAY, TODAY]);
+  });
+});
+
+describe('відгук у магазині', () => {
+  const leave = async (sample: boolean) => {
+    mockReview.mockClear();
+    useStore.setState((s) => ({ settings: { ...s.settings, sample, reviewAsked: null }, trips: [...s.trips.filter((t) => t.end !== null), there('x', ['olena'], '2026-12-20')] }));
+    await open('out');
+    await fireEvent.press(screen.getByRole('button', { name: 'Відмітити виїзд' }));
+    expect(mockReview).not.toHaveBeenCalled();
+    await act(async () => void (await jest.advanceTimersByTimeAsync(4000)));
+  };
+
+  it('система питає про нього, коли нашивка вже лягла на місце', async () => {
+    await leave(false);
+    expect(mockReview).toHaveBeenCalledTimes(1);
+    expect(useStore.getState().settings.reviewAsked).toBe(TODAY);
+  });
+
+  it('у прикладі не питає', async () => {
+    await leave(true);
+    expect(mockReview).not.toHaveBeenCalled();
+    expect(useStore.getState().settings.reviewAsked).toBeNull();
   });
 });
 

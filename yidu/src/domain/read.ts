@@ -1,7 +1,7 @@
 import { isCountryCode } from '@/data/countries';
 import { toDay, toISO } from '@/lib/dates';
 import type { Mode } from './changes';
-import type { Passport, Status, Transport, Traveler, Trip } from './travel';
+import type { Passport, Permit, Status, Transport, Traveler, Trip } from './travel';
 
 /** Читання даних, яким не можна вірити на слово: з диска, з чужого файлу, зі старої версії. */
 export type Obj = Record<string, unknown>;
@@ -23,6 +23,14 @@ export const readStatus = (x: unknown): Status => {
   return { kind: x.kind, country: x.country, ...(real && since && { since }), ...(real && until && { until }) };
 };
 
+/** Разом із теперішнім документів стільки, скільки людині й справді могли видати за пів року. */
+const MORE = 4;
+/** Порожній список не записуємо: у більшості людей попередніх документів немає. */
+export const readEarlier = (x: unknown): Pick<Traveler, 'earlier'> => {
+  const earlier = list(x).map(readStatus).filter((s): s is Permit => s.kind !== 'visaFree').slice(0, MORE);
+  return earlier.length ? { earlier } : {};
+};
+
 export const readPassport = (x: unknown): Passport => ({
   ...(isObj(x) && isDate(x.issued) && { issued: x.issued }),
   ...(isObj(x) && isDate(x.expires) && { expires: x.expires }),
@@ -30,7 +38,7 @@ export const readPassport = (x: unknown): Passport => ({
 
 export const readTraveler = (x: unknown): Traveler | null =>
   isObj(x) && isText(x.id) && isText(x.name)
-    ? { id: x.id, name: x.name, child: x.child === true, status: readStatus(x.status), passport: readPassport(x.passport) }
+    ? { id: x.id, name: x.name, child: x.child === true, status: readStatus(x.status), ...readEarlier(x.earlier), passport: readPassport(x.passport) }
     : null;
 
 export const readTrip = (x: unknown, people: Set<string>): Trip | null => {
@@ -46,6 +54,7 @@ export const readTrip = (x: unknown, people: Set<string>): Trip | null => {
     country: x.country,
     start: x.start,
     end,
+    ...(x.rough === true && { rough: true }),
     ...(transport && { transport }),
     ...(isText(x.crossingId) && { crossingId: x.crossingId }),
   };

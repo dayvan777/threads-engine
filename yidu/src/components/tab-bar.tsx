@@ -19,7 +19,7 @@ const embedded = process.env.EXPO_PUBLIC_EMBED === '1' ? ({ href: undefined, rol
 
 /** Висота панелі без товщини знизу. */
 export const BAR = 66;
-export const QUEUE = 52;
+export const QUEUE = 56;
 
 /** Навігація: зшита панель знизу на телефоні, бокова на великому екрані. */
 export function TabBar({ children }: { children: ReactNode }) {
@@ -46,11 +46,7 @@ export function TabBar({ children }: { children: ReactNode }) {
             </TabTrigger>
           ))}
           <View style={{ flex: 1 }} />
-          {queue && (
-            <View style={{ borderRadius: radius.l, height: 60, ...cloth }}>
-              <QueueBar />
-            </View>
-          )}
+          {queue && <QueueBar height={72} side />}
         </View>
         <View role="main" style={{ flex: 1 }}>
           {children}
@@ -68,8 +64,8 @@ export function TabBar({ children }: { children: ReactNode }) {
         style={{ position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 12, paddingBottom: barGap(insets.bottom), gap: 8, alignItems: 'center' }}
       >
         {queue && (
-          <View role="region" accessibilityLabel="Таймер черги" style={{ width: '100%', maxWidth: 440, height: QUEUE, borderRadius: radius.l, ...cloth }}>
-            <QueueBar />
+          <View role="region" accessibilityLabel="Таймер черги" style={{ width: '100%', maxWidth: 440 }}>
+            <QueueBar height={QUEUE} />
           </View>
         )}
         <Row place={place} style={{ width: '100%', maxWidth: 440, height: BAR, borderRadius: 26, ...cloth }} />

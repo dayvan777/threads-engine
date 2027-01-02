@@ -6,12 +6,15 @@ import { CheckedInput } from './form';
 /** Дата, яку швидше надрукувати, ніж гортати. Порожнє поле означає, що її не вказали. */
 export function DateInput({
   label,
+  spoken,
   value,
   onChange,
   hint,
   check,
 }: {
   label: string;
+  /** Повна назва для VoiceOver, коли на екрані досить короткої. */
+  spoken?: string;
   value: ISODate | undefined;
   onChange: (value: ISODate | undefined) => void;
   hint?: string;
@@ -22,6 +25,7 @@ export function DateInput({
   return (
     <CheckedInput
       label={label}
+      {...(spoken && { accessibilityLabel: spoken })}
       hint={hint}
       value={text}
       placeholder="ДД.ММ.РРРР"

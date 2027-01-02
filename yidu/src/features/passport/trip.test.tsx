@@ -46,6 +46,21 @@ describe('нова поїздка', () => {
     expect(screen.queryByText(/ще не збережено/)).toBeNull();
   });
 
+  it('дати можна позначити приблизними, а згодом уточнити', async () => {
+    useStore.getState().keepDraft('trip', { country: 'CZ', who: ['olena'], start: '2026-12-20', end: '2026-12-22', open: false });
+    await open('/trip?from=photos');
+    await fireEvent(sheet().getByRole('switch', { name: /^Дати приблизні/ }), 'press');
+    await tap('Зберегти поїздку');
+    const saved = useStore.getState().trips.at(-1)!;
+    expect(saved).toMatchObject({ country: 'CZ', rough: true });
+    await screen.unmount();
+    await open(`/trip?id=${saved.id}`);
+    await fireEvent.press(screen.getByRole('button', { name: 'Уточнити дати' }));
+    await fireEvent(sheet().getByRole('switch', { name: /^Дати приблизні/ }), 'press');
+    await tap('Зберегти поїздку');
+    expect(useStore.getState().trips.find((t) => t.id === saved.id)).not.toHaveProperty('rough');
+  });
+
   it('людини з чернетки вже немає: поїздка лишається за тим, чий лічильник відкрито', async () => {
     useStore.getState().keepDraft('trip', { country: 'CZ', who: ['gone'], start: null, end: null, open: false });
     await open('/trip');

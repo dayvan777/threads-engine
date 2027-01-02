@@ -106,21 +106,26 @@ function Queued({ index, x, mode, moving, width }: { index: number; x: number; m
   return (
     <Animated.View style={[{ position: 'absolute', left: 0, bottom: ROAD - 28 }, drive]}>
       <Animated.View style={moving ? pass(x, width) : !calm && HUM}>
-        {mode === 'foot' ? (
-          <View style={{ width: CAR, height: 34, alignItems: 'center' }}>
-            <View style={{ position: 'absolute', bottom: storkSize(44).ground - storkSize(44).height + 2 }}>
-              <Stork size={44} />
-            </View>
-          </View>
-        ) : (
-          <Picture art={mode === 'car' ? carArt : busArt} box={BUS} width={CAR} />
-        )}
+        <Vehicle mode={mode} />
       </Animated.View>
     </Animated.View>
   );
 }
 
-const HUM: CSSAnimationProperties = {
+/** Чим стоять у черзі. Пішки, значить разом із Клеком. */
+export const Vehicle = ({ mode }: { mode: Mode }) =>
+  mode === 'foot' ? (
+    <View style={{ width: CAR, height: 34, alignItems: 'center' }}>
+      <View style={{ position: 'absolute', bottom: storkSize(44).ground - storkSize(44).height + 2 }}>
+        <Stork size={44} />
+      </View>
+    </View>
+  ) : (
+    <Picture art={mode === 'car' ? carArt : busArt} box={BUS} width={CAR} />
+  );
+
+/** Двигун працює на місці. */
+export const HUM: CSSAnimationProperties = {
   animationName: { from: { transform: [{ translateY: 0 }] }, to: { transform: [{ translateY: 1 }] } },
   animationDuration: 260,
   animationIterationCount: 'infinite',

@@ -9,7 +9,7 @@ import { T } from '@/components/text';
 import { type CountryCode, country, isCountryCode } from '@/data/countries';
 import { outsideRule } from '@/data/guide';
 import { passportOf } from '@/domain/passport';
-import { dateRange, days, plural } from '@/lib/uk';
+import { dateRange, days, plural, roughly } from '@/lib/uk';
 import { useActive, useToday } from '@/state/hooks';
 import { useStore } from '@/state/store';
 import { useTheme } from '@/theme';
@@ -56,7 +56,7 @@ function About({ code }: { code: CountryCode }) {
       {mine.length > 0 && (
         <List>
           {mine.map(({ trip, start, end, days: n }) => (
-            <Row key={trip.id} icon="path" title={dateRange(start, end)} value={days(n)} onPress={() => open(`/trip?id=${trip.id}`)} />
+            <Row key={trip.id} icon="path" title={roughly(trip.rough, dateRange(start, end))} value={days(n)} onPress={() => open(`/trip?id=${trip.id}`)} />
           ))}
         </List>
       )}

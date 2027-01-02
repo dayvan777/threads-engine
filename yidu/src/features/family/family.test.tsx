@@ -126,6 +126,22 @@ describe('дати', () => {
     expect(saved()).toBe(before);
   });
 
+  it('документів може бути кілька: другий додається й прибирається', async () => {
+    const more = () => screen.queryByRole('button', { name: 'Додати ще один документ' });
+    expect(more()).toBeNull();
+    await choose('Тимчасовий захист');
+    await fireEvent.press(more()!);
+    await type('Попередній документ діяв з', '15.03.2022');
+    await type('Попередній документ діяв до', '10.10.2026');
+    await save();
+    expect(saved().earlier).toEqual([{ kind: 'residence', country: 'PL', since: '2022-03-15', until: '2026-10-10' }]);
+    await screen.unmount();
+    await open('/traveler?id=olena');
+    await fireEvent.press(screen.getByRole('button', { name: 'Прибрати попередній документ' }));
+    await save();
+    expect(saved().earlier).toBeUndefined();
+  });
+
   it('захист без дат діє завжди, а з датами лише між ними', async () => {
     await choose('Тимчасовий захист');
     await save();

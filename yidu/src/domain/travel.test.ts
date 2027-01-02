@@ -118,6 +118,31 @@ describe('захист або посвідка діє не завжди', () => 
     expect(overview([], { ...holder(-300, 30), passport }, TODAY, TODAY)).toMatchObject({ state: 'go', why: 'days' });
   });
 
+  describe('документів було кілька', () => {
+    const permit = (country: Trip['country'], since: number, until?: number) => ({ kind: 'protection' as const, country, since: iso(since), ...(until !== undefined && { until: iso(until) }) });
+    const with2 = (...[now, ...earlier]: ReturnType<typeof permit>[]): Traveler => ({ ...olena, status: now, earlier });
+
+    it('в одній країні рахується лише перерва між ними', () => {
+      expect(countedStays([trip(-80, -11)], with2(permit('PL', -40), permit('PL', -200, -61)), TODAY)).toEqual([{ start: TODAY - 60, end: TODAY - 41 }]);
+    });
+
+    it('у різних країнах кожен знімає дні лише у своїй і лише у свій строк', () => {
+      const who = with2(permit('PL', -30), permit('DE', -300, -31));
+      expect(countedStays([trip(-100, -40, { country: 'DE' }), trip(-25, -5)], who, TODAY)).toEqual([]);
+      expect(countedStays([trip(-29, -20, { country: 'DE' }), trip(-50, -41)], who, TODAY)).toEqual([
+        { start: TODAY - 29, end: TODAY - 20 },
+        { start: TODAY - 50, end: TODAY - 41 },
+      ]);
+    });
+
+    it('паспорт і дні наперед теж знають про другий', () => {
+      const who = { ...with2(permit('PL', 6), permit('PL', -300, 5)), passport: { expires: iso(60) } };
+      expect(permitOn(who, TODAY)).toBe(true);
+      expect(permitOn(who, TODAY + 6)).toBe(true);
+      expect(groupRoom({ trips: [], travelers: [{ ...who, passport: {} }], country: 'PL', from: TODAY, to: TODAY, today: TODAY })?.[0].days ?? Infinity).toBe(Infinity);
+    });
+  });
+
   it('британський чи ірландський статус у Шенгені нічого не важить', () => {
     for (const country of ['GB', 'IE', 'CY'] as const) {
       const who = { ...holder(undefined, undefined, country), passport: { expires: iso(60) } };

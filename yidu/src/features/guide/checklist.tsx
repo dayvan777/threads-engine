@@ -6,11 +6,13 @@ import { IconButton } from '@/components/button';
 import { Card } from '@/components/card';
 import { Check } from '@/components/check';
 import { Icon } from '@/components/icon';
+import { TextLink } from '@/components/link';
 import { Press } from '@/components/press';
 import { useOpen } from '@/components/sheet';
 import { T } from '@/components/text';
 import { Token } from '@/components/token';
 import { article } from '@/data/guide';
+import { shop } from '@/data/shops';
 import { byTime, type CheckItem, progress, type When } from '@/domain/checklist';
 import type { Trip } from '@/domain/travel';
 import { haptic } from '@/lib/haptics';
@@ -83,43 +85,56 @@ function Item({ item, on, onToggle }: { item: CheckItem; on: boolean; onToggle: 
   const theme = useTheme();
   const about = article(item.article);
   const open = useOpen();
+  const buy = item.shop && !on && shop(item.shop);
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', paddingRight: 12 }}>
-      <Press
-        onPress={onToggle}
-        feel={false}
-        row
-        accessibilityRole="checkbox"
-        aria-checked={on}
-        accessibilityLabel={[item.title, item.alert, item.hint].filter(Boolean).join('. ')}
-        style={{ flex: 1, minHeight: HIT + 16, flexDirection: 'row', alignItems: 'center', gap: 14, paddingLeft: 20, paddingRight: 8, paddingVertical: 8 }}
-      >
-        <View>
-          <Token {...thing(item.id)} chalk={!on} size={42} />
-          {on && (
-            <View style={{ position: 'absolute', right: -7, bottom: -5, borderRadius: 8, backgroundColor: theme.card, padding: 2, paddingBottom: 0 }}>
-              <Check on size={19} />
-            </View>
-          )}
-        </View>
-        <View style={{ flex: 1, gap: 2 }}>
-          <T v="strong" color={on ? theme.sub : theme.ink}>
-            {item.title}
-          </T>
-          {item.alert ? (
-            <T v="small" color={theme.text.stop}>
-              {item.alert}
+    <View>
+      <View style={{ flexDirection: 'row', alignItems: 'center', paddingRight: 12 }}>
+        <Press
+          onPress={onToggle}
+          feel={false}
+          row
+          accessibilityRole="checkbox"
+          aria-checked={on}
+          accessibilityLabel={[item.title, item.alert, item.hint].filter(Boolean).join('. ')}
+          style={{ flex: 1, minHeight: HIT + 16, flexDirection: 'row', alignItems: 'center', gap: 14, paddingLeft: 20, paddingRight: 8, paddingVertical: 8 }}
+        >
+          <View>
+            <Token {...thing(item.id)} chalk={!on} size={42} />
+            {on && (
+              <View style={{ position: 'absolute', right: -7, bottom: -5, borderRadius: 8, backgroundColor: theme.card, padding: 2, paddingBottom: 0 }}>
+                <Check on size={19} />
+              </View>
+            )}
+          </View>
+          <View style={{ flex: 1, gap: 2 }}>
+            <T v="strong" color={on ? theme.sub : theme.ink}>
+              {item.title}
             </T>
-          ) : (
-            item.hint && (
-              <T v="small" color={theme.sub}>
-                {item.hint}
+            {item.alert ? (
+              <T v="small" color={theme.text.stop}>
+                {item.alert}
               </T>
-            )
+            ) : (
+              item.hint && (
+                <T v="small" color={theme.sub}>
+                  {item.hint}
+                </T>
+              )
+            )}
+          </View>
+        </Press>
+        {about && <IconButton icon="info" label={`Стаття «${about.title}»`} kind="ghost" onPress={() => open(`/article/${about.id}`)} />}
+      </View>
+      {buy && (
+        <View style={{ paddingLeft: 76, paddingRight: 20, paddingBottom: 10 }}>
+          <TextLink title={buy.label} url={buy.url} />
+          {buy.paid && (
+            <T v="meta" color={theme.sub}>
+              Партнерське посилання: ціна для тебе та сама, а Їду отримає відсоток.
+            </T>
           )}
         </View>
-      </Press>
-      {about && <IconButton icon="info" label={`Стаття «${about.title}»`} kind="ghost" onPress={() => open(`/article/${about.id}`)} />}
+      )}
     </View>
   );
 }

@@ -31,7 +31,7 @@ import {
 } from '@/domain/travel';
 import { addMonths, type Day, toDay } from '@/lib/dates';
 import { NOTIFY } from '@/lib/notify';
-import { dateRange, dateSpan, dayMonth, dayMonthSmart, dayMonthYear, days, plural, relativeDay } from '@/lib/uk';
+import { dateRange, dateSpan, dayMonth, dayMonthSmart, dayMonthYear, days, plural, relativeDay, roughly } from '@/lib/uk';
 import { allowReminders, useAccess } from '@/state/reminders';
 import { useStore } from '@/state/store';
 import { HIT, radius, useTheme } from '@/theme';
@@ -232,6 +232,8 @@ export function ReceiptCard({ person, day, today, onShow }: Props & { day: Day; 
 
   const o = overview(trips, person, day, today);
   const byDays = o.why === 'days';
+  /** З приблизних дат питаємо про одну поїздку за раз: спершу про ту, що забрала найбільше. */
+  const rough = rows.filter((r) => r.trip.rough && r.days > 0).sort((a, b) => b.days - a.days)[0];
   const shown = all || rows.length <= SHORT_LIST + 1 ? rows : rows.slice(0, SHORT_LIST);
   return (
     <Section
@@ -252,7 +254,8 @@ export function ReceiptCard({ person, day, today, onShow }: Props & { day: Day; 
         )}
         {shown.map(({ trip, days: n, counts, start, end }) => {
           const open = trip.end === null;
-          const title = `${country(trip.country).name}, ${open ? `з ${dayMonth(tripStart(trip))}` : dateSpan(tripStart(trip), tripEnd(trip, today))}`;
+          const dates = open ? `з ${dayMonth(tripStart(trip))}` : dateSpan(tripStart(trip), tripEnd(trip, today));
+          const title = `${country(trip.country).name}, ${roughly(trip.rough, dates)}`;
           const last = end + WINDOW;
           const line = !counts
             ? 'дні тут не рахуються'
@@ -280,6 +283,16 @@ export function ReceiptCard({ person, day, today, onShow }: Props & { day: Day; 
             />
           );
         })}
+        {rough && (
+          <Row
+            key="rough"
+            icon="pencil-simple"
+            title="Уточнити дати"
+            subtitle={`${country(rough.trip.country).name}: підкажуть штампи, квитки або фото`}
+            accessibilityLabel={`Уточнити дати: ${country(rough.trip.country).name}`}
+            onPress={() => router.push(`/trip?id=${rough.trip.id}`)}
+          />
+        )}
         {shown.length < rows.length && <Row key="all" title={`Показати всі ${rows.length} ${plural(rows.length, 'поїздку', 'поїздки', 'поїздок')}`} onPress={() => setAll(true)} trail={<Icon name="caret-down" size={16} color={theme.sub} />} />}
       </List>
     </Section>

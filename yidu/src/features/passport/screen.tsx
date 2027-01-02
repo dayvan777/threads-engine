@@ -17,7 +17,7 @@ import { stayReport } from '@/domain/report';
 import { sayPlan } from '@/domain/say';
 import { checkTrip, countedDays, daysAway, type Traveler, type Trip, tripEnd, tripStart } from '@/domain/travel';
 import { type Day, yearMonth } from '@/lib/dates';
-import { dateRange, dateRangeSmart, days, plural, relativeDay } from '@/lib/uk';
+import { dateRange, dateRangeSmart, days, plural, relativeDay, roughly } from '@/lib/uk';
 import { useActive, useToday } from '@/state/hooks';
 import { usePlus } from '@/state/plus';
 import { useStore } from '@/state/store';
@@ -188,7 +188,7 @@ function describe(trip: Trip, today: Day) {
   const start = tripStart(trip);
   const end = tripEnd(trip, today);
   const count = end - start + 1;
-  return { start, end, count, label: `${country(trip.country).name}, ${dateRange(start, end)}, ${days(count)}. Відкрити` };
+  return { start, end, count, label: `${country(trip.country).name}, ${roughly(trip.rough, dateRange(start, end))}, ${days(count)}. Відкрити` };
 }
 
 function Stamps({ trips, today }: Omit<PageProps, 'person'>) {
@@ -234,7 +234,7 @@ function TripRows({ trips, person, today }: PageProps): ReactNode {
         <Row
           icon={trip.transport ? TRANSPORT[trip.transport].icon : 'path'}
           title={country(trip.country).name}
-          subtitle={[dateRange(start, end), isNow(trip, today) && 'триває', counted === 0 ? 'не рахується' : counted < count && `рахується ${counted}`].filter(Boolean).join(', ')}
+          subtitle={[roughly(trip.rough, dateRange(start, end)), isNow(trip, today) && 'триває', counted === 0 ? 'не рахується' : counted < count && `рахується ${counted}`].filter(Boolean).join(', ')}
           onPress={() => openTrip(trip)}
           accessibilityLabel={label}
           trail={

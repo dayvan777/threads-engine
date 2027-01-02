@@ -8,7 +8,7 @@ const full: Data = {
     { id: 'b', name: 'Андрій', child: false, status: { kind: 'protection', country: 'DE', since: '2022-03-15', until: '2026-10-10' }, passport: {} },
   ],
   activeId: 'b',
-  trips: [{ id: 't', travelerIds: ['a', 'b'], country: 'PL', start: '2026-07-03', end: null, transport: 'bus', crossingId: 'krakovets' }],
+  trips: [{ id: 't', travelerIds: ['a', 'b'], country: 'PL', start: '2026-07-03', end: null, rough: true, transport: 'bus', crossingId: 'krakovets' }],
   checks: { t: ['passport'] },
   queue: { crossingId: 'krakivets-korczowa', mode: 'bus', direction: 'out', startedAt: 1_782_000_000_000, expected: 95 },
   settings: { ...emptyData().settings, appearance: 'dark', sample: true, remindersAsked: true },
@@ -36,6 +36,14 @@ it('строк статусу, якого не може бути, відкида
   };
   expect(status({ since: '2026-02-31', until: '2027-01-01' })).toEqual({ kind: 'residence', country: 'PL', until: '2027-01-01' });
   expect(status({ since: '2027-01-01', until: '2026-01-01' })).toEqual({ kind: 'residence', country: 'PL' });
+});
+
+it('попередні документи відновлюються, а зіпсовані зникають', () => {
+  const past = { kind: 'residence' as const, country: 'CZ' as const, since: '2025-01-01', until: '2026-09-01' };
+  const data = JSON.parse(toBackup(full, new Date())) as { data: Data };
+  data.data.travelers[1].earlier = [past, { kind: 'visaFree' } as never, { kind: 'residence', country: 'XX' as never }, 7 as never];
+  const r = parseBackup(JSON.stringify(data));
+  expect(r.ok && r.data.travelers.map((t) => t.earlier)).toEqual([undefined, [past]]);
 });
 
 it('поїздка без дати виїзду, навіть коли поля немає зовсім, лишається незавершеною', () => {

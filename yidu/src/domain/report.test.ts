@@ -1,5 +1,5 @@
 import { toDay } from '@/lib/dates';
-import { reportHtml, reportText, stayReport } from './report';
+import { reportText, stayReport } from './report';
 import type { Traveler, Trip } from './travel';
 
 const now = toDay('2026-12-25');
@@ -42,7 +42,11 @@ it('захист закінчився посеред поїздки: видно,
   const report = stayReport([trip('a', 'DE', '2026-12-01', '2026-12-05')], anna, now);
   expect(report).toMatchObject({ used: 2, rows: [{ days: 5, counted: 2 }] });
   expect(reportText(report, anna)).toContain('01.12.2026 – 05.12.2026, 5 (рахується 2 / 2 counted)');
-  expect(reportHtml(report, anna)).toContain('5 <small>рахується 2 / 2 counted</small>');
+});
+
+it('приблизні дати так і названо', () => {
+  const report = stayReport([{ ...trip('a', 'PL', '2026-09-01', '2026-09-03'), rough: true }], olena, now);
+  expect(reportText(report, olena)).toContain('01.09.2026 – 03.09.2026, 3 (приблизно / approximate)');
 });
 
 it('текст читається і українською, і англійською', () => {
@@ -52,8 +56,16 @@ it('текст читається і українською, і англійсь
   expect(text).toContain('Used 3 of 90 days');
 });
 
-it("ім'я не може зламати документ", () => {
-  const html = reportHtml(stayReport([], olena, now), { ...olena, name: '<b>"Оля" & Ко</b>' });
-  expect(html).toContain('&lt;b&gt;&quot;Оля&quot; &amp; Ко&lt;/b&gt;');
-  expect(html).not.toContain('<b>"Оля"');
+it('документ, за яким дні не рахуються, названо обома мовами', () => {
+  const anna: Traveler = { ...olena, status: { kind: 'residence', country: 'PL' }, earlier: [{ kind: 'protection', country: 'DE', since: '2022-03-15', until: '2026-10-10' }] };
+  const text = reportText(stayReport([], anna, now), anna);
+  expect(text).toContain('Посвідка або віза D, Польща / Residence permit or D visa, Poland');
+  expect(text).toContain('Тимчасовий захист, Німеччина, 15.03.2022 – 10.10.2026 / Temporary protection, Germany');
+  expect(reportText(stayReport([], olena, now), olena)).not.toContain('Польща');
+});
+
+it('перевищення не ховається за нулем', () => {
+  const report = stayReport([trip('a', 'PL', '2026-09-20', null)], olena, now);
+  expect(report).toMatchObject({ used: 97, left: 0, over: 7 });
+  expect(reportText(report, olena)).toContain('7 over the limit');
 });

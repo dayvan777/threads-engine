@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { View } from 'react-native';
-import { Field } from '@/components/controls';
+import { Button, IconButton } from '@/components/button';
+import { Card } from '@/components/card';
+import { Field, Segmented } from '@/components/controls';
 import { DateInput } from '@/components/date-input';
 import type { IconName } from '@/components/icon';
 import { CountryPicker } from '@/components/pickers';
@@ -8,12 +10,10 @@ import { Press } from '@/components/press';
 import { T } from '@/components/text';
 import { type Spool, Token } from '@/components/token';
 import { country, isSchengen } from '@/data/countries';
-import type { Status } from '@/domain/travel';
+import type { Permit, Status } from '@/domain/travel';
 import { type ISODate, toDay } from '@/lib/dates';
 import { capitalize, dayMonthYear } from '@/lib/uk';
 import { radius, useTheme } from '@/theme';
-
-type Permit = Exclude<Status, { kind: 'visaFree' }>;
 
 type Kind = { kind: Status['kind']; title: string; text: string; icon: IconName; color: Spool };
 const KINDS: Kind[] = [
@@ -118,14 +118,80 @@ export function PermitFields({ value, onChange }: { value: Permit; onChange: (st
   );
 }
 
+/** Документ, який діяв раніше або діє поруч із теперішнім. */
+function EarlierPermit({ value, onChange, onRemove }: { value: Permit; onChange: (permit: Permit) => void; onRemove: () => void }) {
+  const set = (term: Pick<Permit, 'since' | 'until'>) => {
+    const { since, until } = { ...value, ...term };
+    onChange({ kind: value.kind, country: value.country, ...(since && { since }), ...(until && { until }) });
+  };
+  return (
+    <Card style={{ gap: 16 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+        <T v="h3" style={{ flex: 1 }}>
+          Попередній документ
+        </T>
+        <IconButton icon="trash" label="Прибрати попередній документ" kind="ghost" onPress={onRemove} />
+      </View>
+      <Segmented<Permit['kind']>
+        label="Який це був документ"
+        value={value.kind}
+        onChange={(kind) => onChange({ ...value, kind })}
+        options={[
+          { value: 'protection', label: 'Захист' },
+          { value: 'residence', label: 'Посвідка, віза D' },
+        ]}
+      />
+      <CountryPicker value={value.country} onChange={(country) => onChange({ ...value, country })} />
+      <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 12 }}>
+        <View style={{ flex: 1 }}>
+          <DateInput label="Діяв з" spoken="Попередній документ діяв з" value={value.since} onChange={(since) => set({ since })} />
+        </View>
+        <View style={{ flex: 1 }}>
+          <DateInput
+            label="Діяв до"
+            spoken="Попередній документ діяв до"
+            value={value.until}
+            onChange={(until) => set({ until })}
+            check={(until) => (value.since && until < value.since ? 'Кінець раніше за початок. Перевір обидві дати.' : null)}
+          />
+        </View>
+      </View>
+    </Card>
+  );
+}
+
+type PickerProps = { value: Status; onChange: (status: Status) => void; earlier: readonly Permit[]; onEarlier: (earlier: Permit[]) => void };
+
 /** На якій підставі людина в Європі: від цього залежить, які дні рахуються. */
-export function StatusPicker({ value, onChange }: { value: Status; onChange: (status: Status) => void }) {
+export function StatusPicker({ value, onChange, earlier, onEarlier }: PickerProps) {
+  // Документ у списку впізнаємо за ключем, а не за місцем: інакше поля дат прибраного дістались би сусідові.
+  const theme = useTheme();
+  const [keys, setKeys] = useState(() => earlier.map((_, i) => i));
+  const add = () => {
+    setKeys([...keys, Math.max(-1, ...keys) + 1]);
+    onEarlier([...earlier, { kind: 'residence', country: value.kind === 'visaFree' ? 'PL' : value.country }]);
+  };
+  const remove = (at: number) => {
+    setKeys(keys.filter((_, i) => i !== at));
+    onEarlier(earlier.filter((_, i) => i !== at));
+  };
   return (
     <View style={{ gap: 24 }}>
       <Field label="Підстава для перебування" hint={statusHint(value)}>
         <KindCards value={value} onChange={onChange} />
       </Field>
       {value.kind !== 'visaFree' && <PermitFields value={value} onChange={onChange} />}
+      {earlier.map((permit, i) => (
+        <EarlierPermit key={keys[i]} value={permit} onChange={(next) => onEarlier(earlier.map((p, n) => (n === i ? next : p)))} onRemove={() => remove(i)} />
+      ))}
+      {value.kind !== 'visaFree' && earlier.length < 4 && (
+        <View style={{ gap: 10, alignItems: 'flex-start' }}>
+          <T v="small" color={theme.sub}>
+            За останні пів року був іще один захист, посвідка чи віза D? Додай, і ті дні теж не рахуватимуться.
+          </T>
+          <Button size="s" kind="secondary" icon="plus" label="Додати ще один документ" onPress={add} />
+        </View>
+      )}
     </View>
   );
 }

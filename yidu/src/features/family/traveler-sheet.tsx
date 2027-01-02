@@ -36,14 +36,15 @@ export function TravelerSheet() {
   const fields = useForm();
   const form = useDraft(
     'person',
-    { name: person?.name ?? '', child: person?.child ?? false, status: person?.status ?? { kind: 'visaFree' }, passport: person?.passport ?? {} },
+    { name: person?.name ?? '', child: person?.child ?? false, status: person?.status ?? { kind: 'visaFree' }, earlier: person?.earlier ?? [], passport: person?.passport ?? {} },
     !person,
   );
-  const { name, child, status, passport } = form.value;
+  const { name, child, status, earlier = [], passport } = form.value;
+  const papers = { status, ...(earlier.length > 0 && { earlier }), passport };
 
   const save = () => {
     if (!fields.valid()) return;
-    const next: Traveler = { id: person?.id ?? newId(), name: name.trim(), child, status, passport };
+    const next: Traveler = { id: person?.id ?? newId(), name: name.trim(), child, ...papers };
     const store = useStore.getState();
     store.saveTraveler(next);
     haptic.success();
@@ -77,7 +78,7 @@ export function TravelerSheet() {
   const last = expires === null ? null : addMonths(expires, -3);
 
   // Число рахується з того, що в полях: видно, що змінить інша підстава чи новий паспорт.
-  const o = person && overview(trips, { ...person, child, status, passport }, today, today);
+  const o = person && overview(trips, { ...person, earlier: undefined, child, ...papers }, today, today);
   const basis = kindOf(status);
 
   return (
@@ -109,7 +110,7 @@ export function TravelerSheet() {
         </List>
         {/* Поля дат тримають набраний текст у собі, тому після «Почати заново» створюються наново. */}
         <View key={form.restored ? 'left' : 'new'} style={{ gap: 24 }}>
-          <StatusPicker value={status} onChange={(next) => form.patch({ status: next })} />
+          <StatusPicker value={status} onChange={(next) => form.patch({ status: next })} earlier={earlier} onEarlier={(next) => form.patch({ earlier: next })} />
           <View style={{ gap: 16 }}>
             <View style={{ gap: 2 }}>
               <T v="h2">Закордонний паспорт</T>

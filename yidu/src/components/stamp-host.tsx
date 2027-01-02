@@ -70,6 +70,7 @@ function Moment({ show }: { show: StampShow }) {
       () => {
         if (lands) haptic.tick();
         useOverlay.setState((s) => (s.stamp?.id === show.id ? { stamp: null } : s));
+        show.after?.();
       },
       lands ? FLY : time.base,
     );

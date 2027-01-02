@@ -134,11 +134,11 @@ export const NO_LIMIT = LIMIT + 365;
 /**
  * Для кожного дня від `from` до `to`: на скільки днів поспіль можна в'їхати, не зламавши нічого пізніше.
  * Те саме, що перевіряти `assessTrip` на кожну довжину, але за один прохід по днях: календар питає про сотні днів одразу.
- * `free`: коли діє посвідка, з якою дні не рахуються. Infinity: обмеження немає.
+ * `free`: коли діють документи, з якими дні не рахуються. Infinity: обмеження немає.
  */
-export function longestStays(stays: readonly Stay[], from: Day, to: Day, free?: Stay): number[] {
+export function longestStays(stays: readonly Stay[], from: Day, to: Day, free: readonly Stay[] = []): number[] {
   const merged = mergeStays(stays);
-  const most = free ? NO_LIMIT : LIMIT;
+  const most = free.length ? NO_LIMIT : LIMIT;
   const first = from - WINDOW;
   const size = Math.max(to + most, ...merged.map((s) => s.end)) - first + 1;
   const days = (list: readonly Stay[]) => {
@@ -147,7 +147,7 @@ export function longestStays(stays: readonly Stay[], from: Day, to: Day, free?: 
     return marks;
   };
   const there = days(merged);
-  const spared = days(free ? [free] : []);
+  const spared = days(free);
 
   /** Чи всі дні від `start` лишаються в межах, якщо бути там `length` днів поспіль. */
   const fits = (start: number, length: number) => {
@@ -170,7 +170,7 @@ export function longestStays(stays: readonly Stay[], from: Day, to: Day, free?: 
 
   return Array.from({ length: to - from + 1 }, (_, i) => {
     const longest = lastWhere(0, most, (length) => fits(WINDOW + i, length));
-    return free && longest === most ? Infinity : longest;
+    return free.length && longest === most ? Infinity : longest;
   });
 }
 

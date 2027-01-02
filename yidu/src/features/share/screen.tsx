@@ -83,7 +83,7 @@ export function ShareScreen() {
     width: slide.card.width,
     height: slide.card.height,
     scale: slide.id === 'wall' ? WALL : 1,
-    name: `yidu-${slide.id}`,
+    name: `card-${slide.id}`,
   });
   const go = (i: number) => {
     haptic.tick();

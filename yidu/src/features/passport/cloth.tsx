@@ -19,7 +19,7 @@ import type { PassportView, Sewn } from '@/domain/passport';
 import { regionStyles } from '@/domain/plus';
 import { checkTrip } from '@/domain/travel';
 import type { Day } from '@/lib/dates';
-import { dateRange, dateRangeSmart, days, relativeDay } from '@/lib/uk';
+import { dateRange, dateRangeSmart, days, relativeDay, roughly } from '@/lib/uk';
 import { useStore } from '@/state/store';
 import { radius, useLayout, useTheme } from '@/theme';
 
@@ -35,7 +35,7 @@ const openTrip = (id: string) => router.push(`/trip?id=${id}`);
 
 export const rowOf = ({ trip, start, end, days: n, open }: Sewn): RushnykRow => {
   const { name } = country(trip.country);
-  const dates = open ? `триває з ${dateRange(start, start)}` : dateRange(start, end);
+  const dates = open ? `триває з ${dateRange(start, start)}` : roughly(trip.rough, dateRange(start, end));
   return { id: trip.id, code: trip.country, days: n, label: `${name}, ${days(n)}`, dates, spoken: `${name}, ${dates}, ${days(n)}. Відкрити` };
 };
 

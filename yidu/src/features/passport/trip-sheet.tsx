@@ -55,11 +55,11 @@ function TripEditor({ trip, found, onSaved }: { trip: Trip | undefined; found: b
   const form = useDraft(
     'trip',
     trip
-      ? { country: trip.country, who: trip.travelerIds, start: trip.start, end: trip.end, open: trip.end === null, transport: trip.transport }
+      ? { country: trip.country, who: trip.travelerIds, start: trip.start, end: trip.end, open: trip.end === null, rough: trip.rough, transport: trip.transport }
       : { ...NEW, who: [me.id] },
     !trip,
   );
-  const { country: code, open, transport } = form.value;
+  const { country: code, open, rough = false, transport } = form.value;
   const start = form.value.start === null ? null : toDay(form.value.start);
   const end = form.value.end === null ? null : toDay(form.value.end);
   // Людину з чернетки могли вже видалити.
@@ -75,10 +75,21 @@ function TripEditor({ trip, found, onSaved }: { trip: Trip | undefined; found: b
     else form.patch({ end: toISO(day), open: false });
   };
 
+  const { rough: _, ...kept } = trip ?? {};
   /** Поїздка, якою вона стане після збереження. Поки дати не вибрано, її немає. */
   const next: Trip | null =
     form.value.start !== null && (end !== null || open)
-      ? { ...trip, id: trip?.id ?? 'new', travelerIds: who, country: code, start: form.value.start, end: form.value.end, ...(transport && { transport }) }
+      ? {
+          ...kept,
+          id: trip?.id ?? 'new',
+          travelerIds: who,
+          country: code,
+          start: form.value.start,
+          end: form.value.end,
+          // Дати попереду й так лише план.
+          ...(rough && toDay(form.value.start) <= today && { rough }),
+          ...(transport && { transport }),
+        }
       : null;
   const save = () => {
     if (start === null) return setError({ text: "Вибери в календарі день в'їзду, а потім день виїзду." });
@@ -140,6 +151,12 @@ function TripEditor({ trip, found, onSaved }: { trip: Trip | undefined; found: b
               form.patch({ open: on, end: null });
               setError(null);
             }}
+          />
+          <Toggle
+            title="Дати приблизні"
+            subtitle="Порахуємо за ними й нагадаємо уточнити"
+            value={rough}
+            onChange={(on) => form.patch({ rough: on })}
           />
         </List>
       )}
@@ -219,6 +236,13 @@ function TripView({ trip, onEdit }: { trip: Trip; onEdit: () => void }) {
         </>
       ) : (
         <PastTrip trip={trip} who={who} start={start} end={end} today={today} />
+      )}
+      {trip.rough && (
+        <Card style={{ gap: 12 }}>
+          <T v="strong">Дати приблизні</T>
+          <T color={theme.sub}>Точні знайдеш на штампах у паспорті, у квитках, виписці з картки або у фото з дороги.</T>
+          <Button size="s" kind="secondary" icon="pencil-simple" label="Уточнити дати" onPress={onEdit} style={{ alignSelf: 'flex-start' }} />
+        </Card>
       )}
       {state === 'plan' && (
         <Section title="Збори">

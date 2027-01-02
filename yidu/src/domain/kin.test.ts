@@ -43,6 +43,16 @@ describe('що бачать рідні', () => {
   });
 });
 
+describe('документів у людини було кілька', () => {
+  const permit = (until: number) => ({ kind: 'residence' as const, country: 'PL' as const, since: day(until - 90), until: day(until) });
+  const both = shareable({ travelers: [{ ...andrii, earlier: [permit(-20), permit(-200)] }], trips }, ['andrii'], TODAY, NOW);
+
+  it('число в рідних те саме: давній документ уже нічого не важить, недавній їде разом', () => {
+    expect(both.people[0].earlier).toEqual([permit(-20)]);
+    expect(unpack(JSON.parse(JSON.stringify(pack(both))))).toEqual(both);
+  });
+});
+
 describe('запис для пересилання', () => {
   it('повертається таким самим', () => {
     const shared = share(['olena', 'andrii']);

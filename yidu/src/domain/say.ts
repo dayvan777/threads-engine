@@ -3,7 +3,7 @@ import { type Day, toDay } from '@/lib/dates';
 import { clockTime, dayMonth, dayMonthYear, days, daysWord, duration, plural } from '@/lib/uk';
 import { bestHour, type HourPoint } from './queues';
 import { LIMIT } from './schengen';
-import { type Overview, type PersonCheck, type PlanCheck, planVerdict, type Room, tripStart } from './travel';
+import { type Overview, permitsOn, type PersonCheck, type PlanCheck, planVerdict, type Room, tripStart } from './travel';
 
 export type Answer = { headline: string; number: number; line: string };
 
@@ -130,7 +130,7 @@ export function sayPerson(p: PersonCheck): string[] {
 export function sayRoom(rooms: readonly Room[], from: Day, people: number, there: readonly CountryCode[] = []): string {
   const [{ days: left, who, why }] = rooms;
   const group = people > 1;
-  if (rooms.every((r) => r.days === Infinity)) return `Обмеження немає, поки діє ${who.status.kind === 'protection' ? 'захист' : 'посвідка'}`;
+  if (rooms.every((r) => r.days === Infinity)) return `Обмеження немає, поки діє ${permitsOn(who, from)[0]?.kind === 'protection' ? 'захист' : 'посвідка'}`;
   if (why === 'passport') {
     if (left === 0) return group ? `${who.name}: потрібен новий паспорт` : 'Потрібен новий паспорт';
     const last = dayMonth(from + left - 1);

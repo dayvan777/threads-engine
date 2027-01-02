@@ -9,7 +9,7 @@ export type Act = { label: string; /** Для VoiceOver, коли з одног�
 export type Toast = { id: number; text: string; act?: Act };
 export type Confirm = { title: string; message: string; action: string; onConfirm: () => void };
 /** Поїздка, яку щойно почали або закрили. end: null, коли людина в'їхала. */
-export type StampShow = { id: number; country: CountryCode; start: Day; end: Day | null; transport?: Transport };
+export type StampShow = { id: number; country: CountryCode; start: Day; end: Day | null; transport?: Transport; /** Коли нашивка вже лягла на місце. */ after?: () => void };
 
 type Overlay = { toast: Toast | null; confirm: Confirm | null; stamp: StampShow | null };
 

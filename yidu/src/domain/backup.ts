@@ -1,6 +1,6 @@
 import { REGIONS, STYLES } from '@/data/embroidery';
 import { type Data, defaultSettings, type QueueReport, type Settings } from './changes';
-import { isObj, isText, list, MODES, oneOf, readTraveler, readTrip } from './read';
+import { isDate, isObj, isText, list, MODES, oneOf, readTraveler, readTrip } from './read';
 
 const VERSION = 1;
 
@@ -35,6 +35,7 @@ const readSettings = (x: unknown): Settings => {
     sample: flag('sample'),
     remindersAsked: flag('remindersAsked'),
     wroteFor: typeof s.wroteFor === 'string' ? s.wroteFor : null,
+    reviewAsked: isDate(s.reviewAsked) ? s.reviewAsked : null,
   };
 };
 

@@ -14,7 +14,7 @@ import { type CountryCode, country } from '@/data/countries';
 import { crossing } from '@/data/crossings';
 import { checkIn, checkOut, crossingNow } from '@/domain/changes';
 import { sayAnswer, sayShort } from '@/domain/say';
-import { countsFor, currentTrip, overview, type Transport, tripStart } from '@/domain/travel';
+import { countsFor, currentTrip, overview, permitsOn, type Transport, tripStart } from '@/domain/travel';
 import type { Day } from '@/lib/dates';
 import { capitalize, dayMonth } from '@/lib/uk';
 import { useActive, useToday } from '@/state/hooks';
@@ -78,7 +78,7 @@ export function StampSheet() {
             {...(!lead
               ? { headline: out ? 'Хто виїжджає?' : "Хто в'їжджає?", line: 'Вибери хоча б одну людину' }
               : lead.free
-                ? { headline: `${capitalize(country(code).in)} дні не рахуються`, line: `${lead.t.name}: тут діє ${lead.t.status.kind === 'protection' ? 'захист' : 'документ'}` }
+                ? { headline: `${capitalize(country(code).in)} дні не рахуються`, line: `${lead.t.name}: тут діє ${permitsOn(lead.t, today).find((p) => p.country === code)?.kind === 'protection' ? 'захист' : 'документ'}` }
                 : sayAnswer(lead.o, today, today))}
             aside={
               <View style={{ width: 148, paddingVertical: 14, alignItems: 'center', borderRadius: radius.m, borderCurve: 'continuous', backgroundColor: theme.patch.linen.face, boxShadow: `0px 4px 0px ${theme.scene[state].under}`, transform: [{ rotate: '4deg' }] }}>

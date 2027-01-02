@@ -1,8 +1,9 @@
 import { country, type CountryCode } from '@/data/countries';
 import type { ArticleId } from '@/data/guide';
+import type { ShopId } from '@/data/shops';
 import { toDay } from '@/lib/dates';
 import { dayMonthYear } from '@/lib/uk';
-import { checkPassport, statusOn, type Traveler, type Trip, tripStart } from './travel';
+import { checkPassport, permitsOn, type Traveler, type Trip, tripStart } from './travel';
 
 /** Коли про це думати: за тижні до поїздки, напередодні чи вже на кордоні. */
 export type When = 'ahead' | 'bag' | 'border';
@@ -16,6 +17,8 @@ export type CheckItem = {
   /** Проблема, яку видно з даних уже зараз. */
   alert?: string;
   article?: ArticleId;
+  /** Де це оформити. */
+  shop?: ShopId;
 };
 
 /** Скільки грошей вважають достатнім. */
@@ -55,7 +58,7 @@ export function checklistFor(trip: Trip, people: readonly Traveler[]): CheckItem
       article: 'questions',
     },
     people.some((p) => p.child) && { id: 'birth', when: 'bag', title: 'Свідоцтво про народження дитини', hint: 'До 16 років разом із паспортом', article: 'leaving' },
-    people.some((p) => statusOn(p, tripStart(trip))) && {
+    people.some((p) => permitsOn(p, tripStart(trip)).length > 0) && {
       id: 'status',
       when: 'bag',
       title: 'Документ про захист або посвідка',
@@ -65,9 +68,9 @@ export function checklistFor(trip: Trip, people: readonly Traveler[]): CheckItem
     people.some((p) => !p.child) && { id: 'military', when: 'bag', title: 'Військово-обліковий документ', hint: 'Якщо їде чоловік 18–59 років', article: 'leaving' },
     { id: 'stay', when: 'ahead', title: 'Адреса житла', hint: 'Бронювання або адреса людини, до якої їдеш', article: 'questions' },
     { id: 'money', when: 'bag', title: 'Картка й трохи готівки', hint: MONEY[trip.country], article: 'questions' },
-    { id: 'insurance', when: 'ahead', title: 'Медична страховка', hint: place.schengen ? 'Для безвізу не вимога закону, але можуть спитати' : undefined, article: 'questions' },
-    { id: 'return', when: 'ahead', title: 'Квиток назад або дата виїзду', hint: 'Відповідь на питання «на скільки днів»' },
-    car && { id: 'green-card', when: 'ahead', title: 'Зелена картка', hint: 'Діє з наступного дня після покупки', article: 'car' },
+    { id: 'insurance', when: 'ahead', title: 'Медична страховка', hint: place.schengen ? 'Для безвізу не вимога закону, але можуть спитати' : undefined, article: 'questions', shop: 'insurance' },
+    { id: 'return', when: 'ahead', title: 'Квиток назад або дата виїзду', hint: 'Відповідь на питання «на скільки днів»', shop: trip.transport === 'bus' ? 'bus' : undefined },
+    car && { id: 'green-card', when: 'ahead', title: 'Зелена картка', hint: 'Діє з наступного дня після покупки', article: 'car', shop: 'green-card' },
     car && { id: 'licence', when: 'ahead', title: 'Пластикові посвідчення водія і техпаспорт', hint: 'Дії за кордоном замало', article: 'car' },
     car && trip.country !== 'PL' && { id: 'vignette', when: 'ahead', title: 'Віньєтки на всі країни дороги', hint: 'У Польщі для легкових не потрібна', article: 'car' },
     car && { id: 'kit', when: 'bag', title: 'Знак, аптечка, вогнегасник, жилети', article: 'car' },

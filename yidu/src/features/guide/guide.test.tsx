@@ -34,6 +34,14 @@ it('збори розкладені за часом, відкрита лише �
   expect(button(/^Покласти в торбу, 1 з \d/)).toBeOnTheScreen();
 });
 
+it('де оформити, видно просто під пунктом, поки його не зроблено', async () => {
+  await open();
+  const link = () => screen.queryByRole('link', { name: 'Порівняти страховки на hotline.finance' });
+  expect(link()).toBeOnTheScreen();
+  await fireEvent.press(screen.getByRole('checkbox', { name: /^Медична страховка/ }));
+  expect(link()).toBeNull();
+});
+
 it('коли людина вже за кордоном, першою стоїть допомога, а не збори', async () => {
   const iso = (d: number) => toISO(today() + d);
   useStore.setState((s) => ({ trips: [...s.trips, { id: 'now', travelerIds: ['olena'], country: 'PL', start: iso(-2), end: iso(3) }] }));
