@@ -4,7 +4,7 @@ import { gateArm, gatePost } from './icons';
 import { caseArt, sackFront } from './props';
 import { sewButton } from './scene';
 import { type Art, at, felt } from './shape';
-import { circle, type Pose, storkArt, storkEye, storkParts } from './stork';
+import { circle, type Mood, type Pose, storkArt, storkEye, storkParts } from './stork';
 import { THREAD as C } from './thread';
 import { fitSize, wordWidth } from './words';
 
@@ -338,14 +338,14 @@ const food = (): Art[] => [
   ...say(['Що ти', 'там їси?'], 346, PLUM),
 ];
 
-const bus = (): Art[] => {
-  const field = rect(0, 26, FIELD, 262, 36);
+/** Автобус 426 на 313, Клек виглядає з люка. Колеса обертаються на `spin` градусів. */
+export const coach = ({ mood = 'happy', spin = 0 }: { mood?: Mood; spin?: number } = {}): Art[] => {
   const head = [
     ...felt('M154 84H206V260H154Z', { fill: C.white, edge: C.whiteEdge, seam: C.whiteSeam, inset: 6, thick: 0 }),
     storkParts.beakLower,
     storkParts.beakUpper,
     storkParts.skull,
-    storkEye('happy'),
+    storkEye(mood),
     ...felt('M152 148L52 120L74 146L50 170L152 176Z', { fill: C.yellow, edge: C.yellowEdge, thick: 4 }),
     ...felt(
       'M146 132C146 126 150 123 156 124C172 128 190 128 206 124C212 123 216 126 216 132V152C216 159 212 163 205 164C188 168 174 168 157 164C150 163 146 159 146 152Z',
@@ -353,25 +353,11 @@ const bus = (): Art[] => {
     ),
   ];
   const wheel = (x: number): Art =>
-    at(x, 280, [{ d: circle(0, 0, 33), fill: C.navy }, ...sewButton(16, { face: C.white, edge: '#8E9BB3', thread: C.blue, thick: 3 })]);
+    at(x, 280, [
+      { d: circle(0, 0, 33), fill: C.navy },
+      at(0, 0, sewButton(16, { face: C.white, edge: '#8E9BB3', thread: C.blue, thick: 3 }), { rotate: spin }),
+    ]);
   return [
-    ...felt(field, {
-      fill: '#FFDF8A',
-      edge: '#33435F',
-      thick: 7,
-      print: [
-        ...felt('M-10 176C80 130 170 150 250 172C320 190 380 176 450 150V330H-10Z', {
-          fill: '#5BBB77',
-          edge: '#27854A',
-          seam: '#D3F2DC',
-          inset: 9,
-          width: 3,
-          dash: [11, 8],
-          thick: 0,
-        }),
-        { d: 'M-10 262H450V330H-10Z', fill: '#33435F' },
-      ],
-    }),
     at(158, -40, head, { scale: 0.96 }),
     ...felt('M44 126H350C388 126 410 146 418 186L426 226V262C426 272 420 278 410 278H34C22 278 16 272 16 262V154C16 136 28 126 44 126Z', {
       fill: '#2567DE',
@@ -386,10 +372,31 @@ const bus = (): Art[] => {
     { d: circle(414, 216, 9), fill: C.yellow },
     wheel(96),
     wheel(342),
-    ...say(['Зате'], 48, BLUE, { x: 118, width: 176, bare: true }),
-    ...say(['в правильний', 'бік'], 334, BLUE, { max: 84 }),
   ];
 };
+
+const bus = (): Art[] => [
+  ...felt(rect(0, 26, FIELD, 262, 36), {
+    fill: '#FFDF8A',
+    edge: '#33435F',
+    thick: 7,
+    print: [
+      ...felt('M-10 176C80 130 170 150 250 172C320 190 380 176 450 150V330H-10Z', {
+        fill: '#5BBB77',
+        edge: '#27854A',
+        seam: '#D3F2DC',
+        inset: 9,
+        width: 3,
+        dash: [11, 8],
+        thick: 0,
+      }),
+      { d: 'M-10 262H450V330H-10Z', fill: '#33435F' },
+    ],
+  }),
+  ...coach(),
+  ...say(['Зате'], 48, BLUE, { x: 118, width: 176, bare: true }),
+  ...say(['в правильний', 'бік'], 334, BLUE, { max: 84 }),
+];
 
 const dawn = (): Art[] => [
   ...felt(rect(6, 0, 428, 312, 40), {
@@ -442,8 +449,8 @@ const home = (): Art[] => {
   ];
 };
 
-/** Найчесніша наліпка набору: «вже їду» пишуть саме звідси. */
-const going = (): Art[] => [
+/** Ліжко 488 на 330, із якого пишуть «вже їду». `toes` ворушить ногами. */
+export const bed = ({ mood = 'sleep', head = -4, toes = 0 }: { mood?: Mood; head?: number; toes?: number } = {}): Art[] => [
   ...felt(rect(0, 74, 38, 242, 16), { fill: '#B5763B', edge: '#7A4A1D', thick: 7 }),
   ...felt(rect(26, 250, 400, 52, 16), { fill: C.white, edge: C.whiteEdge, thick: 7 }),
   at(
@@ -454,11 +461,11 @@ const going = (): Art[] => [
   ),
   {
     clip: 'M-200 -200H700V290H-200Z',
-    kids: [klek(34, 22, 0.9, { mood: 'sleep', head: -4, held: [at(246, 92, phone, { rotate: 9, scale: 1.12 })] })],
+    kids: [klek(34, 22, 0.9, { mood, head, held: [at(246, 92, phone, { rotate: 9, scale: 1.12 })] })],
   },
   // Ноги не вміщаються під ковдру: лелека ж.
-  { d: 'M372 244H488V218M372 284H470V258', stroke: C.redEdge, width: 11 },
-  { d: 'M372 240H488V214M372 280H470V254', stroke: C.red, width: 11 },
+  { d: `M372 244H488L${488 + toes} 218M372 284H470L${470 - toes} 258`, stroke: C.redEdge, width: 11 },
+  { d: `M372 240H488L${488 + toes} 214M372 280H470L${470 - toes} 254`, stroke: C.red, width: 11 },
   ...felt('M64 216C104 192 176 188 232 202C290 216 352 214 384 232C396 262 396 288 388 308H60C50 280 52 244 64 216Z', {
     fill: C.red,
     edge: C.redEdge,
@@ -473,8 +480,9 @@ const going = (): Art[] => [
     })),
   }),
   ...felt(rect(394, 206, 30, 124, 14), { fill: '#B5763B', edge: '#7A4A1D', thick: 7 }),
-  ...say(['Вже їду'], 352, BLUE, { max: 130 }),
 ];
+
+const going = (): Art[] => [...bed(), ...say(['Вже їду'], 352, BLUE, { max: 130 })];
 
 const arrived = (): Art[] => {
   const scrap = (x: number, y: number, turn: number, fill: string): Art => at(x, y, [{ d: 'M-13 -8H13V8H-13Z', fill }], { rotate: turn });
