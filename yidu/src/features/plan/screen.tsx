@@ -2,6 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useMemo, useRef, useState } from 'react';
 import { type ScrollViewInstance, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Brow } from '@/components/brow';
 import { Button, IconButton } from '@/components/button';
 import { type CalendarTrip, MonthList, type Note, type Range } from '@/components/calendar';
 import { Card } from '@/components/card';
@@ -273,6 +274,7 @@ export function PlanScreen() {
           )}
         </View>
       </FormScroll>
+      <Brow />
       {/* Щоб між відповіддю і вкладками не миготіли рядки, які гортаються під ними. */}
       {!wide && verdict && (
         <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: bar + 8 + dock / 2, backgroundColor: theme.paper }} />

@@ -8,6 +8,7 @@ import { LAND } from '@/art/scene';
 import type { Art } from '@/art/shape';
 import type { Mood } from '@/art/stork';
 import { Picture } from '@/components/art';
+import { Brow, useSky } from '@/components/brow';
 import { Button, IconButton } from '@/components/button';
 import { Card, List, Row } from '@/components/card';
 import { Checkpoint, ROAD } from '@/components/checkpoint';
@@ -109,6 +110,7 @@ function Running({ queue }: { queue: QueueSession }) {
     showToast('Таймер зупинено', () => useStore.getState().startQueue(queue));
   };
 
+  const sky = useSky();
   const from = place && (out ? place.ua : place.foreign);
   const to = place && (out ? place.foreign : place.ua);
   const land = low ? 96 : 150;
@@ -117,8 +119,13 @@ function Running({ queue }: { queue: QueueSession }) {
   return (
     <View role="main" style={{ flex: 1, backgroundColor: theme.paper }}>
       <Weave />
-      <ScrollView contentContainerStyle={{ flexGrow: 1, paddingBottom: Math.max(insets.bottom, 16) + 8 }}>
+      <ScrollView
+        scrollEventThrottle={32}
+        onScroll={sky.onScroll}
+        contentContainerStyle={{ flexGrow: 1, paddingBottom: Math.max(insets.bottom, 16) + 8 }}
+      >
         <Animated.View
+          onLayout={sky.onLayout}
           style={{
             backgroundColor: c.bg,
             paddingTop: insets.top + 8,
@@ -221,6 +228,7 @@ function Running({ queue }: { queue: QueueSession }) {
           </T>
         </View>
       </ScrollView>
+      <Brow sky={sky.over && c} />
     </View>
   );
 }
@@ -370,6 +378,7 @@ function Idle() {
         </T>
         <Button label="Вибрати пункт" onPress={() => router.replace('/border')} style={{ marginTop: 8 }} />
       </View>
+      <Brow sky={theme.field.go} />
     </View>
   );
 }

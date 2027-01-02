@@ -76,8 +76,14 @@ export default function RootLayout() {
       <ThemeContext value={theme}>
         <ThemeProvider value={navigation}>
           <Insets>
-            <StatusBar style={isDark ? 'light' : 'dark'} />
-            {lost ? <RecoveryScreen /> : <Screens paper={theme.paper} />}
+            {lost ? (
+              <>
+                <StatusBar style={isDark ? 'light' : 'dark'} />
+                <RecoveryScreen />
+              </>
+            ) : (
+              <Screens paper={theme.paper} />
+            )}
             <StampHost />
             <ToastHost />
             <ConfirmHost />

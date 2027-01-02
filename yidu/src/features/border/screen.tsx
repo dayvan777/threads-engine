@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Amount } from '@/components/amount';
+import { Brow } from '@/components/brow';
 import { Button, Chip, ChipRow } from '@/components/button';
 import { Card, List, Row, Section } from '@/components/card';
 import { Icon } from '@/components/icon';
@@ -116,6 +117,7 @@ export function BorderScreen() {
         >
           <CrossingDetail panel place={place} onOpen={open} />
         </ScrollView>
+        <Brow />
       </View>
     );
 
@@ -129,6 +131,7 @@ export function BorderScreen() {
       >
         <View style={{ width: '100%', maxWidth: 640, marginHorizontal: 'auto' }}>{list}</View>
       </ScrollView>
+      <Brow />
     </View>
   );
 }

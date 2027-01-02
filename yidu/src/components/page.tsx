@@ -3,6 +3,7 @@ import { ScrollView, type ScrollViewInstance, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useStore } from '@/state/store';
 import { useLayout, useTheme } from '@/theme';
+import { Brow } from './brow';
 import { IconButton } from './button';
 import { leave } from './sheet';
 import { FormScroll } from './scroll';
@@ -69,6 +70,7 @@ export function Page({ title, actions, children, max = 1120, footer, scroller }:
           {children}
         </View>
       </ScrollView>
+      <Brow />
       {footer}
     </View>
   );
@@ -119,6 +121,7 @@ export function SubPage({
           {children}
         </View>
       </FormScroll>
+      <Brow />
     </View>
   );
 }

@@ -7,7 +7,11 @@ node_modules/
 .expo/
 dist/
 dist-embed/
+dist-site/
 web-build/
+
+# Знімки екранів, з яких збираються кадри для App Store
+store/raw/
 expo-env.d.ts
 
 # Native

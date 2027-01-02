@@ -1,0 +1,68 @@
+import { act, fireEvent, screen } from '@testing-library/react-native';
+import { router } from 'expo-router';
+import { renderRouter } from 'expo-router/testing-library';
+import { StatusBar } from 'expo-status-bar';
+import { StyleSheet } from 'react-native';
+import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
+import { demoData } from '@/state/demo';
+import { useStore } from '@/state/store';
+import { today } from '@/lib/dates';
+import { light } from '@/theme/tokens';
+import { Brow } from './brow';
+
+jest.mock('expo-notifications', () => require('@/testing/notifications').module);
+
+let style: jest.SpyInstance;
+const clock = () => style.mock.calls.at(-1)?.[0];
+beforeEach(() => {
+  style = jest.spyOn(StatusBar, 'setStyle').mockImplementation(() => {});
+});
+afterEach(() => style.mockRestore());
+
+it('закриває рівно місце під годинником, тож картки не проїжджають крізь час і заряд', async () => {
+  await renderRouter({
+    index: () => (
+      <SafeAreaInsetsContext value={{ top: 59, bottom: 34, left: 0, right: 0 }}>
+        <Brow />
+      </SafeAreaInsetsContext>
+    ),
+  });
+  expect(StyleSheet.flatten(screen.getByTestId('brow', { includeHiddenElements: true }).props.style)).toMatchObject({
+    top: 0,
+    height: 59,
+    backgroundColor: light.paper,
+  });
+  expect(clock()).toBe('dark');
+});
+
+it('на синьому й червоному небі годинник білий, на жовтому темний', async () => {
+  const { go, warn, stop } = light.field;
+  await renderRouter({ index: () => <Brow sky={go} />, plan: () => <Brow sky={warn} />, border: () => <Brow sky={stop} /> });
+  expect(clock()).toBe('light');
+  await act(() => router.push('/plan'));
+  expect(clock()).toBe('dark');
+  await act(() => router.push('/border'));
+  expect(clock()).toBe('light');
+});
+
+it('шторка поверх екрана не чіпає годинник, а повернення з іншого екрана повертає його колір', async () => {
+  await renderRouter({ index: () => <Brow sky={light.field.go} />, stamp: () => null, plan: () => <Brow /> });
+  await act(() => router.push('/stamp'));
+  expect(clock()).toBe('light');
+  await act(() => router.push('/plan'));
+  expect(clock()).toBe('dark');
+  await act(() => router.dismissAll());
+  expect(clock()).toBe('light');
+});
+
+it('«Дні»: поки видно небо, годинник білий, а коли під ним уже папір, темний', async () => {
+  useStore.setState({ ...demoData(today()), drafts: {}, onboarded: true, ready: true });
+  await renderRouter('./src/app', { initialUrl: '/' });
+  expect(clock()).toBe('light');
+  const list = screen.getByTestId('days');
+  await fireEvent(screen.getByTestId('sky'), 'layout', { nativeEvent: { layout: { x: 0, y: 0, width: 393, height: 600 } } });
+  await fireEvent.scroll(list, { nativeEvent: { contentOffset: { x: 0, y: 700 } } });
+  expect(clock()).toBe('dark');
+  await fireEvent.scroll(list, { nativeEvent: { contentOffset: { x: 0, y: 200 } } });
+  expect(clock()).toBe('light');
+});

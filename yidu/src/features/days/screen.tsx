@@ -1,10 +1,11 @@
 import { useRef, useState } from 'react';
 import { ScrollView, type ScrollViewInstance, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Brow, useSky } from '@/components/brow';
 import { keepClear, useTabInset } from '@/components/page';
 import { Weave } from '@/components/weave';
 import { DemoCard } from '@/features/settings/demo-card';
-import { currentTrip } from '@/domain/travel';
+import { currentTrip, overview } from '@/domain/travel';
 import { type Day, yearMonth } from '@/lib/dates';
 import { useActive, useToday } from '@/state/hooks';
 import { useStore } from '@/state/store';
@@ -31,6 +32,9 @@ export function DaysScreen() {
   const sample = useStore((s) => s.settings.sample);
   const trips = useStore((s) => s.trips);
   const onDay = (next: Day) => setPicked(next === today ? null : next);
+
+  const sky = useSky();
+  const { state } = overview(trips, person, day, today);
 
   /** Показати день на шкалі: вона вгорі, тож туди й повертаємось. */
   const scroll = useRef<ScrollViewInstance>(null);
@@ -85,6 +89,7 @@ export function DaysScreen() {
         >
           {sections}
         </ScrollView>
+        <Brow />
       </View>
     );
 
@@ -93,17 +98,23 @@ export function DaysScreen() {
       <Weave />
       <ScrollView
         ref={scroll}
+        testID="days"
+        scrollEventThrottle={32}
+        onScroll={sky.onScroll}
         style={[{ flex: 1 }, keepClear(bottom)]}
         contentInsetAdjustmentBehavior="never"
         contentContainerStyle={{ paddingBottom: bottom }}
       >
-        <Hero key={person.id} person={person} day={day} today={today} onDay={onDay} />
+        <View testID="sky" onLayout={sky.onLayout}>
+          <Hero key={person.id} person={person} day={day} today={today} onDay={onDay} />
+        </View>
         <View
           style={{ paddingHorizontal: gutter, paddingTop: 24, width: '100%', maxWidth: poster ? undefined : 680, marginHorizontal: 'auto' }}
         >
           {sections}
         </View>
       </ScrollView>
+      <Brow sky={sky.over && theme.field[state]} />
     </View>
   );
 }

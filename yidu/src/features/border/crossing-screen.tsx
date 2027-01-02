@@ -1,6 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Brow } from '@/components/brow';
 import { Button, IconButton } from '@/components/button';
 import { Says } from '@/components/says';
 import { leave } from '@/components/sheet';
@@ -39,6 +40,7 @@ export function CrossingScreen() {
           )}
         </View>
       </ScrollView>
+      <Brow />
     </View>
   );
 }
