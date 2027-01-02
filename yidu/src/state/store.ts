@@ -4,6 +4,7 @@ import { readData } from '@/domain/backup';
 import * as change from '@/domain/changes';
 import type { Data, Settings } from '@/domain/changes';
 import { type DraftKey, type DraftOf, type Drafts, readDrafts } from '@/domain/drafts';
+import { amendPocket, keepPocket, type Pass, recordPocket, undoPocket } from '@/domain/pocket';
 import type { Traveler, Trip } from '@/domain/travel';
 import type { Day } from '@/lib/dates';
 import { newId } from '@/lib/id';
@@ -27,6 +28,11 @@ type Actions = {
   removeTrip: (id: string) => void;
   checkIn: (input: change.CheckIn) => void;
   checkOut: (travelerIds: string[], on: Day) => void;
+  /** Записане без дотику: записати, підтвердити, скасувати, виправити. */
+  recordPocket: (who: string[], passes: Pass[]) => void;
+  keepPocket: () => void;
+  undoPocket: () => void;
+  amendPocket: (change: Parameters<typeof amendPocket>[1]) => void;
   toggleCheck: (tripId: string, itemId: string) => void;
   startQueue: (session: change.QueueSession) => void;
   stopQueue: (report: change.QueueReport | null) => void;
@@ -45,8 +51,14 @@ export const pickData = (s: Data): Data => ({
   checks: s.checks,
   reports: s.reports,
   queue: s.queue,
+  pocket: s.pocket,
   settings: s.settings,
 });
+
+/** Чи ліг на диск останній запис. */
+let saving: Promise<boolean> = Promise.resolve(true);
+/** У тлі iPhone дає застосунку лічені секунди, тож дочекатись диска треба явно. false: місця немає, зміна лише в пам'яті. */
+export const saved = (): Promise<boolean> => saving;
 
 export const useStore = create<Store>()(
   persist(
@@ -65,6 +77,10 @@ export const useStore = create<Store>()(
       removeTrip: (id) => set((s) => change.removeTrip(pickData(s), id)),
       checkIn: (input) => set((s) => change.checkIn(pickData(s), input)),
       checkOut: (ids, on) => set((s) => change.checkOut(pickData(s), ids, on, newId)),
+      recordPocket: (who, passes) => set((s) => recordPocket(pickData(s), who, passes)),
+      keepPocket: () => set((s) => keepPocket(pickData(s))),
+      undoPocket: () => set((s) => undoPocket(pickData(s))),
+      amendPocket: (fix) => set((s) => amendPocket(pickData(s), fix)),
       toggleCheck: (tripId, itemId) => set((s) => change.toggleCheck(pickData(s), tripId, itemId)),
       startQueue: (queue) => set({ queue }),
       stopQueue: (report) => set((s) => ({ queue: null, reports: report ? [report, ...s.reports].slice(0, 50) : s.reports })),
@@ -80,7 +96,11 @@ export const useStore = create<Store>()(
         setItem: async (key, value) => {
           // Поки диск не прочитано, писати не можна: порожній старт затер би цілі дані.
           if (!useStore.getState().ready) return;
-          await storage.setItem(key, value).catch(() => showToast('Не вдалося зберегти зміни. Перевір, чи є вільне місце'));
+          saving = storage.setItem(key, value).then(
+            () => true,
+            () => (showToast('Не вдалося зберегти зміни. Перевір, чи є вільне місце'), false),
+          );
+          await saving;
         },
       })),
       partialize: (s) => ({ onboarded: s.onboarded, data: pickData(s), drafts: s.drafts }),

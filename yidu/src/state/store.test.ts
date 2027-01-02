@@ -3,7 +3,7 @@ import { emptyData } from '@/domain/changes';
 import { toDay } from '@/lib/dates';
 import { demoData } from './demo';
 import { useOverlay } from './overlay';
-import { pickData, useStore } from './store';
+import { pickData, saved, useStore } from './store';
 import { crossing } from '@/data/crossings';
 import { takes } from '@/domain/queues';
 import { checkPlan, overview } from '@/domain/travel';
@@ -52,6 +52,33 @@ it('«Скасувати» повертає все як було', () => {
   expect(useStore.getState().trips).toHaveLength(before.trips.length - 1);
   restore(before);
   expect(pickData(useStore.getState())).toEqual(before);
+});
+
+describe('запис на диск у тлі', () => {
+  const trip = { id: 'night', travelerIds: ['d-none'], country: 'PL', start: '2026-12-25', end: null } as const;
+  const onDisk = async () => (await AsyncStorage.getItem('yidu')) ?? '';
+
+  it('можна дочекатись: після цього поїздка вже у файлі, а не лише в пам’яті', async () => {
+    useStore.getState().start(demoData(TODAY));
+    const set = AsyncStorage.setItem;
+    jest.spyOn(AsyncStorage, 'setItem').mockImplementationOnce(async (key, value) => {
+      await new Promise((done) => setTimeout(done, 20));
+      return set(key, value);
+    });
+    useStore.getState().saveTrip({ ...trip, travelerIds: [...trip.travelerIds] });
+    expect(await onDisk()).not.toContain('"night"');
+    expect(await saved()).toBe(true);
+    expect(await onDisk()).toContain('"night"');
+  });
+
+  it('місця немає: каже, що не записано', async () => {
+    jest.spyOn(AsyncStorage, 'setItem').mockRejectedValueOnce(new Error('disk full'));
+    useStore.getState().removeTrip('night');
+    expect(await saved()).toBe(false);
+    expect(useOverlay.getState().toast?.text).toMatch(/Не вдалося зберегти/);
+    useStore.getState().set({ haptics: true });
+    expect(await saved()).toBe(true);
+  });
 });
 
 describe('чернетки', () => {

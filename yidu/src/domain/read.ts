@@ -1,6 +1,7 @@
 import { isCountryCode } from '@/data/countries';
 import { toDay, toISO } from '@/lib/dates';
 import type { Mode } from './changes';
+import type { Pocket } from './pocket';
 import type { Passport, Permit, Status, Transport, Traveler, Trip } from './travel';
 
 /** Читання даних, яким не можна вірити на слово: з диска, з чужого файлу, зі старої версії. */
@@ -68,4 +69,32 @@ export const readTrip = (x: unknown, people: Set<string>): Trip | null => {
     ...(transport && { transport }),
     ...(isText(x.crossingId) && { crossingId: x.crossingId }),
   };
+};
+
+/** Записане без дотику. Скасувати можна лише цілком, тож неповне забуваємо: самі поїздки від цього не зникають. */
+export const readPocket = (x: unknown, people: Set<string>): Pocket | null => {
+  if (!isObj(x)) return null;
+  const passes = list(x.passes).flatMap((p): Pocket['passes'] => {
+    if (!isObj(p) || !isCountryCode(p.country) || !Number.isInteger(p.on) || typeof p.at !== 'number') return [];
+    const kind = oneOf(p.kind, ['in', 'out']);
+    const who = list(p.who).filter((id): id is string => isText(id) && people.has(id));
+    if (!kind || who.length === 0) return [];
+    return [
+      {
+        kind,
+        country: p.country,
+        on: p.on as number,
+        ...(Number.isInteger(p.doubt) && { doubt: p.doubt as number }),
+        at: p.at,
+        ...(isText(p.crossingId) && { crossingId: p.crossingId }),
+        who,
+      },
+    ];
+  });
+  const before = list(x.before).map((t) => readTrip(t, people));
+  const after = list(x.after).map((t) => readTrip(t, people));
+  const whole = passes.length > 0 && passes.length === list(x.passes).length && after.length > 0;
+  return whole && before.every((t) => t !== null) && after.every((t) => t !== null)
+    ? { passes, before, after, direction: x.direction === 'in' ? 'in' : 'out' }
+    : null;
 };

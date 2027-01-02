@@ -6,6 +6,8 @@ const empty = () => ({
   granted: false,
   canAskAgain: true,
   planned: [] as { identifier: string }[],
+  /** Зняті з екрана блокування. */
+  dismissed: [] as string[],
   /** Дотик, яким запустили застосунок. */
   launched: null as Tap | null,
   listeners: new Set<(tap: Tap) => void>(),
@@ -23,7 +25,12 @@ export const module = {
   getPermissionsAsync: async () => ({ ...center }),
   requestPermissionsAsync: async () => ({ ...center, granted: (center.granted = true) }),
   cancelAllScheduledNotificationsAsync: async () => void (center.planned = []),
-  scheduleNotificationAsync: async (n: { identifier: string }) => void center.planned.push(n),
+  getAllScheduledNotificationsAsync: async () => [...center.planned],
+  cancelScheduledNotificationAsync: async (id: string) => void (center.planned = center.planned.filter((n) => n.identifier !== id)),
+  dismissNotificationAsync: async (id: string) => void center.dismissed.push(id),
+  // Нове з тим самим ідентифікатором заступає старе.
+  scheduleNotificationAsync: async (n: { identifier: string }) =>
+    void (center.planned = [...center.planned.filter((old) => old.identifier !== n.identifier), n]),
   getLastNotificationResponse: () => center.launched,
   clearLastNotificationResponse: () => void (center.launched = null),
   addNotificationResponseReceivedListener: (listener: (tap: Tap) => void) => {

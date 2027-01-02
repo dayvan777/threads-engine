@@ -2,6 +2,7 @@ import { act, fireEvent, screen } from '@testing-library/react-native';
 import { renderRouter } from 'expo-router/testing-library';
 import { Linking } from 'react-native';
 import { emptyData } from '@/domain/changes';
+import type { Traveler } from '@/domain/travel';
 import { askAlways, askUse, type Leave } from '@/lib/fences';
 import { retryZones, useAuto } from '@/state/auto';
 import { usePlusStore } from '@/state/plus';
@@ -20,10 +21,17 @@ jest.mock('@/lib/fences', () => ({
 
 jest.mock('@/state/auto', () => ({ ...jest.requireActual('@/state/auto'), retryZones: jest.fn() }));
 
-const open = async ({ on = false, plus = true, leave = 'ask' as Leave, sample = false } = {}) => {
+const person = (id: string, name: string): Traveler => ({ id, name, child: false, status: { kind: 'visaFree' }, passport: {} });
+const open = async ({ on = false, plus = true, leave = 'ask' as Leave, sample = false, names = ['Марта'] } = {}) => {
   mockLeave.now = leave;
   const data = emptyData();
-  useStore.setState({ ...data, settings: { ...data.settings, autoCross: on, sample }, ready: true });
+  useStore.setState({
+    ...data,
+    travelers: names.map((name, i) => person(`p${i}`, name)),
+    activeId: 'p0',
+    settings: { ...data.settings, autoCross: on, sample },
+    ready: true,
+  });
   usePlusStore.setState({ active: plus });
   useAuto.setState({ leave: null, refused: false, zones: [], failed: false });
   useAccess.setState({ access: 'ask' });
@@ -31,7 +39,7 @@ const open = async ({ on = false, plus = true, leave = 'ask' as Leave, sample = 
   await act(async () => {});
   return app;
 };
-const press = (name: string | RegExp, role: 'button' | 'switch' = 'button') =>
+const press = (name: string | RegExp, role: 'button' | 'switch' | 'radio' = 'button') =>
   act(async () => void fireEvent.press(screen.getByRole(role, { name })));
 const toggle = () => press('Помічати кордон', 'switch');
 
@@ -45,17 +53,61 @@ test('перемикач сам нічого не питає: спершу сл�
   expect(screen.getByText(/Маршрут не записую/)).toBeTruthy();
 });
 
-test('дозволи йдуть по одному, до «Стежу»', async () => {
+const settings = () => useStore.getState().settings;
+
+test('питати чи записувати, вирішує людина; доки не вибрала, питаємо', async () => {
+  await open();
+  expect(screen.queryByRole('radio', { name: 'Питати мене' })).toBeNull();
+  await toggle();
+  expect(screen.getByRole('radio', { name: 'Питати мене' })).toBeChecked();
+  expect(screen.getByText(/запишеш ти/)).toBeTruthy();
+  await press('Записувати самостійно', 'radio');
+  expect(settings().autoWrite).toBe(true);
+  expect(screen.getByText(/лише коли сумнівів немає/)).toBeTruthy();
+  await press('Питати мене', 'radio');
+  expect(settings().autoWrite).toBe(false);
+});
+
+test('людей кілька: телефон належить комусь одному, і це видно', async () => {
+  await open({ names: ['Марта', 'Левко'] });
+  await toggle();
+  // Чиї дні були на екрані, того й телефон, доки не сказано інакше. Далі дивитись можна на будь-чиї.
+  expect(settings().phoneOf).toBe('p0');
+  expect(screen.getByRole('radio', { name: 'Марта' })).toBeChecked();
+  await press('Левко', 'radio');
+  expect(settings().phoneOf).toBe('p1');
+});
+
+test('людина одна: чий телефон, не питає', async () => {
+  await open({ on: true });
+  expect(screen.queryByText('Чий це телефон?')).toBeNull();
+});
+
+test('дозволи йдуть по одному, до «Пильную»', async () => {
   await open({ on: true });
   await press('Дозволити місце');
   expect(askUse).toHaveBeenCalledTimes(1);
   expect(askAlways).not.toHaveBeenCalled();
+  // Навіщо «Завжди» і що буде із зарядом, сказано ще до кнопки.
+  expect(screen.getByText(/Тепер «Завжди».*телефон у\s*кишені/)).toBeTruthy();
+  expect(screen.getByText(/GPS не працює весь час/)).toBeTruthy();
   await press('Дозволити завжди');
   expect(askAlways).toHaveBeenCalledTimes(1);
   await press('Дозволити сповіщення');
-  await act(async () => useAuto.setState({ zones: Array.from({ length: 20 }, (_, i) => String(i)) }));
-  expect(screen.getByText(/Стежу за 20\s*пунктами/)).toBeTruthy();
+  await act(async () => useAuto.setState({ zones: ['krakivets-korczowa'] }));
+  expect(screen.getByText(/Пильную кордон.*спитаю про\s*штамп/)).toBeTruthy();
+  expect(screen.getByText(/Маршрут не\s*записую/)).toBeTruthy();
   expect(screen.queryByRole('button', { name: /^Дозволити/ })).toBeNull();
+  await press('Записувати самостійно', 'radio');
+  expect(screen.getByText(/Пильную кордон.*запишу поїздку/)).toBeTruthy();
+});
+
+test('сповіщень не дали: чесно каже, коли людина дізнається', async () => {
+  await open({ on: true, leave: 'always' });
+  await act(async () => useAccess.setState({ access: 'denied' }));
+  expect(screen.getByText(/спитаю, лише коли відкриєш Їду/)).toBeTruthy();
+  await press('Записувати самостійно', 'radio');
+  expect(screen.getByText(/побачиш, лише коли відкриєш Їду/)).toBeTruthy();
 });
 
 test('відмова нічого не ламає: лишається дорога в Параметри', async () => {
@@ -90,6 +142,7 @@ test('позначки не стали: каже про це й пробує щ�
 test('у прикладі дозволів не просить і каже чому', async () => {
   await open({ on: true, sample: true });
   expect(screen.getByText(/Зараз тут приклад/)).toBeTruthy();
+  expect(screen.queryByRole('radio', { name: 'Питати мене' })).toBeNull();
   expect(screen.queryByRole('button', { name: /^Дозволити/ })).toBeNull();
 });
 

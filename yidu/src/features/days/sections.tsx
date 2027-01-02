@@ -14,6 +14,7 @@ import { Ticket } from '@/components/ticket';
 import { country } from '@/data/countries';
 import { crossingNow } from '@/domain/changes';
 import { sayPlan } from '@/domain/say';
+import { pocketOf } from '@/domain/pocket';
 import { LIMIT, WINDOW } from '@/domain/schengen';
 import {
   checkTrip,
@@ -231,6 +232,7 @@ const SHORT_LIST = 5;
 export function ReceiptCard({ person, day, today, onShow }: Props & { day: Day; onShow: (day: Day) => void }) {
   const theme = useTheme();
   const trips = useStore((s) => s.trips);
+  const pocket = useStore(pocketOf);
   const [all, setAll] = useState(false);
   const { rows, used, back, left } = tally(trips, person, day, today);
   if (rows.length === 0) return null;
@@ -271,13 +273,14 @@ export function ReceiptCard({ person, day, today, onShow }: Props & { day: Day; 
           const dates = open ? `з ${dayMonth(tripStart(trip))}` : dateSpan(tripStart(trip), tripEnd(trip, today));
           const title = `${country(trip.country).name}, ${roughly(trip.rough, dates)}`;
           const last = end + WINDOW;
-          const line = !counts
+          const fate = !counts
             ? 'дні тут не рахуються'
             : n === 0
               ? 'ці дні вже враховано'
               : open
                 ? 'ще триває'
                 : `${plural(n, 'повернеться', 'повернуться', 'повернуться')} ${dateSpan(start + WINDOW, last)}`;
+          const line = pocket?.after.some((t) => t.id === trip.id) ? `${fate}, записано без дотику` : fate;
           return (
             <Row
               key={trip.id}

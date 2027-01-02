@@ -40,6 +40,9 @@ export type WidgetProps = {
 
 export type WidgetEntry = { day: Day; props: WidgetProps };
 
+/** На скільки днів наперед віджет знає відповідь сам. */
+export const AHEAD = 60;
+
 type Said = Pick<Face, 'headline' | 'number' | 'unit' | 'line' | 'lock' | 'brief' | 'short'>;
 
 function say(o: Overview, day: Day): Said {

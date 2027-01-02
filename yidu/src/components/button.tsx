@@ -146,6 +146,7 @@ export function Chip({
   lead,
   multi,
   opens,
+  lined,
 }: {
   label: string;
   selected: boolean;
@@ -157,6 +158,8 @@ export function Chip({
   multi?: boolean;
   /** Не варіант, а кнопка, яка розгортає ще вибір. */
   opens?: boolean;
+  /** Лежить на білій картці: там біла фішка губить верхній край, тому має тонкий обідок. */
+  lined?: boolean;
 }) {
   const theme = useTheme();
   const { ink, ...colors } = theme.patch[selected ? 'blue' : 'linen'];
@@ -181,7 +184,15 @@ export function Chip({
       accessibilityLabel={label}
       {...(opens ? { 'aria-expanded': selected } : { 'aria-checked': selected })}
       patch={{ ...colors, radius: radius.m, thick: 4, inset: 4, plain: !selected }}
-      face={{ minHeight: HIT - 4, paddingHorizontal: 16, paddingVertical: 9, flexDirection: 'row', alignItems: 'center', gap: 8 }}
+      face={{
+        minHeight: HIT - 4,
+        paddingHorizontal: 16,
+        paddingVertical: 9,
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 8,
+        ...(lined && { borderWidth: 1.5, borderColor: selected ? 'transparent' : theme.line }),
+      }}
     >
       {lead}
       {icon && <Icon name={icon} size={18} color={ink} />}

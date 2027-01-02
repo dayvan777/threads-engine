@@ -11,6 +11,7 @@ import { useActive, useToday } from '@/state/hooks';
 import { useStore } from '@/state/store';
 import { useLayout, useTheme } from '@/theme';
 import { Hero } from './hero';
+import { AskCard, PocketCard, useOpenAsk } from './pocket';
 import { KinSection } from '@/features/kin/section';
 import { YearCard } from '@/features/year/card';
 import { CheckInCard, NextTripCard, PassportAlert, ReceiptCard, RemindersCard, WriteHomeCard } from './sections';
@@ -45,10 +46,14 @@ export function DaysScreen() {
 
   // Поки людина там, головне відмітити виїзд. Удома головне наступна поїздка.
   const here = currentTrip(trips, person, today) !== undefined;
-  const checkIn = <CheckInCard person={person} today={today} />;
+  // Телефон уже питає про штамп: загальна відмітка про те саме була б зайвою.
+  const ask = useOpenAsk();
+  const checkIn = (!ask || ask.trip) && <CheckInCard person={person} today={today} />;
   const next = <NextTripCard person={person} today={today} />;
   const main = (
     <>
+      <PocketCard />
+      {ask && <AskCard ask={ask} />}
       <WriteHomeCard person={person} today={today} />
       {here ? checkIn : next}
       {YEAR_MONTHS.includes(yearMonth(today).month) && <YearCard />}

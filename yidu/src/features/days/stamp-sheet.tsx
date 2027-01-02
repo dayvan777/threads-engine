@@ -10,25 +10,34 @@ import { DaysAnswer } from '@/components/days-answer';
 import { CountryPicker, PeoplePicker, TransportPicker } from '@/components/pickers';
 import { leave, Sheet } from '@/components/sheet';
 import { Stamp } from '@/components/stamp';
-import { type CountryCode, country } from '@/data/countries';
+import { type CountryCode, country, isCountryCode } from '@/data/countries';
 import { crossing } from '@/data/crossings';
 import { checkIn, checkOut, crossingNow } from '@/domain/changes';
+import { ownerOf } from '@/domain/pocket';
+import { isDate } from '@/domain/read';
 import { sayAnswer, sayShort } from '@/domain/say';
 import { countsFor, currentTrip, overview, permitsOn, type Transport, tripStart } from '@/domain/travel';
-import type { Day } from '@/lib/dates';
+import { type Day, toDay } from '@/lib/dates';
 import { capitalize, dayMonth } from '@/lib/uk';
 import { useActive, useToday } from '@/state/hooks';
 import { pickData, useStore } from '@/state/store';
 import { radius, useTheme } from '@/theme';
 import { cross } from './cross';
 
-/** Відмітка перетину кордону. Відповідь видно ще до того, як поставити штамп. */
+/**
+ * Відмітка перетину кордону. Відповідь видно ще до того, як поставити штамп.
+ * `country` і `on` дає телефон, коли сам помітив кордон: пункту поруч могло й не бути, а день міг уже минути.
+ */
 export function StampSheet() {
-  const params = useLocalSearchParams<{ kind?: string; crossing?: string }>();
+  const params = useLocalSearchParams<{ kind?: string; crossing?: string; country?: string; on?: string }>();
   const out = params.kind === 'out';
   const theme = useTheme();
   const today = useToday();
-  const me = useActive();
+  const active = useActive();
+  const owner = useStore(ownerOf);
+  const seen = isDate(params.on) ? Math.min(toDay(params.on), today) : null;
+  // Кордон перетнув той, чий телефон, хоч на екрані могли лишитись дні іншої людини.
+  const me = (seen !== null && owner) || active;
   const travelers = useStore((s) => s.travelers);
   const trips = useStore((s) => s.trips);
 
@@ -38,13 +47,14 @@ export function StampSheet() {
   const inside = travelers.filter((t) => currentTrip(trips, t, today));
   const people = out ? inside : travelers;
 
-  const [code, setCode] = useState<CountryCode>(place?.country ?? (out ? null : guess.country) ?? 'PL');
+  const told = isCountryCode(params.country) ? params.country : null;
+  const [code, setCode] = useState<CountryCode>(place?.country ?? told ?? (out ? null : guess.country) ?? 'PL');
   const [who, setWho] = useState<string[]>(() =>
     out ? (here?.travelerIds ?? inside.map((t) => t.id)) : guess.kind === 'in' ? guess.travelerIds : [me.id],
   );
   const [transport, setTransport] = useState<Transport | undefined>(guess.transport ?? 'bus');
-  const [day, setDay] = useState<Day>(today);
-  const [other, setOther] = useState(false);
+  const [day, setDay] = useState<Day>(seen ?? today);
+  const [other, setOther] = useState(seen !== null && seen < today - 1);
 
   const chosen = people.filter((t) => who.includes(t.id));
   /** Поїздки, які ця відмітка закриє. Раніше за останній в'їзд її не поставити. */

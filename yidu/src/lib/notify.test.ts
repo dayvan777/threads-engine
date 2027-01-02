@@ -1,7 +1,7 @@
 import type { Reminder } from '@/domain/reminders';
 import { center, resetCenter } from '@/testing/notifications';
 import { toDay } from './dates';
-import { notifyNow, schedule } from './notify';
+import { notifyAt, notifyNow, schedule, withdraw } from './notify';
 
 jest.mock('expo-notifications', () => require('@/testing/notifications').module);
 
@@ -34,11 +34,11 @@ it('новий список повністю замінює старий, нав
 });
 
 it('збій системи одного разу не зупиняє наступні', async () => {
-  const cancel = jest.spyOn(
-    jest.requireMock('expo-notifications') as { cancelAllScheduledNotificationsAsync: () => Promise<void> },
-    'cancelAllScheduledNotificationsAsync',
+  const read = jest.spyOn(
+    jest.requireMock('expo-notifications') as { getAllScheduledNotificationsAsync: () => Promise<unknown[]> },
+    'getAllScheduledNotificationsAsync',
   );
-  cancel.mockRejectedValueOnce(new Error('busy'));
+  read.mockRejectedValueOnce(new Error('busy'));
   await schedule([reminder('lost', TODAY + 1)]);
   await schedule([reminder('kept', TODAY + 1)]);
   expect(planned()).toEqual(['kept']);
@@ -56,5 +56,34 @@ it('питання про кордон приходить одразу, веде
   expect(center.planned[1]).toMatchObject({
     trigger: null,
     content: { title: 'Схоже, ти вже в Польщі', data: { href: '/stamp?kind=in&crossing=krakivets-korczowa' } },
+  });
+});
+
+describe('питання про кордон, відкладене на потім', () => {
+  const word = { id: 'fence-pass', title: 'Схоже, ти вже в Німеччині', body: 'Додати до поїздок?', href: '/stamp?kind=in&country=DE' };
+  const soon = new Date(2026, 11, 25, 12);
+
+  it('чекає свого часу, навіть коли нагадування перепланували', async () => {
+    await notifyAt(word, soon.getTime());
+    await schedule([reminder('later', TODAY + 1)]);
+    await schedule([reminder('other', TODAY + 1)]);
+    expect(planned()).toEqual(['fence-pass', 'other']);
+    expect(center.planned[0]).toMatchObject({
+      trigger: { type: 'date', date: soon },
+      content: { title: word.title, data: { href: word.href } },
+    });
+  });
+
+  it('передумали: зникає і з черги, і з екрана блокування', async () => {
+    await notifyAt(word, soon.getTime());
+    await withdraw('fence-pass');
+    expect(planned()).toEqual([]);
+    expect(center.dismissed).toEqual(['fence-pass']);
+  });
+
+  it('у тлі стан покупки невідомий, тож нагадування про неї лишається', async () => {
+    await schedule([reminder('plus-renewal', TODAY + 1), reminder('old', TODAY + 1)]);
+    await schedule([reminder('new', TODAY + 2)], 'plus-renewal');
+    expect(planned()).toEqual(['plus-renewal', 'new']);
   });
 });
