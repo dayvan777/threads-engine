@@ -29,6 +29,7 @@ const { dark, light } = load('theme/tokens.ts');
 const { today } = load('lib/dates.ts');
 const { toBackup } = load('domain/backup.ts');
 const { exampleFile } = load('features/timeline/example.ts');
+const { exampleText } = load('features/ticket/example.ts');
 
 const args = process.argv.slice(2);
 const real = args.includes('--real');
@@ -126,6 +127,11 @@ async function raw() {
             const buffer = Buffer.from(await file.read(0, file.size));
             await (await window).setFiles({ name: 'location-history.json', mimeType: 'application/json', buffer });
             await page.getByText('Клек знайшов').waitFor();
+          } else if (kind === 'ticket') {
+            await page.getByRole('button', { name }).click();
+            await page.getByRole('textbox').fill(exampleText(today(NOW)));
+            await page.getByRole('button', { name: 'Прочитати текст' }).click();
+            await page.getByText('Туди').first().waitFor();
           } else if (kind === 'top')
             await page.evaluate((y) => {
               for (const el of document.querySelectorAll('*'))

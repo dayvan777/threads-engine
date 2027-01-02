@@ -82,10 +82,17 @@ export function AutoSection() {
           subtitle="За місцем і часом знімків"
           onPress={() => router.push('/photos')}
         />
+        <Row
+          icon="map-trifold-fill"
+          tone="green"
+          title="Взяти поїздки з Google Карт"
+          subtitle="Якщо вони записували, де ти буваєш"
+          onPress={() => router.push('/timeline')}
+        />
         {FENCES && (
           <Toggle
             icon="map-pin-fill"
-            tone="green"
+            tone="red"
             title="Помічати кордон"
             subtitle={plus ? 'Їду помітить нову країну без твого дотику' : 'Їду помітить нову країну без твого дотику. Це «Їду Плюс»'}
             value={on}

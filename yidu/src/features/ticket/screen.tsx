@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { useWindowDimensions, View } from 'react-native';
+import { inBeak } from '@/art/props';
 import { Button } from '@/components/button';
 import { List, Row } from '@/components/card';
 import { Input } from '@/components/controls';
@@ -12,12 +13,12 @@ import { T } from '@/components/text';
 import { copied, pickFiles, pickShots, SHOTS, SIGHT } from '@/lib/papers';
 import { useToday } from '@/state/hooks';
 import { useTheme } from '@/theme';
-import { TICKET } from './art';
 import { Nothing, Result } from './result';
 import { sayTrouble } from './say';
 import { type Reading, useReading } from './use-reading';
 
 const WEB = process.env.EXPO_OS === 'web';
+const HELD = [inBeak.ticket];
 
 /** Патерн: один крок на екран. Дали квиток, прочитали, показали відповідь і поля; записує лише людина. */
 export function TicketScreen() {
@@ -73,7 +74,7 @@ function Start({ reading, typing, onTyping }: StartProps) {
         <View style={{ marginTop: 14 }}>
           <Road
             bare
-            held={TICKET}
+            held={HELD}
             width={width}
             colors={theme.scene.go}
             dip={small ? 32 : 0}
@@ -195,7 +196,7 @@ function Walk() {
       picture={
         <Road
           walking
-          held={TICKET}
+          held={HELD}
           width={width}
           colors={theme.scene.go}
           land={small ? 136 : undefined}

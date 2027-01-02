@@ -52,6 +52,12 @@ it('поїздки з фото й відмітки на кордоні мают�
   expect(screen).toHavePathname('/photos');
 });
 
+it('звідси ж і поїздки з Google Карт', async () => {
+  await open();
+  await press(/^Взяти поїздки з Google Карт/);
+  expect(screen).toHavePathname('/timeline');
+});
+
 it('джерела даних і шрифтів названо на своїй сторінці', async () => {
   await open();
   await press(/^Подяки/);

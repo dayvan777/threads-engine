@@ -90,6 +90,16 @@ module.exports = [
     ride: { kind: 'bus', x: 0.3 },
   },
   {
+    id: 'ticket',
+    sky: 'go',
+    title: ['Квиток', 'сам скаже', 'дати'],
+    wide: ['Квиток сам', 'скаже дати'],
+    open: ['/ticket', 'ticket:Вставити текст'],
+    sun: { side: 'left', up: 0.95 },
+    cloud: [0.72, 0.1],
+    klek: { x: 0.82, size: 420, mood: 'ok', held: 'ticket', flip: true },
+  },
+  {
     id: 'share',
     sky: 'go',
     title: ['Картка', 'для сторіс', 'готова'],
