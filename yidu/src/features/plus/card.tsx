@@ -36,7 +36,7 @@ export function PlusCard() {
   return (
     <Press
       onPress={() => router.push('/plus')}
-      accessibilityLabel="Їду Плюс. Усі вишивки, поїздки з фото, вишиті віджети"
+      accessibilityLabel="Їду Плюс. Усі вишивки, поїздки одним дотиком, вишиті віджети"
       patch={{ ...cloth, radius: radius.xl, inset: 6 }}
       face={{ minHeight: 132, paddingLeft: 22, paddingRight: 14, paddingVertical: 18, flexDirection: 'row', alignItems: 'center', gap: 8 }}
     >
@@ -46,7 +46,7 @@ export function PlusCard() {
         </T>
         <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 6 }}>
           <T v="smallStrong" color={ink} style={{ flexShrink: 1 }}>
-            Усі вишивки, поїздки з фото, вишиті віджети
+            Усі вишивки, поїздки одним дотиком, вишиті віджети
           </T>
           <Icon name="arrow-right" size={18} color={ink} />
         </View>

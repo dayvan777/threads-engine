@@ -38,7 +38,8 @@ export function PlusScreen() {
 const DOORS = [
   { from: 'embroidery', first: 'Усі десять вишивок', back: 'Повернутись до вишивки' },
   { from: 'look', first: 'Зимові й вечірні картки', back: 'Повернутись до картки' },
-  { from: 'photos', first: 'Поїздки з фото', back: 'Повернутись до фото' },
+  { from: 'photos', first: 'Усі знайдені поїздки одразу', back: 'Повернутись до поїздок' },
+  { from: 'timeline', first: 'Усі знайдені поїздки одразу', back: 'Повернутись до поїздок' },
   { from: 'icon', first: 'Віджети й іконки', back: 'Повернутись до іконок' },
   { from: 'widgets', first: 'Віджети й іконки', back: 'Повернутись до віджетів' },
   { from: 'auto', first: 'Кордон відмічається сам', back: 'Повернутись до налаштувань' },
@@ -50,8 +51,8 @@ const INSIDE = [
   {
     icon: 'images-fill',
     tone: 'blue',
-    title: 'Поїздки з фото',
-    subtitle: 'Телефон пам’ятає місце й день, тож рушник вишиється за хвилину',
+    title: 'Усі знайдені поїздки одразу',
+    subtitle: 'З фото і з Google Карт, одним дотиком. По одній безкоштовно',
   },
   { icon: 'map-pin-fill', tone: 'green', title: 'Кордон відмічається сам', subtitle: 'Біля пункту пропуску Їду спитає, чи ставити штамп' },
   { icon: 'device-mobile-fill', tone: 'navy', title: 'Віджети й іконки', subtitle: 'Вишиті, нічні, з Клеком' },

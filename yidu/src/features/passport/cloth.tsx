@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { type ReactNode, useState } from 'react';
 import { View } from 'react-native';
 import { CountryPatch } from '@/components/land';
 import { Button } from '@/components/button';
@@ -53,13 +53,14 @@ export function Cloth({
   today,
   name,
   onAdd,
-  onSearch,
+  children,
 }: {
   view: PassportView;
   today: Day;
   name: string | null;
   onAdd: () => void;
-  onSearch: () => void;
+  /** Одразу під рушником. */
+  children?: ReactNode;
 }) {
   const theme = useTheme();
   const { content, wide } = useLayout();
@@ -102,10 +103,7 @@ export function Cloth({
                   Перша смуга вишиється з першої поїздки. Додай ті, що були за останні 180 днів, і лічильник покаже точне число.
                 </T>
               </View>
-              <View style={{ gap: 8, alignItems: 'center' }}>
-                <Button icon="plus" label="Додати поїздку" onPress={onAdd} />
-                <Button kind="secondary" icon="images" label="Знайти їх у фото" onPress={onSearch} />
-              </View>
+              <Button icon="plus" label="Додати поїздку" onPress={onAdd} />
             </View>
           )}
         </Rushnyk>
@@ -113,6 +111,7 @@ export function Cloth({
       {view.sewn.length > FIRST && !all && (
         <Button kind="secondary" label={`Розгорнути рушник, ще ${view.sewn.length - FIRST}`} onPress={() => setAll(true)} />
       )}
+      {children}
       <Card pad={0} style={{ overflow: 'hidden' }}>
         <Press
           row

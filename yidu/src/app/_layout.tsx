@@ -107,6 +107,7 @@ function Screens({ paper }: { paper: string }) {
         <Stack.Screen name="settings" />
         <Stack.Screen name="widgets" />
         <Stack.Screen name="photos" />
+        <Stack.Screen name="timeline" />
         <Stack.Screen name="crossing/[id]" />
         <Stack.Screen name="article/[id]" />
         {/* Не модальний: з таймера можна відкрити статтю, а вона не лягає поверх модального екрана. */}

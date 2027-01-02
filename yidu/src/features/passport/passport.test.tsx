@@ -42,3 +42,22 @@ describe('поїздки можна не згадувати, а знайти у 
     expect(screen).toHavePathname('/photos');
   });
 });
+
+describe('розділ «Знайти минулі поїздки» веде і до Google Карт', () => {
+  const find = () => act(async () => void fireEvent.press(screen.getByRole('button', { name: /^Взяти з Google Карт/ })));
+
+  it('коли поїздок ще немає', async () => {
+    await open([person('a', 'Я')]);
+    expect(heads()).toContain('Знайти минулі поїздки');
+    await find();
+    expect(screen).toHavePathname('/timeline');
+  });
+
+  it('і коли вони вже є', async () => {
+    useStore.setState({ ...demoData(today()), drafts: {}, onboarded: true, ready: true });
+    await renderRouter('./src/app', { initialUrl: '/passport' });
+    expect(heads()).toContain('Знайти минулі поїздки');
+    await find();
+    expect(screen).toHavePathname('/timeline');
+  });
+});
