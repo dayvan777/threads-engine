@@ -1,0 +1,4 @@
+// Which moments of the simulated sea the reel "orphan" needs: node calc/tsunami_plan.mjs <reels folder> <plan.txt>, then calc/tsunami.c reads that plan.
+import fs from 'fs'; const R = process.argv[2], k = fs.readFileSync(R + '/engine/kit.js', 'utf8'), m = fs.readFileSync(R + '/stories/orphan/when.js', 'utf8').replace(/import .*\n/, ''), g = k.match(/export const mono[\s\S]*?\n(?=export|\/\/)/);
+const src = (g ? g[0] : '') + '\n' + m; const url = 'data:text/javascript,' + encodeURIComponent(src), M = await import(url), L = ['part pac 122 240 0 62 2', 'part cas 220 240 37 53 1'];
+for (let i = M.no(M.PAC[0]); i <= M.no(M.PAC[1]); i++) L.push(`at pac ${i} ${M.simPac(i / 60).toFixed(3)}`); for (const [a, b] of M.CAS) for (let i = M.no(a); i <= M.no(b); i++) L.push(`at cas ${i} ${M.simCas(i / 60).toFixed(3)}`); fs.writeFileSync(process.argv[3], L.join('\n') + '\n'); console.log(L.length, L[2], L.at(-1));

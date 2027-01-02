@@ -108,6 +108,19 @@ SFX = {   # name: (seconds, how closely to follow the text, text)
   'count_beep': (.5, .75, 'One single short clean digital countdown beep, dry, no echo, no music'),
   'gate_by': (.9, .65, 'Something rushes past the ear at very high speed in a stone tunnel: one short powerful airy whoosh with a low thump, no music'),
   'sizzle': (1.6, .65, 'Water drops hit red-hot rock: one loud steamy sizzle and hiss that fades quickly, no music'),
+  # the wave without a sender (orphan)
+  'wave_rise': (5, .6, 'A gigantic ocean wave rises up higher and higher right in front of the listener: deep swelling roar of water that grows and grows, no crash at the end, no voices, no music'),
+  'wave_crash': (4, .65, 'One enormous tsunami wave breaks on a rocky coast: a single colossal thundering crash of water at the very beginning, then a long hiss of foam, no voices, no music'),
+  'frost_creep': (2.5, .65, 'Frost and ice spread quickly over a wooden table: fine crackling, creaking and tinkling ice crystals, close microphone, no music'),
+  'ice_burst': (1.5, .7, 'A thin sheet of ice bursts into many pieces: one bright sharp crack and glassy shards scattering, close microphone, no music'),
+  'fog_forest': (9, .6, 'A dead forest in the fog at the edge of the sea: soft cold wind, one raven calls far away, an old dry trunk creaks, calm, no voices, no music'),
+  'tide_in': (4, .6, 'Sea water quietly floods a forest floor: gurgling and lapping water that comes closer and rises, calm, no voices, no music'),
+  'night_shore': (9, .6, 'A calm winter night at a small bay: very small waves lap on the sand, a fire crackles softly, an owl far away, no voices, no music'),
+  'quake_house': (3, .65, 'A strong earthquake shakes a wooden house: deep rolling rumble, rattling planks and creaking beams, no voices, no music'),
+  'fault_snap': (3, .65, 'Two gigantic plates of rock deep in the Earth suddenly snap apart: one colossal dry crack at the very beginning, then a deep thud and a long low rumble, no voices, no music'),
+  'rock_strain': (3, .65, 'Enormous layers of rock bend slowly under growing pressure: deep groaning stone, creaks that get tighter and higher, rising tension, no voices, no music'),
+  'cards_flip': (1.5, .7, 'A hundred small stiff paper cards flip over one after another extremely fast: a crisp fluttering cascade of paper, close microphone, no music'),
+  'sneaker_step': (.6, .75, 'One single step of a rubber soled sneaker on a wooden floor: short soft dry tap, close microphone, no echo'),
 }
 def make(n):
     d, inf, text = SFX[n]; p = f'sfx/{n}.mp3'

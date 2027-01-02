@@ -45,7 +45,7 @@ class Band:
     # ---------- players and the mix
     def _play(self, name, gain=.7):
         prog = KIT[name][0]; mid = mido.MidiFile(ticks_per_beat=1000); tr = mido.MidiTrack(); mid.tracks.append(tr); tr.append(mido.MetaMessage('set_tempo', tempo=1000000)); ch = 9 if prog < 0 else 0
-        if ch == 0: tr.append(mido.Message('program_change', program=prog))
+        if ch == 0 or prog < -1: tr.append(mido.Message('program_change', channel=ch, program=prog if ch == 0 else -prog - 1))   # -1 is the standard drum kit, -41 the brushes (kit 40), -49 the orchestra's drums
         if name == 'acc2': tr += [mido.Message('control_change', control=c, value=v) for c, v in ((101, 0), (100, 0), (6, 2))]
         ev = sorted([(a, 1, k, v) for a, b, k, v in self.P[name]] + [(b, 0, k, 0) for a, b, k, v in self.P[name]]); now = 0
         for a, on, k, v in ev: q = max(0, round(a * 1000)); tr.append(mido.Message('note_on' if on else 'note_off', channel=ch, note=k, velocity=v, time=q - now)); now = q
