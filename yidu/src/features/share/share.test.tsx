@@ -82,6 +82,14 @@ describe('«Поділитись» на iPad', () => {
     expect(screen.getByTestId('pager')).toHaveStyle({ width: 1180 });
     expect(screen.getByRole('button', { name: 'Поділитись' })).toBeTruthy();
   });
+
+  it('у вертикальному iPad керування стоїть під карткою і нічого не закриває', async () => {
+    await resize({ width: 1032, height: 1376, scale: 2, fontScale: 1 });
+    await open('/share?what=cloth');
+    expect(screen.queryByTestId('beside')).toBeNull();
+    await resize({ width: 1376, height: 1032, scale: 2, fontScale: 1 });
+    expect(screen.getByTestId('beside')).toBeTruthy();
+  });
 });
 
 describe('«Рік у дорозі»', () => {

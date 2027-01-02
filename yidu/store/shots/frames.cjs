@@ -33,7 +33,7 @@ module.exports = [
     open: ['/plan', 'label:19 березня', 'label:21 березня'],
     sun: { side: 'left', up: 0.95 },
     cloud: [0.68, 0.118],
-    pop: { iphone: [16, 685, 424, 849], ipad: [348, 1204, 908, 1365] },
+    pop: { iphone: [16, 685, 424, 849], ipad: [348, 1184, 908, 1347] },
     ride: { kind: 'bus', x: 0.62 },
   },
   {

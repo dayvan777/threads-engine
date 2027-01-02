@@ -102,6 +102,8 @@ async function raw() {
         const state = JSON.stringify({ state: { onboarded: true, data, drafts: {} }, version: 1 });
         await page.addInitScript((saved) => localStorage.setItem('yidu', saved), state);
         await page.goto(base, { waitUntil: 'networkidle' });
+        // Поки дані не прочитано, застосунок веде на головну, хоч би яку адресу йому дати.
+        await page.getByRole('navigation').first().waitFor();
         await page.waitForTimeout(400);
         const [where, ...steps] = frame.open;
         if (where !== '/') {
@@ -110,6 +112,8 @@ async function raw() {
             dispatchEvent(new PopStateEvent('popstate'));
           }, where);
           await page.waitForTimeout(900);
+          const now = new URL(page.url());
+          if (now.pathname + now.search !== where) throw new Error(`${device}/${frame.id}: відкрилось ${now.pathname}, а треба ${where}`);
         }
         for (const step of steps) {
           const [kind, name] = step.split(':');
@@ -278,6 +282,8 @@ async function compose() {
   for (const device of Object.keys(DEVICES)) {
     const { width, height } = DEVICES[device];
     const dir = path.join(root, 'store/shots', device);
+    // Порядок кадрів міг змінитись: файли зі старими номерами прибираємо.
+    if (!only.length) fs.rmSync(dir, { recursive: true, force: true });
     fs.mkdirSync(dir, { recursive: true });
     await Promise.all(
       FRAMES.map(async (frame, i) => {

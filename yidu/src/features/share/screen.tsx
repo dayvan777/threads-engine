@@ -114,11 +114,13 @@ export function ShareScreen() {
   const at = Math.min(index, slides.length - 1);
   const slide = slides[at];
   const locked = !slide.fixed && !plus && PLUS_LOOKS.includes(look);
-  // На великому екрані картки гортаються на всю його ширину, а керування лежить поверх них окремим клаптем.
+  // На лежачому екрані картки гортаються на всю його ширину, а керування лежить поверх них окремим клаптем.
+  // На стоячому iPad клапоть закрив би сусідню картку, а внизу місця досить.
+  const beside = wide && width > height;
   const edge = Math.max(0, (width - 1120) / 2) + gutter;
-  const stage = wide ? { x: edge, width: width - edge * 2 - PANEL } : { x: 0, width };
+  const stage = beside ? { x: edge, width: width - edge * 2 - PANEL } : { x: 0, width };
   // Скільки лишається картці, скаже сам макет. До того беремо приблизно, щоб перший кадр не блимав.
-  const [tall, setTall] = useState(height - insets.top - insets.bottom - (wide ? 140 : slide.fixed ? 250 : 340));
+  const [tall, setTall] = useState(height - insets.top - insets.bottom - (beside ? 140 : slide.fixed ? 250 : 340));
   const shot = (): Shot => ({
     svg: pictures.current.get(slide.id) ?? null,
     art: flatCard(slide.card),
@@ -153,7 +155,7 @@ export function ShareScreen() {
   };
 
   const shapes = slide.shapes.filter((s) => s !== 'wall') as Exclude<CardShape, 'wall'>[];
-  // Збоку місця досить, щоб показати всі назви одразу. На телефоні вони гортаються.
+  // На iPad місця досить, щоб показати всі назви одразу. На телефоні вони гортаються.
   const Names = wide ? Chips : ChipRow;
   const names = (
     <Names label="Чим поділитись">
@@ -229,10 +231,14 @@ export function ShareScreen() {
           Поділитись
         </T>
       </View>
-      {wide ? (
+      {beside ? (
         <View style={{ flex: 1 }}>
           {pager}
-          <View pointerEvents="box-none" style={{ position: 'absolute', right: edge, top: 0, bottom: 0, justifyContent: 'center' }}>
+          <View
+            testID="beside"
+            pointerEvents="box-none"
+            style={{ position: 'absolute', right: edge, top: 0, bottom: 0, justifyContent: 'center' }}
+          >
             <Card style={{ width: PANEL, gap: 24 }}>
               {names}
               {controls}
@@ -256,6 +262,8 @@ export function ShareScreen() {
 
 const GAP = 18;
 const PANEL = 396;
+/** Ширшої картки не треба: на телефоні її однаково побачать меншою. */
+const WIDEST = 420;
 
 type PagerProps = {
   slides: Slide[];
@@ -274,7 +282,7 @@ function Pager({ slides, index, width, stage, height, onIndex, pictures }: Pager
   const list = useRef<Animated.ScrollView>(null);
   const x = useSharedValue(0);
   // Усі картки займають однакову колонку, щоб крок гортання був сталий.
-  const column = Math.min(stage.width * 0.74, (height * 9) / 16 + 24, 420);
+  const column = Math.min(stage.width * 0.74, (height * 9) / 16 + 24, WIDEST);
   const step = column + GAP;
   const before = stage.x + (stage.width - column) / 2;
   const settled = useRef(index);
