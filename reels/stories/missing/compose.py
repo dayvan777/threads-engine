@@ -166,9 +166,9 @@ CL = []
 for q in range(3): t = T_(.018); CL.append((np.sin(2 * np.pi * (2350, 2750, 3100)[q] * t) * np.exp(-t / .0016) + .7 * np.sin(2 * np.pi * (4700, 5300, 6100)[q] * t) * np.exp(-t / .0009) + .30 * np.sin(2 * np.pi * 860 * t) * np.exp(-t / .003)) * np.minimum(1, t / .0001))
 x = np.zeros((N, 2)); t = 0
 while True:
-    t += rg.exponential(1 / max(.4, float(rate(min(t, END)))))
+    t += rg.exponential(1 / 72)   # even rain of moments at the highest rate, thinned out to the rate of the moment
     if t >= END - .03: break
-    if rate(t) < .6: continue
+    if rg.random() * 72 > float(rate(t)): continue
     c = CL[rg.integers(3)] * (.55 + .45 * rg.random()); i = int(t * SR); p = .18 * (rg.random() - .5); x[i:i + len(c)] += c[:, None] * [1 - p, 1 + p]
 x *= .5 / np.abs(x).max(); sf.write(f'{R}/out/missing/geiger.wav', x.astype('f4'), SR)
 y = np.zeros((N, 2)); s_ = T_(.22); b_ = rg.standard_normal(len(s_)); F_ = np.fft.rfftfreq(len(s_), 1 / SR); b_ = np.fft.irfft(np.fft.rfft(b_) * (np.exp(-((F_ - 2100) / 520) ** 2) + .55 * np.exp(-((F_ - 3600) / 700) ** 2) + .25 * np.exp(-((F_ - 1250) / 260) ** 2)), len(s_)); sn = b_ * (np.exp(-s_ / .011) * np.minimum(1, s_ / .0006) + .55 * (s_ > .012) * np.exp(-np.maximum(0, s_ - .012) / .020) + .05 * np.exp(-s_ / .07)); sn /= np.abs(sn).max()
