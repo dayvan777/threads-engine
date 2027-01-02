@@ -137,6 +137,8 @@ SFX = {   # name: (seconds, how closely to follow the text, text)
   'switch_shake': (1.2, .6, 'A small metal toggle switch rattles nervously in its housing, tiny metallic tremble, very close'),
   'cake_cut': (1.3, .6, 'A long bread knife cuts down through a large crunchy layered cake in one slow stroke, close up, then touches the plate'),
   'sign_thud': (.8, .65, 'A wooden sign post is driven into soft ground with one heavy blow, deep wooden thud'),
+  'pop_bright': (.6, .7, 'One short bright bubble pop, high pitched and crisp, like a soap bubble in a cartoon, close, dry, no echo'),
+  'flag_poke': (.6, .7, 'A wooden toothpick is stuck into a crisp dry cookie: one short crunchy snap, very close microphone, dry, no echo'),
   'kitchen': (9, .55, 'Cheerful morning birds singing right outside an open kitchen window and a wall clock ticking clearly, sunny and peaceful, close, no voices'),
 }
 def make(n):
