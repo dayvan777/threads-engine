@@ -10,7 +10,7 @@ import { T } from './text';
 export function Peek({ size = 68, mood, cheer }: { size?: number; mood?: Mood; cheer?: number }) {
   const k = size / 72;
   return (
-    <View aria-hidden pointerEvents="none" style={{ width: size, height: 78 * k, overflow: 'hidden' }}>
+    <View aria-hidden pointerEvents="none" style={{ width: size, height: 75 * k, overflow: 'hidden' }}>
       <Stork size={132 * k} mood={mood} cheer={cheer} style={{ position: 'absolute', left: -60 * k, top: 0 }} />
     </View>
   );
@@ -32,13 +32,15 @@ export function Says({ children, mood = 'talk', cheer, trail, live, style }: Pro
   const theme = useTheme();
   const cloth = useCloth();
   return (
-    <View style={[{ flexDirection: 'row', alignItems: 'flex-end', gap: 4 }, style]}>
+    <View style={[{ flexDirection: 'row', alignItems: 'flex-end' }, style]}>
       <Peek mood={mood} cheer={cheer} />
+      {/* Репліка заходить на кінчик дзьоба: Клек визирає з-за неї. */}
       <View
         style={[
           cloth,
           {
             flex: 1,
+            marginLeft: -3,
             borderRadius: radius.l,
             borderBottomLeftRadius: 5,
             minHeight: 60,
