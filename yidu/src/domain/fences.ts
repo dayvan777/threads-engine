@@ -14,9 +14,16 @@ export const MAX_ZONES = 20;
 export const RADIUS = 2000;
 
 /** Кілометри між двома точками. На таких відстанях Земля майже пласка. */
-const apart = (a: Place, b: Place) => Math.hypot((b.lon - a.lon) * 111.32 * Math.cos(((a.lat + b.lat) * Math.PI) / 360), (b.lat - a.lat) * 111.32);
+const apart = (a: Place, b: Place) =>
+  Math.hypot((b.lon - a.lon) * 111.32 * Math.cos(((a.lat + b.lat) * Math.PI) / 360), (b.lat - a.lat) * 111.32);
 
-type Pick = { at: Place | null; trips: readonly Trip[]; me: Traveler; today: Day; /** Пункти, де людина вже стояла в черзі. */ used?: readonly string[] };
+type Pick = {
+  at: Place | null;
+  trips: readonly Trip[];
+  me: Traveler;
+  today: Day;
+  /** Пункти, де людина вже стояла в черзі. */ used?: readonly string[];
+};
 
 /** Двадцять пунктів, біля яких людина найімовірніше опиниться: поруч із нею, на її дорозі й найлюдніші. */
 export function pickZones({ at, trips, me, today, used = [] }: Pick): string[] {
@@ -54,7 +61,10 @@ function away(c: Crossing): readonly [number, number] {
   let [x, y] = [0, 0];
   for (let i = 0; i < 36; i++) {
     const a = (i * Math.PI) / 18;
-    const code = countryAt(c.lat + (Math.sin(a) * MAP_FROM) / 111.32, c.lon + (Math.cos(a) * MAP_FROM) / (111.32 * Math.cos((c.lat * Math.PI) / 180)));
+    const code = countryAt(
+      c.lat + (Math.sin(a) * MAP_FROM) / 111.32,
+      c.lon + (Math.cos(a) * MAP_FROM) / (111.32 * Math.cos((c.lat * Math.PI) / 180)),
+    );
     const sign = code === null ? 0 : code === 'UA' ? -1 : 1;
     x += sign * Math.cos(a);
     y += sign * Math.sin(a);
@@ -103,7 +113,8 @@ export const arm = (state: Fences, zones: string[], at: number): Fences => ({
 export function readFences(raw: string | null): Fences {
   try {
     const x: unknown = JSON.parse(raw ?? '');
-    if (isObj(x) && Array.isArray(x.zones) && typeof x.armedAt === 'number' && isObj(x.inside) && isObj(x.said) && isObj(x.visits)) return x as Fences;
+    if (isObj(x) && Array.isArray(x.zones) && typeof x.armedAt === 'number' && isObj(x.inside) && isObj(x.said) && isObj(x.visits))
+      return x as Fences;
   } catch {
     // Починаємо спочатку.
   }
@@ -165,7 +176,12 @@ function enter(state: Fences, c: Crossing, { at, place }: FenceEvent, context: F
   const home = from ? from === 'home' : !currentTrip([...context.trips], context.me, context.today);
   return {
     state: { ...next, said: { ...next.said, near: { id: c.id, at } } },
-    say: { id: 'fence-near', title: `Ти біля пункту «${home ? c.ua : c.foreign}»`, body: 'Засікти чергу? Потім буде видно, скільки часу вона забрала.', href: `/crossing/${c.id}` },
+    say: {
+      id: 'fence-near',
+      title: `Ти біля пункту «${home ? c.ua : c.foreign}»`,
+      body: 'Засікти чергу? Потім буде видно, скільки часу вона забрала.',
+      href: `/crossing/${c.id}`,
+    },
   };
 }
 
@@ -192,12 +208,19 @@ function exit(state: Fences, c: Crossing, { at, place }: FenceEvent, context: Fe
   });
 
   if (to === null) return say('Кордон уже позаду?', 'Якщо так, постав штамп. Один дотик, і поїздку записано.');
-  if (to === 'away') return abroad ? silent : say(`Схоже, ти вже ${country(c.country).in.replace(/^у /, 'в ')}`, 'Поставити штамп? Один дотик, і поїздку записано.');
+  if (to === 'away')
+    return abroad
+      ? silent
+      : say(`Схоже, ти вже ${country(c.country).in.replace(/^у /, 'в ')}`, 'Поставити штамп? Один дотик, і поїздку записано.');
   if (abroad) return say('Схоже, ти вже в Україні', 'Поставити штамп про виїзд? Один дотик, і поїздку закрито.');
   // У записах людина вдома вже кілька днів, а кордон перетнула щойно.
   const late = tripsOf([...trips], me)
     .filter((t) => t.end !== null && toDay(t.end) < today && toDay(t.end) >= today - LATE)
     .sort((a, b) => toDay(b.end!) - toDay(a.end!))[0];
   if (was.from !== 'away' || !late) return silent;
-  return say('Схоже, ти вже в Україні', `Виїзд записано на ${dayMonth(toDay(late.end!))}. Звір день, від нього залежить рахунок.`, `/trip?id=${late.id}`);
+  return say(
+    'Схоже, ти вже в Україні',
+    `Виїзд записано на ${dayMonth(toDay(late.end!))}. Звір день, від нього залежить рахунок.`,
+    `/trip?id=${late.id}`,
+  );
 }

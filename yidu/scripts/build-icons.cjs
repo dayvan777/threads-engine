@@ -43,7 +43,9 @@ const jobs = [
   const page = await browser.newPage({ deviceScaleFactor: 1 });
   for (const { file, art, size = 1024, clear = false } of jobs) {
     await page.setViewportSize({ width: size, height: size });
-    await page.setContent(`<style>html,body{margin:0;background:transparent}svg{display:block}</style>${svgOf(art, ICON, { width: size, height: size })}`);
+    await page.setContent(
+      `<style>html,body{margin:0;background:transparent}svg{display:block}</style>${svgOf(art, ICON, { width: size, height: size })}`,
+    );
     const png = await page.screenshot({ type: 'png', omitBackground: clear });
     // Байт 25 заголовка PNG: 2 без прозорості, 6 з прозорістю. App Store прозорої іконки не приймає.
     if ((png[25] === 6) !== clear) throw new Error(`${file}: прозорість не та, що треба`);

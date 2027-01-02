@@ -31,7 +31,11 @@ export function Forecast({ crossing, mode, direction, now }: { crossing: Crossin
   const [width, setWidth] = useState(0);
   const first = Math.floor(now / HOUR) * HOUR;
   const points = useMemo(
-    () => Array.from({ length: 24 }, (_, i) => ({ at: first + i * HOUR, minutes: sampleWait(crossing, mode, direction, i === 0 ? Math.max(first, now) : first + i * HOUR) })),
+    () =>
+      Array.from({ length: 24 }, (_, i) => ({
+        at: first + i * HOUR,
+        minutes: sampleWait(crossing, mode, direction, i === 0 ? Math.max(first, now) : first + i * HOUR),
+      })),
     // Поточна година оновлюється разом із `first`.
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [crossing, mode, direction, first],
@@ -53,7 +57,10 @@ export function Forecast({ crossing, mode, direction, now }: { crossing: Crossin
   const top = Math.max(180, ...points.map((p) => p.minutes ?? 0));
   const step = Math.max(0, width - AXIS) / points.length;
   const heightOf = (minutes: number) => (minutes / top) * (HEIGHT - PIN * 2 - 4);
-  const pin = useMemo(() => sewButton(PIN, { face: theme.patch.navy.face, edge: theme.patch.navy.edge, thread: theme.patch.navy.ink, thick: 3 }), [theme]);
+  const pin = useMemo(
+    () => sewButton(PIN, { face: theme.patch.navy.face, edge: theme.patch.navy.edge, thread: theme.patch.navy.ink, thick: 3 }),
+    [theme],
+  );
 
   const select = (index: number) => {
     const next = Math.max(0, Math.min(points.length - 1, index));
@@ -63,9 +70,18 @@ export function Forecast({ crossing, mode, direction, now }: { crossing: Crossin
   };
   const follow = (x: number) => step > 0 && select(Math.floor(x / step));
   // Рух убік читає графік, рух угору гортає сторінку.
-  const pan = Gesture.Pan().runOnJS(true).activeOffsetX([-6, 6]).failOffsetY([-12, 12]).onUpdate((e) => follow(e.x));
-  const tap = Gesture.Tap().runOnJS(true).onEnd((e) => follow(e.x));
-  const hover = Gesture.Hover().runOnJS(true).onUpdate((e) => follow(e.x)).onEnd(() => setPicked(null));
+  const pan = Gesture.Pan()
+    .runOnJS(true)
+    .activeOffsetX([-6, 6])
+    .failOffsetY([-12, 12])
+    .onUpdate((e) => follow(e.x));
+  const tap = Gesture.Tap()
+    .runOnJS(true)
+    .onEnd((e) => follow(e.x));
+  const hover = Gesture.Hover()
+    .runOnJS(true)
+    .onUpdate((e) => follow(e.x))
+    .onEnd(() => setPicked(null));
 
   const point = points[picked];
   // Слово «приклад» стоїть у самому графіку, щоб не загубитись на знімку екрана.
@@ -103,11 +119,39 @@ export function Forecast({ crossing, mode, direction, now }: { crossing: Crossin
         >
           {width > 0 &&
             nights.map(([from, to]) => (
-              <View key={from} pointerEvents="none" style={{ position: 'absolute', left: from * step, width: (to - from + 1) * step, top: 0, bottom: 0, borderRadius: radius.s, backgroundColor: theme.fill }} />
+              <View
+                key={from}
+                pointerEvents="none"
+                style={{
+                  position: 'absolute',
+                  left: from * step,
+                  width: (to - from + 1) * step,
+                  top: 0,
+                  bottom: 0,
+                  borderRadius: radius.s,
+                  backgroundColor: theme.fill,
+                }}
+              />
             ))}
           {[60, 180].map((m) => (
-            <View key={m} pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, bottom: heightOf(m), height: 1, backgroundColor: theme.line }}>
-              <T v="meta" color={theme.sub} style={{ position: 'absolute', right: 0, bottom: -8, backgroundColor: theme.card, paddingLeft: 8, width: AXIS, textAlign: 'right' }}>
+            <View
+              key={m}
+              pointerEvents="none"
+              style={{ position: 'absolute', left: 0, right: 0, bottom: heightOf(m), height: 1, backgroundColor: theme.line }}
+            >
+              <T
+                v="meta"
+                color={theme.sub}
+                style={{
+                  position: 'absolute',
+                  right: 0,
+                  bottom: -8,
+                  backgroundColor: theme.card,
+                  paddingLeft: 8,
+                  width: AXIS,
+                  textAlign: 'right',
+                }}
+              >
                 {duration(m)}
               </T>
             </View>
@@ -132,7 +176,14 @@ export function Forecast({ crossing, mode, direction, now }: { crossing: Crossin
             ))}
           {width > 0 && (
             // Ґудзик сидить на стовпчику вибраної години.
-            <View pointerEvents="none" style={{ position: 'absolute', left: picked * step + step / 2 - PIN, bottom: Math.min(HEIGHT - PIN * 2, Math.max(4, heightOf(point.minutes ?? 0) + 2)) }}>
+            <View
+              pointerEvents="none"
+              style={{
+                position: 'absolute',
+                left: picked * step + step / 2 - PIN,
+                bottom: Math.min(HEIGHT - PIN * 2, Math.max(4, heightOf(point.minutes ?? 0) + 2)),
+              }}
+            >
               <Picture art={pin} box={{ x: -PIN, y: -PIN, width: PIN * 2, height: PIN * 2 + 3 }} width={PIN * 2} />
             </View>
           )}

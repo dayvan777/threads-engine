@@ -44,12 +44,33 @@ export function Pocket({ width, phone, ready, children }: Props) {
   return (
     <View style={{ width }}>
       <View style={{ marginTop: -LEAP, paddingTop: LEAP, paddingHorizontal: SIDE, overflow: 'hidden' }}>
-        <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: LAP + 7, borderTopLeftRadius: 8, borderTopRightRadius: 8, backgroundColor: c.inside }} />
+        <View
+          style={{
+            position: 'absolute',
+            left: 0,
+            right: 0,
+            bottom: 0,
+            height: LAP + 7,
+            borderTopLeftRadius: 8,
+            borderTopRightRadius: 8,
+            backgroundColor: c.inside,
+          }}
+        />
         <Animated.View style={rise}>{phone}</Animated.View>
       </View>
       <View style={{ marginTop: -LAP }}>
         <View style={[StyleSheet.absoluteFill, { top: 7, borderRadius: 30, borderCurve: 'continuous', backgroundColor: c.edge }]} />
-        <View style={{ marginBottom: 7, borderTopLeftRadius: 8, borderTopRightRadius: 8, borderBottomLeftRadius: 30, borderBottomRightRadius: 30, borderCurve: 'continuous', backgroundColor: c.face }}>
+        <View
+          style={{
+            marginBottom: 7,
+            borderTopLeftRadius: 8,
+            borderTopRightRadius: 8,
+            borderBottomLeftRadius: 30,
+            borderBottomRightRadius: 30,
+            borderCurve: 'continuous',
+            backgroundColor: c.face,
+          }}
+        >
           <View style={{ height: HEM, justifyContent: 'space-between', paddingVertical: 6 }}>
             <Dash color={c.thread} width={2} dash={[8, 5]} style={{ marginHorizontal: 28 }} />
             <Dash color={c.thread} width={2} dash={[8, 5]} style={{ marginHorizontal: 12 }} />

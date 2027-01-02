@@ -31,7 +31,17 @@ function About({ code }: { code: CountryCode }) {
   const place = view.places.find((p) => p.code === code);
   const mine = [...view.chalk, ...view.sewn].filter((t) => t.trip.country === code);
   return (
-    <Sheet title={c.name} footer={<Button kind="go" icon="calendar-check" label={`Перевірити дати ${c.to}`} onPress={() => router.dismissTo(`/plan?country=${code}`)} />}>
+    <Sheet
+      title={c.name}
+      footer={
+        <Button
+          kind="go"
+          icon="calendar-check"
+          label={`Перевірити дати ${c.to}`}
+          onPress={() => router.dismissTo(`/plan?country=${code}`)}
+        />
+      }
+    >
       <View style={{ alignItems: 'center', gap: 12 }}>
         <CountryPatch code={code} size={168} empty={!place} />
         {place ? (
@@ -56,7 +66,13 @@ function About({ code }: { code: CountryCode }) {
       {mine.length > 0 && (
         <List>
           {mine.map(({ trip, start, end, days: n }) => (
-            <Row key={trip.id} icon="path" title={roughly(trip.rough, dateRange(start, end))} value={days(n)} onPress={() => open(`/trip?id=${trip.id}`)} />
+            <Row
+              key={trip.id}
+              icon="path"
+              title={roughly(trip.rough, dateRange(start, end))}
+              value={days(n)}
+              onPress={() => open(`/trip?id=${trip.id}`)}
+            />
           ))}
         </List>
       )}

@@ -36,7 +36,13 @@ export function TravelerSheet() {
   const fields = useForm();
   const form = useDraft(
     'person',
-    { name: person?.name ?? '', child: person?.child ?? false, status: person?.status ?? { kind: 'visaFree' }, earlier: person?.earlier ?? [], passport: person?.passport ?? {} },
+    {
+      name: person?.name ?? '',
+      child: person?.child ?? false,
+      status: person?.status ?? { kind: 'visaFree' },
+      earlier: person?.earlier ?? [],
+      passport: person?.passport ?? {},
+    },
     !person,
   );
   const { name, child, status, earlier = [], passport } = form.value;
@@ -87,7 +93,13 @@ export function TravelerSheet() {
       answer={
         o && {
           colors: theme.field[o.state],
-          content: <DaysAnswer state={o.state} {...sayAnswer(o, today, today)} aside={<Token icon={basis.icon} color={basis.color} size={104} style={{ transform: [{ rotate: '7deg' }] }} />} />,
+          content: (
+            <DaysAnswer
+              state={o.state}
+              {...sayAnswer(o, today, today)}
+              aside={<Token icon={basis.icon} color={basis.color} size={104} style={{ transform: [{ rotate: '7deg' }] }} />}
+            />
+          ),
         }
       }
       footer={<Button icon="check" label={person ? 'Зберегти зміни' : 'Додати людину'} onPress={save} />}
@@ -106,11 +118,23 @@ export function TravelerSheet() {
           onChangeText={(text) => form.patch({ name: text })}
         />
         <List>
-          <Toggle icon="baby-fill" tone="yellow" title="Дитина до 18 років" subtitle="Додамо документи для виїзду дитини" value={child} onChange={(next) => form.patch({ child: next })} />
+          <Toggle
+            icon="baby-fill"
+            tone="yellow"
+            title="Дитина до 18 років"
+            subtitle="Додамо документи для виїзду дитини"
+            value={child}
+            onChange={(next) => form.patch({ child: next })}
+          />
         </List>
         {/* Поля дат тримають набраний текст у собі, тому після «Почати заново» створюються наново. */}
         <View key={form.restored ? 'left' : 'new'} style={{ gap: 24 }}>
-          <StatusPicker value={status} onChange={(next) => form.patch({ status: next })} earlier={earlier} onEarlier={(next) => form.patch({ earlier: next })} />
+          <StatusPicker
+            value={status}
+            onChange={(next) => form.patch({ status: next })}
+            earlier={earlier}
+            onEarlier={(next) => form.patch({ earlier: next })}
+          />
           <View style={{ gap: 16 }}>
             <View style={{ gap: 2 }}>
               <T v="h2">Закордонний паспорт</T>

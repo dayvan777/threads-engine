@@ -30,7 +30,8 @@ const SMALL = 40;
 
 const out = path.join(root, 'store/stickers');
 const letters = (art) => art.flatMap((a) => (a.kids ? letters(a.kids) : a.text ? [a.size] : []));
-const font = (name) => `@font-face{font-family:"${name}";src:url(data:font/ttf;base64,${fs.readFileSync(path.join(root, `assets/fonts/${name}.ttf`)).toString('base64')})}`;
+const font = (name) =>
+  `@font-face{font-family:"${name}";src:url(data:font/ttf;base64,${fs.readFileSync(path.join(root, `assets/fonts/${name}.ttf`)).toString('base64')})}`;
 const html = (svg) => `<style>${font('DelaGothicOne-Regular')}html,body{margin:0;background:transparent}svg{display:block}</style>${svg}`;
 
 /** Живе в браузері: обводить непрозорі точки картинки. Повертає контур обідка, контур шва й межі малюнка. `from`: де картинка починається. */
@@ -126,7 +127,28 @@ async function trace({ url, scale, rim, gap, seam, from = 0 }) {
         const s = () => [`h${x},${y + 1}`, x + d / (d - c), y + 1];
         const o = () => [`v${x},${y}`, x, y + a / (a - d)];
         const go = (from, to) => next.set(from[0], { to: to[0], x: from[1], y: from[2] });
-        const steps = { 1: [[s, o]], 2: [[e, s]], 3: [[e, o]], 4: [[n, e]], 5: [[n, o], [s, e]], 6: [[n, s]], 7: [[n, o]], 8: [[o, n]], 9: [[s, n]], 10: [[o, s], [e, n]], 11: [[e, n]], 12: [[o, e]], 13: [[s, e]], 14: [[o, s]] };
+        const steps = {
+          1: [[s, o]],
+          2: [[e, s]],
+          3: [[e, o]],
+          4: [[n, e]],
+          5: [
+            [n, o],
+            [s, e],
+          ],
+          6: [[n, s]],
+          7: [[n, o]],
+          8: [[o, n]],
+          9: [[s, n]],
+          10: [
+            [o, s],
+            [e, n],
+          ],
+          11: [[e, n]],
+          12: [[o, e]],
+          13: [[s, e]],
+          14: [[o, s]],
+        };
         for (const [from, to] of steps[kind]) go(from(), to());
       }
     let best = [];
@@ -211,8 +233,17 @@ async function toWebp({ source, quality }) {
     const k = Math.min(room / box.width, (room - THICK) / box.height);
     const least = Math.min(...letters(art)) * k;
     if (least < SMALL) throw new Error(`${id}: літери дрібні, ${least.toFixed(0)} точок`);
-    const placed = at(SIZE / 2 - (loose.x + box.x + box.width / 2) * k, (SIZE - THICK) / 2 - (loose.y + box.y + box.height / 2) * k, art, { scale: k });
-    const { rim, seam } = await page.evaluate(trace, { url: url(await shoot(sharp, svgOf([placed], wide))), scale: 2, rim: RIM, gap: GAP, seam: SEAM, from: -AIR });
+    const placed = at(SIZE / 2 - (loose.x + box.x + box.width / 2) * k, (SIZE - THICK) / 2 - (loose.y + box.y + box.height / 2) * k, art, {
+      scale: k,
+    });
+    const { rim, seam } = await page.evaluate(trace, {
+      url: url(await shoot(sharp, svgOf([placed], wide))),
+      scale: 2,
+      rim: RIM,
+      gap: GAP,
+      seam: SEAM,
+      from: -AIR,
+    });
     const whole = [
       at(0, THICK, [{ d: rim, fill: '#B7C5DC' }]),
       { d: rim, fill: '#FFFFFF' },
@@ -228,13 +259,19 @@ async function toWebp({ source, quality }) {
     fs.writeFileSync(path.join(out, `${id}.png`), png);
     fs.writeFileSync(path.join(out, `${id}.webp`), webp);
     done.push({ id, text, png });
-    console.log(id.padEnd(9), `літери від ${least.toFixed(0)}, png ${Math.round(png.length / 1024)} КБ, webp ${Math.round(webp.length / 1024)} КБ`, text);
+    console.log(
+      id.padEnd(9),
+      `літери від ${least.toFixed(0)}, png ${Math.round(png.length / 1024)} КБ, webp ${Math.round(webp.length / 1024)} КБ`,
+      text,
+    );
   }
 
   // Аркуш-огляд: увесь набір разом.
   const cell = 300;
   await page.setViewportSize({ width: cell * 4 + 80, height: cell * 3 + 80 });
-  await page.setContent(`<style>body{margin:0;padding:40px;background:#E9EEF5;display:grid;grid-template-columns:repeat(4,${cell}px)}img{width:${cell - 24}px;height:${cell - 24}px;margin:12px}</style>${done.map((s) => `<img src="${url(s.png)}">`).join('')}`);
+  await page.setContent(
+    `<style>body{margin:0;padding:40px;background:#E9EEF5;display:grid;grid-template-columns:repeat(4,${cell}px)}img{width:${cell - 24}px;height:${cell - 24}px;margin:12px}</style>${done.map((s) => `<img src="${url(s.png)}">`).join('')}`,
+  );
   fs.writeFileSync(path.join(out, 'sheet.png'), await page.screenshot({ type: 'png' }));
   await browser.close();
 })();

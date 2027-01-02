@@ -20,13 +20,24 @@ export function Farewell() {
   const [width, setWidth] = useState(0);
   const [at, setAt] = useState(0);
   return (
-    <View onLayout={(e) => setWidth(e.nativeEvent.layout.width)} style={{ height: HEIGHT, borderRadius: radius.xl, borderCurve: 'continuous', overflow: 'hidden', backgroundColor: bg }}>
+    <View
+      onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
+      style={{ height: HEIGHT, borderRadius: radius.xl, borderCurve: 'continuous', overflow: 'hidden', backgroundColor: bg }}
+    >
       {width > 0 && <Scene colors={theme.scene.go} width={width} />}
-      <View style={{ paddingHorizontal: 22, paddingTop: 20, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end' }}>
+      <View
+        style={{ paddingHorizontal: 22, paddingTop: 20, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end' }}
+      >
         <Logo width={104} />
         <T v="small" color={sub}>{`Версія ${app.expo.version}`}</T>
       </View>
-      <Press feel="clack" accessibilityLabel="Спитати Клека" onPress={() => setAt(nextPhrase)} scale={0.99} style={{ position: 'absolute', left: 0, right: 0, bottom: 0, top: 96 }}>
+      <Press
+        feel="clack"
+        accessibilityLabel="Спитати Клека"
+        onPress={() => setAt(nextPhrase)}
+        scale={0.99}
+        style={{ position: 'absolute', left: 0, right: 0, bottom: 0, top: 96 }}
+      >
         <View accessibilityLiveRegion="polite" style={{ position: 'absolute', left: 22, right: 22, bottom: KLEK + 22 }}>
           <Bubble style={{ alignSelf: 'flex-start' }}>{PHRASES[at]}</Bubble>
         </View>

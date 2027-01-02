@@ -4,7 +4,13 @@ import type { Day } from '@/lib/dates';
 import { crossingNow, type Data } from './changes';
 
 /** Рядок меню, яке iOS показує на довгому дотику до іконки. */
-export type Shortcut = { id: 'plan' | 'line' | 'stamp' | 'share'; title: string; subtitle?: string; icon: `symbol:${string}`; href: string };
+export type Shortcut = {
+  id: 'plan' | 'line' | 'stamp' | 'share';
+  title: string;
+  subtitle?: string;
+  icon: `symbol:${string}`;
+  href: string;
+};
 
 type State = Pick<Data, 'trips' | 'travelers' | 'activeId' | 'queue'> & { onboarded: boolean };
 
@@ -18,7 +24,13 @@ export function shortcutsFor({ onboarded, queue, ...data }: State, today: Day): 
     queue
       ? { id: 'line', title: 'Мій таймер черги', subtitle: crossing(queue.crossingId)?.ua, icon: 'symbol:timer', href: '/queue' }
       : { id: 'line', title: 'Черга на кордоні', icon: 'symbol:clock', href: '/border' },
-    { id: 'stamp', title: kind === 'out' ? 'Відмітити виїзд' : "Відмітити в'їзд", ...(code && { subtitle: country(code).name }), icon: 'symbol:checkmark.seal', href: `/stamp?kind=${kind}` },
+    {
+      id: 'stamp',
+      title: kind === 'out' ? 'Відмітити виїзд' : "Відмітити в'їзд",
+      ...(code && { subtitle: country(code).name }),
+      icon: 'symbol:checkmark.seal',
+      href: `/stamp?kind=${kind}`,
+    },
     { id: 'share', title: 'Показати дні своїм', icon: 'symbol:square.and.arrow.up', href: '/share?what=days' },
   ];
 }

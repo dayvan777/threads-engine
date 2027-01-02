@@ -32,16 +32,19 @@ export function NoData({ lines, now }: { lines: Line[]; now: number }) {
             ? `${problem ? 'Nakordoni' : 'granica.gov.pl'} не відповідає. Спробуємо ще раз за кілька хвилин.`
             : SERVER
               ? 'За останні години ніхто не поділився часом. Засічи свій час, і його побачать інші.'
-            : !LIVE_AVAILABLE
-              ? 'Черг у браузері не видно: сайти з ними пускають лише застосунок. Години роботи й обмеження справжні.'
-              : key || official
-                ? 'Свіжих вимірів поки немає. Години роботи й обмеження справжні.'
-                : 'Щоб бачити черги з України, підключи безкоштовний ключ Nakordoni. Години роботи й обмеження справжні.';
+              : !LIVE_AVAILABLE
+                ? 'Черг у браузері не видно: сайти з ними пускають лише застосунок. Години роботи й обмеження справжні.'
+                : key || official
+                  ? 'Свіжих вимірів поки немає. Години роботи й обмеження справжні.'
+                  : 'Щоб бачити черги з України, підключи безкоштовний ключ Nakordoni. Години роботи й обмеження справжні.';
   const open = lines.filter((l) => isOpen(l.crossing, now)).length;
   const shut = lines.length - open;
   const value = `${open} ${plural(open, 'пункт', 'пункти', 'пунктів')}`;
   return (
-    <View onLayout={(e) => setWidth(e.nativeEvent.layout.width)} style={{ borderRadius: radius.xl, borderCurve: 'continuous', backgroundColor: c.chipEdge, paddingBottom: EDGE }}>
+    <View
+      onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
+      style={{ borderRadius: radius.xl, borderCurve: 'continuous', backgroundColor: c.chipEdge, paddingBottom: EDGE }}
+    >
       <View style={{ borderRadius: radius.xl, borderCurve: 'continuous', backgroundColor: c.bg, overflow: 'hidden' }}>
         <View style={{ padding: 20, paddingBottom: 6, gap: 8, zIndex: 1 }}>
           <T v="lead" color={c.ink}>
@@ -61,7 +64,9 @@ export function NoData({ lines, now }: { lines: Line[]; now: number }) {
           <T color={theme.sub} accessibilityLiveRegion="polite">
             {loading ? 'Питаємо про черги, це кілька секунд.' : text}
           </T>
-          {LIVE_AVAILABLE && !loading && <Button kind="secondary" size="s" label="Налаштувати джерело черг" onPress={() => router.push('/settings')} />}
+          {LIVE_AVAILABLE && !loading && (
+            <Button kind="secondary" size="s" label="Налаштувати джерело черг" onPress={() => router.push('/settings')} />
+          )}
         </View>
       </View>
     </View>

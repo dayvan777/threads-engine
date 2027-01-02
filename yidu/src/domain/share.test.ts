@@ -5,7 +5,13 @@ import { cardsOf } from './share';
 import type { Traveler, Trip } from './travel';
 
 const me: Traveler = { id: 'me', name: 'Я', child: false, status: { kind: 'visaFree' }, passport: {} };
-const trip = (id: string, country: CountryCode, start: string, end: string | null): Trip => ({ id, travelerIds: ['me'], country, start, end });
+const trip = (id: string, country: CountryCode, start: string, end: string | null): Trip => ({
+  id,
+  travelerIds: ['me'],
+  country,
+  start,
+  end,
+});
 const today = toDay('2026-12-25');
 const now = new Date('2026-12-25T14:20').getTime();
 const of = (trips: Trip[], more: { queue?: QueueSession; reports?: QueueReport[]; tripId?: string } = {}) =>
@@ -34,7 +40,13 @@ describe('чим можна поділитись', () => {
 
   it('хто лише збирається, ділиться датами', () => {
     const cards = of([trip('b', 'IT', '2027-02-03', '2027-02-10'), trip('a', 'AT', '2027-01-03', '2027-01-10')]);
-    expect(cards.find((c) => c.id === 'trip')?.data).toEqual({ kind: 'trip', code: 'AT', arrived: false, dates: '3–10 січня', days: '8 днів' });
+    expect(cards.find((c) => c.id === 'trip')?.data).toEqual({
+      kind: 'trip',
+      code: 'AT',
+      arrived: false,
+      dates: '3–10 січня',
+      days: '8 днів',
+    });
   });
 
   it('можна вибрати саме ту поїздку, з якої прийшли', () => {
@@ -44,12 +56,22 @@ describe('чим можна поділитись', () => {
 
   it('поки йде таймер, перша картка це черга для чату автобуса', () => {
     const cards = of([], { queue: { crossingId: 'krakivets-korczowa', mode: 'bus', direction: 'out', startedAt: now - 85 * 60_000 } });
-    expect(cards[0]).toMatchObject({ id: 'queue', data: { from: 'Краківець', to: 'Корчова', minutes: 85, state: 'warn', when: 'станом на 14:20' } });
+    expect(cards[0]).toMatchObject({
+      id: 'queue',
+      data: { from: 'Краківець', to: 'Корчова', minutes: 85, state: 'warn', when: 'станом на 14:20' },
+    });
   });
 
   it('щойно закінчений замір теж годиться, а вчорашній ні', () => {
     const report = (at: number): QueueReport => ({ crossingId: 'krakivets-korczowa', mode: 'bus', direction: 'in', minutes: 40, at });
-    expect(of([], { reports: [report(now - 30 * 60_000)] })[0].data).toMatchObject({ kind: 'queue', from: 'Корчова', to: 'Краківець', minutes: 40, state: 'go', when: 'о 13:50' });
+    expect(of([], { reports: [report(now - 30 * 60_000)] })[0].data).toMatchObject({
+      kind: 'queue',
+      from: 'Корчова',
+      to: 'Краківець',
+      minutes: 40,
+      state: 'go',
+      when: 'о 13:50',
+    });
     expect(ids(of([], { reports: [report(now - 24 * 3600_000)] }))).not.toContain('queue');
   });
 });

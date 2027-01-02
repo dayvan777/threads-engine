@@ -4,7 +4,13 @@ import type { Traveler, Trip } from './travel';
 
 const TODAY = toDay('2026-12-25');
 const me: Traveler = { id: 'a', name: 'Оля', child: false, status: { kind: 'visaFree' }, passport: {} };
-const trip = (id: string, country: Trip['country'], start: string, end: string | null, who = ['a']): Trip => ({ id, travelerIds: who, country, start, end });
+const trip = (id: string, country: Trip['country'], start: string, end: string | null, who = ['a']): Trip => ({
+  id,
+  travelerIds: who,
+  country,
+  start,
+  end,
+});
 
 const trips = [
   trip('old', 'PL', '2026-03-01', '2026-03-07'),

@@ -60,7 +60,11 @@ it('порожня крамниця теж помилка: купити там �
 
 it('покупка вмикає Плюс одразу і запам’ятовує, коли закінчиться пробний тиждень', async () => {
   const until = Date.now() + 7 * 86_400_000;
-  store.answer = bought({ productId: YEAR.id, expirationDateIOS: until, offerIOS: { id: '', paymentMode: 'freeTrial', type: 'introductory' } });
+  store.answer = bought({
+    productId: YEAR.id,
+    expirationDateIOS: until,
+    offerIOS: { id: '', paymentMode: 'freeTrial', type: 'introductory' },
+  });
   expect(await buyPlus('year')).toBe('bought');
   expect(state().active).toBe(true);
   expect(state().renewal).not.toBeNull();

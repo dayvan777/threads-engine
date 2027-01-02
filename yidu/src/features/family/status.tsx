@@ -17,9 +17,27 @@ import { radius, useTheme } from '@/theme';
 
 type Kind = { kind: Status['kind']; title: string; text: string; icon: IconName; color: Spool };
 const KINDS: Kind[] = [
-  { kind: 'visaFree', title: 'Безвіз', text: 'Біометричний паспорт. Дні рахуються в усьому Шенгені.', icon: 'identification-card-fill', color: 'red' },
-  { kind: 'protection', title: 'Тимчасовий захист', text: 'Є зараз або закінчився недавно. У країні захисту дні не рахуються.', icon: 'shield-check-fill', color: 'plum' },
-  { kind: 'residence', title: 'Посвідка або віза D', text: 'Діє зараз або закінчилась недавно. У країні документа дні не рахуються.', icon: 'house-fill', color: 'orange' },
+  {
+    kind: 'visaFree',
+    title: 'Безвіз',
+    text: 'Біометричний паспорт. Дні рахуються в усьому Шенгені.',
+    icon: 'identification-card-fill',
+    color: 'red',
+  },
+  {
+    kind: 'protection',
+    title: 'Тимчасовий захист',
+    text: 'Є зараз або закінчився недавно. У країні захисту дні не рахуються.',
+    icon: 'shield-check-fill',
+    color: 'plum',
+  },
+  {
+    kind: 'residence',
+    title: 'Посвідка або віза D',
+    text: 'Діє зараз або закінчилась недавно. У країні документа дні не рахуються.',
+    icon: 'house-fill',
+    color: 'orange',
+  },
 ];
 export const kindOf = (status: Status): Kind => KINDS.find((k) => k.kind === status.kind)!;
 
@@ -60,7 +78,8 @@ export function KindCards({ value, onChange }: { value: Status; onChange: (statu
 }
 
 function statusHint(status: Status): string {
-  if (status.kind === 'visaFree') return 'Захист або посвідка вже закінчились? Вибери їх і вкажи останній день: до нього дні не рахувались.';
+  if (status.kind === 'visaFree')
+    return 'Захист або посвідка вже закінчились? Вибери їх і вкажи останній день: до нього дні не рахувались.';
   const place = country(status.country);
   if (!isSchengen(status.country)) return `${place.name} не в Шенгені, тому на лічильник цей статус не впливає.`;
   const day = (iso: ISODate) => dayMonthYear(toDay(iso));
@@ -160,7 +179,12 @@ function EarlierPermit({ value, onChange, onRemove }: { value: Permit; onChange:
   );
 }
 
-type PickerProps = { value: Status; onChange: (status: Status) => void; earlier: readonly Permit[]; onEarlier: (earlier: Permit[]) => void };
+type PickerProps = {
+  value: Status;
+  onChange: (status: Status) => void;
+  earlier: readonly Permit[];
+  onEarlier: (earlier: Permit[]) => void;
+};
 
 /** На якій підставі людина в Європі: від цього залежить, які дні рахуються. */
 export function StatusPicker({ value, onChange, earlier, onEarlier }: PickerProps) {
@@ -182,7 +206,12 @@ export function StatusPicker({ value, onChange, earlier, onEarlier }: PickerProp
       </Field>
       {value.kind !== 'visaFree' && <PermitFields value={value} onChange={onChange} />}
       {earlier.map((permit, i) => (
-        <EarlierPermit key={keys[i]} value={permit} onChange={(next) => onEarlier(earlier.map((p, n) => (n === i ? next : p)))} onRemove={() => remove(i)} />
+        <EarlierPermit
+          key={keys[i]}
+          value={permit}
+          onChange={(next) => onEarlier(earlier.map((p, n) => (n === i ? next : p)))}
+          onRemove={() => remove(i)}
+        />
       ))}
       {value.kind !== 'visaFree' && earlier.length < 4 && (
         <View style={{ gap: 10, alignItems: 'flex-start' }}>

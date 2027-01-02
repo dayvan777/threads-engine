@@ -45,13 +45,17 @@ describe('смуга вибраних днів', () => {
     expect(weekBands(week('2026-12-28'), { start: null, end: null }, undefined)).toEqual([]);
   });
 
-  it('в\'їхати не можна зовсім: увесь вибір понад ліміт', () => {
-    expect(weekBands(week('2026-12-28'), { start, end: start + 2 }, null)).toEqual([{ from: 0, to: 2, kind: 'over', left: 'edge', right: 'edge' }]);
+  it("в'їхати не можна зовсім: увесь вибір понад ліміт", () => {
+    expect(weekBands(week('2026-12-28'), { start, end: start + 2 }, null)).toEqual([
+      { from: 0, to: 2, kind: 'over', left: 'edge', right: 'edge' },
+    ]);
   });
 
   it('порожні клітинки місяця смугу обривають', () => {
     const last = [...week('2026-12-28').slice(0, 4), null, null, null];
-    expect(weekBands(last, { start, end: toDay('2027-01-10') }, until)).toEqual([{ from: 0, to: 3, kind: 'range', left: 'edge', right: 'row' }]);
+    expect(weekBands(last, { start, end: toDay('2027-01-10') }, until)).toEqual([
+      { from: 0, to: 3, kind: 'range', left: 'edge', right: 'row' },
+    ]);
   });
 });
 

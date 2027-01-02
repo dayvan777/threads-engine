@@ -17,7 +17,13 @@ let kyiv: Intl.DateTimeFormat | undefined;
 /** Година, хвилина і день тижня (0: понеділок) у Києві, де б не був телефон. */
 export function kyivTime(at: number): { hour: number; minute: number; weekday: number } {
   try {
-    kyiv ??= new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Kiev', hour: '2-digit', minute: '2-digit', weekday: 'short', hourCycle: 'h23' });
+    kyiv ??= new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'Europe/Kiev',
+      hour: '2-digit',
+      minute: '2-digit',
+      weekday: 'short',
+      hourCycle: 'h23',
+    });
     const parts = Object.fromEntries(kyiv.formatToParts(at).map((p) => [p.type, p.value]));
     const hour = Number(parts.hour) % 24;
     const minute = Number(parts.minute);
@@ -59,8 +65,7 @@ export function hoursNote(c: Crossing, at: number): string | null {
 
 /** Як протягом доби змінюється потік: світанок тихий, день і вечір людні. */
 const DAY_CURVE = [
-  0.45, 0.35, 0.28, 0.24, 0.26, 0.36, 0.5, 0.66, 0.8, 0.9, 1, 1.05,
-  1.08, 1.06, 1.05, 1.1, 1.18, 1.26, 1.3, 1.24, 1.1, 0.92, 0.74, 0.58,
+  0.45, 0.35, 0.28, 0.24, 0.26, 0.36, 0.5, 0.66, 0.8, 0.9, 1, 1.05, 1.08, 1.06, 1.05, 1.1, 1.18, 1.26, 1.3, 1.24, 1.1, 0.92, 0.74, 0.58,
 ];
 const WEEK_CURVE = { out: [0.8, 0.7, 0.72, 0.9, 1.2, 1.35, 1.15], in: [0.95, 0.7, 0.72, 0.85, 1.1, 1.2, 1.4] };
 /** Хвилин у звичайний полудень для найменшого і найбільшого пункту. */
@@ -144,7 +149,10 @@ export type Line = { crossing: Crossing; reading: Reading | null };
 export const fastest = (lines: readonly Line[]): { crossing: Crossing; reading: Reading } | null =>
   lines
     .filter((l): l is { crossing: Crossing; reading: Reading } => l.reading !== null)
-    .reduce<{ crossing: Crossing; reading: Reading } | null>((best, l) => (best === null || l.reading.minutes < best.reading.minutes ? l : best), null);
+    .reduce<{ crossing: Crossing; reading: Reading } | null>(
+      (best, l) => (best === null || l.reading.minutes < best.reading.minutes ? l : best),
+      null,
+    );
 
 /** Найшвидший пункт кожної країни. Першою стоїть та, куди зараз найшвидше. */
 export const fastestByCountry = (lines: readonly Line[]): { crossing: Crossing; reading: Reading }[] =>
@@ -188,9 +196,7 @@ const rad = (deg: number) => (deg * Math.PI) / 180;
 
 /** По прямій: дорогою завжди довше. */
 export function distanceKm(a: Pick<Crossing, 'lat' | 'lon'>, b: Pick<Crossing, 'lat' | 'lon'>): number {
-  const h =
-    Math.sin(rad(b.lat - a.lat) / 2) ** 2 +
-    Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(rad(b.lon - a.lon) / 2) ** 2;
+  const h = Math.sin(rad(b.lat - a.lat) / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(rad(b.lon - a.lon) / 2) ** 2;
   return 2 * 6371 * Math.asin(Math.sqrt(h));
 }
 

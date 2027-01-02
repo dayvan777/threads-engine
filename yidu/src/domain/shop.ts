@@ -35,7 +35,10 @@ const OURS = Object.values(SKU);
 
 /** Чи відкрито «Плюс». Рахуємо на телефоні з того, що підписав App Store. */
 export const isPlus = (owned: readonly Owned[], now: number): boolean =>
-  owned.some((o) => OURS.includes(o.productId) && !o.revoked && !o.pending && (o.until === null || o.until > now || (o.grace !== null && o.grace > now)));
+  owned.some(
+    (o) =>
+      OURS.includes(o.productId) && !o.revoked && !o.pending && (o.until === null || o.until > now || (o.grace !== null && o.grace > now)),
+  );
 
 type Price = { at: number; text: string; mark: string; digits: number };
 
@@ -80,7 +83,9 @@ export function sayBuy({ id, trial }: Offer): string {
 export function sayCharge({ id, price, trial }: Offer): string {
   if (id === 'life') return `${price} один раз. Підписки немає.`;
   const term = `${price} на ${id === 'year' ? 'рік' : 'місяць'}`;
-  return trial > 0 ? `${days(trial)} безкоштовно, далі ${term}. Скасувати можна будь-коли.` : `${term}. Поновлюється саме, скасувати можна будь-коли.`;
+  return trial > 0
+    ? `${days(trial)} безкоштовно, далі ${term}. Скасувати можна будь-коли.`
+    : `${term}. Поновлюється саме, скасувати можна будь-коли.`;
 }
 
 /** За скільки днів до першого списання нагадати. */
@@ -88,7 +93,9 @@ const BEFORE = 2;
 
 /** Коли нагадати про перше списання. Скасованій підписці нагадувати нічого. */
 export function renewalOf(owned: readonly Owned[], now: number): { day: Day; last: Day } | null {
-  const trial = owned.find((o) => OURS.includes(o.productId) && o.trial && o.renews && !o.revoked && !o.pending && o.until !== null && o.until > now);
+  const trial = owned.find(
+    (o) => OURS.includes(o.productId) && o.trial && o.renews && !o.revoked && !o.pending && o.until !== null && o.until > now,
+  );
   if (!trial) return null;
   const last = today(new Date(trial.until!));
   return last - BEFORE >= today(new Date(now)) ? { day: last - BEFORE, last } : null;

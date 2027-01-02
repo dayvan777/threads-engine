@@ -20,7 +20,15 @@ export const kinRows = (list: readonly Kin[], today: Day) =>
             onPress={() => router.push(`/r?id=${k.id}&who=${i}`)}
           />
         ))
-      : [<Row key={k.id} lead={<Token icon="lock-simple" size={44} chalk />} title={k.name} subtitle="Більше не показує свої дні" onPress={() => router.push(`/r?id=${k.id}`)} />],
+      : [
+          <Row
+            key={k.id}
+            lead={<Token icon="lock-simple" size={44} chalk />}
+            title={k.name}
+            subtitle="Більше не показує свої дні"
+            onPress={() => router.push(`/r?id=${k.id}`)}
+          />,
+        ],
   );
 
 /** «Рідні» на головному екрані. Поки нікого немає, один тихий рядок, а не ще одна картка. */
@@ -30,7 +38,12 @@ export function KinSection({ today }: { today: Day }) {
   if (!list.length)
     return (
       <List>
-        <Row lead={<Token icon="heart-fill" color="red" size={44} />} title="Показати дні рідним" subtitle="Щоб не питали, коли ти вдома" onPress={show} />
+        <Row
+          lead={<Token icon="heart-fill" color="red" size={44} />}
+          title="Показати дні рідним"
+          subtitle="Щоб не питали, коли ти вдома"
+          onPress={show}
+        />
       </List>
     );
   return (

@@ -22,9 +22,23 @@ export function FeelSection() {
   return (
     <Section title="Дрібниці">
       <List>
-        {NATIVE && <Toggle icon="vibrate-fill" tone="plum" title="Вібрація" subtitle="Легкий відгук на дотик і штамп" value={haptics} onChange={(on) => set({ haptics: on })} />}
+        {NATIVE && (
+          <Toggle
+            icon="vibrate-fill"
+            tone="plum"
+            title="Вібрація"
+            subtitle="Легкий відгук на дотик і штамп"
+            value={haptics}
+            onChange={(on) => set({ haptics: on })}
+          />
+        )}
         <Toggle icon="speaker-high-fill" tone="green" title="Звуки" subtitle="Штамп, чай і дзьоб Клека" value={sounds} onChange={change} />
-        <Row lead={<AppIcon size={36} kind={kind} embroidery={style} />} title="Іконка застосунку" subtitle={APP_ICONS.find((i) => i.kind === kind)?.title} onPress={() => router.push('/icons')} />
+        <Row
+          lead={<AppIcon size={36} kind={kind} embroidery={style} />}
+          title="Іконка застосунку"
+          subtitle={APP_ICONS.find((i) => i.kind === kind)?.title}
+          onPress={() => router.push('/icons')}
+        />
       </List>
     </Section>
   );

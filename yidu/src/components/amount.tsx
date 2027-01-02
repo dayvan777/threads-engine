@@ -17,7 +17,9 @@ type Props = {
 /** «1 год 25 хв»: цифри великі, одиниці тихіші. Без цифр увесь текст великий. */
 export function Amount({ children, v = 'num', size, color, steady }: Props) {
   const own = TYPE[v].fontSize as number;
-  const big: TextStyle | undefined = size ? { fontSize: size, lineHeight: Math.round(size * 1.02), letterSpacing: -size * 0.02 } : undefined;
+  const big: TextStyle | undefined = size
+    ? { fontSize: size, lineHeight: Math.round(size * 1.02), letterSpacing: -size * 0.02 }
+    : undefined;
   const unit: TextStyle = {
     fontFamily: FONT.strong,
     fontSize: Math.round(size ? size * UNIT : own * (own > 28 ? 0.55 : v === 'row' ? 0.62 : 0.75)),

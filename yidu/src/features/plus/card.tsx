@@ -24,7 +24,13 @@ export function PlusCard() {
   if (usePlus())
     return (
       <List>
-        <Row icon="sparkle-fill" tone="yellow" title="Плюс твій" subtitle="Що відкрито і як керувати підпискою" onPress={() => router.push('/plus')} />
+        <Row
+          icon="sparkle-fill"
+          tone="yellow"
+          title="Плюс твій"
+          subtitle="Що відкрито і як керувати підпискою"
+          onPress={() => router.push('/plus')}
+        />
       </List>
     );
   return (
@@ -59,7 +65,19 @@ export function PlusCard() {
 function Patch({ id, size }: { id: StyleId; size: number }) {
   const style = STYLES.find((s) => s.id === id)!;
   return (
-    <View style={{ width: size, height: size, borderRadius: 15, borderCurve: 'continuous', backgroundColor: style.cloth, borderWidth: 2.5, borderColor: '#FFFFFF', overflow: 'hidden', boxShadow: '0px 3px 0px rgba(74,50,3,0.28)' }}>
+    <View
+      style={{
+        width: size,
+        height: size,
+        borderRadius: 15,
+        borderCurve: 'continuous',
+        backgroundColor: style.cloth,
+        borderWidth: 2.5,
+        borderColor: '#FFFFFF',
+        overflow: 'hidden',
+        boxShadow: '0px 3px 0px rgba(74,50,3,0.28)',
+      }}
+    >
       <Scrap style={style} size={size - 5} />
     </View>
   );
@@ -72,7 +90,10 @@ export function EmbroideryRow() {
   return (
     <Row
       lead={
-        <View aria-hidden style={{ width: 36, height: 36, borderRadius: 11, borderCurve: 'continuous', overflow: 'hidden', backgroundColor: style.cloth }}>
+        <View
+          aria-hidden
+          style={{ width: 36, height: 36, borderRadius: 11, borderCurve: 'continuous', overflow: 'hidden', backgroundColor: style.cloth }}
+        >
           <Scrap style={style} size={36} />
         </View>
       }

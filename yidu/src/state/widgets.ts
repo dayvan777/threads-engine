@@ -22,7 +22,12 @@ const LIFE = 8 * 3_600_000;
  * Що зробити з таймером на заблокованому екрані. `before` undefined: застосунок щойно відкрили.
  * Прибраний людиною таймер назад не вертаємо, а прибраний системою через вісім годин показуємо знову.
  */
-export function liveStep(before: QueueSession | null | undefined, queue: QueueSession | null, running: number, now: number): 'start' | 'update' | 'end' | 'none' {
+export function liveStep(
+  before: QueueSession | null | undefined,
+  queue: QueueSession | null,
+  running: number,
+  now: number,
+): 'start' | 'update' | 'end' | 'none' {
   if (!queue) return running > 0 ? 'end' : 'none';
   if (running > 0) return 'update';
   return before === null || now - queue.startedAt > LIFE ? 'start' : 'none';
@@ -57,7 +62,10 @@ export function useWidgetSync() {
 
   useEffect(() => {
     if (!WIDGETS || !ready) return;
-    const timer = setTimeout(() => showDays(widgetTimeline({ trips, travelers, activeId }, today, AHEAD, sample), { plus, style: styleOf(embroidery) }), 400);
+    const timer = setTimeout(
+      () => showDays(widgetTimeline({ trips, travelers, activeId }, today, AHEAD, sample), { plus, style: styleOf(embroidery) }),
+      400,
+    );
     return () => clearTimeout(timer);
   }, [ready, trips, travelers, activeId, sample, today, plus, embroidery]);
 

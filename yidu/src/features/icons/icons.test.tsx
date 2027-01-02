@@ -8,7 +8,11 @@ import { usePlusStore } from '@/state/plus';
 import { useStore } from '@/state/store';
 
 jest.mock('expo-notifications', () => require('@/testing/notifications').module);
-jest.mock('@/lib/app-icon', () => ({ ICONS: true, currentIcon: jest.fn(async () => 'klek'), wearIcon: jest.fn(async (name: string | null) => name) }));
+jest.mock('@/lib/app-icon', () => ({
+  ICONS: true,
+  currentIcon: jest.fn(async () => 'klek'),
+  wearIcon: jest.fn(async (name: string | null) => name),
+}));
 
 const open = async (embroidery: 'naddnipro' | 'podillia' = 'naddnipro') => {
   const data = demoData(today());

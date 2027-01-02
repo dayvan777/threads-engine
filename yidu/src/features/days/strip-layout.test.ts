@@ -22,7 +22,10 @@ it('дозволені дні суцільні рівно до останньо�
 });
 
 it('прожиті дні високі, заплановані окремо, навіть якщо вони вже ліворуч від вказівника', () => {
-  const stays = [{ start: day - 9, end: day - 5 }, { start: day + 9, end: day + 16 }];
+  const stays = [
+    { start: day - 9, end: day - 5 },
+    { start: day + 9, end: day + 16 },
+  ];
   const s = stripLayout({ ...base, stays });
   expect(bars(s.past)).toBe(5);
   expect(bars(s.planned)).toBe(8);

@@ -13,13 +13,28 @@ it('фішка каже, чи її вибрано', async () => {
 });
 
 it('перемикач із кількох частин каже, яка вибрана', async () => {
-  await render(<Segmented label="Чим їдеш" value="bus" options={[{ value: 'bus', label: 'Автобус' }, { value: 'car', label: 'Авто' }]} onChange={nothing} />);
+  await render(
+    <Segmented
+      label="Чим їдеш"
+      value="bus"
+      options={[
+        { value: 'bus', label: 'Автобус' },
+        { value: 'car', label: 'Авто' },
+      ]}
+      onChange={nothing}
+    />,
+  );
   expect(screen.getByRole('radio', { name: 'Автобус' })).toBeChecked();
   expect(screen.getByRole('radio', { name: 'Авто' })).not.toBeChecked();
 });
 
 it('рядок, відкритий поруч, позначено як вибраний', async () => {
-  await render(<List><Row title="Польща" selected onPress={nothing} /><Row title="Чехія" selected={false} onPress={nothing} /></List>);
+  await render(
+    <List>
+      <Row title="Польща" selected onPress={nothing} />
+      <Row title="Чехія" selected={false} onPress={nothing} />
+    </List>,
+  );
   expect(screen.getByRole('button', { name: 'Польща' })).toBeSelected();
   expect(screen.getByRole('button', { name: 'Чехія' })).not.toBeSelected();
 });

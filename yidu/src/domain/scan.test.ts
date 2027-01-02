@@ -26,7 +26,8 @@ function library(snaps: (Snap & { place?: Place | null })[], more: Partial<Libra
 
 const on = (iso: string, count: number, place?: (i: number) => Place | null) =>
   Array.from({ length: count }, (_, i) => ({ id: `${iso}#${i}`, at: toDay(iso) * DAY + 6 * 3_600_000 + i * 60_000, place: place?.(i) }));
-const run = (lib: Library, days = 60, more: Partial<Parameters<typeof scan>[1]> = {}) => scan(lib, { since: TODAY - days + 1, today: TODAY, ...more });
+const run = (lib: Library, days = 60, more: Partial<Parameters<typeof scan>[1]> = {}) =>
+  scan(lib, { since: TODAY - days + 1, today: TODAY, ...more });
 
 test('проходить увесь час від сьогодні в минуле, без дірок і без повторів', async () => {
   const { lib, spans } = library([]);

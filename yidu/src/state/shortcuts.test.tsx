@@ -6,7 +6,11 @@ import { demoData } from './demo';
 import { useStore } from './store';
 
 /** Меню на іконці тримає iOS. Тут маленька підробка на межі з нею. */
-const mockMenu = { items: [] as { id: string; title: string }[], launched: undefined as { id: string } | undefined, listeners: new Set<(action: { id: string }) => void>() };
+const mockMenu = {
+  items: [] as { id: string; title: string }[],
+  launched: undefined as { id: string } | undefined,
+  listeners: new Set<(action: { id: string }) => void>(),
+};
 jest.mock('expo-quick-actions', () => ({
   get initial() {
     return mockMenu.launched;
@@ -44,7 +48,9 @@ test('застосунок запустили дією: він відкрива�
 test('меню на іконці зʼявляється саме і міняється разом із чергою', async () => {
   const app = await open();
   expect(mockMenu.items.map((i) => i.id)).toEqual(['plan', 'line', 'stamp', 'share']);
-  await act(async () => useStore.setState({ queue: { crossingId: 'krakivets-korczowa', mode: 'bus', direction: 'out', startedAt: Date.now() } }));
+  await act(async () =>
+    useStore.setState({ queue: { crossingId: 'krakivets-korczowa', mode: 'bus', direction: 'out', startedAt: Date.now() } }),
+  );
   expect(mockMenu.items[1].title).toBe('Мій таймер черги');
   await tap('line');
   expect(app.getPathname()).toBe('/queue');

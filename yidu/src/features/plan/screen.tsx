@@ -109,7 +109,14 @@ export function PlanScreen() {
   };
   const save = () => {
     if (start === null || end === null) return;
-    const trip: Trip = { id: newId(), travelerIds: who.map((t) => t.id), country: code, start: toISO(start), end: toISO(end), transport: 'bus' };
+    const trip: Trip = {
+      id: newId(),
+      travelerIds: who.map((t) => t.id),
+      country: code,
+      start: toISO(start),
+      end: toISO(end),
+      transport: 'bus',
+    };
     saveTrip(trip);
     clear();
     showToast(`Поїздку ${country(code).to} збережено`, () => useStore.getState().removeTrip(trip.id));
@@ -143,7 +150,11 @@ export function PlanScreen() {
 
   const head = ((): { title: string; line: string } => {
     const free = `${capitalize(country(code).in)} дні не рахуються`;
-    if (start === null) return { title: "Коли в'їжджаєш?", line: rooms ? sayRoom(rooms, today, who.length, stillIn(trips, who, today, today + rooms.length - 1)) : free };
+    if (start === null)
+      return {
+        title: "Коли в'їжджаєш?",
+        line: rooms ? sayRoom(rooms, today, who.length, stillIn(trips, who, today, today + rooms.length - 1)) : free,
+      };
     if (end !== null) return { title: dateSpan(start, end), line: `${days(end - start + 1)} разом із днями в'їзду та виїзду` };
     if (!rooms) return { title: 'Коли виїжджаєш?', line: free };
     const room = rooms[start - today];
@@ -167,7 +178,9 @@ export function PlanScreen() {
             {head.line}
           </T>
         </View>
-        {start !== null && <IconButton icon="x" kind="ghost" label="Скинути дати" iconSize={20} onPress={clear} style={{ marginTop: -4 }} />}
+        {start !== null && (
+          <IconButton icon="x" kind="ghost" label="Скинути дати" iconSize={20} onPress={clear} style={{ marginTop: -4 }} />
+        )}
       </View>
       <View style={{ paddingHorizontal: 8 }}>
         <MonthList
@@ -196,7 +209,14 @@ export function PlanScreen() {
   );
 
   const verdict = check && start !== null && end !== null && (
-    <VerdictCard check={check} start={start} end={end} onFix={(f) => (f.kind === 'dates' ? apply(f.start, f.end) : setIds(f.ids))} onSave={save} onReset={clear} />
+    <VerdictCard
+      check={check}
+      start={start}
+      end={end}
+      onFix={(f) => (f.kind === 'dates' ? apply(f.start, f.end) : setIds(f.ids))}
+      onSave={save}
+      onReset={clear}
+    />
   );
   const details =
     check && start !== null && end !== null ? (
@@ -254,7 +274,9 @@ export function PlanScreen() {
         </View>
       </FormScroll>
       {/* Щоб між відповіддю і вкладками не миготіли рядки, які гортаються під ними. */}
-      {!wide && verdict && <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: bar + 8 + dock / 2, backgroundColor: theme.paper }} />}
+      {!wide && verdict && (
+        <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: bar + 8 + dock / 2, backgroundColor: theme.paper }} />
+      )}
       {!wide && verdict && (
         <View
           pointerEvents="box-none"
@@ -268,7 +290,13 @@ export function PlanScreen() {
   );
 }
 
-type PartyProps = { people: Traveler[]; who: Traveler[]; code: CountryCode; onCode: (code: CountryCode) => void; onWho: (ids: string[]) => void };
+type PartyProps = {
+  people: Traveler[];
+  who: Traveler[];
+  code: CountryCode;
+  onCode: (code: CountryCode) => void;
+  onWho: (ids: string[]) => void;
+};
 
 /** Куди і з ким: один рядок, поки не треба змінити. Для всіх країн Шенгену відповідь однакова. */
 function Party({ people, who, code, onCode, onWho }: PartyProps) {

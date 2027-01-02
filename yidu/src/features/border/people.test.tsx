@@ -16,13 +16,29 @@ const HERE = 'krakivets-korczowa';
 const queue = (): QueueSession => ({ crossingId: HERE, mode: 'bus', direction: 'out', startedAt: Date.now() - 95 * 60_000 });
 const open = async (path: string, { sample = false, shareWaits = null as boolean | null } = {}) => {
   const data = demoData(today());
-  useStore.setState({ ...data, reports: [], queue: queue(), settings: { ...data.settings, sample, shareWaits, mode: 'bus', direction: 'out' }, drafts: {}, onboarded: true, ready: true });
+  useStore.setState({
+    ...data,
+    reports: [],
+    queue: queue(),
+    settings: { ...data.settings, sample, shareWaits, mode: 'bus', direction: 'out' },
+    drafts: {},
+    onboarded: true,
+    ready: true,
+  });
   useLive.setState({ key: null, readings: [], askedAt: {}, loading: false, problem: null, polishDown: false });
   await renderRouter('./src/app', { initialUrl: path });
   await act(async () => {});
 };
-const press = (name: string | RegExp, role = 'button') => act(async () => void fireEvent.press(screen.getByRole(role as 'button', { name })));
-const said = (minutes: number, people: number): CommunityReading => ({ crossingId: HERE, mode: 'bus', direction: 'out', minutes, people, at: Date.now() });
+const press = (name: string | RegExp, role = 'button') =>
+  act(async () => void fireEvent.press(screen.getByRole(role as 'button', { name })));
+const said = (minutes: number, people: number): CommunityReading => ({
+  crossingId: HERE,
+  mode: 'bus',
+  direction: 'out',
+  minutes,
+  people,
+  at: Date.now(),
+});
 const answer = () => useStore.getState().settings.shareWaits;
 beforeEach(() => {
   jest.mocked(fetchCommunity).mockClear().mockResolvedValue([]);
@@ -75,7 +91,12 @@ describe('згода ділитись своїм часом', () => {
   it('кордон позаду: час іде іншим, без жодного слова про людину', async () => {
     await open('/queue', { shareWaits: true });
     // Автобус тягнуть під шлагбаум; для VoiceOver це проста дія.
-    await act(async () => void fireEvent(screen.getByRole('button', { name: 'Кордон позаду' }), 'accessibilityAction', { nativeEvent: { actionName: 'activate' } }));
+    await act(
+      async () =>
+        void fireEvent(screen.getByRole('button', { name: 'Кордон позаду' }), 'accessibilityAction', {
+          nativeEvent: { actionName: 'activate' },
+        }),
+    );
     await waitFor(() => expect(sendReport).toHaveBeenCalledTimes(1));
     const [report, phone] = jest.mocked(sendReport).mock.calls[0];
     expect(report).toEqual({ crossingId: HERE, mode: 'bus', direction: 'out', minutes: 95, at: expect.any(Number) });

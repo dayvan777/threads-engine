@@ -5,10 +5,27 @@ const full: Data = {
   ...emptyData(),
   travelers: [
     { id: 'a', name: 'Олена', child: false, status: { kind: 'visaFree' }, passport: { expires: '2030-01-01' } },
-    { id: 'b', name: 'Андрій', child: false, status: { kind: 'protection', country: 'DE', since: '2022-03-15', until: '2026-10-10' }, passport: {} },
+    {
+      id: 'b',
+      name: 'Андрій',
+      child: false,
+      status: { kind: 'protection', country: 'DE', since: '2022-03-15', until: '2026-10-10' },
+      passport: {},
+    },
   ],
   activeId: 'b',
-  trips: [{ id: 't', travelerIds: ['a', 'b'], country: 'PL', start: '2026-07-03', end: null, rough: true, transport: 'bus', crossingId: 'krakovets' }],
+  trips: [
+    {
+      id: 't',
+      travelerIds: ['a', 'b'],
+      country: 'PL',
+      start: '2026-07-03',
+      end: null,
+      rough: true,
+      transport: 'bus',
+      crossingId: 'krakovets',
+    },
+  ],
   checks: { t: ['passport'] },
   queue: { crossingId: 'krakivets-korczowa', mode: 'bus', direction: 'out', startedAt: 1_782_000_000_000, expected: 95 },
   settings: { ...emptyData().settings, appearance: 'dark', sample: true, remindersAsked: true },
@@ -68,10 +85,22 @@ it('відкидає поїздки з неможливими датами аб�
 
 describe('вишивка роду і звуки у збережених налаштуваннях', () => {
   const read = (settings: object) => readData({ ...full, settings: { ...full.settings, ...settings } })!.settings;
-  it('зберігаються', () => expect(read({ embroidery: 'kosmach', region: 'Івано-Франківщина', sounds: false, autoCross: true })).toMatchObject({ embroidery: 'kosmach', region: 'Івано-Франківщина', sounds: false, autoCross: true }));
-  it('невідома вишивка чи край не ламають рушник', () => expect(read({ embroidery: 'xx', region: 'Атлантида' })).toMatchObject({ embroidery: 'naddnipro', region: null }));
+  it('зберігаються', () =>
+    expect(read({ embroidery: 'kosmach', region: 'Івано-Франківщина', sounds: false, autoCross: true })).toMatchObject({
+      embroidery: 'kosmach',
+      region: 'Івано-Франківщина',
+      sounds: false,
+      autoCross: true,
+    }));
+  it('невідома вишивка чи край не ламають рушник', () =>
+    expect(read({ embroidery: 'xx', region: 'Атлантида' })).toMatchObject({ embroidery: 'naddnipro', region: null }));
   it('старий запис без цих полів теж читається', () => {
     const { embroidery: _, region: __, sounds: ___, autoCross: ____, ...old } = full.settings;
-    expect(readData({ ...full, settings: old })!.settings).toMatchObject({ embroidery: 'naddnipro', region: null, sounds: true, autoCross: false });
+    expect(readData({ ...full, settings: old })!.settings).toMatchObject({
+      embroidery: 'naddnipro',
+      region: null,
+      sounds: true,
+      autoCross: false,
+    });
   });
 });

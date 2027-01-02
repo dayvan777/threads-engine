@@ -35,7 +35,9 @@ export const Token = memo(function Token({ icon, color = 'blue', size = 40, chal
   return (
     <View aria-hidden pointerEvents="none" style={[{ width: size, height: size + thick }, style]}>
       {!chalk && <View style={[StyleSheet.absoluteFill, round, { top: thick, backgroundColor: edge }]} />}
-      <View style={[{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }, round, !chalk && { backgroundColor: face }]}>
+      <View
+        style={[{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }, round, !chalk && { backgroundColor: face }]}
+      >
         {chalk && <Seam color={theme.faint} radius={size * 0.3} inset={1} width={1.8} />}
         <Icon name={icon} size={Math.round(size * 0.56)} color={chalk ? theme.faint : ink} />
       </View>

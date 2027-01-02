@@ -135,9 +135,22 @@ function Help() {
     <Section title="Якщо щось сталося">
       <List>
         {HOTLINES.map((h, i) => (
-          <LinkRow key={h.call} icon={i === 0 ? 'first-aid-fill' : 'phone-fill'} tone={i === 0 ? 'red' : 'blue'} title={h.title} subtitle={h.subtitle} url={`tel:${h.call}`} />
+          <LinkRow
+            key={h.call}
+            icon={i === 0 ? 'first-aid-fill' : 'phone-fill'}
+            tone={i === 0 ? 'red' : 'blue'}
+            title={h.title}
+            subtitle={h.subtitle}
+            url={`tel:${h.call}`}
+          />
         ))}
-        <LinkRow icon="globe-hemisphere-west-fill" tone="green" title="Записатись до консула" subtitle="e-consul.gov.ua" url="https://e-consul.gov.ua" />
+        <LinkRow
+          icon="globe-hemisphere-west-fill"
+          tone="green"
+          title="Записатись до консула"
+          subtitle="e-consul.gov.ua"
+          url="https://e-consul.gov.ua"
+        />
       </List>
       <T v="small" color={theme.sub}>
         Номери звірено з сайтами МЗС і ДПСУ 25 грудня 2026.

@@ -1,6 +1,15 @@
 import { memo, useEffect, useMemo } from 'react';
 import { View } from 'react-native';
-import Animated, { cancelAnimation, Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withSpring, withTiming } from 'react-native-reanimated';
+import Animated, {
+  cancelAnimation,
+  Easing,
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withRepeat,
+  withSpring,
+  withTiming,
+} from 'react-native-reanimated';
 import { landArt } from '@/art/patch';
 import { LAND, TILE } from '@/art/scene';
 import { type Art, at, felt } from '@/art/shape';
@@ -41,7 +50,6 @@ type Props = {
   /** Наскільки пагорби сховано за дорогою, щоб не лізли під текст. */
   dip?: number;
 };
-
 
 /** Дорога, якою Клек іде назад у часі. */
 export const Road = memo(function Road({ width, colors, walking, mood, cheer, size, land = LAND, place = 0.5, bare, dip = 0 }: Props) {
@@ -103,7 +111,10 @@ export function Line({ width, ink, size }: { width: number; ink: string; size: n
   const sag = size * 0.3;
   const from = (width - (count - 1) * step) / 2;
   const drop = (x: number) => 4 * sag * (x / width) * (1 - x / width);
-  const rope = useMemo<Art[]>(() => [{ d: `M0 2Q${width / 2} ${2 + sag * 2} ${width} 2`, stroke: ink, width: 2.4, dash: [7, 5], opacity: 0.8 }], [width, sag, ink]);
+  const rope = useMemo<Art[]>(
+    () => [{ d: `M0 2Q${width / 2} ${2 + sag * 2} ${width} 2`, stroke: ink, width: 2.4, dash: [7, 5], opacity: 0.8 }],
+    [width, sag, ink],
+  );
   return (
     <View style={{ height: sag + (size * SNAP.height) / 80 }}>
       <Picture art={rope} box={{ x: 0, y: 0, width, height: sag + 6 }} width={width} style={{ position: 'absolute', left: 0, top: 0 }} />
@@ -113,7 +124,13 @@ export function Line({ width, ink, size }: { width: number; ink: string; size: n
           <Animated.View
             key={code}
             style={[
-              { position: 'absolute', left: x - (size * 44) / 80, top: drop(x) - (size * 6) / 80, transformOrigin: 'top', transform: [{ rotate: `${tilt}deg` }] },
+              {
+                position: 'absolute',
+                left: x - (size * 44) / 80,
+                top: drop(x) - (size * 6) / 80,
+                transformOrigin: 'top',
+                transform: [{ rotate: `${tilt}deg` }],
+              },
               !calm && sway(tilt, i),
             ]}
           >
@@ -146,7 +163,10 @@ export function Falling({ code, size, ink }: { code: CountryCode; size: number; 
     const timer = setTimeout(haptic.tap, calm ? 0 : 260);
     return () => clearTimeout(timer);
   }, [calm, p]);
-  const fall = useAnimatedStyle(() => ({ opacity: Math.min(1, p.get() * 4), transform: [{ translateY: (p.get() - 1) * 320 }, { rotate: `${(1 - p.get()) * -42}deg` }] }));
+  const fall = useAnimatedStyle(() => ({
+    opacity: Math.min(1, p.get() * 4),
+    transform: [{ translateY: (p.get() - 1) * 320 }, { rotate: `${(1 - p.get()) * -42}deg` }],
+  }));
   return (
     <Animated.View style={[{ width: size + SIDE, alignItems: 'center', gap: 4 }, fall]}>
       <CountryPatch code={code} size={size} />
@@ -172,15 +192,31 @@ export function Thread({ done, width, ink, faint }: { done: number; width: numbe
     <View aria-hidden style={{ height: 18, width, justifyContent: 'center' }}>
       <View style={{ flexDirection: 'row' }}>
         {Array.from({ length: count }, (_, i) => (
-          <View key={i} style={{ width: STITCH - 2.5, marginRight: 2.5, height: 4, borderRadius: 2, backgroundColor: i < sewn ? ink : faint, transform: [{ rotate: '-14deg' }] }} />
+          <View
+            key={i}
+            style={{
+              width: STITCH - 2.5,
+              marginRight: 2.5,
+              height: 4,
+              borderRadius: 2,
+              backgroundColor: i < sewn ? ink : faint,
+              transform: [{ rotate: '-14deg' }],
+            }}
+          />
         ))}
       </View>
       <Animated.View
-        style={{ position: 'absolute', left: -2, top: 0, transform: [{ translateX: Math.min(sewn * STITCH, width - 24) }, { rotate: sewn % 2 ? '-10deg' : '6deg' }], transitionProperty: 'transform', transitionDuration: time.quick }}
+        style={{
+          position: 'absolute',
+          left: -2,
+          top: 0,
+          transform: [{ translateX: Math.min(sewn * STITCH, width - 24) }, { rotate: sewn % 2 ? '-10deg' : '6deg' }],
+          transitionProperty: 'transform',
+          transitionDuration: time.quick,
+        }}
       >
         <Picture art={NEEDLE} box={{ x: 0, y: 0, width: 32, height: 18 }} width={32} />
       </Animated.View>
     </View>
   );
 }
-

@@ -17,7 +17,15 @@ import { useStore } from '@/state/store';
 import { useTheme } from '@/theme';
 import { Notice } from './notice';
 
-type Step = { need: Exclude<Need['need'], 'precise'>; icon: IconName; tone: Spool; name: string; ask: string; button: string; closed: string };
+type Step = {
+  need: Exclude<Need['need'], 'precise'>;
+  icon: IconName;
+  tone: Spool;
+  name: string;
+  ask: string;
+  button: string;
+  closed: string;
+};
 const STEPS: Step[] = [
   {
     need: 'place',
@@ -68,10 +76,18 @@ export function AutoSection() {
             onChange={(value) => (plus ? set({ autoCross: value }) : router.push('/plus?from=auto'))}
           />
         )}
-        <Row icon="images-fill" tone="blue" title="Знайти поїздки у фото" subtitle="За місцем і часом знімків" onPress={() => router.push('/photos')} />
+        <Row
+          icon="images-fill"
+          tone="blue"
+          title="Знайти поїздки у фото"
+          subtitle="За місцем і часом знімків"
+          onPress={() => router.push('/photos')}
+        />
       </List>
       {!FENCES && <Elsewhere />}
-      {FENCES && on && (sample ? <Says>Зараз тут приклад, тож пунктів не пильную. Почни зі своїми даними, і спитаю про дозволи.</Says> : <Steps />)}
+      {FENCES &&
+        on &&
+        (sample ? <Says>Зараз тут приклад, тож пунктів не пильную. Почни зі своїми даними, і спитаю про дозволи.</Says> : <Steps />)}
     </Section>
   );
 }

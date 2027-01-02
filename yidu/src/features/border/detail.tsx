@@ -61,7 +61,9 @@ export function CrossingDetail({ place, onOpen, panel, onBack }: Props) {
   const here = queue?.crossingId === place.id;
 
   const begin = () => {
-    useStore.getState().startQueue({ crossingId: place.id, mode, direction, startedAt: Date.now(), ...(reading && { expected: reading.minutes }) });
+    useStore
+      .getState()
+      .startQueue({ crossingId: place.id, mode, direction, startedAt: Date.now(), ...(reading && { expected: reading.minutes }) });
     router.push('/queue');
   };
   const start = () => {
@@ -91,7 +93,9 @@ export function CrossingDetail({ place, onOpen, panel, onBack }: Props) {
         {!panel && (
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
             {onBack && <IconButton icon="arrow-left" label="Назад" size={48} onPress={onBack} style={{ marginRight: 'auto' }} />}
-            {available.length > 1 && <ModeSwitch quiet value={mode} options={available} onChange={(m) => setPicked({ mode: m, direction })} />}
+            {available.length > 1 && (
+              <ModeSwitch quiet value={mode} options={available} onChange={(m) => setPicked({ mode: m, direction })} />
+            )}
             {ways.length > 1 && <WaySwitch value={direction} onChange={(d) => setPicked({ mode, direction: d })} />}
           </View>
         )}
@@ -106,12 +110,7 @@ export function CrossingDetail({ place, onOpen, panel, onBack }: Props) {
           value={reading ? duration(reading.minutes) : open ? 'Немає даних' : 'Зачинено'}
           line={open && hours ? `${source}. Працює ${hours}` : source}
         >
-          <Button
-            kind="go"
-            icon="timer"
-            label={here ? 'Відкрити таймер' : 'Засікти час у черзі'}
-            onPress={start}
-          />
+          <Button kind="go" icon="timer" label={here ? 'Відкрити таймер' : 'Засікти час у черзі'} onPress={start} />
         </AnswerCard>
       </View>
 
@@ -141,7 +140,11 @@ export function CrossingDetail({ place, onOpen, panel, onBack }: Props) {
 
       <Section title="Про пункт">
         <List>
-          <Row icon="clock" title={place.hours ? `${hour(place.hours[0])}–${hour(place.hours[1])} за Києвом` : 'Цілодобово'} subtitle={place.hours ? `${hour(place.hours[0] - 1)}–${hour(place.hours[1] - 1)} за місцевим часом сусіда` : undefined} />
+          <Row
+            icon="clock"
+            title={place.hours ? `${hour(place.hours[0])}–${hour(place.hours[1])} за Києвом` : 'Цілодобово'}
+            subtitle={place.hours ? `${hour(place.hours[0] - 1)}–${hour(place.hours[1] - 1)} за місцевим часом сусіда` : undefined}
+          />
           {MODES.map((m) => {
             const both = takes(place, m.value, 'out') && takes(place, m.value, 'in');
             const any = takes(place, m.value, 'out') || takes(place, m.value, 'in');
@@ -197,19 +200,37 @@ export function CrossingDetail({ place, onOpen, panel, onBack }: Props) {
 
       <Section title="Корисні посилання">
         <List>
-          <LinkRow icon="navigation-arrow" title="Прокласти маршрут" subtitle="Карти Apple" url={`https://maps.apple.com/?daddr=${place.lat},${place.lon}`} />
+          <LinkRow
+            icon="navigation-arrow"
+            title="Прокласти маршрут"
+            subtitle="Карти Apple"
+            url={`https://maps.apple.com/?daddr=${place.lat},${place.lon}`}
+          />
           {mode === 'bus' && direction === 'out' && place.busQueue && (
-            <LinkRow icon="bus" title="єЧерга для автобусів" subtitle="Скільки автобусів записано" url="https://echerha.gov.ua/workload/2/1" />
+            <LinkRow
+              icon="bus"
+              title="єЧерга для автобусів"
+              subtitle="Скільки автобусів записано"
+              url="https://echerha.gov.ua/workload/2/1"
+            />
           )}
           {place.id === 'reni-giurgiulesti' && mode === 'car' && (
             <LinkRow icon="car" title="Забронювати час в єЧерзі" subtitle="Для легкових, за бажанням" url="https://echerha.gov.ua" />
           )}
           <LinkRow icon="map-trifold" title="Карта ДПСУ" subtitle="Авто перед пунктами на виїзд" url="https://dpsu.gov.ua/uk/map" />
           {place.country === 'PL' && direction === 'in' && (
-            <LinkRow icon="globe-hemisphere-west" title="granica.gov.pl" subtitle="Черги з Польщі в Україну" url="https://granica.gov.pl/index.php/en/waiting-time/ukraine" />
+            <LinkRow
+              icon="globe-hemisphere-west"
+              title="granica.gov.pl"
+              subtitle="Черги з Польщі в Україну"
+              url="https://granica.gov.pl/index.php/en/waiting-time/ukraine"
+            />
           )}
         </List>
-        <T v="small" color={theme.sub}>{`Перевірено ${dayMonthYear(toDay(CROSSINGS_CHECKED))}. Правила можуть змінитись за день: перед дорогою глянь на офіційну карту.`}</T>
+        <T
+          v="small"
+          color={theme.sub}
+        >{`Перевірено ${dayMonthYear(toDay(CROSSINGS_CHECKED))}. Правила можуть змінитись за день: перед дорогою глянь на офіційну карту.`}</T>
       </Section>
     </View>
   );

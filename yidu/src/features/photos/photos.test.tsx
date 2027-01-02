@@ -41,7 +41,8 @@ const open = async ({ trips = [], people = [me], shots = [] }: { trips?: Trip[];
   return renderRouter('./src/app', { initialUrl: '/photos' });
 };
 const button = (name: string | RegExp) => screen.getByRole('button', { name });
-const press = (name: string | RegExp, role: 'button' | 'checkbox' | 'radio' = 'button') => act(async () => void fireEvent.press(screen.getByRole(role, { name })));
+const press = (name: string | RegExp, role: 'button' | 'checkbox' | 'radio' = 'button') =>
+  act(async () => void fireEvent.press(screen.getByRole(role, { name })));
 /** Знімки читаються, нашивки падають, і лише тоді видно результат. */
 const search = async (wait: string | RegExp) => {
   await press('Шукати поїздки');
@@ -148,7 +149,10 @@ test('хто їздив разом, вибирають одним дотиком
   await search('Пришити 2 поїздки');
   await press('Ясь', 'checkbox');
   await press('Пришити 2 поїздки');
-  expect(useStore.getState().trips.map((t) => t.travelerIds)).toEqual([['me', 'kid'], ['me', 'kid']]);
+  expect(useStore.getState().trips.map((t) => t.travelerIds)).toEqual([
+    ['me', 'kid'],
+    ['me', 'kid'],
+  ]);
 });
 
 test('без доступу каже, де його відкрити', async () => {

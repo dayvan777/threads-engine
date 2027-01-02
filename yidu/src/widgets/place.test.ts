@@ -9,20 +9,53 @@ import { TABLES } from './tables';
 const { days, queue } = painter(TABLES);
 
 const face = (state: Face['state'], name: string, left: number, more: Partial<Face> = {}): Face => ({
-  state, name, left, number: String(left), used: 90 - left, headline: 'Можна лишатись ще', unit: 'днів', line: 'днів, до 28 листопада', lock: 'до 28 листопада', brief: 'до 28 лист', short: `${left} днів`, next: null, ...more,
+  state,
+  name,
+  left,
+  number: String(left),
+  used: 90 - left,
+  headline: 'Можна лишатись ще',
+  unit: 'днів',
+  line: 'днів, до 28 листопада',
+  lock: 'до 28 листопада',
+  brief: 'до 28 лист',
+  short: `${left} днів`,
+  next: null,
+  ...more,
 });
 const olena = face('go', 'Олена', 75);
 const andrii = face('warn', 'Андрій', 11);
 const maria = face('stop', 'Марія', 0, { number: '2', line: 'дні, час виїжджати', brief: 'понад ліміт' });
-const props = (people: Face[], more: Partial<DaysProps> = {}): DaysProps => ({ people, active: 0, plus: true, cloth: clothOf(styleOf('naddnipro')), k: 1, lock: 72, ...more });
+const props = (people: Face[], more: Partial<DaysProps> = {}): DaysProps => ({
+  people,
+  active: 0,
+  plus: true,
+  cloth: clothOf(styleOf('naddnipro')),
+  k: 1,
+  lock: 72,
+  ...more,
+});
 const env = (more: Partial<DaysEnv> = {}): DaysEnv => ({ family: 'systemSmall', dark: false, plain: false, look: 'road', ...more });
 
 const layers = (scene: Scene) => scene.rows.flat().flatMap((cell) => cell.layers);
 const signs = (scene: Scene) => layers(scene).filter((l): l is Sign => l.kind === 'sign');
-const words = (scene: Scene) => signs(scene).filter((l) => l.font.startsWith('DINish')).map((l) => l.text);
+const words = (scene: Scene) =>
+  signs(scene)
+    .filter((l) => l.font.startsWith('DINish'))
+    .map((l) => l.text);
 /** Число малюють кілька ниток, усі однакові. Вузька одиниця це «l». */
-const numbers = (scene: Scene) => [...new Set(signs(scene).filter((l) => l.font === 'YiduStitch-Cloth').map((l) => l.text.replace(/l/g, '1')))];
-const felt = (scene: Scene) => signs(scene).filter((l) => l.font === 'YiduFelt').map((l) => l.text).join('');
+const numbers = (scene: Scene) => [
+  ...new Set(
+    signs(scene)
+      .filter((l) => l.font === 'YiduStitch-Cloth')
+      .map((l) => l.text.replace(/l/g, '1')),
+  ),
+];
+const felt = (scene: Scene) =>
+  signs(scene)
+    .filter((l) => l.font === 'YiduFelt')
+    .map((l) => l.text)
+    .join('');
 const picture = (name: string) => TABLES.glyphs.pictures[name][1].map(([ch]) => ch);
 const shows = (scene: Scene, name: string) => picture(name).every((ch) => felt(scene).includes(ch));
 
@@ -38,7 +71,9 @@ const box = (l: Sign, w: number, h: number) => {
   const x = l.ax * w + l.x - pad - l.align * width;
   const y = l.ay * h + l.y;
   // У текстовому шрифті над великими літерами чверть розміру порожня, під рядком майже третина.
-  return l.font.startsWith('DINish') ? { x, y: y + l.size * 0.26, right: x + width, bottom: y + l.size } : { x, y, right: x + width, bottom: y + l.size };
+  return l.font.startsWith('DINish')
+    ? { x, y: y + l.size * 0.26, right: x + width, bottom: y + l.size }
+    : { x, y, right: x + width, bottom: y + l.size };
 };
 const readable = (scene: Scene) => signs(scene).filter((l) => l.font.startsWith('DINish') || l.font === 'YiduStitch-Front');
 const looks = ['road', 'cloth', 'night'] as const;
@@ -46,7 +81,7 @@ const everyone = [olena, andrii, maria, ...NOBODY.people, { ...olena, name: '' }
 
 describe('чиї дні', () => {
   const people = [olena, andrii];
-  test("без вибору це той, кого вибрано в застосунку", () => {
+  test('без вибору це той, кого вибрано в застосунку', () => {
     expect(numbers(days(props(people, { active: 1 }), env()))).toEqual(['11']);
     expect(numbers(days(props(people, { active: 1 }), env({ who: 'Auto' })))).toEqual(['11']);
   });
@@ -67,7 +102,13 @@ describe('чиї дні', () => {
     // Порівну нуль: понад ліміт терміновіше, ніж останній день.
     const last = [face('warn', 'Андрій', 0), maria, olena, olena, olena];
     expect(words(days(props(last), env({ who: FAMILY }))).slice(0, 2)).toEqual(['Марія', 'Андрій']);
-    expect(words(days(props(crowd), env({ family: 'systemMedium', who: FAMILY }))).slice(0, 5)).toEqual(['Олена', 'Тато', 'Андрій', 'Мама', 'Марія']);
+    expect(words(days(props(crowd), env({ family: 'systemMedium', who: FAMILY }))).slice(0, 5)).toEqual([
+      'Олена',
+      'Тато',
+      'Андрій',
+      'Мама',
+      'Марія',
+    ]);
   });
   test('родина з однієї людини це просто її дні', () => {
     expect(days(props([olena]), env({ who: FAMILY }))).toEqual(days(props([olena]), env()));
@@ -109,7 +150,9 @@ describe('вигляди', () => {
   });
   test('середній показує наступну поїздку, а без неї скільки днів використано', () => {
     const wide = env({ family: 'systemMedium' });
-    expect(words(days(props([{ ...olena, next: { title: 'Австрія', line: 'через 9 днів' } }]), wide))).toEqual(expect.arrayContaining(['Австрія', 'через 9 днів']));
+    expect(words(days(props([{ ...olena, next: { title: 'Австрія', line: 'через 9 днів' } }]), wide))).toEqual(
+      expect.arrayContaining(['Австрія', 'через 9 днів']),
+    );
     const scene = days(props([olena]), wide);
     expect(words(scene)).toContain('Використано 15 з 90');
     expect(felt(scene)).toContain('33333' + '0'.repeat(25));
@@ -143,7 +186,11 @@ describe('кольори дає система', () => {
 
 describe('усе вміщається', () => {
   // Відносно малого віджета 170 точок: від найвужчого середнього (292 на 141) до найширшого.
-  const sizes = [['systemSmall', 170], ['systemMedium', 352], ['systemMedium', 369]] as const;
+  const sizes = [
+    ['systemSmall', 170],
+    ['systemMedium', 352],
+    ['systemMedium', 369],
+  ] as const;
   const cases = sizes.flatMap(([family, w]) => looks.flatMap((look) => [false, true].map((plain) => ({ family, w, look, plain }))));
   test.each(cases)('$family $w, $look, без кольорів: $plain', ({ family, w, look, plain }) => {
     for (const f of everyone)
@@ -156,10 +203,12 @@ describe('усе вміщається', () => {
           expect(b.y).toBeGreaterThanOrEqual(8);
           expect(b.bottom).toBeLessThanOrEqual(170 - 5);
         }
-        boxes.forEach((a, i) => boxes.slice(i + 1).forEach((b) => {
-          const apart = a.right <= b.x || b.right <= a.x || a.bottom <= b.y + 0.5 || b.bottom <= a.y + 0.5;
-          expect(apart ? '' : `${a.text} і ${b.text}`).toBe('');
-        }));
+        boxes.forEach((a, i) =>
+          boxes.slice(i + 1).forEach((b) => {
+            const apart = a.right <= b.x || b.right <= a.x || a.bottom <= b.y + 0.5 || b.bottom <= a.y + 0.5;
+            expect(apart ? '' : `${a.text} і ${b.text}`).toBe('');
+          }),
+        );
       }
   });
   test('число не заходить на сонце, скільки б днів не лишалось', () => {
@@ -173,7 +222,14 @@ describe('усе вміщається', () => {
         }
   });
   test('у клаптиках родини теж, і довгі імена не дрібніші за 11', () => {
-    const long = [olena, { ...andrii, name: 'Володимир-Богдан' }, maria, { ...olena, name: 'Олександра' }, face('go', 'Тато', 90), face('go', 'Іванка', 9)];
+    const long = [
+      olena,
+      { ...andrii, name: 'Володимир-Богдан' },
+      maria,
+      { ...olena, name: 'Олександра' },
+      face('go', 'Тато', 90),
+      face('go', 'Іванка', 9),
+    ];
     for (const [family, w] of sizes)
       for (let count = 2; count <= 6; count += 1) {
         const scene = days(props(long.slice(0, count)), env({ family, who: FAMILY }));
@@ -194,10 +250,16 @@ describe('усе вміщається', () => {
   });
   test('на заблокованому екрані теж', () => {
     // Найвужчий прямокутний 153 на 68 при круглому 68.
-    for (const [w, h, lock] of [[153, 68, 68], [160, 72, 72], [172, 76, 76]])
+    for (const [w, h, lock] of [
+      [153, 68, 68],
+      [160, 72, 72],
+      [172, 76, 76],
+    ])
       for (const f of everyone)
         for (const who of [undefined, FAMILY])
-          for (const l of readable(days(props([f, olena, andrii, maria], { lock }), env({ family: 'accessoryRectangular', plain: true, who })))) {
+          for (const l of readable(
+            days(props([f, olena, andrii, maria], { lock }), env({ family: 'accessoryRectangular', plain: true, who })),
+          )) {
             const b = box(l, w, h);
             expect(b.x).toBeGreaterThanOrEqual(0);
             expect(b.right).toBeLessThanOrEqual(w + 0.5);
@@ -207,15 +269,31 @@ describe('усе вміщається', () => {
   test('на меншому iPhone усе менше разом', () => {
     const scene = (k: number) => days(props([olena], { k }), env({ family: 'systemMedium' }));
     const [half, whole] = [scene(0.5), scene(1)].map(layers);
-    half.forEach((l, i) => expect({ x: l.x, y: l.y, size: 'size' in l ? l.size : 0 }).toEqual({ x: whole[i].x / 2, y: whole[i].y / 2, size: 'size' in whole[i] ? (whole[i] as Sign).size / 2 : 0 }));
+    half.forEach((l, i) =>
+      expect({ x: l.x, y: l.y, size: 'size' in l ? l.size : 0 }).toEqual({
+        x: whole[i].x / 2,
+        y: whole[i].y / 2,
+        size: 'size' in whole[i] ? (whole[i] as Sign).size / 2 : 0,
+      }),
+    );
   });
   test('кожна літера є в шрифті, яким її написано', () => {
-    const drawn = new Set([...Object.keys(TABLES.glyphs.pictures).flatMap(picture), ...Object.values(TABLES.glyphs.patterns).map(([ch]) => ch), ...TABLES.glyphs.ring, ...'0123abcd']);
+    const drawn = new Set([
+      ...Object.keys(TABLES.glyphs.pictures).flatMap(picture),
+      ...Object.values(TABLES.glyphs.patterns).map(([ch]) => ch),
+      ...TABLES.glyphs.ring,
+      ...'0123abcd',
+    ]);
     for (const f of everyone)
       for (const look of looks)
         for (const family of ['systemSmall', 'systemMedium'] as const)
           for (const l of signs(days(props([f, olena]), env({ look, family })))) {
-            const known = l.font === 'YiduFelt' ? (ch: string) => drawn.has(ch) : l.font.startsWith('YiduStitch') ? (ch: string) => /[0-9l:−]/.test(ch) : (ch: string) => ch in metrics[l.font as 'DINish-Bold'];
+            const known =
+              l.font === 'YiduFelt'
+                ? (ch: string) => drawn.has(ch)
+                : l.font.startsWith('YiduStitch')
+                  ? (ch: string) => /[0-9l:−]/.test(ch)
+                  : (ch: string) => ch in metrics[l.font as 'DINish-Bold'];
             expect([...l.text].filter((ch) => !known(ch))).toEqual([]);
           }
   });
@@ -224,8 +302,10 @@ describe('усе вміщається', () => {
 describe('таймер черги', () => {
   const startedAt = new Date(2027, 1, 10, 14, 5).getTime();
   const session = { crossingId: 'shehyni-medyka', mode: 'bus' as const, direction: 'out' as const, startedAt };
-  const at = (minutes: number, expected?: number, more: object = {}) => queueActivity({ ...session, expected, ...more }, startedAt + minutes * 60_000).props;
-  const scenes = (minutes: number, expected?: number, stale = false, more: object = {}) => queue(at(minutes, expected, more), { dark: false, stale });
+  const at = (minutes: number, expected?: number, more: object = {}) =>
+    queueActivity({ ...session, expected, ...more }, startedAt + minutes * 60_000).props;
+  const scenes = (minutes: number, expected?: number, stale = false, more: object = {}) =>
+    queue(at(minutes, expected, more), { dark: false, stale });
   const glasses = (scene: Scene) => felt(scene).split(picture('tea')[0]).length - 1;
 
   test('рівень черги це колір неба і склянки чаю, і він міняється без застосунку', () => {
@@ -238,9 +318,12 @@ describe('таймер черги', () => {
   test('час іде від початку черги, вишитими цифрами в кожному шарі ниток', () => {
     for (const part of ['banner', 'watch', 'bottom'] as const) {
       const clocks = layers(scenes(10)[part]).filter((l) => l.kind === 'clock' && l.font.startsWith('YiduStitch'));
-      expect(clocks.map((l) => (l.kind === 'clock' ? [l.font, l.from] : []))).toEqual(['Cloth', 'Cloth', 'Back', 'Front'].map((s) => [`YiduStitch-${s}`, startedAt]));
+      expect(clocks.map((l) => (l.kind === 'clock' ? [l.font, l.from] : []))).toEqual(
+        ['Cloth', 'Cloth', 'Back', 'Front'].map((s) => [`YiduStitch-${s}`, startedAt]),
+      );
       // Місця вистачає на «9:59:59».
-      for (const l of clocks) expect(l.kind === 'clock' && l.w).toBeGreaterThanOrEqual(((5 * 19 + 2 * 6 - 2) * (l as { size: number }).size) / 17);
+      for (const l of clocks)
+        expect(l.kind === 'clock' && l.w).toBeGreaterThanOrEqual(((5 * 19 + 2 * 6 - 2) * (l as { size: number }).size) / 17);
     }
   });
   test('стібки дороги пришиваються, лише коли відомо, коли підійде черга', () => {
@@ -260,7 +343,11 @@ describe('таймер черги', () => {
   });
   test('на найвужчому iPhone час не торкається чаю, а слова шлагбаума', () => {
     const w = 343;
-    for (const [minutes, expected] of [[200, undefined], [200, 45], [10, 240]] as const) {
+    for (const [minutes, expected] of [
+      [200, undefined],
+      [200, 45],
+      [10, 240],
+    ] as const) {
       const { banner } = scenes(minutes, expected);
       const all = layers(banner);
       const clock = all.find((l) => l.kind === 'clock' && l.font === 'YiduStitch-Front') as Extract<Layer, { kind: 'clock' }>;

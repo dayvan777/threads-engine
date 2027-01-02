@@ -50,7 +50,14 @@ export async function forgetZones(): Promise<void> {
   useAuto.setState({ zones: [], failed: false });
 }
 
-export const checkLeave = () => void (FENCES && getLeave().then((leave) => useAuto.setState({ leave }), () => {}));
+export const checkLeave = () =>
+  void (
+    FENCES &&
+    getLeave().then(
+      (leave) => useAuto.setState({ leave }),
+      () => {},
+    )
+  );
 
 /** Після запуску App Store відповідає не одразу. Доки він мовчить, зони не прибираємо. */
 const PATIENCE = 15_000;

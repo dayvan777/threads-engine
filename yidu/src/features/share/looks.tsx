@@ -20,7 +20,10 @@ const SIZE = 48;
 function sample(look: CardLook, style: Style): Art[] {
   if (look === 'cloth') {
     const star = ['..#..#..', '.######.', '##.##.##', '.##..##.', '.##..##.', '##.##.##', '.######.', '..#..#..'];
-    return [{ d: 'M0 0H48V48H0Z', fill: clothGround(style).bg }, { d: crossPath(star, '#', 4, 8, 8), stroke: clothGround(style).thread, width: 1.7 }];
+    return [
+      { d: 'M0 0H48V48H0Z', fill: clothGround(style).bg },
+      { d: crossPath(star, '#', 4, 8, 8), stroke: clothGround(style).thread, width: 1.7 },
+    ];
   }
   const { ground, scene } = weather(look, 'go');
   return [
@@ -31,10 +34,24 @@ function sample(look: CardLook, style: Style): Art[] {
   ];
 }
 
-export function Looks({ value, plus, style, onChange }: { value: CardLook; plus: boolean; style: Style; onChange: (look: CardLook) => void }) {
+export function Looks({
+  value,
+  plus,
+  style,
+  onChange,
+}: {
+  value: CardLook;
+  plus: boolean;
+  style: Style;
+  onChange: (look: CardLook) => void;
+}) {
   const theme = useTheme();
   return (
-    <View accessibilityRole="radiogroup" accessibilityLabel="Вигляд" style={{ flex: 1, flexDirection: 'row', justifyContent: 'space-between' }}>
+    <View
+      accessibilityRole="radiogroup"
+      accessibilityLabel="Вигляд"
+      style={{ flex: 1, flexDirection: 'row', justifyContent: 'space-between' }}
+    >
       {ORDER.map((look) => {
         const on = look === value;
         const locked = !plus && PLUS_LOOKS.includes(look);
@@ -53,7 +70,20 @@ export function Looks({ value, plus, style, onChange }: { value: CardLook; plus:
               <Picture art={sample(look, style)} box={{ x: 0, y: 0, width: 48, height: 48 }} width={SIZE} />
             </Press>
             {locked && (
-              <View style={{ position: 'absolute', right: -2, bottom: -2, width: 24, height: 24, borderRadius: 12, backgroundColor: theme.patch.yellow.face, alignItems: 'center', justifyContent: 'center', pointerEvents: 'none' }}>
+              <View
+                style={{
+                  position: 'absolute',
+                  right: -2,
+                  bottom: -2,
+                  width: 24,
+                  height: 24,
+                  borderRadius: 12,
+                  backgroundColor: theme.patch.yellow.face,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  pointerEvents: 'none',
+                }}
+              >
                 <Icon name="lock-simple-fill" size={14} color={theme.patch.yellow.ink} />
               </View>
             )}

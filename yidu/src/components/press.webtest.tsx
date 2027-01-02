@@ -2,7 +2,7 @@ import { act, type ReactNode } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { Button } from './button';
 import { Row } from './card';
-import { Figure } from './figure';
+import { Stitched } from './stitched';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -42,10 +42,10 @@ test('фокус із клавіатури показує кнопку повн�
 
 test('порожнє місце навколо великого числа не перехоплює дотиків до сусідніх кнопок', async () => {
   await show(
-    <Figure width={300} height={150}>
+    <Stitched width={300} height={150} colors={{ thread: 'white', threadBack: 'white', under: 'white' }}>
       75
-    </Figure>,
+    </Stitched>,
   );
-  const number = [...document.querySelectorAll('#root *')].find((n) => n.children.length === 0)!;
-  expect(getComputedStyle(number.parentElement!).pointerEvents).toBe('none');
+  const number = document.querySelector('#root > *')!;
+  expect(getComputedStyle(number).pointerEvents).toBe('none');
 });

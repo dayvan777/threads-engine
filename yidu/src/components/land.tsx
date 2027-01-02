@@ -12,7 +12,19 @@ export const Land = memo(function Land({ code, size, color }: LandProps) {
 });
 
 /** Нашивка за країну. Поки там не були, на тканині лише крейдяний контур. */
-export const CountryPatch = memo(function CountryPatch({ code, size, empty, chalk }: { code: CountryCode; size: number; empty?: boolean; chalk?: string }) {
+export const CountryPatch = memo(function CountryPatch({
+  code,
+  size,
+  empty,
+  chalk,
+}: {
+  code: CountryCode;
+  size: number;
+  empty?: boolean;
+  chalk?: string;
+}) {
   const theme = useTheme();
-  return <Picture art={empty ? emptyPatch(code, chalk ?? (theme.dark ? '#5D6D8C' : '#8B9BB7')) : patchArt(code)} box={PATCH} width={size} />;
+  return (
+    <Picture art={empty ? emptyPatch(code, chalk ?? (theme.dark ? '#5D6D8C' : '#8B9BB7')) : patchArt(code)} box={PATCH} width={size} />
+  );
 });

@@ -6,7 +6,9 @@ import { useStore } from '@/state/store';
 
 /** Приклад завжди підписаний, і з нього завжди є вихід. */
 export function DemoCard() {
-  const names = useStore((s) => s.travelers).map((t) => t.name).join(', ');
+  const names = useStore((s) => s.travelers)
+    .map((t) => t.name)
+    .join(', ');
   return (
     <View style={{ gap: 16 }}>
       <Says>{`Зараз тут приклад. ${names}: вигадані люди, і поїздки та черги в них теж вигадані.`}</Says>

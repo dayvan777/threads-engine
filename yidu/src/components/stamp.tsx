@@ -11,7 +11,21 @@ import { type Shape, SHAPES, STAMP, stampDates, stampLayout } from './stamp-layo
 
 const { width: W, height: H } = STAMP;
 
-function Frame({ shape, inset, color, dash, fill, width }: { shape: Shape; inset: number; color: string; dash?: string; fill?: string; width: number }) {
+function Frame({
+  shape,
+  inset,
+  color,
+  dash,
+  fill,
+  width,
+}: {
+  shape: Shape;
+  inset: number;
+  color: string;
+  dash?: string;
+  fill?: string;
+  width: number;
+}) {
   const common = { stroke: color, strokeWidth: width, strokeDasharray: dash, fill: fill ?? 'none' };
   const [x, y, w, h] = [inset, inset, W - inset * 2, H - inset * 2];
   if (shape === 'oval') return <Ellipse cx={W / 2} cy={H / 2} rx={w / 2} ry={h / 2} {...common} />;
@@ -19,7 +33,11 @@ function Frame({ shape, inset, color, dash, fill, width }: { shape: Shape; inset
   if (shape === 'octagon') {
     const c = 22;
     return (
-      <Path d={`M${x + c} ${y}H${x + w - c}L${x + w} ${y + c}V${y + h - c}L${x + w - c} ${y + h}H${x + c}L${x} ${y + h - c}V${y + c}z`} strokeLinejoin="round" {...common} />
+      <Path
+        d={`M${x + c} ${y}H${x + w - c}L${x + w} ${y + c}V${y + h - c}L${x + w - c} ${y + h}H${x + c}L${x} ${y + h - c}V${y + c}z`}
+        strokeLinejoin="round"
+        {...common}
+      />
     );
   }
   const r = 11 - inset / 3;

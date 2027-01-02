@@ -24,7 +24,8 @@ async function build() {
 }
 
 module.exports = { build };
-if (require.main === module) build().then((result) => {
-  writeFileSync(to, `${JSON.stringify(result)}\n`);
-  console.log(`place.json: ${(result.painter.length / 1024).toFixed(1)} КБ`);
-});
+if (require.main === module)
+  build().then((result) => {
+    writeFileSync(to, `${JSON.stringify(result)}\n`);
+    console.log(`place.json: ${(result.painter.length / 1024).toFixed(1)} КБ`);
+  });

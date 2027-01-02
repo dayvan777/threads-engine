@@ -9,12 +9,25 @@ export function Restored({ onClear }: { onClear: () => void }) {
   return (
     <View
       role="status"
-      style={{ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: HIT, paddingLeft: 16, borderRadius: radius.l, borderCurve: 'continuous', backgroundColor: theme.fill }}
+      style={{
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 8,
+        minHeight: HIT,
+        paddingLeft: 16,
+        borderRadius: radius.l,
+        borderCurve: 'continuous',
+        backgroundColor: theme.fill,
+      }}
     >
       <T v="small" style={{ flex: 1, paddingVertical: 12 }}>
         Це з минулого разу, ще не збережено
       </T>
-      <Press onPress={onClear} accessibilityLabel="Почати заново" style={{ minHeight: HIT, paddingHorizontal: 16, justifyContent: 'center' }}>
+      <Press
+        onPress={onClear}
+        accessibilityLabel="Почати заново"
+        style={{ minHeight: HIT, paddingHorizontal: 16, justifyContent: 'center' }}
+      >
         <T v="smallStrong" style={{ textDecorationLine: 'underline' }}>
           Почати заново
         </T>

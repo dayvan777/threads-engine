@@ -61,7 +61,12 @@ const permit = fc
   .record({ country: fc.constantFrom<CountryCode>('PL', 'DE', 'MD'), from: maybe(-260, 120), length: maybe(0, 300) })
   .map(({ country, from, length }): Status => {
     const until = length === undefined ? undefined : TODAY + (from ?? -150) + length;
-    return { kind: 'protection', country, ...(from !== undefined && { since: toISO(TODAY + from) }), ...(until !== undefined && { until: toISO(until) }) };
+    return {
+      kind: 'protection',
+      country,
+      ...(from !== undefined && { since: toISO(TODAY + from) }),
+      ...(until !== undefined && { until: toISO(until) }),
+    };
   });
 const status = fc.oneof({ weight: 1, arbitrary: fc.constant<Status>({ kind: 'visaFree' }) }, { weight: 3, arbitrary: permit });
 const closed = fc.record({ country: code, from: within(-260, 160), length: within(0, 60) }).map(({ country, from, length }) => ({
@@ -69,7 +74,10 @@ const closed = fc.record({ country: code, from: within(-260, 160), length: withi
   start: toISO(TODAY + from),
   end: toISO(TODAY + from + length),
 }));
-const open = fc.option(fc.record({ country: code, from: within(-100, 0) }).map(({ country, from }) => ({ country, start: toISO(TODAY + from), end: null })), { freq: 4 });
+const open = fc.option(
+  fc.record({ country: code, from: within(-100, 0) }).map(({ country, from }) => ({ country, start: toISO(TODAY + from), end: null })),
+  { freq: 4 },
+);
 const history = fc.record({ status, past: fc.array(closed, { maxLength: 5 }), now: open }).map(({ status: s, past, now }) => ({
   person: { id: 'a', name: 'Анна', child: false, status: s, passport: {} } as Traveler,
   trips: [...past, ...(now ? [now] : [])].map((t, i): Trip => ({ ...t, id: `t${i}`, travelerIds: ['a'] })),
@@ -115,17 +123,23 @@ it("календар: скільки днів можна бути, якщо в'�
 
 it('найближчий день для такої самої поїздки', async () => {
   await fc.assert(
-    fc.property(history, fc.constantFrom<CountryCode>('PL', 'DE'), within(0, 60), within(1, 95), ({ person, trips }, country, wait, length) => {
-      const taken = daysOf(trips, person, TODAY);
-      const always = !Array.from({ length: 2000 }, (_, i) => TODAY + wait + i).some((d) => counts(country, person, d));
-      const good = (start: Day) => {
-        const clash = !always && Array.from({ length }, (_, i) => start + i).some((d) => taken.has(d));
-        return !clash && fits(trips, person, country, start, start + length - 1, TODAY);
-      };
-      let first: Day | null = TODAY + wait;
-      while (first !== null && !good(first)) first = first < TODAY + 420 ? first + 1 : null;
-      expect(firstCommonStart(trips, [person], country, TODAY, TODAY + wait, length)).toBe(first);
-    }),
+    fc.property(
+      history,
+      fc.constantFrom<CountryCode>('PL', 'DE'),
+      within(0, 60),
+      within(1, 95),
+      ({ person, trips }, country, wait, length) => {
+        const taken = daysOf(trips, person, TODAY);
+        const always = !Array.from({ length: 2000 }, (_, i) => TODAY + wait + i).some((d) => counts(country, person, d));
+        const good = (start: Day) => {
+          const clash = !always && Array.from({ length }, (_, i) => start + i).some((d) => taken.has(d));
+          return !clash && fits(trips, person, country, start, start + length - 1, TODAY);
+        };
+        let first: Day | null = TODAY + wait;
+        while (first !== null && !good(first)) first = first < TODAY + 420 ? first + 1 : null;
+        expect(firstCommonStart(trips, [person], country, TODAY, TODAY + wait, length)).toBe(first);
+      },
+    ),
     { numRuns: RUNS / 2 },
   );
 });

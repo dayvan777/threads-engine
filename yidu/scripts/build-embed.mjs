@@ -17,9 +17,15 @@ const TITLE = 'Їду: дні 90/180 і кордон';
 const ABOUT =
   "Прев'ю застосунку для iPhone українською. Рахує, скільки днів ще можна бути в Шенгені за правилом 90/180, перевіряє дати поїздки для всієї родини і показує черги на кордоні. Люди, поїздки й черги тут вигадані, для прикладу. Інші назви: калькулятор 90/180, шенгенський калькулятор, гід для поїздок у Європу.";
 
-execFileSync('npx', ['expo', 'export', '-p', 'web', '--output-dir', raw], { cwd: root, stdio: 'inherit', env: { ...process.env, EXPO_PUBLIC_EMBED: '1', CI: '1' } });
+execFileSync('npx', ['expo', 'export', '-p', 'web', '--output-dir', raw], {
+  cwd: root,
+  stdio: 'inherit',
+  env: { ...process.env, EXPO_PUBLIC_EMBED: '1', CI: '1' },
+});
 
-const files = readdirSync(raw, { recursive: true, withFileTypes: true }).filter((f) => f.isFile()).map((f) => join(f.parentPath, f.name));
+const files = readdirSync(raw, { recursive: true, withFileTypes: true })
+  .filter((f) => f.isFile())
+  .map((f) => join(f.parentPath, f.name));
 const one = (ext) => {
   const found = files.filter((f) => f.includes('_expo') && extname(f) === ext);
   if (found.length !== 1) throw new Error(`Очікували один файл ${ext}, а їх ${found.length}`);

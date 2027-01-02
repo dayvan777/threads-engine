@@ -32,7 +32,10 @@ export function Segmented<V extends string>({
   const theme = useTheme();
   const calm = useReducedMotion();
   const [width, setWidth] = useState(0);
-  const index = Math.max(0, options.findIndex((o) => o.value === value));
+  const index = Math.max(
+    0,
+    options.findIndex((o) => o.value === value),
+  );
   const cell = (width - INSET * 2) / options.length;
   const place = useSharedValue(index);
   useEffect(() => {
@@ -51,7 +54,17 @@ export function Segmented<V extends string>({
         <Animated.View
           aria-hidden
           style={[
-            { position: 'absolute', top: INSET, bottom: INSET + 3, left: INSET, width: cell, borderRadius: radius.m, borderCurve: 'continuous', backgroundColor: face, boxShadow: `0px 3px 0px ${edge}` },
+            {
+              position: 'absolute',
+              top: INSET,
+              bottom: INSET + 3,
+              left: INSET,
+              width: cell,
+              borderRadius: radius.m,
+              borderCurve: 'continuous',
+              backgroundColor: face,
+              boxShadow: `0px 3px 0px ${edge}`,
+            },
             slide,
           ]}
         >
@@ -104,11 +117,27 @@ export function Switcher({ on }: { on: boolean }) {
   }, [on, calm, roll]);
   const move = useAnimatedStyle(() => ({ transform: [{ translateX: roll.get() * 24 }, { rotate: `${roll.get() * 180}deg` }] }));
   const { yellow, blue } = theme.patch;
-  const art = useMemo(() => sewButton(KNOB / 2, on ? { face: yellow.face, edge: yellow.edge, thick: 0 } : { face: '#FFFFFF', edge: '#8E9CB5', thread: '#C3CEDF', thick: 0 }), [on, yellow]);
+  const art = useMemo(
+    () =>
+      sewButton(
+        KNOB / 2,
+        on ? { face: yellow.face, edge: yellow.edge, thick: 0 } : { face: '#FFFFFF', edge: '#8E9CB5', thread: '#C3CEDF', thick: 0 },
+      ),
+    [on, yellow],
+  );
   return (
     <Animated.View
       aria-hidden
-      style={{ width: 58, height: 34, padding: 4, borderRadius: radius.full, backgroundColor: on ? blue.face : theme.faint, boxShadow: `inset 0px 3px 0px ${on ? blue.edge : 'rgba(0,0,0,0.2)'}`, transitionProperty: 'backgroundColor', transitionDuration: time.quick }}
+      style={{
+        width: 58,
+        height: 34,
+        padding: 4,
+        borderRadius: radius.full,
+        backgroundColor: on ? blue.face : theme.faint,
+        boxShadow: `inset 0px 3px 0px ${on ? blue.edge : 'rgba(0,0,0,0.2)'}`,
+        transitionProperty: 'backgroundColor',
+        transitionDuration: time.quick,
+      }}
     >
       <Animated.View style={[{ width: KNOB, height: KNOB, borderRadius: KNOB / 2 }, move]}>
         <Picture art={art} box={{ x: -KNOB / 2, y: -KNOB / 2, width: KNOB, height: KNOB }} width={KNOB} />
@@ -211,7 +240,11 @@ export function Field({
     <View style={{ gap: 8 }}>
       <T v="smallStrong">{label}</T>
       {error && (
-        <View nativeID={id && `${id}-error`} accessibilityLiveRegion="polite" style={{ flexDirection: 'row', gap: 6, alignItems: 'flex-start' }}>
+        <View
+          nativeID={id && `${id}-error`}
+          accessibilityLiveRegion="polite"
+          style={{ flexDirection: 'row', gap: 6, alignItems: 'flex-start' }}
+        >
           <Icon name="warning-circle" size={18} color={theme.text.stop} />
           <T v="small" color={theme.text.stop} style={{ flex: 1 }}>
             {error}
@@ -228,7 +261,12 @@ export function Field({
   );
 }
 
-export function Input({ label, error, hint, ...rest }: TextInputProps & { ref?: Ref<TextInputInstance>; label: string; error?: string | null; hint?: string }) {
+export function Input({
+  label,
+  error,
+  hint,
+  ...rest
+}: TextInputProps & { ref?: Ref<TextInputInstance>; label: string; error?: string | null; hint?: string }) {
   const theme = useTheme();
   const id = useId();
   const [focus, setFocus] = useState(false);

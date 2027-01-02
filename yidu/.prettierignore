@@ -1,0 +1,9 @@
+# Створено скриптами
+src/data/shapes.ts
+src/data/europe.ts
+src/data/places.json
+src/widgets/place.json
+src/widgets/glyphs.json
+dist*
+backend/dist
+*.md

@@ -9,7 +9,12 @@ import { usePlusStore } from '@/state/plus';
 import { useStore } from '@/state/store';
 
 jest.mock('expo-notifications', () => require('@/testing/notifications').module);
-jest.mock('@/lib/picture', () => ({ CAN_SAVE: true, sharePicture: jest.fn(async () => {}), savePicture: jest.fn(async () => 'saved'), pictureUrl: () => null }));
+jest.mock('@/lib/picture', () => ({
+  CAN_SAVE: true,
+  sharePicture: jest.fn(async () => {}),
+  savePicture: jest.fn(async () => 'saved'),
+  pictureUrl: () => null,
+}));
 jest.mock('@/lib/send', () => ({ SEND_LABEL: 'Надіслати словами', sendText: jest.fn(async () => {}) }));
 
 const open = (path: string) => {
@@ -88,7 +93,13 @@ describe('напиши, як доїдеш', () => {
   it('у день в’їзду Клек нагадує, а після листа мовчить', async () => {
     const data = demoData(today());
     const { toISO } = require('@/lib/dates');
-    useStore.setState({ ...data, trips: [{ id: 'now', travelerIds: ['olena'], country: 'PL', start: toISO(today()), end: null }], drafts: {}, onboarded: true, ready: true });
+    useStore.setState({
+      ...data,
+      trips: [{ id: 'now', travelerIds: ['olena'], country: 'PL', start: toISO(today()), end: null }],
+      drafts: {},
+      onboarded: true,
+      ready: true,
+    });
     await renderRouter('./src/app', { initialUrl: '/' });
     expect(screen.getByText(/Напиши своїм, як доїдеш/)).toBeTruthy();
     await act(async () => press('Написати рідним'));

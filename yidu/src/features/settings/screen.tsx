@@ -42,7 +42,13 @@ export function SettingsScreen() {
         />
         <List>
           <EmbroideryRow />
-          <Row icon="device-mobile-fill" tone="navy" title="Віджет і таймер" subtitle="Як це виглядає на iPhone" onPress={() => router.push('/widgets')} />
+          <Row
+            icon="device-mobile-fill"
+            tone="navy"
+            title="Віджет і таймер"
+            subtitle="Як це виглядає на iPhone"
+            onPress={() => router.push('/widgets')}
+          />
         </List>
       </Section>
       <AutoSection />
@@ -52,9 +58,21 @@ export function SettingsScreen() {
       <DataSection />
       <Section title="Про Їду">
         <List>
-          <Row icon="shield-check-fill" tone="green" title="Приватність" subtitle="Що знає телефон, а що сервер" onPress={() => router.push('/article/privacy')} />
+          <Row
+            icon="shield-check-fill"
+            tone="green"
+            title="Приватність"
+            subtitle="Що знає телефон, а що сервер"
+            onPress={() => router.push('/article/privacy')}
+          />
           <Row icon="file-text-fill" tone="navy" title="Умови користування" onPress={() => router.push('/article/terms')} />
-          <Row icon="heart-fill" tone="red" title="Подяки" subtitle="Дані, шрифти й візерунки" onPress={() => router.push('/article/thanks')} />
+          <Row
+            icon="heart-fill"
+            tone="red"
+            title="Подяки"
+            subtitle="Дані, шрифти й візерунки"
+            onPress={() => router.push('/article/thanks')}
+          />
         </List>
       </Section>
       <Farewell />
@@ -72,10 +90,23 @@ function Family() {
       <List>
         {travelers.map((t) => {
           const o = overview(trips, t, today, today);
-          return <Row key={t.id} lead={<DayPatch o={o} />} title={t.name} subtitle={sayShort(o)} onPress={() => router.push(`/traveler?id=${t.id}`)} />;
+          return (
+            <Row
+              key={t.id}
+              lead={<DayPatch o={o} />}
+              title={t.name}
+              subtitle={sayShort(o)}
+              onPress={() => router.push(`/traveler?id=${t.id}`)}
+            />
+          );
         })}
         <Row lead={<Token icon="user-plus" size={44} chalk />} title="Додати людину" onPress={() => router.push('/traveler')} />
-        <Row lead={<Token icon="heart-fill" color="red" size={44} />} title="Показати дні рідним" subtitle="Тим, хто на іншому телефоні" onPress={() => router.push('/kin')} />
+        <Row
+          lead={<Token icon="heart-fill" color="red" size={44} />}
+          title="Показати дні рідним"
+          subtitle="Тим, хто на іншому телефоні"
+          onPress={() => router.push('/kin')}
+        />
       </List>
     </Section>
   );
@@ -118,7 +149,13 @@ function Reminders() {
           onChange={(value) => change({ passportReminders: value })}
         />
         {access === 'denied' && (
-          <Row icon="gear-fill" tone="navy" title="Дозволити сповіщення" subtitle="Їх вимкнено в налаштуваннях iPhone" onPress={() => void Linking.openSettings()} />
+          <Row
+            icon="gear-fill"
+            tone="navy"
+            title="Дозволити сповіщення"
+            subtitle="Їх вимкнено в налаштуваннях iPhone"
+            onPress={() => void Linking.openSettings()}
+          />
         )}
       </List>
     </Section>

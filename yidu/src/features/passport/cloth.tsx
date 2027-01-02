@@ -36,11 +36,30 @@ const openTrip = (id: string) => router.push(`/trip?id=${id}`);
 export const rowOf = ({ trip, start, end, days: n, open }: Sewn): RushnykRow => {
   const { name } = country(trip.country);
   const dates = open ? `триває з ${dateRange(start, start)}` : roughly(trip.rough, dateRange(start, end));
-  return { id: trip.id, code: trip.country, days: n, label: `${name}, ${days(n)}`, dates, spoken: `${name}, ${dates}, ${days(n)}. Відкрити` };
+  return {
+    id: trip.id,
+    code: trip.country,
+    days: n,
+    label: `${name}, ${days(n)}`,
+    dates,
+    spoken: `${name}, ${dates}, ${days(n)}. Відкрити`,
+  };
 };
 
 /** Рушник поїздок: заплановане накреслено крейдою, прожите вишито. */
-export function Cloth({ view, today, name, onAdd, onSearch }: { view: PassportView; today: Day; name: string | null; onAdd: () => void; onSearch: () => void }) {
+export function Cloth({
+  view,
+  today,
+  name,
+  onAdd,
+  onSearch,
+}: {
+  view: PassportView;
+  today: Day;
+  name: string | null;
+  onAdd: () => void;
+  onSearch: () => void;
+}) {
   const theme = useTheme();
   const { content, wide } = useLayout();
   // Перший кадр малюємо за розрахунком сторінки, а точну ширину дає сам макет: порожнього місця не видно.
@@ -54,45 +73,52 @@ export function Cloth({ view, today, name, onAdd, onSearch }: { view: PassportVi
     <View style={{ gap: 16 }}>
       <View onLayout={(e) => setWidth(Math.round(e.nativeEvent.layout.width))} style={{ minHeight: 200 }}>
         <Rushnyk
-            key={style.id}
-            rows={shown.map(rowOf)}
-            style={style}
-            width={width}
-            onOpen={openTrip}
-            sew
-            top={
-              view.chalk.length > 0 && (
-                <View style={{ paddingHorizontal: 14, paddingTop: 14, gap: 8 }}>
-                  {view.chalk.map((t) => (
-                    <Chalk key={t.trip.id} plan={t} today={today} />
-                  ))}
-                </View>
-              )
-            }
-          >
-            {view.sewn.length === 0 && (
-              <View style={{ alignItems: 'center', padding: 24, paddingTop: view.chalk.length ? 8 : 24, gap: 16 }}>
-                <Sketch width={width - 80} />
-                <Stork size={104} mood="talk" style={{ marginTop: -storkSize(104).height * 0.08 }} />
-                <View style={{ gap: 4, alignItems: 'center' }}>
-                  <T v="h2" center color={CLOTH_INK}>
-                    {name ? `${name}: ${none}` : none[0].toUpperCase() + none.slice(1)}
-                  </T>
-                  <T color={CLOTH_SUB} center style={{ maxWidth: 300 }}>
-                    Перша смуга вишиється з першої поїздки. Додай ті, що були за останні 180 днів, і лічильник покаже точне число.
-                  </T>
-                </View>
-                <View style={{ gap: 8, alignItems: 'center' }}>
-                  <Button icon="plus" label="Додати поїздку" onPress={onAdd} />
-                  <Button kind="secondary" icon="images" label="Знайти їх у фото" onPress={onSearch} />
-                </View>
+          key={style.id}
+          rows={shown.map(rowOf)}
+          style={style}
+          width={width}
+          onOpen={openTrip}
+          sew
+          top={
+            view.chalk.length > 0 && (
+              <View style={{ paddingHorizontal: 14, paddingTop: 14, gap: 8 }}>
+                {view.chalk.map((t) => (
+                  <Chalk key={t.trip.id} plan={t} today={today} />
+                ))}
               </View>
-            )}
-          </Rushnyk>
+            )
+          }
+        >
+          {view.sewn.length === 0 && (
+            <View style={{ alignItems: 'center', padding: 24, paddingTop: view.chalk.length ? 8 : 24, gap: 16 }}>
+              <Sketch width={width - 80} />
+              <Stork size={104} mood="talk" style={{ marginTop: -storkSize(104).height * 0.08 }} />
+              <View style={{ gap: 4, alignItems: 'center' }}>
+                <T v="h2" center color={CLOTH_INK}>
+                  {name ? `${name}: ${none}` : none[0].toUpperCase() + none.slice(1)}
+                </T>
+                <T color={CLOTH_SUB} center style={{ maxWidth: 300 }}>
+                  Перша смуга вишиється з першої поїздки. Додай ті, що були за останні 180 днів, і лічильник покаже точне число.
+                </T>
+              </View>
+              <View style={{ gap: 8, alignItems: 'center' }}>
+                <Button icon="plus" label="Додати поїздку" onPress={onAdd} />
+                <Button kind="secondary" icon="images" label="Знайти їх у фото" onPress={onSearch} />
+              </View>
+            </View>
+          )}
+        </Rushnyk>
       </View>
-      {view.sewn.length > FIRST && !all && <Button kind="secondary" label={`Розгорнути рушник, ще ${view.sewn.length - FIRST}`} onPress={() => setAll(true)} />}
+      {view.sewn.length > FIRST && !all && (
+        <Button kind="secondary" label={`Розгорнути рушник, ще ${view.sewn.length - FIRST}`} onPress={() => setAll(true)} />
+      )}
       <Card pad={0} style={{ overflow: 'hidden' }}>
-        <Press row onPress={() => router.push('/embroidery')} accessibilityLabel={settings.region ? `${style.label}. Змінити вишивку` : 'Звідки твій рід? Вибрати вишивку'} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, padding: 16 }}>
+        <Press
+          row
+          onPress={() => router.push('/embroidery')}
+          accessibilityLabel={settings.region ? `${style.label}. Змінити вишивку` : 'Звідки твій рід? Вибрати вишивку'}
+          style={{ flexDirection: 'row', alignItems: 'center', gap: 14, padding: 16 }}
+        >
           <Swatch id={settings.embroidery} size={52} />
           <View style={{ flex: 1, gap: 2 }}>
             <T v="strong">{settings.region && regionStyles(settings.region).length ? settings.region : 'Звідки твій рід?'}</T>
@@ -119,7 +145,15 @@ function Chalk({ plan, today }: { plan: Sewn; today: Day }) {
     <Press
       onPress={() => openTrip(plan.trip.id)}
       accessibilityLabel={`${name}, ${dates}, ${days(plan.days)}, ${relativeDay(start, today)}. ${answer}`}
-      style={{ minHeight: 68, borderRadius: radius.m, paddingHorizontal: 12, paddingVertical: 10, flexDirection: 'row', alignItems: 'center', gap: 12 }}
+      style={{
+        minHeight: 68,
+        borderRadius: radius.m,
+        paddingHorizontal: 12,
+        paddingVertical: 10,
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 12,
+      }}
     >
       <Seam color={CHALK} radius={radius.m} inset={1} width={1.8} opacity={0.9} />
       <CountryPatch code={plan.trip.country} size={44} empty chalk={CHALK} />
@@ -166,10 +200,23 @@ export function Swatch({ id, size }: { id: Parameters<typeof styleOf>[0]; size: 
   const ground = style.stitching === 'ground';
   const height = Math.min(size, rows.length * cell + pad * 2);
   return (
-    <View style={{ width: size, height: size, borderRadius: radius.s, borderCurve: 'continuous', overflow: 'hidden', backgroundColor: ground ? style.main[0] : style.cloth, alignItems: 'center', justifyContent: 'center' }}>
+    <View
+      style={{
+        width: size,
+        height: size,
+        borderRadius: radius.s,
+        borderCurve: 'continuous',
+        overflow: 'hidden',
+        backgroundColor: ground ? style.main[0] : style.cloth,
+        alignItems: 'center',
+        justifyContent: 'center',
+      }}
+    >
       <Picture
         art={[
-          ...(style.stitching === 'relief' ? [{ d: crossPath(rows, '#', cell, pad + 0.6, pad + 0.8), stroke: 'rgba(120,96,52,0.55)', width: stroke }] : []),
+          ...(style.stitching === 'relief'
+            ? [{ d: crossPath(rows, '#', cell, pad + 0.6, pad + 0.8), stroke: 'rgba(120,96,52,0.55)', width: stroke }]
+            : []),
           { d: crossPath(rows, '#', cell, pad, pad), stroke: ground ? style.cloth : style.main[0], width: stroke },
           { d: crossPath(rows, 'o', cell, pad, pad), stroke: style.second[0], width: stroke },
         ]}

@@ -1,4 +1,4 @@
-import { country, type CountryCode, SCHENGEN } from '@/data/countries';
+import { country, type CountryCode } from '@/data/countries';
 import { type Style } from '@/data/embroidery';
 import { light, type Verdict } from '@/theme/tokens';
 import { FONT } from '@/theme/type';
@@ -10,7 +10,31 @@ import { hem, rushnyk, type RushnykTrip } from '../rushnyk';
 import { sewButton, sunRise } from '../scene';
 import { type Art, at, felt } from '../shape';
 import { THREAD as C } from '../thread';
-import { band, type Card, type CardLook, type CardShape, clothGround, fringe, full, type Ground, land, type Layer, night as starry, number, PAD, ROOM, sheet, sign, SIZE, skyGround, stork, text, threadGround, W, weather } from './stage';
+import {
+  band,
+  type Card,
+  type CardLook,
+  type CardShape,
+  clothGround,
+  fringe,
+  full,
+  type Ground,
+  land,
+  type Layer,
+  night as starry,
+  number,
+  PAD,
+  ROOM,
+  sheet,
+  sign,
+  SIZE,
+  skyGround,
+  stork,
+  text,
+  threadGround,
+  W,
+  weather,
+} from './stage';
 
 export * from './stage';
 
@@ -18,8 +42,23 @@ const TAGLINE = ['Скільки днів ще можна', 'бути в Євр�
 const MAP = { x: 40, y: 60, width: 920, height: 790 };
 
 export type DaysCard = { kind: 'days'; state: Verdict; headline: string; number: number; line: string };
-export type TripCard = { kind: 'trip'; code: CountryCode; /** Уже доїхали: картка для своїх, а не запрошення. */ arrived: boolean; dates: string; days: string };
-export type QueueCard = { kind: 'queue'; from: string; to: string; mode: 'bus' | 'car' | 'foot'; minutes: number; /** «о 14:20» або «станом на 14:20» */ when: string; /** Уже проїхали. */ done: boolean; state: Verdict };
+export type TripCard = {
+  kind: 'trip';
+  code: CountryCode;
+  /** Уже доїхали: картка для своїх, а не запрошення. */ arrived: boolean;
+  dates: string;
+  days: string;
+};
+export type QueueCard = {
+  kind: 'queue';
+  from: string;
+  to: string;
+  mode: 'bus' | 'car' | 'foot';
+  minutes: number;
+  /** «о 14:20» або «станом на 14:20» */ when: string;
+  /** Уже проїхали. */ done: boolean;
+  state: Verdict;
+};
 export type ClothCard = { kind: 'cloth'; rows: readonly (RushnykTrip & { dates: string })[]; title: string; line: string };
 export type MapCard = { kind: 'map'; places: readonly CountryCode[]; line: string };
 /** Шпалери: без слів і чисел, бо число на них завтра вже збреше. */
@@ -42,7 +81,10 @@ function setting({ look, shape, style }: Setting, state: Verdict, sun: number): 
     const below = fringe(style, height - 200, cell);
     const road = height - (story ? 470 : 236);
     return {
-      width, height, ground, road,
+      width,
+      height,
+      ground,
+      road,
       top: story ? above.height + 200 : above.height + 96,
       layers: [
         { art: [sheet(ground.bg, size)], box: full(width, height), move: 'still' },
@@ -55,11 +97,19 @@ function setting({ look, shape, style }: Setting, state: Verdict, sun: number): 
   const { ground, scene } = weather(look, state);
   const road = story ? 1500 : 890;
   return {
-    width, height, ground, road, top,
+    width,
+    height,
+    ground,
+    road,
+    top,
     layers: [
       { art: [sheet(ground.bg, size)], box: full(width, height), move: 'still' },
       land(scene, road, height, sun, 60),
-      { art: [{ d: `M-20 ${story ? 1800 : 1056}H${W}`, stroke: '#FFFFFF', width: 9, dash: [70, 46], opacity: 0.35, cap: 'butt' }], box: full(width, height), move: 'still' },
+      {
+        art: [{ d: `M-20 ${story ? 1800 : 1056}H${W}`, stroke: '#FFFFFF', width: 9, dash: [70, 46], opacity: 0.35, cap: 'butt' }],
+        box: full(width, height),
+        move: 'still',
+      },
     ],
   };
 }
@@ -68,7 +118,8 @@ function setting({ look, shape, style }: Setting, state: Verdict, sun: number): 
 const signature = (p: Place, { look, shape }: Setting): Layer => {
   const story = shape !== 'square';
   // На дорозі назва завжди жовта, хоч яке небо.
-  if (look !== 'cloth') return sign({ ...p.ground, logo: skyGround('go').logo }, p.road + (story ? 74 : 34), story ? 150 : 106, TAGLINE, '#FFFFFF');
+  if (look !== 'cloth')
+    return sign({ ...p.ground, logo: skyGround('go').logo }, p.road + (story ? 74 : 34), story ? 150 : 106, TAGLINE, '#FFFFFF');
   return sign(p.ground, story ? 1180 : 900, story ? 150 : 110, TAGLINE);
 };
 
@@ -78,13 +129,26 @@ function daysCard(d: DaysCard, s: Setting): Card {
   const p = setting(s, d.state, sunRise(d.number));
   const story = s.shape === 'story';
   const head = text(d.headline, { y: p.top + (story ? 40 : 30), size: story ? 68 : 52, color: p.ground.ink, one: true });
-  const n = number(String(d.number), PAD, head.bottom + (story ? 60 : 36), { width: ROOM, height: s.look === 'cloth' ? (story ? 380 : 300) : story ? 470 : 270 }, p.ground);
+  const n = number(
+    String(d.number),
+    PAD,
+    head.bottom + (story ? 60 : 36),
+    { width: ROOM, height: s.look === 'cloth' ? (story ? 380 : 300) : story ? 470 : 270 },
+    p.ground,
+  );
   const line = text(d.line, { y: n.bottom + (story ? 100 : 74), size: story ? 68 : 52, color: p.ground.ink, one: true });
   return {
-    width: p.width, height: p.height, spoken,
+    width: p.width,
+    height: p.height,
+    spoken,
     layers: [
-      ...p.layers, head.layer, n.layer, line.layer,
-      ...(s.look === 'cloth' ? [stork(story ? 780 : 790, story ? 1436 : 1040, story ? 0.86 : 0.72, { mood: d.state === 'go' ? 'happy' : 'worry' })] : [stork(story ? 380 : 560, p.road + 12, story ? 1.05 : 0.86, { mood: d.state === 'go' ? 'happy' : 'worry', held: [inBeak.bag] })]),
+      ...p.layers,
+      head.layer,
+      n.layer,
+      line.layer,
+      ...(s.look === 'cloth'
+        ? [stork(story ? 780 : 790, story ? 1436 : 1040, story ? 0.86 : 0.72, { mood: d.state === 'go' ? 'happy' : 'worry' })]
+        : [stork(story ? 380 : 560, p.road + 12, story ? 1.05 : 0.86, { mood: d.state === 'go' ? 'happy' : 'worry', held: [inBeak.bag] })]),
       signature(p, s),
     ],
   };
@@ -104,11 +168,37 @@ function sticker(d: DaysCard, spoken: string): Card {
   const k = 0.92;
   const bird = stork(640, top + 12, k, { mood: d.state === 'go' ? 'happy' : 'worry' });
   return {
-    width, height, spoken,
+    width,
+    height,
+    spoken,
     layers: [
-      { art: [at(0, 20, [{ ...white, stroke: '#D5DDEA' }]), white, ...felt(patch, { fill: c.bg, edge: light.field[d.state].chipEdge, seam: c.ink, inset: 20, width: 5, dash: [26, 18], thick: 18, seamOpacity: 0.75 })], box: full(width, height), move: 'still' },
-      bird, head.layer, n.layer, line.layer,
-      { art: [at(left + w - 330, top + h - 170, sign(c, 0, 116, []).art)], box: { x: left + w - 260, y: top + h - 180, width: 230, height: 130 }, move: 'still' },
+      {
+        art: [
+          at(0, 20, [{ ...white, stroke: '#D5DDEA' }]),
+          white,
+          ...felt(patch, {
+            fill: c.bg,
+            edge: light.field[d.state].chipEdge,
+            seam: c.ink,
+            inset: 20,
+            width: 5,
+            dash: [26, 18],
+            thick: 18,
+            seamOpacity: 0.75,
+          }),
+        ],
+        box: full(width, height),
+        move: 'still',
+      },
+      bird,
+      head.layer,
+      n.layer,
+      line.layer,
+      {
+        art: [at(left + w - 330, top + h - 170, sign(c, 0, 116, []).art)],
+        box: { x: left + w - 260, y: top + h - 180, width: 230, height: 130 },
+        move: 'still',
+      },
     ],
   };
 }
@@ -120,17 +210,39 @@ function tripCard(d: TripCard, s: Setting): Card {
   const p = setting(s, 'go', 1);
   const story = s.shape !== 'square';
   const head = text(title, { y: p.top + (story ? 60 : 56), size: story ? 104 : 78, color: p.ground.ink, font: 'display' });
-  const sub = text(d.arrived ? 'Доїзд нормальний, усе гаразд' : `${d.dates}, ${d.days}`, { y: head.bottom + (story ? 100 : 74), size: story ? 56 : 44, color: p.ground.sub, one: true });
+  const sub = text(d.arrived ? 'Доїзд нормальний, усе гаразд' : `${d.dates}, ${d.days}`, {
+    y: head.bottom + (story ? 100 : 74),
+    size: story ? 56 : 44,
+    color: p.ground.sub,
+    one: true,
+  });
   const k = story ? 3.5 : 2.1;
-  const [x, y] = story ? [W - PAD - PATCH.width * k + 20, sub.bottom + 90] : [s.look === 'cloth' ? PAD + 300 : W - PAD - PATCH.width * k, sub.bottom + 40];
+  const [x, y] = story
+    ? [W - PAD - PATCH.width * k + 20, sub.bottom + 90]
+    : [s.look === 'cloth' ? PAD + 300 : W - PAD - PATCH.width * k, sub.bottom + 40];
   return {
-    width: p.width, height: p.height, spoken: `${title} ${d.arrived ? 'Усе гаразд' : `${d.dates}, ${d.days}`}`,
+    width: p.width,
+    height: p.height,
+    spoken: `${title} ${d.arrived ? 'Усе гаразд' : `${d.dates}, ${d.days}`}`,
     layers: [
-      ...p.layers, head.layer, sub.layer,
-      { art: [at(x, y, patchArt(d.code), { scale: k, rotate: 4 })], box: { x: x - 40, y: y - 10, width: PATCH.width * k + 60, height: PATCH.height * k + 60 }, move: 'drop' },
+      ...p.layers,
+      head.layer,
+      sub.layer,
+      {
+        art: [at(x, y, patchArt(d.code), { scale: k, rotate: 4 })],
+        box: { x: x - 40, y: y - 10, width: PATCH.width * k + 60, height: PATCH.height * k + 60 },
+        move: 'drop',
+      },
       s.look === 'cloth'
-        ? stork(story ? 120 : 700, story ? 1130 : 1040, story ? 0.98 : 0.72, { mood: d.arrived ? 'happy' : 'ok', held: d.arrived ? [] : [inBeak.bag] })
-        : stork(story ? 120 : 200, p.road + 12, story ? 1.2 : 0.95, { mood: d.arrived ? 'happy' : 'ok', legs: d.arrived ? [0, 0] : [14, -14], held: d.arrived ? [] : [inBeak.bag] }),
+        ? stork(story ? 120 : 700, story ? 1130 : 1040, story ? 0.98 : 0.72, {
+            mood: d.arrived ? 'happy' : 'ok',
+            held: d.arrived ? [] : [inBeak.bag],
+          })
+        : stork(story ? 120 : 200, p.road + 12, story ? 1.2 : 0.95, {
+            mood: d.arrived ? 'happy' : 'ok',
+            legs: d.arrived ? [0, 0] : [14, -14],
+            held: d.arrived ? [] : [inBeak.bag],
+          }),
       signature(p, s),
     ],
   };
@@ -143,15 +255,38 @@ function queueCard(d: QueueCard, s: Setting): Card {
   const p = setting(s, d.state, d.state === 'go' ? 1 : d.state === 'warn' ? 0.5 : 0.15);
   const story = s.shape !== 'square';
   const clock = `${Math.floor(d.minutes / 60)}:${String(d.minutes % 60).padStart(2, '0')}`;
-  const head = text(`${d.from} – ${d.to}, ${WHO[d.mode]}`, { y: p.top + (story ? 40 : 30), size: story ? 72 : 56, color: p.ground.ink, one: true });
+  const head = text(`${d.from} – ${d.to}, ${WHO[d.mode]}`, {
+    y: p.top + (story ? 40 : 30),
+    size: story ? 72 : 56,
+    color: p.ground.ink,
+    one: true,
+  });
   const n = number(clock, PAD, head.bottom + (story ? 60 : 36), { width: ROOM, height: story ? 400 : 250 }, p.ground);
-  const line = text(`${d.done ? 'стільки забрала черга' : 'стоїмо в черзі'}, ${d.when}`, { y: n.bottom + (story ? 96 : 70), size: story ? 60 : 48, color: p.ground.ink, one: true });
+  const line = text(`${d.done ? 'стільки забрала черга' : 'стоїмо в черзі'}, ${d.when}`, {
+    y: n.bottom + (story ? 96 : 70),
+    size: story ? 60 : 48,
+    color: p.ground.ink,
+    one: true,
+  });
   const ride = d.mode === 'car' ? carArt : busArt;
   return {
-    width: p.width, height: p.height, spoken: `${d.from} – ${d.to}, ${WHO[d.mode]}: ${d.done ? 'черга забрала' : 'стоїмо в черзі'} ${clock}, ${d.when}`,
+    width: p.width,
+    height: p.height,
+    spoken: `${d.from} – ${d.to}, ${WHO[d.mode]}: ${d.done ? 'черга забрала' : 'стоїмо в черзі'} ${clock}, ${d.when}`,
     layers: [
-      ...p.layers, head.layer, n.layer, line.layer,
-      ...(s.look === 'cloth' ? [] : [{ art: [at(640, p.road - 176, ride, { scale: 5.4 })], box: { x: 630, y: p.road - 190, width: 270, height: 210 }, move: 'rise' as const }]),
+      ...p.layers,
+      head.layer,
+      n.layer,
+      line.layer,
+      ...(s.look === 'cloth'
+        ? []
+        : [
+            {
+              art: [at(640, p.road - 176, ride, { scale: 5.4 })],
+              box: { x: 630, y: p.road - 190, width: 270, height: 210 },
+              move: 'rise' as const,
+            },
+          ]),
       signature(p, s),
     ],
   };
@@ -169,7 +304,12 @@ const rod = (width: number): Art[] => [
 function fitCloth<T extends RushnykTrip>(all: readonly T[], style: Style, width: number, free: number, least: number) {
   const lay = (rows: readonly T[], cell: number) => {
     const small = cell < 9;
-    return { rows, cell, hang: rushnyk(rows, style, { width, cell, label: small ? 36 : 40, margin: small ? 22 : 26 }), edge: hem(style, width, cell) };
+    return {
+      rows,
+      cell,
+      hang: rushnyk(rows, style, { width, cell, label: small ? 36 : 40, margin: small ? 22 : 26 }),
+      edge: hem(style, width, cell),
+    };
   };
   const tall = (v: ReturnType<typeof lay>) => v.hang.height + v.edge.height;
   for (let n = all.length; n > 1; n--) {
@@ -220,12 +360,24 @@ function clothCard(d: ClothCard, s: Setting): Card {
     ...labels,
     at(0, hang.height, edge.art),
   ];
-  const tail = more > 0 ? text(`і ще ${more} на рушнику`, { x: W / 2, y: y + hang.height + edge.height + 34, size: 34, color: ground.sub, anchor: 'middle', one: true }).layer : null;
+  const tail =
+    more > 0
+      ? text(`і ще ${more} на рушнику`, {
+          x: W / 2,
+          y: y + hang.height + edge.height + 34,
+          size: 34,
+          color: ground.sub,
+          anchor: 'middle',
+          one: true,
+        }).layer
+      : null;
   return {
-    ...size, spoken: `${d.title}. ${d.line}`,
+    ...size,
+    spoken: `${d.title}. ${d.line}`,
     layers: [
       { art: [sheet(ground.bg, size)], box: full(W, size.height), move: 'still' },
-      head.layer, sub.layer,
+      head.layer,
+      sub.layer,
       { art: [at(x, y, cloth)], box: { x: x - 10, y: y - 10, width: width + 30, height: hang.height + edge.height + 20 }, move: 'drop' },
       { art: [at(x - 40, y, rod(width + 80))], box: { x: x - 50, y: y - 40, width: width + 100, height: 80 }, move: 'still' },
       ...(tail ? [tail] : []),
@@ -252,17 +404,33 @@ function mapCard(d: MapCard, s: Setting): Card {
   const patches = story ? d.places.slice(0, 14) : [];
   const across = patches.length > 7 ? 7 : 6;
   const rows = Math.ceil(patches.length / across);
-  const kp = Math.min((ROOM - gap * (across - 1)) / across / PATCH.width, ((foot - mapBottom - 50) / Math.max(1, rows) - 14) / PATCH.height);
+  const kp = Math.min(
+    (ROOM - gap * (across - 1)) / across / PATCH.width,
+    ((foot - mapBottom - 50) / Math.max(1, rows) - 14) / PATCH.height,
+  );
   const line = Math.min(across, patches.length) * (PATCH.width * kp + gap) - gap;
   return {
-    ...size, spoken: `Моя Європа. ${d.line}`,
+    ...size,
+    spoken: `Моя Європа. ${d.line}`,
     layers: [
       { art: [sheet(ground.bg, size)], box: full(W, size.height), move: 'still' },
-      head.layer, sub.layer,
-      { art: [at((W - width) / 2, y, [at(-MAP.x, -MAP.y, mapArt(d.places, night))], { scale: k, clip: undefined })], box: { x: (W - width) / 2, y, width, height: MAP.height * k }, move: 'rise' },
+      head.layer,
+      sub.layer,
+      {
+        art: [at((W - width) / 2, y, [at(-MAP.x, -MAP.y, mapArt(d.places, night))], { scale: k, clip: undefined })],
+        box: { x: (W - width) / 2, y, width, height: MAP.height * k },
+        move: 'rise',
+      },
       ...patches.map((code, i): Layer => {
-        const [cx, cy] = [(W - line) / 2 + (i % across) * (PATCH.width * kp + gap), mapBottom + 10 + Math.floor(i / across) * (PATCH.height * kp + 14)];
-        return { art: [at(cx, cy, patchArt(code), { scale: kp })], box: { x: cx, y: cy, width: PATCH.width * kp, height: PATCH.height * kp }, move: 'drop' };
+        const [cx, cy] = [
+          (W - line) / 2 + (i % across) * (PATCH.width * kp + gap),
+          mapBottom + 10 + Math.floor(i / across) * (PATCH.height * kp + 14),
+        ];
+        return {
+          art: [at(cx, cy, patchArt(code), { scale: kp })],
+          box: { x: cx, y: cy, width: PATCH.width * kp, height: PATCH.height * kp },
+          move: 'drop',
+        };
       }),
       sign(ground, foot, story ? 130 : 96, TAGLINE),
     ],
@@ -289,23 +457,27 @@ function wallCard({ look, style }: Setting): Card {
   const { ground, scene } = weather(look, 'go');
   const road = 2010;
   return {
-    ...size, spoken: 'Шпалери з лелекою в дорозі',
+    ...size,
+    spoken: 'Шпалери з лелекою в дорозі',
     layers: [
       { art: [sheet(ground.bg, size)], box: full(width, height), move: 'still' },
       land(scene, road, height, 1, 60),
-      { art: [{ d: `M-20 ${road + 180}H${W}`, stroke: '#FFFFFF', width: 9, dash: [70, 46], opacity: 0.35, cap: 'butt' }], box: full(width, height), move: 'still' },
+      {
+        art: [{ d: `M-20 ${road + 180}H${W}`, stroke: '#FFFFFF', width: 9, dash: [70, 46], opacity: 0.35, cap: 'butt' }],
+        box: full(width, height),
+        move: 'still',
+      },
       stork(330, road + 12, 1.3, { mood: 'happy', legs: [15, -15], held: [inBeak.bag] }),
     ],
   };
 }
 
-export const COUNTRIES_TOTAL = SCHENGEN.length;
-
 /** Картка, якою можна поділитись. Та сама картинка на телефоні, у браузері та в скриптах. */
 export function cardOf(data: CardData, s: Setting): Card {
   const card = draw(data, s);
   if ((s.look !== 'night' && s.look !== 'dusk') || s.shape === 'sticker') return card;
-  const low = data.kind === 'cloth' || data.kind === 'map' ? card.height : data.kind === 'wall' ? 1500 : (s.shape === 'story' ? 1500 : 890) * 0.66;
+  const low =
+    data.kind === 'cloth' || data.kind === 'map' ? card.height : data.kind === 'wall' ? 1500 : (s.shape === 'story' ? 1500 : 890) * 0.66;
   return { ...card, layers: starry(card.layers, low, s.shape === 'square' ? 50 : 90) };
 }
 

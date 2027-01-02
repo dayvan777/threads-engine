@@ -42,7 +42,12 @@ it('числа на картці є і в самій статті: одне бе
       const rest = JSON.stringify([a.lead, a.blocks.filter((x) => x !== b)]);
       for (const [value, label] of b.rows) {
         expect(label.length).toBeGreaterThan(5);
-        for (const n of value.match(/\d+(?: \d{3})*/g) ?? ['?']) expect({ id: a.id, n, text: rest }).toEqual({ id: a.id, n, text: expect.stringMatching(new RegExp(`(?<!\\d)${n}(?!\\d)|${words[n] ?? '^$'}`, 'i')) });
+        for (const n of value.match(/\d+(?: \d{3})*/g) ?? ['?'])
+          expect({ id: a.id, n, text: rest }).toEqual({
+            id: a.id,
+            n,
+            text: expect.stringMatching(new RegExp(`(?<!\\d)${n}(?!\\d)|${words[n] ?? '^$'}`, 'i')),
+          });
       }
     }
   expect(cards).toBeGreaterThan(5);

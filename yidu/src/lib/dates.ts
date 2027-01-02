@@ -15,8 +15,7 @@ export const toDay = (iso: ISODate): Day => {
 export const toISO = (day: Day): ISODate => new Date(day * MS).toISOString().slice(0, 10);
 
 /** Сьогодні за місцевим годинником телефона. */
-export const today = (now: Date = new Date()): Day =>
-  Math.round(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / MS);
+export const today = (now: Date = new Date()): Day => Math.round(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / MS);
 
 /** Той самий день на місцевому годиннику: опівночі або о вказаній годині. */
 export const at = (day: Day, hour = 0): Date => {
@@ -34,8 +33,7 @@ export const yearMonth = (day: Day): { year: number; month: number } => {
 
 export const dayOfMonth = (day: Day): number => Number(toISO(day).slice(8));
 
-export const fromParts = (year: number, month: number, date: number): Day =>
-  Math.round(Date.UTC(year, month - 1, date) / MS);
+export const fromParts = (year: number, month: number, date: number): Day => Math.round(Date.UTC(year, month - 1, date) / MS);
 
 export const daysInMonth = (year: number, month: number): number => new Date(Date.UTC(year, month, 0)).getUTCDate();
 

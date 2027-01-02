@@ -71,9 +71,23 @@ function Cover({ icon, color, title }: Thing & { title: string }) {
   return (
     <View
       onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
-      style={{ borderRadius: radius.xl, borderCurve: 'continuous', overflow: 'hidden', backgroundColor: face, borderBottomWidth: 5, borderBottomColor: edge, paddingHorizontal: 24, paddingVertical: 20, gap: 4 }}
+      style={{
+        borderRadius: radius.xl,
+        borderCurve: 'continuous',
+        overflow: 'hidden',
+        backgroundColor: face,
+        borderBottomWidth: 5,
+        borderBottomColor: edge,
+        paddingHorizontal: 24,
+        paddingVertical: 20,
+        gap: 4,
+      }}
     >
-      <View aria-hidden pointerEvents="none" style={{ alignSelf: 'flex-end', height: size, width: size, marginTop: -4, marginRight: -4, transform: [{ rotate: '8deg' }] }}>
+      <View
+        aria-hidden
+        pointerEvents="none"
+        style={{ alignSelf: 'flex-end', height: size, width: size, marginTop: -4, marginRight: -4, transform: [{ rotate: '8deg' }] }}
+      >
         <Icon name={icon} size={size} color={edge} />
         <View style={{ position: 'absolute', left: 0, top: -5 }}>
           <Icon name={icon} size={size} color={ink} />
@@ -104,7 +118,19 @@ function Steps({ items }: { items: string[] }) {
       {items.map((text, i) => (
         <View key={text} role="listitem" style={{ flexDirection: 'row', gap: 14 }}>
           <View style={{ width: PATCH, alignItems: 'center' }}>
-            <View style={{ width: PATCH, height: PATCH + 3, borderRadius: 11, borderCurve: 'continuous', backgroundColor: face, borderBottomWidth: 3, borderBottomColor: edge, alignItems: 'center', justifyContent: 'center' }}>
+            <View
+              style={{
+                width: PATCH,
+                height: PATCH + 3,
+                borderRadius: 11,
+                borderCurve: 'continuous',
+                backgroundColor: face,
+                borderBottomWidth: 3,
+                borderBottomColor: edge,
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
               <T v="strong" color={ink} maxFontSizeMultiplier={1.2}>
                 {i + 1}
               </T>
@@ -207,7 +233,13 @@ function Body({ block, color }: { block: Block; color: string }) {
     case 'link':
       return (
         <List>
-          <LinkRow icon="seal-check-fill" tone="blue" title={block.title} subtitle={new URL(block.url).hostname.replace(/^www\./, '')} url={block.url} />
+          <LinkRow
+            icon="seal-check-fill"
+            tone="blue"
+            title={block.title}
+            subtitle={new URL(block.url).hostname.replace(/^www\./, '')}
+            url={block.url}
+          />
         </List>
       );
     case 'links':
@@ -219,6 +251,8 @@ function Body({ block, color }: { block: Block; color: string }) {
         </List>
       );
     case 'go':
-      return <Button kind="secondary" label={block.label} onPress={() => router.navigate(block.href)} style={{ alignSelf: 'flex-start' }} />;
+      return (
+        <Button kind="secondary" label={block.label} onPress={() => router.navigate(block.href)} style={{ alignSelf: 'flex-start' }} />
+      );
   }
 }

@@ -13,7 +13,6 @@ const check = (): Art[] =>
 const tartan = { fill: '#F4F7FC', edge: '#B9C6DB', thick: 4 };
 
 /** Картата торба. Поле 84×96 разом із ручкою. */
-export const BAG_BOX = { x: -4, y: -20, width: 92, height: 98 } as const;
 export const bagArt: Art[] = [
   { d: 'M22 4C22 -22 62 -22 62 4', stroke: C.blueEdge, width: 6 },
   ...felt(BAG, { ...tartan, print: check() }),
@@ -44,7 +43,12 @@ export const sackLid: Art[] = [
     fill: '#F4F7FC',
     edge: '#B9C6DB',
     thick: 0,
-    print: Array.from({ length: 11 }, (_, i): Art => ({ d: `M${8 + i * 29} 60V230`, stroke: i % 2 ? C.redDeep : C.blue, width: 13, opacity: 0.85 })),
+    print: Array.from({ length: 11 }, (_, i): Art => ({
+      d: `M${8 + i * 29} 60V230`,
+      stroke: i % 2 ? C.redDeep : C.blue,
+      width: 13,
+      opacity: 0.85,
+    })),
   }),
   { d: 'M12 84H288', stroke: '#26324A', width: 9, cap: 'butt' },
   { d: 'M12 84H288', stroke: C.yellow, width: 6, dash: [3, 3], cap: 'butt' },
@@ -64,14 +68,20 @@ export const teaArt: Art[] = [
 export const CASE_BOX = { x: -2, y: -16, width: 154, height: 104 } as const;
 export const caseArt: Art[] = [
   { d: 'M54 4V-10H96V4', stroke: C.navy, width: 7 },
-  ...felt('M10 0L140 0C146 0 150 4 150 10L150 68C150 74 146 78 140 78L10 78C4 78 0 74 0 68L0 10C0 4 4 0 10 0Z', { fill: '#E8793A', edge: '#B4531A', seam: '#FFD9BF', thick: 5, width: 2, dash: [7, 6] }),
+  ...felt('M10 0L140 0C146 0 150 4 150 10L150 68C150 74 146 78 140 78L10 78C4 78 0 74 0 68L0 10C0 4 4 0 10 0Z', {
+    fill: '#E8793A',
+    edge: '#B4531A',
+    seam: '#FFD9BF',
+    thick: 5,
+    width: 2,
+    dash: [7, 6],
+  }),
   { d: 'M30 0V78M120 0V78', stroke: '#B4531A', width: 8, cap: 'butt' },
   { d: circle(75, 16, 5), fill: C.yellow },
 ];
 
 /** Стоп-знак на стовпчику. */
 const OCT = 'M12 -10L52 -10L74 12L74 52L52 74L12 74L-10 52L-10 12Z';
-export const SIGN_BOX = { x: -14, y: -14, width: 92, height: 206 } as const;
 export const signArt: Art[] = [
   { d: 'M32 60L32 190', stroke: C.navy, width: 8 },
   ...felt(OCT, { fill: C.white, edge: C.whiteEdge }),

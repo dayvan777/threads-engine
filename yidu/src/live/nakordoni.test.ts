@@ -2,8 +2,21 @@ import { crossing } from '@/data/crossings';
 import { fetchNakordoni, matchCrossing, NakordoniError } from './nakordoni';
 
 const NOW = Date.UTC(2026, 11, 25, 12);
-const answer = (checkpoints: object[]) => ({ ok: true, attribution: 'Data by nakordoni.eu', data: { count: checkpoints.length, checkpoints } });
-const point = (name: string, extra: object = {}) => ({ ppid: 'id_13', name, queue: 12, wait_min: 45, age_min: 15, stale: false, updated_at: '2026-12-25 13:45:00', ...extra });
+const answer = (checkpoints: object[]) => ({
+  ok: true,
+  attribution: 'Data by nakordoni.eu',
+  data: { count: checkpoints.length, checkpoints },
+});
+const point = (name: string, extra: object = {}) => ({
+  ppid: 'id_13',
+  name,
+  queue: 12,
+  wait_min: 45,
+  age_min: 15,
+  stale: false,
+  updated_at: '2026-12-25 13:45:00',
+  ...extra,
+});
 
 const server = (status: number, body: unknown) => {
   const calls: { url: string; auth: string }[] = [];
@@ -44,15 +57,25 @@ it('питає потрібний напрямок і транспорт, клю
 });
 
 it('бере хвилини і вік заміру, а пункти без даних пропускає', async () => {
-  const { fetcher } = server(200, answer([
-    point('Краківець — Корчова'),
-    point('Шегині — Медика', { wait_min: null }),
-    point('Грушів — Будомєж', { stale: true }),
-    point('Невідомий — Пункт'),
-  ]));
+  const { fetcher } = server(
+    200,
+    answer([
+      point('Краківець — Корчова'),
+      point('Шегині — Медика', { wait_min: null }),
+      point('Грушів — Будомєж', { stale: true }),
+      point('Невідомий — Пункт'),
+    ]),
+  );
   const readings = await fetchNakordoni({ key: 'k', country: 'PL', mode: 'car', direction: 'out', now: NOW, fetcher });
   expect(readings).toEqual([
-    { crossingId: crossing('krakivets-korczowa')!.id, mode: 'car', direction: 'out', minutes: 45, at: NOW - 15 * 60_000, source: 'nakordoni' },
+    {
+      crossingId: crossing('krakivets-korczowa')!.id,
+      mode: 'car',
+      direction: 'out',
+      minutes: 45,
+      at: NOW - 15 * 60_000,
+      source: 'nakordoni',
+    },
   ]);
 });
 

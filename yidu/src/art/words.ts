@@ -29,13 +29,22 @@ export function lines(text: string, font: FontName, size: number, max: number, s
 }
 
 /** Найбільший розмір, за якого рядок вміщається. */
-export const fitSize = (text: string, font: FontName, max: number, width: number): number => Math.min(max, Math.floor(width / wordWidth(text, font, 1)));
+export const fitSize = (text: string, font: FontName, max: number, width: number): number =>
+  Math.min(max, Math.floor(width / wordWidth(text, font, 1)));
 
-type Block = Omit<Words, 'text' | 'font'> & { font: FontName; /** Ширина, ширше за яку переносимо. */ max: number; /** Крок рядків у частках розміру. */ leading?: number };
+type Block = Omit<Words, 'text' | 'font'> & {
+  font: FontName;
+  /** Ширина, ширше за яку переносимо. */ max: number;
+  /** Крок рядків у частках розміру. */ leading?: number;
+};
 
 /** Абзац: перший рядок стоїть на `y`. Повертає рядки і де закінчився останній. */
 export function block(text: string, { max, leading = 1.2, ...at }: Block): { art: Words[]; bottom: number; count: number } {
   const rows = lines(text, at.font, at.size, max, at.spacing);
   const step = at.size * leading;
-  return { art: rows.map((row, i) => ({ ...at, text: row, y: at.y + i * step })), bottom: at.y + (rows.length - 1) * step, count: rows.length };
+  return {
+    art: rows.map((row, i) => ({ ...at, text: row, y: at.y + i * step })),
+    bottom: at.y + (rows.length - 1) * step,
+    count: rows.length,
+  };
 }

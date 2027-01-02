@@ -21,7 +21,8 @@ const open = async (path = '/plus') => {
   await renderRouter('./src/app', { initialUrl: path });
   await act(async () => {});
 };
-const press = (name: string | RegExp, role = 'button') => act(async () => void fireEvent.press(screen.getByRole(role as 'button', { name })));
+const press = (name: string | RegExp, role = 'button') =>
+  act(async () => void fireEvent.press(screen.getByRole(role as 'button', { name })));
 beforeEach(() => void resetStore());
 
 it('рік вибрано наперед, і кнопка каже, що саме станеться', async () => {

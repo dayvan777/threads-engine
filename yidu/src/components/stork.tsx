@@ -1,6 +1,15 @@
 import { memo, type ReactNode, useEffect } from 'react';
 import { type StyleProp, StyleSheet, View, type ViewStyle } from 'react-native';
-import Animated, { type SharedValue, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withSequence, withSpring, withTiming } from 'react-native-reanimated';
+import Animated, {
+  type SharedValue,
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withDelay,
+  withSequence,
+  withSpring,
+  withTiming,
+} from 'react-native-reanimated';
 import type { Art } from '@/art/shape';
 import { type Mood, PIVOT, STORK, storkEye, storkParts } from '@/art/stork';
 import { Picture } from './art';
@@ -80,8 +89,20 @@ export const Stork = memo(function Stork({ size, mood = 'ok', stride, flip, held
   useEffect(() => {
     if (!cheer || calm) return;
     hop.set(withSequence(withTiming(-18, { duration: 130 }), withSpring(0, BOUNCE)));
-    wing.set(withSequence(withTiming(58, { duration: 110 }), withTiming(10, { duration: 110 }), withTiming(48, { duration: 110 }), withSpring(stance.wing, SOFT)));
-    open.set(withSequence(...[12, 0, 12, 0, 12].map((to) => withTiming(to, { duration: 55 })), withDelay(60, withTiming(stance.open, { duration: 90 }))));
+    wing.set(
+      withSequence(
+        withTiming(58, { duration: 110 }),
+        withTiming(10, { duration: 110 }),
+        withTiming(48, { duration: 110 }),
+        withSpring(stance.wing, SOFT),
+      ),
+    );
+    open.set(
+      withSequence(
+        ...[12, 0, 12, 0, 12].map((to) => withTiming(to, { duration: 55 })),
+        withDelay(60, withTiming(stance.open, { duration: 90 })),
+      ),
+    );
     // Стрибає лише тоді, коли з'явився новий привід.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cheer]);
@@ -97,7 +118,9 @@ export const Stork = memo(function Stork({ size, mood = 'ok', stride, flip, held
   const flap = useAnimatedStyle(() => ({ transform: [{ rotate: `${wing.get()}deg` }] }));
   const upper = useAnimatedStyle(() => ({ transform: [{ rotate: `${-open.get() * 0.7}deg` }] }));
   const lower = useAnimatedStyle(() => ({ transform: [{ rotate: `${open.get()}deg` }] }));
-  const jump = useAnimatedStyle(() => ({ transform: [{ translateY: (hop.get() - (stride ? Math.abs(Math.sin(stride.get() / 17)) * 3 : 0)) * k * 2 }] }));
+  const jump = useAnimatedStyle(() => ({
+    transform: [{ translateY: (hop.get() - (stride ? Math.abs(Math.sin(stride.get() / 17)) * 3 : 0)) * k * 2 }],
+  }));
 
   const part = (art: readonly Art[]) => <Picture art={art} box={STORK} width={width} height={height} style={StyleSheet.absoluteFill} />;
   const layer = (pivot: readonly [number, number], moving: ReturnType<typeof useAnimatedStyle>, children: ReactNode) => (
@@ -122,13 +145,21 @@ export const Stork = memo(function Stork({ size, mood = 'ok', stride, flip, held
               {layer(PIVOT.beak, lower, part(PARTS.beakLower))}
               {layer(PIVOT.beak, upper, part(PARTS.beakUpper))}
               {part(PARTS.skull)}
-              <Animated.View style={[StyleSheet.absoluteFill, { transformOrigin: at(PIVOT.eye) }, !calm && mood !== 'sleep' && mood !== 'happy' && BLINK]}>
+              <Animated.View
+                style={[
+                  StyleSheet.absoluteFill,
+                  { transformOrigin: at(PIVOT.eye) },
+                  !calm && mood !== 'sleep' && mood !== 'happy' && BLINK,
+                ]}
+              >
                 {part([storkEye(mood)])}
               </Animated.View>
               {held && part(held)}
             </>,
           )}
-          <Animated.View style={[StyleSheet.absoluteFill, { transformOrigin: at(PIVOT.wing) }, fly && !calm && FLAP]}>{layer(PIVOT.wing, flap, part(PARTS.wing))}</Animated.View>
+          <Animated.View style={[StyleSheet.absoluteFill, { transformOrigin: at(PIVOT.wing) }, fly && !calm && FLAP]}>
+            {layer(PIVOT.wing, flap, part(PARTS.wing))}
+          </Animated.View>
         </Animated.View>
       </Animated.View>
     </View>

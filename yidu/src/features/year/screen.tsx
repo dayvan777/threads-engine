@@ -1,7 +1,20 @@
 import { Redirect, router } from 'expo-router';
 import { type ReactNode, useEffect, useMemo, useState } from 'react';
 import { type GestureResponderEvent, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
-import Animated, { Easing, FadeIn, FadeOut, ReduceMotion, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withRepeat, withSequence, withSpring, withTiming } from 'react-native-reanimated';
+import Animated, {
+  Easing,
+  FadeIn,
+  FadeOut,
+  ReduceMotion,
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withDelay,
+  withRepeat,
+  withSequence,
+  withSpring,
+  withTiming,
+} from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { Layer } from '@/art/cards';
 import { type YearPage, yearPages } from '@/art/cards/year';
@@ -18,8 +31,28 @@ import { type FieldColors, time, useTheme } from '@/theme';
 import { useYear } from './use-year';
 
 /** Кнопки на кольоровій сторінці: темні на світлому, білі на темному. */
-const ON_DARK: FieldColors = { bg: 'transparent', ink: '#FFFFFF', sub: '#FFFFFF', line: 'rgba(255,255,255,0.3)', chip: 'rgba(255,255,255,0.16)', chipEdge: 'rgba(0,0,0,0.22)', solid: '#FFCB3D', solidEdge: '#B98309', onSolid: '#161F30' };
-const ON_LIGHT: FieldColors = { bg: 'transparent', ink: '#161F30', sub: '#161F30', line: 'rgba(22,31,48,0.2)', chip: '#FFFFFF', chipEdge: '#C9C2B4', solid: '#2567DE', solidEdge: '#1948A3', onSolid: '#FFFFFF' };
+const ON_DARK: FieldColors = {
+  bg: 'transparent',
+  ink: '#FFFFFF',
+  sub: '#FFFFFF',
+  line: 'rgba(255,255,255,0.3)',
+  chip: 'rgba(255,255,255,0.16)',
+  chipEdge: 'rgba(0,0,0,0.22)',
+  solid: '#FFCB3D',
+  solidEdge: '#B98309',
+  onSolid: '#161F30',
+};
+const ON_LIGHT: FieldColors = {
+  bg: 'transparent',
+  ink: '#161F30',
+  sub: '#161F30',
+  line: 'rgba(22,31,48,0.2)',
+  chip: '#FFFFFF',
+  chipEdge: '#C9C2B4',
+  solid: '#2567DE',
+  solidEdge: '#1948A3',
+  onSolid: '#FFFFFF',
+};
 
 const ASPECT = 9 / 16;
 
@@ -74,43 +107,106 @@ function Story({ pages, index, onIndex }: { pages: YearPage[]; index: number; on
   const tint = { backgroundColor: page.sky, transitionProperty: 'backgroundColor', transitionDuration: time.slow } as const;
 
   return (
-    <Animated.View role="main" style={[{ flex: 1, alignItems: 'center', justifyContent: 'center' }, framed ? { backgroundColor: theme.paper } : tint]}>
+    <Animated.View
+      role="main"
+      style={[{ flex: 1, alignItems: 'center', justifyContent: 'center' }, framed ? { backgroundColor: theme.paper } : tint]}
+    >
       {framed && <Weave />}
-      <Animated.View style={[{ width, height, overflow: 'hidden' }, framed && { borderRadius: 32, borderCurve: 'continuous', boxShadow: `0px 6px 0px ${theme.edge}, ${theme.shadow}` }, tint]}>
-      <Animated.View key={page.id} entering={FadeIn.duration(time.base).reduceMotion(ReduceMotion.System)} exiting={FadeOut.duration(time.quick).reduceMotion(ReduceMotion.System)} style={StyleSheet.absoluteFill}>
-        {/* Низ сторінки тягнеться до краю екрана: дорога, стіл або сама тканина. */}
-        <View style={{ position: 'absolute', left: 0, right: 0, top: Math.max(top + cardHeight - 2, 0), bottom: 0, backgroundColor: page.ground }} />
-        <Pressable aria-hidden accessible={false} focusable={false} tabIndex={-1} onPress={tap} style={StyleSheet.absoluteFill}>
-          <View accessible accessibilityRole="image" accessibilityLabel={page.card.spoken} style={{ position: 'absolute', left: 0, top, width, height: cardHeight }}>
-            <Layers page={page} k={k} />
+      <Animated.View
+        style={[
+          { width, height, overflow: 'hidden' },
+          framed && { borderRadius: 32, borderCurve: 'continuous', boxShadow: `0px 6px 0px ${theme.edge}, ${theme.shadow}` },
+          tint,
+        ]}
+      >
+        <Animated.View
+          key={page.id}
+          entering={FadeIn.duration(time.base).reduceMotion(ReduceMotion.System)}
+          exiting={FadeOut.duration(time.quick).reduceMotion(ReduceMotion.System)}
+          style={StyleSheet.absoluteFill}
+        >
+          {/* Низ сторінки тягнеться до краю екрана: дорога, стіл або сама тканина. */}
+          <View
+            style={{
+              position: 'absolute',
+              left: 0,
+              right: 0,
+              top: Math.max(top + cardHeight - 2, 0),
+              bottom: 0,
+              backgroundColor: page.ground,
+            }}
+          />
+          <Pressable aria-hidden accessible={false} focusable={false} tabIndex={-1} onPress={tap} style={StyleSheet.absoluteFill}>
+            <View
+              accessible
+              accessibilityRole="image"
+              accessibilityLabel={page.card.spoken}
+              style={{ position: 'absolute', left: 0, top, width, height: cardHeight }}
+            >
+              <Layers page={page} k={k} />
+            </View>
+          </Pressable>
+        </Animated.View>
+
+        <View style={{ position: 'absolute', left: 0, right: 0, top: bar, paddingHorizontal: 16, gap: 10, pointerEvents: 'box-none' }}>
+          <View
+            accessible
+            accessibilityRole="progressbar"
+            accessibilityLabel={`Сторінка ${index + 1} з ${pages.length}`}
+            style={{ flexDirection: 'row', gap: 5 }}
+          >
+            {pages.map((p, i) => (
+              <View key={p.id} style={{ flex: 1, height: 5, borderRadius: 3, backgroundColor: on.ink, opacity: i <= index ? 1 : 0.28 }} />
+            ))}
           </View>
-        </Pressable>
-      </Animated.View>
-
-      <View style={{ position: 'absolute', left: 0, right: 0, top: bar, paddingHorizontal: 16, gap: 10, pointerEvents: 'box-none' }}>
-        <View accessible accessibilityRole="progressbar" accessibilityLabel={`Сторінка ${index + 1} з ${pages.length}`} style={{ flexDirection: 'row', gap: 5 }}>
-          {pages.map((p, i) => (
-            <View key={p.id} style={{ flex: 1, height: 5, borderRadius: 3, backgroundColor: on.ink, opacity: i <= index ? 1 : 0.28 }} />
-          ))}
+          <View style={{ flexDirection: 'row', justifyContent: 'flex-end' }}>
+            <IconButton icon="x" label="Закрити" keys="Esc" on={on} onPress={leave} />
+          </View>
         </View>
-        <View style={{ flexDirection: 'row', justifyContent: 'flex-end' }}>
-          <IconButton icon="x" label="Закрити" keys="Esc" on={on} onPress={leave} />
-        </View>
-      </View>
 
-      <View style={{ position: 'absolute', left: 0, right: 0, bottom: Math.max(framed ? 0 : insets.bottom, 16) + 4, paddingHorizontal: 20, flexDirection: 'row', gap: 10 }}>
-        {last ? (
-          <>
-            <Button style={{ flex: 1 }} on={on} kind="go" icon="share-fat-fill" label="Поділитись роком" onPress={() => router.push('/share?what=year&page=total')} />
-            <IconButton size={54} icon="arrow-counter-clockwise" label="Спочатку" on={on} onPress={() => onIndex(0)} />
-          </>
-        ) : (
-          <>
-            <IconButton size={54} icon="share-fat" label="Поділитись цією сторінкою" on={on} onPress={() => router.push(`/share?what=year&page=${page.id}`)} />
-            <Button style={{ flex: 1 }} on={on} kind="go" icon="arrow-right" label={index === 0 ? 'Поглянути' : 'Далі'} onPress={() => onIndex(index + 1)} />
-          </>
-        )}
-      </View>
+        <View
+          style={{
+            position: 'absolute',
+            left: 0,
+            right: 0,
+            bottom: Math.max(framed ? 0 : insets.bottom, 16) + 4,
+            paddingHorizontal: 20,
+            flexDirection: 'row',
+            gap: 10,
+          }}
+        >
+          {last ? (
+            <>
+              <Button
+                style={{ flex: 1 }}
+                on={on}
+                kind="go"
+                icon="share-fat-fill"
+                label="Поділитись роком"
+                onPress={() => router.push('/share?what=year&page=total')}
+              />
+              <IconButton size={54} icon="arrow-counter-clockwise" label="Спочатку" on={on} onPress={() => onIndex(0)} />
+            </>
+          ) : (
+            <>
+              <IconButton
+                size={54}
+                icon="share-fat"
+                label="Поділитись цією сторінкою"
+                on={on}
+                onPress={() => router.push(`/share?what=year&page=${page.id}`)}
+              />
+              <Button
+                style={{ flex: 1 }}
+                on={on}
+                kind="go"
+                icon="arrow-right"
+                label={index === 0 ? 'Поглянути' : 'Далі'}
+                onPress={() => onIndex(index + 1)}
+              />
+            </>
+          )}
+        </View>
       </Animated.View>
     </Animated.View>
   );
@@ -135,7 +231,14 @@ function Piece({ layer, k, delay, first }: { layer: Layer; k: number; delay: num
   const p = useSharedValue(moves ? 0 : 1);
   useEffect(() => {
     if (!moves) return;
-    p.set(withDelay(delay, move === 'sew' ? withTiming(1, { duration: 780, easing: Easing.bezier(0.3, 0, 0.2, 1) }) : withSpring(1, move === 'rise' ? SOFT : BOUNCE)));
+    p.set(
+      withDelay(
+        delay,
+        move === 'sew'
+          ? withTiming(1, { duration: 780, easing: Easing.bezier(0.3, 0, 0.2, 1) })
+          : withSpring(1, move === 'rise' ? SOFT : BOUNCE),
+      ),
+    );
   }, [p, delay, move, moves]);
   const [w, h] = [box.width * k, box.height * k];
   const far = move === 'drop' ? -box.y * k - h - 40 : 0;
@@ -145,7 +248,13 @@ function Piece({ layer, k, delay, first }: { layer: Layer; k: number; delay: num
     return {
       opacity: Math.min(1, v * 3),
       transform:
-        move === 'drop' ? [{ translateY: (1 - v) * far }, { rotate: `${(1 - v) * 24}deg` }] : move === 'pop' ? [{ scale: 0.5 + v * 0.5 }] : move === 'rise' ? [{ translateY: (1 - v) * 34 }] : [],
+        move === 'drop'
+          ? [{ translateY: (1 - v) * far }, { rotate: `${(1 - v) * 24}deg` }]
+          : move === 'pop'
+            ? [{ scale: 0.5 + v * 0.5 }]
+            : move === 'rise'
+              ? [{ translateY: (1 - v) * 34 }]
+              : [],
     };
   });
   // Число вишивається зліва направо: рамка їде слідом за голкою, а малюнок стоїть на місці.

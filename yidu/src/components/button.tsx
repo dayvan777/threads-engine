@@ -48,7 +48,12 @@ export function Button({ label, onPress, icon, kind = 'primary', size = 'm', on,
   const row: ViewStyle = { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 };
   if (kind === 'plain')
     return (
-      <Press {...rest} onPress={onPress} accessibilityLabel={label} style={[row, { minHeight: big ? 52 : HIT, paddingHorizontal: big ? 22 : 16, paddingVertical: big ? 14 : 10 }, style]}>
+      <Press
+        {...rest}
+        onPress={onPress}
+        accessibilityLabel={label}
+        style={[row, { minHeight: big ? 52 : HIT, paddingHorizontal: big ? 22 : 16, paddingVertical: big ? 14 : 10 }, style]}
+      >
         {inside(on?.ink ?? theme.ink)}
       </Press>
     );
@@ -98,7 +103,11 @@ export function IconButton({
   const base = { tip: label, onPress, accessibilityLabel: label, hitSlop: size < HIT ? (HIT - size) / 2 : undefined };
   if (kind === 'ghost')
     return (
-      <Press {...rest} {...base} style={[{ width: size, height: size, borderRadius: radius.full, alignItems: 'center', justifyContent: 'center' }, style]}>
+      <Press
+        {...rest}
+        {...base}
+        style={[{ width: size, height: size, borderRadius: radius.full, alignItems: 'center', justifyContent: 'center' }, style]}
+      >
         <Icon name={icon} size={iconSize} color={on?.ink ?? theme.sub} />
       </Press>
     );
@@ -110,7 +119,13 @@ export function IconButton({
       {...base}
       patch={{ ...colors, radius: radius.full, thick, plain: true }}
       // Біла кнопка на білій картці губить верхній край, тому має тонкий обідок.
-      face={{ width: size, height: size - thick, alignItems: 'center', justifyContent: 'center', ...(!on && kind === 'secondary' && { borderWidth: 1.5, borderColor: theme.line }) }}
+      face={{
+        width: size,
+        height: size - thick,
+        alignItems: 'center',
+        justifyContent: 'center',
+        ...(!on && kind === 'secondary' && { borderWidth: 1.5, borderColor: theme.line }),
+      }}
       style={[{ width: size }, style]}
     >
       <Icon name={icon} size={iconSize} color={ink} />
@@ -210,35 +225,38 @@ export function ChipRow({ children, label, lead }: { children: ReactNode; label:
   );
   return (
     <Reveal value={reveal}>
-    <ScrollView
-      ref={ref}
-      horizontal
-      onLayout={(e) => {
-        view.current.width = e.nativeEvent.layout.width;
-        bring();
-      }}
-      onScroll={(e) => {
-        view.current.offset = e.nativeEvent.contentOffset.x;
-      }}
-      scrollEventThrottle={32}
-      showsHorizontalScrollIndicator={false}
-      keyboardShouldPersistTaps="handled"
-      style={[{ marginHorizontal: -gutter, marginVertical: -RING, flexGrow: 0 }, WEB && ({ scrollPaddingLeft: gutter, scrollPaddingRight: gutter } as object)]}
-      contentContainerStyle={{ gap: 16, paddingHorizontal: gutter, paddingVertical: RING, alignItems: 'center' }}
-    >
-      {lead}
-      <View
-        role="radiogroup"
-        accessibilityLabel={label}
+      <ScrollView
+        ref={ref}
+        horizontal
         onLayout={(e) => {
-          view.current.origin = e.nativeEvent.layout.x;
+          view.current.width = e.nativeEvent.layout.width;
           bring();
         }}
-        style={{ flexDirection: 'row', gap: 8 }}
+        onScroll={(e) => {
+          view.current.offset = e.nativeEvent.contentOffset.x;
+        }}
+        scrollEventThrottle={32}
+        showsHorizontalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+        style={[
+          { marginHorizontal: -gutter, marginVertical: -RING, flexGrow: 0 },
+          WEB && ({ scrollPaddingLeft: gutter, scrollPaddingRight: gutter } as object),
+        ]}
+        contentContainerStyle={{ gap: 16, paddingHorizontal: gutter, paddingVertical: RING, alignItems: 'center' }}
       >
-        {children}
-      </View>
-    </ScrollView>
+        {lead}
+        <View
+          role="radiogroup"
+          accessibilityLabel={label}
+          onLayout={(e) => {
+            view.current.origin = e.nativeEvent.layout.x;
+            bring();
+          }}
+          style={{ flexDirection: 'row', gap: 8 }}
+        >
+          {children}
+        </View>
+      </ScrollView>
     </Reveal>
   );
 }

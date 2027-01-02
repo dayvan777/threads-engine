@@ -38,10 +38,21 @@ function Sample({ look, title, cell, on, locked, props, who, onPick }: SamplePro
   const c = usePocket();
   const size = Math.min(88, Math.floor(cell - RING * 2));
   const round = Math.round(size * 0.16);
-  const scene = useMemo(() => days({ ...props, plus: true, k: size / 170 }, { family: 'systemSmall', dark: theme.dark, plain: false, look, who }), [props, size, theme.dark, look, who]);
+  const scene = useMemo(
+    () => days({ ...props, plus: true, k: size / 170 }, { family: 'systemSmall', dark: theme.dark, plain: false, look, who }),
+    [props, size, theme.dark, look, who],
+  );
   return (
     <View style={{ width: cell, alignItems: 'center', gap: 4 }}>
-      <View style={{ padding: RING - 3, borderRadius: round + RING, borderCurve: 'continuous', borderWidth: 3, borderColor: on ? c.ink : 'transparent' }}>
+      <View
+        style={{
+          padding: RING - 3,
+          borderRadius: round + RING,
+          borderCurve: 'continuous',
+          borderWidth: 3,
+          borderColor: on ? c.ink : 'transparent',
+        }}
+      >
         <Press
           feel="tick"
           onPress={() => onPick(look)}
@@ -53,7 +64,22 @@ function Sample({ look, title, cell, on, locked, props, who, onPick }: SamplePro
           <Sewn scene={scene} width={size} height={size} radius={round} />
         </Press>
         {locked && (
-          <View style={{ position: 'absolute', right: -4, bottom: -4, width: 26, height: 26, borderRadius: 13, borderWidth: 2, borderColor: c.face, backgroundColor: theme.patch.yellow.face, alignItems: 'center', justifyContent: 'center', pointerEvents: 'none' }}>
+          <View
+            style={{
+              position: 'absolute',
+              right: -4,
+              bottom: -4,
+              width: 26,
+              height: 26,
+              borderRadius: 13,
+              borderWidth: 2,
+              borderColor: c.face,
+              backgroundColor: theme.patch.yellow.face,
+              alignItems: 'center',
+              justifyContent: 'center',
+              pointerEvents: 'none',
+            }}
+          >
             <Icon name="lock-simple-fill" size={14} color={theme.patch.yellow.ink} />
           </View>
         )}

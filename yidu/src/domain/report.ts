@@ -32,10 +32,21 @@ export function stayReport(trips: readonly Trip[], traveler: Traveler, today: Da
       .map((s) => ({ start: s.start, end: Math.min(s.end, today) })),
     today,
   );
-  return { rows, papers: permitsOf(traveler).map(paper), used, left: Math.max(0, LIMIT - used), over: Math.max(0, used - LIMIT), from, to: today };
+  return {
+    rows,
+    papers: permitsOf(traveler).map(paper),
+    used,
+    left: Math.max(0, LIMIT - used),
+    over: Math.max(0, used - LIMIT),
+    from,
+    to: today,
+  };
 }
 
-const KIND = { protection: ['Тимчасовий захист', 'Temporary protection'], residence: ['Посвідка або віза D', 'Residence permit or D visa'] } as const;
+const KIND = {
+  protection: ['Тимчасовий захист', 'Temporary protection'],
+  residence: ['Посвідка або віза D', 'Residence permit or D visa'],
+} as const;
 function paper({ kind, country: code, since, until }: Permit): string {
   const [uk, en] = KIND[kind];
   const [from, to] = [since, until].map((iso) => iso && date(toDay(iso)));
@@ -65,7 +76,9 @@ export function reportText(report: Report, traveler: Traveler): string {
     '',
     `Використано ${report.used} з 90 днів, ${report.over ? `перевищено на ${report.over}` : `лишилось ${report.left}`}.`,
     `Used ${report.used} of 90 days, ${report.over ? `${report.over} over the limit` : `${report.left} left`}.`,
-    ...(report.papers.length ? ['', 'Дні за цим документом не рахуються / Days covered by this document are not counted:', ...report.papers] : []),
+    ...(report.papers.length
+      ? ['', 'Дні за цим документом не рахуються / Days covered by this document are not counted:', ...report.papers]
+      : []),
     '',
     'Записи веде сам мандрівник. Це не офіційний документ. / Kept by the traveller. Not an official document.',
   ].join('\n');

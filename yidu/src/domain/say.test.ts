@@ -3,7 +3,17 @@ import { sayAnswer, sayForecast, sayPerson, sayPlan, sayRoom, sayShort, sayTea, 
 import { checkPlan, type Overview, type Room, type Traveler, type Trip } from './travel';
 
 const TODAY = toDay('2026-12-25');
-const base: Overview = { state: 'go', days: 55, until: TODAY + 54, used: 35, inside: false, over: 0, leaveBy: null, opensOn: null, why: 'days' };
+const base: Overview = {
+  state: 'go',
+  days: 55,
+  until: TODAY + 54,
+  used: 35,
+  inside: false,
+  over: 0,
+  leaveBy: null,
+  opensOn: null,
+  why: 'days',
+};
 
 it('вдома: скільки можна і до якого дня', () => {
   expect(sayAnswer(base, TODAY, TODAY)).toEqual({
@@ -29,7 +39,11 @@ it('останній день називає останнім', () => {
 
 it('інший день посеред поїздки: теж «лишатись»', () => {
   const inside: Overview = { ...base, inside: true, days: 21 };
-  expect(sayAnswer({ ...inside, until: TODAY + 31 }, TODAY + 10, TODAY)).toEqual({ headline: '4 січня можна лишатись ще', number: 21, line: 'день, до 25 січня' });
+  expect(sayAnswer({ ...inside, until: TODAY + 31 }, TODAY + 10, TODAY)).toEqual({
+    headline: '4 січня можна лишатись ще',
+    number: 21,
+    line: 'день, до 25 січня',
+  });
   expect(sayAnswer({ ...inside, until: TODAY + 11 }, TODAY - 10, TODAY).headline).toBe('15 грудня можна було лишатись ще');
   expect(sayAnswer({ ...inside, days: 0, until: TODAY + 10 }, TODAY + 10, TODAY).line).toBe('днів. 4 січня останній день');
 });
@@ -61,10 +75,18 @@ it('перевищення', () => {
 
 it('перевищення на шкалі попереду: коли це станеться і коли треба виїхати', () => {
   const over: Overview = { ...base, state: 'stop', days: 0, until: null, inside: true, used: 95, over: 5, leaveBy: TODAY + 20 };
-  expect(sayAnswer(over, TODAY + 25, TODAY)).toEqual({ headline: '19 січня буде понад ліміт', number: 5, line: 'днів. Виїхати треба до 14 січня' });
+  expect(sayAnswer(over, TODAY + 25, TODAY)).toEqual({
+    headline: '19 січня буде понад ліміт',
+    number: 5,
+    line: 'днів. Виїхати треба до 14 січня',
+  });
   // Ліміт перевищено вже сьогодні: доброго дня попереду немає.
   expect(sayAnswer({ ...over, leaveBy: null }, TODAY + 25, TODAY).line).toBe('днів. Плануй виїзд якнайшвидше');
-  expect(sayAnswer({ ...over, leaveBy: null }, TODAY - 5, TODAY)).toEqual({ headline: '20 грудня було понад ліміт', number: 5, line: 'днів' });
+  expect(sayAnswer({ ...over, leaveBy: null }, TODAY - 5, TODAY)).toEqual({
+    headline: '20 грудня було понад ліміт',
+    number: 5,
+    line: 'днів',
+  });
 });
 
 describe('коли тримає паспорт, а не дні', () => {
@@ -77,7 +99,11 @@ describe('коли тримає паспорт, а не дні', () => {
   });
   it("в'їхати вже не можна: чекати нема чого, потрібен новий", () => {
     const closed: Overview = { ...base, state: 'stop', days: 0, until: null, why: 'passport' };
-    expect(sayAnswer(closed, TODAY, TODAY)).toEqual({ headline: 'З цим паспортом можна бути', number: 0, line: 'днів. Потрібен новий паспорт' });
+    expect(sayAnswer(closed, TODAY, TODAY)).toEqual({
+      headline: 'З цим паспортом можна бути',
+      number: 0,
+      line: 'днів. Потрібен новий паспорт',
+    });
     expect(sayShort(closed)).toBe('потрібен новий паспорт');
   });
 });
@@ -95,12 +121,21 @@ it('коротка відповідь для списків і віджета', 
 
 describe('план словами', () => {
   const person = (id: string, name: string, extra: Partial<Traveler> = {}): Traveler => ({
-    id, name, child: false, status: { kind: 'visaFree' }, passport: {}, ...extra,
+    id,
+    name,
+    child: false,
+    status: { kind: 'visaFree' },
+    passport: {},
+    ...extra,
   });
   const olena = person('olena', 'Олена');
   const sofiika = person('sofiika', 'Софійка', { passport: { expires: '2027-03-31' } });
   const been = (id: string, from: number, to: number): Trip => ({
-    id: `${id}${from}`, travelerIds: [id], country: 'PL', start: toISO(TODAY + from), end: toISO(TODAY + to),
+    id: `${id}${from}`,
+    travelerIds: [id],
+    country: 'PL',
+    start: toISO(TODAY + from),
+    end: toISO(TODAY + to),
   });
   const plan = (travelers: Traveler[], trips: Trip[] = [], from = 9, to = 16) =>
     checkPlan({ trips, travelers, country: 'AT', start: TODAY + from, end: TODAY + to, today: TODAY });
@@ -164,7 +199,13 @@ describe('план словами', () => {
   });
 
   describe('людина ще в іншій поїздці', () => {
-    const there = (who: string[], from: number, country: Trip['country'] = 'PL'): Trip => ({ id: `here${who}`, travelerIds: who, country, start: toISO(TODAY + from), end: null });
+    const there = (who: string[], from: number, country: Trip['country'] = 'PL'): Trip => ({
+      id: `here${who}`,
+      travelerIds: who,
+      country,
+      start: toISO(TODAY + from),
+      end: null,
+    });
     const andrii = person('andrii', 'Андрій');
 
     it('можна, якщо виїхати вчасно', () => {
@@ -186,7 +227,10 @@ describe('план словами', () => {
     it('у різних країнах: називає найраніший день, а подробиці в кожного свої', () => {
       const check = plan([olena, andrii], [there(['olena'], -39), there(['andrii'], -29, 'DE')], 40, 69);
       expect(sayPlan(check)).toEqual({ title: 'Можна, якщо виїхати до 14 січня', line: 'Олена та Андрій: виїхати до 14 січня' });
-      expect(check.people.map((p) => sayPerson(p)[1])).toEqual(['якщо виїхати з Польщі до 14 січня', 'якщо виїхати з Німеччини до 24 січня']);
+      expect(check.people.map((p) => sayPerson(p)[1])).toEqual([
+        'якщо виїхати з Польщі до 14 січня',
+        'якщо виїхати з Німеччини до 24 січня',
+      ]);
     });
 
     it('не вистачає навіть тоді', () => {
@@ -215,7 +259,9 @@ describe('підказка до чисел під датами', () => {
 
   it('хто ще в поїздці, для того числа мають умову', () => {
     expect(sayRoom([room(50)], TODAY, 1, ['PL'])).toBe('Під датою: скільки днів можна бути, якщо виїхати з Польщі сьогодні');
-    expect(sayRoom([room(8), room(22)], TODAY, 2, ['PL'])).toBe('Під датою: скільки днів можна, якщо виїхати з Польщі сьогодні. Найменше має Андрій');
+    expect(sayRoom([room(8), room(22)], TODAY, 2, ['PL'])).toBe(
+      'Під датою: скільки днів можна, якщо виїхати з Польщі сьогодні. Найменше має Андрій',
+    );
   });
 
   it('хто де, а виїхати треба всім: країн не перелічує', () => {
@@ -223,7 +269,10 @@ describe('підказка до чисел під датами', () => {
   });
 
   it('посвідка знімає межу: числа шукати нема чого', () => {
-    const permit = (kind: 'protection' | 'residence') => ({ ...room(Infinity), who: { ...who('Андрій'), status: { kind, country: 'PL' as const } } });
+    const permit = (kind: 'protection' | 'residence') => ({
+      ...room(Infinity),
+      who: { ...who('Андрій'), status: { kind, country: 'PL' as const } },
+    });
     expect(sayRoom([permit('residence')], TODAY, 1)).toBe('Обмеження немає, поки діє посвідка');
     expect(sayRoom([permit('protection')], TODAY, 1, ['DE'])).toBe('Обмеження немає, поки діє захист');
     // Далі числа вже є: строк посвідки закінчиться.
@@ -280,8 +329,11 @@ describe('що каже Клек біля торби', () => {
     expect(at(['stay', 'passport'])).toBe('Паспорт на місці. Перевірено всьоме');
     expect(at(['passport', 'food'])).toBe('Торбу з їжею не обговорюємо. Її беремо');
   });
-  it('про звичайну річ мовчить про неї, а каже про торбу', () => expect(at(['passport', 'money'])).toBe('Картата сумка бачила більше країн, ніж паспорт'));
-  it('усе зібрано', () => expect(at(Array.from({ length: 12 }, (_, i) => `x${i}`))).toBe('Торба закрилась. Не питай як. Просто не відкривай'));
+  it('про звичайну річ мовчить про неї, а каже про торбу', () =>
+    expect(at(['passport', 'money'])).toBe('Картата сумка бачила більше країн, ніж паспорт'));
+  it('усе зібрано', () =>
+    expect(at(Array.from({ length: 12 }, (_, i) => `x${i}`))).toBe('Торба закрилась. Не питай як. Просто не відкривай'));
   it('у день виїзду кличе присісти', () => expect(at(['passport'], { left: 0 })).toBe('Посидьмо хвилинку. Паспорт? Вода? Їдьмо'));
-  it('напередодні нагадує про ранок', () => expect(at(['money'], { left: 1 })).toBe('Виїзд о п’ятій. Підйом о четвертій. Сон — як вийде'.replace('’', "'")));
+  it('напередодні нагадує про ранок', () =>
+    expect(at(['money'], { left: 1 })).toBe('Виїзд о п’ятій. Підйом о четвертій. Сон — як вийде'.replace('’', "'")));
 });

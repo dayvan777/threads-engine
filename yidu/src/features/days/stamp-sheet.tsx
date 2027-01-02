@@ -60,12 +60,23 @@ export function StampSheet() {
     leave();
   };
 
-  const rows = chosen.map((t) => ({ t, o: overview(after.trips, t, today, today), free: !out && !countsFor(code, t, { start: on, end: on }) }));
+  const rows = chosen.map((t) => ({
+    t,
+    o: overview(after.trips, t, today, today),
+    free: !out && !countsFor(code, t, { start: on, end: on }),
+  }));
   // У шапці той, чий екран відкрито, а як він не їде, то перший із вибраних.
   const lead = rows.find((r) => r.t.id === me.id) ?? rows[0];
   const state = lead?.free ? 'go' : (lead?.o.state ?? 'go');
   const from = out ? (closing[0]?.country ?? code) : code;
-  const seed = { seed: `${from}${out}`, code: from, start: out ? (earliest ?? on) : on, end: out ? on : null, count: out ? on - (earliest ?? on) + 1 : today - on + 1, transport: out ? closing[0]?.transport : transport };
+  const seed = {
+    seed: `${from}${out}`,
+    code: from,
+    start: out ? (earliest ?? on) : on,
+    end: out ? on : null,
+    count: out ? on - (earliest ?? on) + 1 : today - on + 1,
+    transport: out ? closing[0]?.transport : transport,
+  };
 
   return (
     <Sheet
@@ -78,10 +89,24 @@ export function StampSheet() {
             {...(!lead
               ? { headline: out ? 'Хто виїжджає?' : "Хто в'їжджає?", line: 'Вибери хоча б одну людину' }
               : lead.free
-                ? { headline: `${capitalize(country(code).in)} дні не рахуються`, line: `${lead.t.name}: тут діє ${permitsOn(lead.t, today).find((p) => p.country === code)?.kind === 'protection' ? 'захист' : 'документ'}` }
+                ? {
+                    headline: `${capitalize(country(code).in)} дні не рахуються`,
+                    line: `${lead.t.name}: тут діє ${permitsOn(lead.t, today).find((p) => p.country === code)?.kind === 'protection' ? 'захист' : 'документ'}`,
+                  }
                 : sayAnswer(lead.o, today, today))}
             aside={
-              <View style={{ width: 148, paddingVertical: 14, alignItems: 'center', borderRadius: radius.m, borderCurve: 'continuous', backgroundColor: theme.patch.linen.face, boxShadow: `0px 4px 0px ${theme.scene[state].under}`, transform: [{ rotate: '4deg' }] }}>
+              <View
+                style={{
+                  width: 148,
+                  paddingVertical: 14,
+                  alignItems: 'center',
+                  borderRadius: radius.m,
+                  borderCurve: 'continuous',
+                  backgroundColor: theme.patch.linen.face,
+                  boxShadow: `0px 4px 0px ${theme.scene[state].under}`,
+                  transform: [{ rotate: '4deg' }],
+                }}
+              >
                 <Stamp {...seed} state="past" straight width={124} under={theme.patch.linen.face} />
               </View>
             }
@@ -103,19 +128,14 @@ export function StampSheet() {
       <Field label="День" hint={on === today ? 'Сьогоднішній день уже рахується.' : undefined}>
         <Chips label="День">
           <Chip label="Сьогодні" selected={!other && on === today} onPress={() => (setDay(today), setOther(false))} />
-          {(earliest ?? 0) < today && <Chip label="Вчора" selected={!other && on === today - 1} onPress={() => (setDay(today - 1), setOther(false))} />}
-          {(earliest ?? 0) < today && <Chip icon="calendar-blank" label={other ? dayMonth(on) : 'Інший'} selected={other} onPress={() => setOther(true)} />}
+          {(earliest ?? 0) < today && (
+            <Chip label="Вчора" selected={!other && on === today - 1} onPress={() => (setDay(today - 1), setOther(false))} />
+          )}
+          {(earliest ?? 0) < today && (
+            <Chip icon="calendar-blank" label={other ? dayMonth(on) : 'Інший'} selected={other} onPress={() => setOther(true)} />
+          )}
         </Chips>
-        {other && (
-          <Calendar
-            value={{ start: on, end: on }}
-            onPick={setDay}
-            today={today}
-            max={today}
-            min={earliest}
-            initial={on}
-          />
-        )}
+        {other && <Calendar value={{ start: on, end: on }} onPick={setDay} today={today} max={today} min={earliest} initial={on} />}
       </Field>
       {!out && (
         <Field label="Чим їдеш">
@@ -125,7 +145,12 @@ export function StampSheet() {
       {rows.length > 1 && (
         <List>
           {rows.map(({ t, o, free }) => (
-            <Row key={t.id} lead={<DayPatch o={o} />} title={t.name} subtitle={free ? `${country(code).in} дні не рахуються` : sayShort(o)} />
+            <Row
+              key={t.id}
+              lead={<DayPatch o={o} />}
+              title={t.name}
+              subtitle={free ? `${country(code).in} дні не рахуються` : sayShort(o)}
+            />
           ))}
         </List>
       )}

@@ -8,12 +8,21 @@ import { useStore } from '@/state/store';
 jest.mock('expo-notifications', () => require('@/testing/notifications').module);
 
 /** Щойно всіх спитали, тож екран сам нікуди не піде. */
-const asked = Object.fromEntries(['granica', ...['PL', 'SK', 'HU', 'RO', 'MD'].map((code) => `${code}:car:in`)].map((name) => [name, Date.now()]));
+const asked = Object.fromEntries(
+  ['granica', ...['PL', 'SK', 'HU', 'RO', 'MD'].map((code) => `${code}:car:in`)].map((name) => [name, Date.now()]),
+);
 
 describe('додому без жодного показання: екран каже, хто саме мовчить', () => {
   const open = async (live: Partial<ReturnType<typeof useLive.getState>>) => {
     const data = demoData(today());
-    useStore.setState({ ...data, reports: [], settings: { ...data.settings, sample: false, mode: 'car', direction: 'in' }, drafts: {}, onboarded: true, ready: true });
+    useStore.setState({
+      ...data,
+      reports: [],
+      settings: { ...data.settings, sample: false, mode: 'car', direction: 'in' },
+      drafts: {},
+      onboarded: true,
+      ready: true,
+    });
     useLive.setState({ key: null, readings: [], askedAt: asked, loading: false, problem: null, polishDown: false, ...live });
     await renderRouter('./src/app', { initialUrl: '/border' });
   };

@@ -12,9 +12,7 @@ export type Restored = { ok: true; data: Data } | { ok: false; reason: 'format' 
 const readReport = (x: unknown): QueueReport | null => {
   if (!isObj(x) || !isText(x.crossingId) || typeof x.minutes !== 'number' || typeof x.at !== 'number') return null;
   const mode = oneOf(x.mode, MODES);
-  return mode
-    ? { crossingId: x.crossingId, mode, direction: x.direction === 'in' ? 'in' : 'out', minutes: x.minutes, at: x.at }
-    : null;
+  return mode ? { crossingId: x.crossingId, mode, direction: x.direction === 'in' ? 'in' : 'out', minutes: x.minutes, at: x.at } : null;
 };
 
 const readSettings = (x: unknown): Settings => {
@@ -54,7 +52,9 @@ export function readData(x: unknown): Data | null {
   return {
     travelers,
     activeId: isText(x.activeId) && people.has(x.activeId) ? x.activeId : travelers[0].id,
-    trips: list(x.trips).map((t) => readTrip(t, people)).filter(present),
+    trips: list(x.trips)
+      .map((t) => readTrip(t, people))
+      .filter(present),
     checks,
     reports: list(x.reports).map(readReport).filter(present),
     queue: queue && {

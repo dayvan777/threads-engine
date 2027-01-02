@@ -20,10 +20,24 @@ export const WAYS: { value: Direction; label: string }[] = [
 const INSET = 4;
 
 /** Чим їдеш: три іконки в один рядок, назва лише у вибраної. `quiet`: назва вже є поруч, у картці. */
-export function ModeSwitch({ value, options = MODES, onChange, quiet }: { value: Mode; options?: typeof MODES; onChange: (mode: Mode) => void; quiet?: boolean }) {
+export function ModeSwitch({
+  value,
+  options = MODES,
+  onChange,
+  quiet,
+}: {
+  value: Mode;
+  options?: typeof MODES;
+  onChange: (mode: Mode) => void;
+  quiet?: boolean;
+}) {
   const theme = useTheme();
   return (
-    <View role="radiogroup" accessibilityLabel="Чим їдеш" style={{ flexDirection: 'row', padding: INSET, borderRadius: radius.l, borderCurve: 'continuous', backgroundColor: theme.fillStrong }}>
+    <View
+      role="radiogroup"
+      accessibilityLabel="Чим їдеш"
+      style={{ flexDirection: 'row', padding: INSET, borderRadius: radius.l, borderCurve: 'continuous', backgroundColor: theme.fillStrong }}
+    >
       {options.map((o) => {
         const on = o.value === value;
         return (
@@ -48,7 +62,20 @@ export function ModeSwitch({ value, options = MODES, onChange, quiet }: { value:
             }}
           >
             {on && (
-              <View aria-hidden style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 3, borderRadius: radius.m, borderCurve: 'continuous', backgroundColor: theme.patch.linen.face, boxShadow: `0px 3px 0px ${theme.patch.linen.edge}` }}>
+              <View
+                aria-hidden
+                style={{
+                  position: 'absolute',
+                  left: 0,
+                  right: 0,
+                  top: 0,
+                  bottom: 3,
+                  borderRadius: radius.m,
+                  borderCurve: 'continuous',
+                  backgroundColor: theme.patch.linen.face,
+                  boxShadow: `0px 3px 0px ${theme.patch.linen.edge}`,
+                }}
+              >
                 <Seam color={theme.patch.linen.seam} radius={radius.m} inset={3} />
               </View>
             )}
@@ -86,7 +113,13 @@ export function WaySwitch({ value, onChange }: { value: Direction; onChange: (di
       <T v="smallStrong" color={ink} numberOfLines={1}>
         {now.label}
       </T>
-      <Animated.View style={{ transitionProperty: 'transform', transitionDuration: time.base, transform: [{ rotate: value === 'in' ? '180deg' : '0deg' }] }}>
+      <Animated.View
+        style={{
+          transitionProperty: 'transform',
+          transitionDuration: time.base,
+          transform: [{ rotate: value === 'in' ? '180deg' : '0deg' }],
+        }}
+      >
         <Icon name="arrow-right" size={18} color={ink} />
       </Animated.View>
     </Press>

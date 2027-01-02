@@ -1,6 +1,15 @@
 import { memo, type ReactNode, useEffect, useMemo, useState } from 'react';
 import { View } from 'react-native';
-import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withSequence, withSpring, withTiming } from 'react-native-reanimated';
+import Animated, {
+  Easing,
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withDelay,
+  withSequence,
+  withSpring,
+  withTiming,
+} from 'react-native-reanimated';
 import { type Band, hem, rushnyk, type RushnykTrip } from '@/art/rushnyk';
 import { sewButton } from '@/art/scene';
 import type { Art } from '@/art/shape';
@@ -45,7 +54,13 @@ export function Rushnyk({ rows, style, width, onOpen, top, sew, children }: Prop
   // Полотно легко гойдається, коли екран відкрили.
   const sway = useSharedValue(0);
   useEffect(() => {
-    if (!calm) sway.set(withSequence(withTiming(0.7, { duration: 420, easing: Easing.out(Easing.quad) }), withSpring(0, { damping: 5, stiffness: 28, mass: 1 })));
+    if (!calm)
+      sway.set(
+        withSequence(
+          withTiming(0.7, { duration: 420, easing: Easing.out(Easing.quad) }),
+          withSpring(0, { damping: 5, stiffness: 28, mass: 1 }),
+        ),
+      );
   }, [calm, sway]);
   const hang = useAnimatedStyle(() => ({ transform: [{ rotate: `${sway.get()}deg` }] }));
   return (
@@ -54,13 +69,24 @@ export function Rushnyk({ rows, style, width, onOpen, top, sew, children }: Prop
       <Animated.View style={[{ marginTop: -ROD / 2, marginHorizontal: 8, transformOrigin: 'top' }, hang]}>
         <View style={{ backgroundColor: style.cloth, paddingTop: ROD / 2 + 4 }}>
           {/* Складка під жердкою. */}
-          <View aria-hidden style={{ position: 'absolute', left: 0, right: 0, top: 0, height: ROD, backgroundColor: 'rgba(80,58,30,0.16)' }} />
+          <View
+            aria-hidden
+            style={{ position: 'absolute', left: 0, right: 0, top: 0, height: ROD, backgroundColor: 'rgba(80,58,30,0.16)' }}
+          />
           {top}
           {children}
           {rows.length > 0 && (
             <View style={{ height }}>
               {bands.map((band, i) => (
-                <Strip key={band.id} band={band} row={rows[i]} width={cloth} cell={cell} onOpen={onOpen} sew={sew === true && i === 0 && !calm} />
+                <Strip
+                  key={band.id}
+                  band={band}
+                  row={rows[i]}
+                  width={cloth}
+                  cell={cell}
+                  onOpen={onOpen}
+                  sew={sew === true && i === 0 && !calm}
+                />
               ))}
             </View>
           )}
@@ -88,7 +114,21 @@ function Rod({ width }: { width: number }) {
   );
 }
 
-const Strip = memo(function Strip({ band, row, width, cell, onOpen, sew }: { band: Band; row: RushnykRow; width: number; cell: number; onOpen?: (id: string) => void; sew: boolean }) {
+const Strip = memo(function Strip({
+  band,
+  row,
+  width,
+  cell,
+  onOpen,
+  sew,
+}: {
+  band: Band;
+  row: RushnykRow;
+  width: number;
+  cell: number;
+  onOpen?: (id: string) => void;
+  sew: boolean;
+}) {
   const shown = useSharedValue(sew ? 0 : 1);
   const [sewing, setSewing] = useState(sew);
   useEffect(() => {
@@ -98,15 +138,31 @@ const Strip = memo(function Strip({ band, row, width, cell, onOpen, sew }: { ban
     return () => clearTimeout(timer);
   }, [sew, shown]);
   const curtain = useAnimatedStyle(() => ({ width: Math.ceil((shown.get() * width) / cell) * cell }));
-  const needle = useAnimatedStyle(() => ({ opacity: shown.get() >= 1 ? 0 : 1, transform: [{ translateX: shown.get() * width - 6 }, { translateY: Math.sin(shown.get() * 60) * 7 }, { rotate: '-38deg' }] }));
-  const art = useMemo<Art[]>(() => [...band.art, { d: band.daysPath, stroke: band.daysColor, width: Math.max(1, cell * 0.42) }], [band, cell]);
+  const needle = useAnimatedStyle(() => ({
+    opacity: shown.get() >= 1 ? 0 : 1,
+    transform: [{ translateX: shown.get() * width - 6 }, { translateY: Math.sin(shown.get() * 60) * 7 }, { rotate: '-38deg' }],
+  }));
+  const art = useMemo<Art[]>(
+    () => [...band.art, { d: band.daysPath, stroke: band.daysColor, width: Math.max(1, cell * 0.42) }],
+    [band, cell],
+  );
   const box = { x: 0, y: band.y, width, height: band.height };
   const inside = (
     <>
       <Animated.View style={[{ height: band.height, overflow: 'hidden' }, curtain]}>
         <Picture art={art} box={box} width={width} height={band.height} />
       </Animated.View>
-      <View style={{ position: 'absolute', left: 14, right: 14, top: band.textY - band.y - 15, flexDirection: 'row', justifyContent: 'space-between', gap: 12 }}>
+      <View
+        style={{
+          position: 'absolute',
+          left: 14,
+          right: 14,
+          top: band.textY - band.y - 15,
+          flexDirection: 'row',
+          justifyContent: 'space-between',
+          gap: 12,
+        }}
+      >
         <T v="smallStrong" color={CLOTH_INK} numberOfLines={1} maxFontSizeMultiplier={1.15} style={{ lineHeight: 20, flexShrink: 1 }}>
           {row.label}
         </T>

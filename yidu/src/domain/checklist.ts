@@ -48,7 +48,13 @@ export function checklistFor(trip: Trip, people: readonly Traveler[]): CheckItem
   const place = country(trip.country);
   const car = trip.transport === 'car';
   const items: (CheckItem | false)[] = [
-    trip.country === 'GB' && { id: 'visa', when: 'ahead', title: `Віза ${place.to}`, hint: 'Безвізу з цією країною немає', article: 'outside' },
+    trip.country === 'GB' && {
+      id: 'visa',
+      when: 'ahead',
+      title: `Віза ${place.to}`,
+      hint: 'Безвізу з цією країною немає',
+      article: 'outside',
+    },
     {
       id: 'passport',
       when: 'bag',
@@ -57,7 +63,13 @@ export function checklistFor(trip: Trip, people: readonly Traveler[]): CheckItem
       alert: passportAlert(trip, people),
       article: 'questions',
     },
-    people.some((p) => p.child) && { id: 'birth', when: 'bag', title: 'Свідоцтво про народження дитини', hint: 'До 16 років разом із паспортом', article: 'leaving' },
+    people.some((p) => p.child) && {
+      id: 'birth',
+      when: 'bag',
+      title: 'Свідоцтво про народження дитини',
+      hint: 'До 16 років разом із паспортом',
+      article: 'leaving',
+    },
     people.some((p) => permitsOn(p, tripStart(trip)).length > 0) && {
       id: 'status',
       when: 'bag',
@@ -65,20 +77,78 @@ export function checklistFor(trip: Trip, people: readonly Traveler[]): CheckItem
       hint: 'На кордоні покажи разом із паспортом',
       article: 'protection',
     },
-    people.some((p) => !p.child) && { id: 'military', when: 'bag', title: 'Військово-обліковий документ', hint: 'Якщо їде чоловік 18–59 років', article: 'leaving' },
+    people.some((p) => !p.child) && {
+      id: 'military',
+      when: 'bag',
+      title: 'Військово-обліковий документ',
+      hint: 'Якщо їде чоловік 18–59 років',
+      article: 'leaving',
+    },
     { id: 'stay', when: 'ahead', title: 'Адреса житла', hint: 'Бронювання або адреса людини, до якої їдеш', article: 'questions' },
     { id: 'money', when: 'bag', title: 'Картка й трохи готівки', hint: MONEY[trip.country], article: 'questions' },
-    { id: 'insurance', when: 'ahead', title: 'Медична страховка', hint: place.schengen ? 'Для безвізу не вимога закону, але можуть спитати' : undefined, article: 'questions', shop: 'insurance' },
-    { id: 'return', when: 'ahead', title: 'Квиток назад або дата виїзду', hint: 'Відповідь на питання «на скільки днів»', shop: trip.transport === 'bus' ? 'bus' : undefined },
-    car && { id: 'green-card', when: 'ahead', title: 'Зелена картка', hint: 'Діє з наступного дня після покупки', article: 'car', shop: 'green-card' },
-    car && { id: 'licence', when: 'ahead', title: 'Пластикові посвідчення водія і техпаспорт', hint: 'Дії за кордоном замало', article: 'car' },
-    car && trip.country !== 'PL' && { id: 'vignette', when: 'ahead', title: 'Віньєтки на всі країни дороги', hint: 'У Польщі для легкових не потрібна', article: 'car' },
+    {
+      id: 'insurance',
+      when: 'ahead',
+      title: 'Медична страховка',
+      hint: place.schengen ? 'Для безвізу не вимога закону, але можуть спитати' : undefined,
+      article: 'questions',
+      shop: 'insurance',
+    },
+    {
+      id: 'return',
+      when: 'ahead',
+      title: 'Квиток назад або дата виїзду',
+      hint: 'Відповідь на питання «на скільки днів»',
+      shop: trip.transport === 'bus' ? 'bus' : undefined,
+    },
+    car && {
+      id: 'green-card',
+      when: 'ahead',
+      title: 'Зелена картка',
+      hint: 'Діє з наступного дня після покупки',
+      article: 'car',
+      shop: 'green-card',
+    },
+    car && {
+      id: 'licence',
+      when: 'ahead',
+      title: 'Пластикові посвідчення водія і техпаспорт',
+      hint: 'Дії за кордоном замало',
+      article: 'car',
+    },
+    car &&
+      trip.country !== 'PL' && {
+        id: 'vignette',
+        when: 'ahead',
+        title: 'Віньєтки на всі країни дороги',
+        hint: 'У Польщі для легкових не потрібна',
+        article: 'car',
+      },
     car && { id: 'kit', when: 'bag', title: 'Знак, аптечка, вогнегасник, жилети', article: 'car' },
-    !car && trip.transport !== 'foot' && { id: 'ticket', when: 'bag', title: 'Квиток, збережений у телефоні', hint: "На кордоні може не бути зв'язку" },
-    trip.transport === 'bus' && place.eu && { id: 'food', when: 'bag', title: 'Вода і їжа на чергу', hint: "Без м'яса й молочного, їх заберуть", article: 'customs' },
+    !car &&
+      trip.transport !== 'foot' && {
+        id: 'ticket',
+        when: 'bag',
+        title: 'Квиток, збережений у телефоні',
+        hint: "На кордоні може не бути зв'язку",
+      },
+    trip.transport === 'bus' &&
+      place.eu && { id: 'food', when: 'bag', title: 'Вода і їжа на чергу', hint: "Без м'яса й молочного, їх заберуть", article: 'customs' },
     { id: 'meds', when: 'bag', title: 'Ліки, які приймаєш', hint: 'Разом із рецептом', article: 'customs' },
-    place.eu && { id: 'roaming', when: 'ahead', title: 'Роумінг у тарифі', hint: 'У ЄС діє домашній, але не на архівних тарифах', article: 'phone' },
-    place.eu && { id: 'exit-stamp', when: 'border', title: 'Штамп на виїзді з України', hint: 'Попроси, якщо можеш податись на захист', article: 'leaving' },
+    place.eu && {
+      id: 'roaming',
+      when: 'ahead',
+      title: 'Роумінг у тарифі',
+      hint: 'У ЄС діє домашній, але не на архівних тарифах',
+      article: 'phone',
+    },
+    place.eu && {
+      id: 'exit-stamp',
+      when: 'border',
+      title: 'Штамп на виїзді з України',
+      hint: 'Попроси, якщо можеш податись на захист',
+      article: 'leaving',
+    },
   ];
   return items.filter((x) => x !== false);
 }

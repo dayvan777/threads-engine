@@ -34,7 +34,10 @@ it('новий список повністю замінює старий, нав
 });
 
 it('збій системи одного разу не зупиняє наступні', async () => {
-  const cancel = jest.spyOn(jest.requireMock('expo-notifications') as { cancelAllScheduledNotificationsAsync: () => Promise<void> }, 'cancelAllScheduledNotificationsAsync');
+  const cancel = jest.spyOn(
+    jest.requireMock('expo-notifications') as { cancelAllScheduledNotificationsAsync: () => Promise<void> },
+    'cancelAllScheduledNotificationsAsync',
+  );
   cancel.mockRejectedValueOnce(new Error('busy'));
   await schedule([reminder('lost', TODAY + 1)]);
   await schedule([reminder('kept', TODAY + 1)]);
@@ -43,7 +46,15 @@ it('збій системи одного разу не зупиняє насту
 
 it('питання про кордон приходить одразу, веде куди сказано і не займає місця нагадувань', async () => {
   await schedule([reminder('later', TODAY + 1)]);
-  await notifyNow({ id: 'fence-in', title: 'Схоже, ти вже в Польщі', body: 'Поставити штамп?', href: '/stamp?kind=in&crossing=krakivets-korczowa' });
+  await notifyNow({
+    id: 'fence-in',
+    title: 'Схоже, ти вже в Польщі',
+    body: 'Поставити штамп?',
+    href: '/stamp?kind=in&crossing=krakivets-korczowa',
+  });
   expect(planned()).toEqual(['later', 'fence-in']);
-  expect(center.planned[1]).toMatchObject({ trigger: null, content: { title: 'Схоже, ти вже в Польщі', data: { href: '/stamp?kind=in&crossing=krakivets-korczowa' } } });
+  expect(center.planned[1]).toMatchObject({
+    trigger: null,
+    content: { title: 'Схоже, ти вже в Польщі', data: { href: '/stamp?kind=in&crossing=krakivets-korczowa' } },
+  });
 });

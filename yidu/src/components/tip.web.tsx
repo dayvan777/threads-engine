@@ -61,7 +61,19 @@ export function useTip(label?: string, keys?: string): Tip {
   };
 }
 
-function Bubble({ label, keys, spot, onStay, onLeave }: { label: string; keys?: string; spot: Spot; onStay: () => void; onLeave: () => void }) {
+function Bubble({
+  label,
+  keys,
+  spot,
+  onStay,
+  onLeave,
+}: {
+  label: string;
+  keys?: string;
+  spot: Spot;
+  onStay: () => void;
+  onLeave: () => void;
+}) {
   const theme = useTheme();
   const ref = useRef<HTMLDivElement>(null);
   const [at, setAt] = useState<{ left: number; top: number } | null>(null);

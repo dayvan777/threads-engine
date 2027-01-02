@@ -36,7 +36,12 @@ const tailed = (text: string) => /[рущцф,]/.test(text);
 
 type Say = { max?: number; width?: number; x?: number; gap?: number; /** Прямо на малюнку, без білого клаптя. */ bare?: boolean };
 /** Рядки на всю ширину поля: короткий рядок більший. Під кожним білий клапоть, тож край наліпки рівний, а не хвилястий. */
-function say(rows: readonly string[], top: number, [face, edge]: Ink, { max = 104, width = FIELD, x = MID, gap = 16, bare }: Say = {}): Art[] {
+function say(
+  rows: readonly string[],
+  top: number,
+  [face, edge]: Ink,
+  { max = 104, width = FIELD, x = MID, gap = 16, bare }: Say = {},
+): Art[] {
   let y = top;
   const placed = rows.map((text) => {
     const size = fitSize(text, FONT.display, max, width);
@@ -45,10 +50,16 @@ function say(rows: readonly string[], top: number, [face, edge]: Ink, { max = 10
     return row;
   });
   return [
-    ...(bare ? [] : placed).map((r) => ({ d: rect(x - r.wide / 2 - 2, r.y - r.size * CAP - 2, r.wide + 4, r.size * (CAP + (tailed(r.text) ? TAIL : 0.08)) + 4, 10), fill: C.white })),
+    ...(bare ? [] : placed).map((r) => ({
+      d: rect(x - r.wide / 2 - 2, r.y - r.size * CAP - 2, r.wide + 4, r.size * (CAP + (tailed(r.text) ? TAIL : 0.08)) + 4, 10),
+      fill: C.white,
+    })),
     ...placed.flatMap(({ text, size, y: base }) => {
       const row = { text, x, size, font: FONT.display, anchor: 'middle' as const };
-      return [{ ...row, y: base + size * 0.055, fill: edge }, { ...row, y: base, fill: face }];
+      return [
+        { ...row, y: base + size * 0.055, fill: edge },
+        { ...row, y: base, fill: face },
+      ];
     }),
   ];
 }
@@ -59,7 +70,8 @@ const klek = (x: number, y: number, k: number, pose: Pose, flip = false): Art =>
 
 /** Поштова марка: край у дрібних півколах. */
 function postage(x: number, y: number, across: number, down: number, r: number): string {
-  const side = (count: number, dx: number, dy: number) => `l${dx * r} ${dy * r}${Array.from({ length: count }, () => `a${r} ${r} 0 0 0 ${dx * 2 * r} ${dy * 2 * r}l${dx * r} ${dy * r}`).join('')}`;
+  const side = (count: number, dx: number, dy: number) =>
+    `l${dx * r} ${dy * r}${Array.from({ length: count }, () => `a${r} ${r} 0 0 0 ${dx * 2 * r} ${dy * 2 * r}l${dx * r} ${dy * r}`).join('')}`;
   return `M${x} ${y}${side(across, 1, 0)}${side(down, 0, 1)}${side(across, -1, 0)}${side(down, 0, -1)}Z`;
 }
 
@@ -84,7 +96,9 @@ const phone: Art[] = [
 
 /** Червоний чайник у білий горошок, на синьому вогні. */
 const kettle: Art[] = [
-  ...[34, 76, 118, 160, 202].map((x, i) => at(x, 242, [{ d: 'M0 -34C13 -18 17 -8 13 3C9 13 -9 13 -13 3C-17 -8 -13 -18 0 -34Z', fill: i % 2 ? '#7FB0FF' : C.blue }])),
+  ...[34, 76, 118, 160, 202].map((x, i) =>
+    at(x, 242, [{ d: 'M0 -34C13 -18 17 -8 13 3C9 13 -9 13 -13 3C-17 -8 -13 -18 0 -34Z', fill: i % 2 ? '#7FB0FF' : C.blue }]),
+  ),
   { d: 'M58 52C54 -44 182 -44 178 52', stroke: C.navy, width: 17 },
   ...felt('M194 112C222 112 226 84 236 60L264 72C260 112 244 160 204 164Z', { fill: C.red, edge: C.redEdge, thick: 7 }),
   ...felt('M36 84C38 48 78 34 118 34C158 34 198 48 200 84L216 172C219 192 206 202 186 202H50C30 202 17 192 20 172Z', {
@@ -95,14 +109,33 @@ const kettle: Art[] = [
     width: 2.4,
     dash: [9, 7],
     thick: 7,
-    print: [[66, 78], [118, 98], [170, 78], [44, 128], [92, 144], [144, 144], [194, 130], [66, 184], [118, 188], [170, 184]].map(([x, y]) => ({ d: circle(x, y, 11), fill: C.white })),
+    print: [
+      [66, 78],
+      [118, 98],
+      [170, 78],
+      [44, 128],
+      [92, 144],
+      [144, 144],
+      [194, 130],
+      [66, 184],
+      [118, 188],
+      [170, 184],
+    ].map(([x, y]) => ({ d: circle(x, y, 11), fill: C.white })),
   }),
   ...felt('M74 40C82 20 154 20 162 40Z', { fill: C.redDeep, edge: C.redEdge, thick: 4 }),
   at(118, 17, sewButton(13, { face: C.yellow, edge: C.yellowEdge, thread: C.navy, thick: 3 })),
 ];
 
 const cucumber = (x: number, y: number, turn: number, fill = '#4E9A3B', edge = '#2F6B22'): Art =>
-  at(x, y, [...felt('M0 -34C15 -34 18 -18 18 0C18 20 14 36 0 36C-14 36 -18 20 -18 0C-18 -18 -15 -34 0 -34Z', { fill, edge, thick: 3 }), { d: 'M-6 -16V-15M6 -4V-3M-5 10V11M5 22V23', stroke: '#CFEBB2', width: 4 }], { rotate: turn });
+  at(
+    x,
+    y,
+    [
+      ...felt('M0 -34C15 -34 18 -18 18 0C18 20 14 36 0 36C-14 36 -18 20 -18 0C-18 -18 -15 -34 0 -34Z', { fill, edge, thick: 3 }),
+      { d: 'M-6 -16V-15M6 -4V-3M-5 10V11M5 22V23', stroke: '#CFEBB2', width: 4 },
+    ],
+    { rotate: turn },
+  );
 /** Трилітрова банка. Її везуть, навіть коли просиш не везти. */
 const jar: Art[] = [
   ...felt('M24 26H126C126 44 150 48 150 76V198C150 214 140 222 124 222H26C10 222 0 214 0 198V76C0 48 24 44 24 26Z', {
@@ -125,7 +158,11 @@ const jar: Art[] = [
 
 /** Паляниця: кругла, з піднятою скоринкою. */
 const loaf: Art[] = [
-  ...felt('M0 92C-4 34 52 0 112 0C172 0 228 34 224 92C223 112 208 120 190 120H34C16 120 1 112 0 92Z', { fill: '#D9853B', edge: '#93531B', thick: 7 }),
+  ...felt('M0 92C-4 34 52 0 112 0C172 0 228 34 224 92C223 112 208 120 190 120H34C16 120 1 112 0 92Z', {
+    fill: '#D9853B',
+    edge: '#93531B',
+    thick: 7,
+  }),
   { d: 'M22 78C34 40 72 20 118 20C160 20 194 36 206 70C176 46 72 42 22 78Z', fill: '#FFE3B3' },
   { d: 'M44 62C68 34 156 28 190 54', stroke: '#F4B765', width: 7 },
 ];
@@ -137,10 +174,20 @@ const steam = (x: number, y: number): Art[] =>
 /** Та сама валіза, але сливова: на ній видно червоні ноги. */
 const PLUMS: Record<string, string> = { '#E8793A': '#7A3A80', '#B4531A': '#4C1D52', '#FFD9BF': '#E9C2EC' };
 const recolor = (art: readonly Art[]): Art[] =>
-  art.map((a) => ('kids' in a ? { ...a, kids: recolor(a.kids) } : 'text' in a ? a : { ...a, fill: a.fill && (PLUMS[a.fill] ?? a.fill), stroke: a.stroke && (PLUMS[a.stroke] ?? a.stroke) }));
+  art.map((a) =>
+    'kids' in a
+      ? { ...a, kids: recolor(a.kids) }
+      : 'text' in a
+        ? a
+        : { ...a, fill: a.fill && (PLUMS[a.fill] ?? a.fill), stroke: a.stroke && (PLUMS[a.stroke] ?? a.stroke) },
+  );
 
 const sun = (r: number, rays: number): Art[] => [
-  ...Array.from({ length: rays }, (_, i): Art => at(0, 0, [{ d: `M0 ${-r - 22}V${-r - (i % 2 ? 46 : 62)}`, stroke: i % 2 ? '#FFB84A' : '#F28A2E', width: 13 }], { rotate: (360 / rays) * i })),
+  ...Array.from({ length: rays }, (_, i): Art =>
+    at(0, 0, [{ d: `M0 ${-r - 22}V${-r - (i % 2 ? 46 : 62)}`, stroke: i % 2 ? '#FFB84A' : '#F28A2E', width: 13 }], {
+      rotate: (360 / rays) * i,
+    }),
+  ),
   ...sewButton(r, { face: '#FF9A3D', edge: '#D0661B', hole: '#9C4512', thread: '#FFE2B8', thick: 8 }),
 ];
 
@@ -161,10 +208,13 @@ const write = (): Art[] => {
 
 const five = (): Art[] => {
   const face = circle(268, 156, 152);
-  const hand = (turn: number, length: number, width: number): Art => at(268, 156, [{ d: `M0 0V${-length}`, stroke: C.yellow, width }], { rotate: turn });
+  const hand = (turn: number, length: number, width: number): Art =>
+    at(268, 156, [{ d: `M0 0V${-length}`, stroke: C.yellow, width }], { rotate: turn });
   return [
     ...felt(face, { fill: '#24365F', edge: '#111C38', seam: '#8FA6D8', inset: 9, width: 3, dash: [11, 8], thick: 7 }),
-    ...Array.from({ length: 12 }, (_, i): Art => at(268, 156, [{ d: `M0 -126V${i % 3 ? -114 : -104}`, stroke: C.white, width: i % 3 ? 6 : 10 }], { rotate: i * 30 })),
+    ...Array.from({ length: 12 }, (_, i): Art =>
+      at(268, 156, [{ d: `M0 -126V${i % 3 ? -114 : -104}`, stroke: C.white, width: i % 3 ? 6 : 10 }], { rotate: i * 30 }),
+    ),
     hand(30, 96, 11),
     hand(3, 62, 15),
     { d: circle(268, 156, 13), fill: C.yellow },
@@ -174,10 +224,19 @@ const five = (): Art[] => {
 };
 
 const border = (): Art[] => [
-  ...felt(rect(0, 60, FIELD, 292, 34), { fill: '#BFDCFF', edge: '#111C38', thick: 7, print: [{ d: `M${MID + 26} 40H${FIELD + 20}V380H${MID - 44}Z`, fill: '#24365F' }] }),
+  ...felt(rect(0, 60, FIELD, 292, 34), {
+    fill: '#BFDCFF',
+    edge: '#111C38',
+    thick: 7,
+    print: [{ d: `M${MID + 26} 40H${FIELD + 20}V380H${MID - 44}Z`, fill: '#24365F' }],
+  }),
   at(52, 112, sewButton(29, { face: C.yellow, edge: C.yellowEdge, thread: C.blue, thick: 5 })),
   { d: 'M392 84C370 88 358 108 365 128C372 149 395 158 413 146C397 144 384 133 381 115C380 104 383 93 392 84Z', fill: '#FFE7A3' },
-  ...[[312, 98], [336, 150], [288, 138]].map(([x, y]): Art => ({ d: `M${x - 5} ${y}H${x + 5}M${x} ${y - 5}V${y + 5}`, stroke: '#FFE7A3', width: 4 })),
+  ...[
+    [312, 98],
+    [336, 150],
+    [288, 138],
+  ].map(([x, y]): Art => ({ d: `M${x - 5} ${y}H${x + 5}M${x} ${y - 5}V${y + 5}`, stroke: '#FFE7A3', width: 4 })),
   at(52, 240, recolor(caseArt), { scale: 1.35 }),
   at(28, 62, storkArt({ ...seated, mood: 'worry' }), { scale: 0.83 }),
   at(218, 178, [...gatePost, ...gateArm], { scale: 2.4 }),
@@ -207,7 +266,15 @@ const bag = (): Art[] => [
 
 const checked = (): Art[] => {
   const card = rect(0, 92, FIELD, 240, 34);
-  const marks = [[52, 146], [108, 146], [52, 196], [108, 196], [52, 246], [108, 246], [80, 296]] as const;
+  const marks = [
+    [52, 146],
+    [108, 146],
+    [52, 196],
+    [108, 196],
+    [52, 246],
+    [108, 246],
+    [80, 296],
+  ] as const;
   return [
     ...felt(card, { fill: '#23824A', edge: '#125430', seam: '#9BDBB4', inset: 9, width: 3, dash: [11, 8], thick: 7 }),
     ...marks.map(([x, y]) => tick(x, y, 1.3)),
@@ -218,7 +285,15 @@ const checked = (): Art[] => {
 };
 
 const sit = (): Art[] => [
-  ...felt('M50 322V160C50 66 126 0 220 0C314 0 390 66 390 160V322Z', { fill: '#8FBBFA', edge: '#4C7FD0', seam: '#FFFFFF', inset: 10, width: 3, dash: [11, 8], thick: 7 }),
+  ...felt('M50 322V160C50 66 126 0 220 0C314 0 390 66 390 160V322Z', {
+    fill: '#8FBBFA',
+    edge: '#4C7FD0',
+    seam: '#FFFFFF',
+    inset: 10,
+    width: 3,
+    dash: [11, 8],
+    thick: 7,
+  }),
   at(76, 216, recolor(caseArt), { scale: 1.56 }),
   at(54, 6, storkArt({ ...seated, mood: 'ok' }), { scale: 0.96 }),
   ...say(['Посидьмо', 'хвилинку'], 352, NAVY),
@@ -240,21 +315,37 @@ const bus = (): Art[] => {
     storkParts.skull,
     storkEye('happy'),
     ...felt('M152 148L52 120L74 146L50 170L152 176Z', { fill: C.yellow, edge: C.yellowEdge, thick: 4 }),
-    ...felt('M146 132C146 126 150 123 156 124C172 128 190 128 206 124C212 123 216 126 216 132V152C216 159 212 163 205 164C188 168 174 168 157 164C150 163 146 159 146 152Z', { fill: C.yellow, edge: C.yellowEdge, seam: '#9A6A05', inset: 4.6, width: 2, dash: [7, 5], thick: 4 }),
+    ...felt(
+      'M146 132C146 126 150 123 156 124C172 128 190 128 206 124C212 123 216 126 216 132V152C216 159 212 163 205 164C188 168 174 168 157 164C150 163 146 159 146 152Z',
+      { fill: C.yellow, edge: C.yellowEdge, seam: '#9A6A05', inset: 4.6, width: 2, dash: [7, 5], thick: 4 },
+    ),
   ];
-  const wheel = (x: number): Art => at(x, 280, [{ d: circle(0, 0, 33), fill: C.navy }, ...sewButton(16, { face: C.white, edge: '#8E9BB3', thread: C.blue, thick: 3 })]);
+  const wheel = (x: number): Art =>
+    at(x, 280, [{ d: circle(0, 0, 33), fill: C.navy }, ...sewButton(16, { face: C.white, edge: '#8E9BB3', thread: C.blue, thick: 3 })]);
   return [
     ...felt(field, {
       fill: '#FFDF8A',
       edge: '#33435F',
       thick: 7,
       print: [
-        ...felt('M-10 176C80 130 170 150 250 172C320 190 380 176 450 150V330H-10Z', { fill: '#5BBB77', edge: '#27854A', seam: '#D3F2DC', inset: 9, width: 3, dash: [11, 8], thick: 0 }),
+        ...felt('M-10 176C80 130 170 150 250 172C320 190 380 176 450 150V330H-10Z', {
+          fill: '#5BBB77',
+          edge: '#27854A',
+          seam: '#D3F2DC',
+          inset: 9,
+          width: 3,
+          dash: [11, 8],
+          thick: 0,
+        }),
         { d: 'M-10 262H450V330H-10Z', fill: '#33435F' },
       ],
     }),
     at(158, -40, head, { scale: 0.96 }),
-    ...felt('M44 126H350C388 126 410 146 418 186L426 226V262C426 272 420 278 410 278H34C22 278 16 272 16 262V154C16 136 28 126 44 126Z', { fill: '#2567DE', edge: '#1948A3', thick: 6 }),
+    ...felt('M44 126H350C388 126 410 146 418 186L426 226V262C426 272 420 278 410 278H34C22 278 16 272 16 262V154C16 136 28 126 44 126Z', {
+      fill: '#2567DE',
+      edge: '#1948A3',
+      thick: 6,
+    }),
     { d: 'M16 228H426V250H16Z', fill: C.white },
     { d: 'M22 239H424', stroke: '#2567DE', width: 3, dash: [11, 8], cap: 'butt' },
     ...[34, 122, 210].map((x): Art => ({ d: rect(x, 148, 74, 60, 10), fill: '#D9EBFF' })),
@@ -276,7 +367,15 @@ const dawn = (): Art[] => [
     print: [
       at(322, 186, sun(78, 16)),
       ...felt('M-10 226C80 186 170 200 250 224C320 244 380 236 450 214V340H-10Z', { fill: '#C9527A', edge: '#8F3055', thick: 0 }),
-      ...felt('M-10 272C90 234 200 250 300 272C360 284 410 278 450 266V340H-10Z', { fill: '#6A2A6E', edge: '#3A123D', seam: '#D9A3DC', inset: 9, width: 3, dash: [11, 8], thick: 0 }),
+      ...felt('M-10 272C90 234 200 250 300 272C360 284 410 278 450 266V340H-10Z', {
+        fill: '#6A2A6E',
+        edge: '#3A123D',
+        seam: '#D9A3DC',
+        inset: 9,
+        width: 3,
+        dash: [11, 8],
+        thick: 0,
+      }),
     ],
   }),
   klek(10, -30, 0.9, { mood: 'happy' }),
@@ -287,7 +386,9 @@ const signal = (): Art[] => {
   const bubble = 'M40 0H400Q440 0 440 40V244Q440 284 400 284H150L84 330V284H40Q0 284 0 244V40Q0 0 40 0Z';
   return [
     ...felt(bubble, { fill: '#23824A', edge: '#125430', seam: '#9BDBB4', inset: 10, width: 3, dash: [11, 8], thick: 7 }),
-    ...[46, 80, 114].map((r): Art => at(296, 122, [{ d: `M${-r * 0.42} ${-r * 0.907}A${r} ${r} 0 0 1 ${r * 0.907} ${-r * 0.42}`, stroke: C.yellow, width: 15 }])),
+    ...[46, 80, 114].map((r): Art =>
+      at(296, 122, [{ d: `M${-r * 0.42} ${-r * 0.907}A${r} ${r} 0 0 1 ${r * 0.907} ${-r * 0.42}`, stroke: C.yellow, width: 15 }]),
+    ),
     popOut(bubble, 200, [klek(8, 8, 0.88, { mood: 'wow', held: [at(246, 86, phone, { rotate: 7, scale: 1.12 })] })]),
     ...say(['Тут уже', 'ловить'], 346, GREEN),
   ];
@@ -297,7 +398,12 @@ const home = (): Art[] => {
   const cloth = rect(20, 0, 400, 340, 12);
   const strip = band(styleFor('polissia'), 0, 5, 6, 400);
   return [
-    ...felt(cloth, { fill: '#FFF8E8', edge: '#CDBF9F', thick: 7, print: [at(20 - (W - 400) / 2, 340 - strip.height - 14, strip.layer.art), { d: 'M20 10H420', stroke: '#C9242F', width: 6 }] }),
+    ...felt(cloth, {
+      fill: '#FFF8E8',
+      edge: '#CDBF9F',
+      thick: 7,
+      print: [at(20 - (W - 400) / 2, 340 - strip.height - 14, strip.layer.art), { d: 'M20 10H420', stroke: '#C9242F', width: 6 }],
+    }),
     klek(20, -36, 0.88, { mood: 'happy', wing: 40 }),
     at(196, 136, loaf, { scale: 0.98 }),
     ...say(['З поверненням!'], 364, RED),

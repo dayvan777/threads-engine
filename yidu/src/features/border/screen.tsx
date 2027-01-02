@@ -102,11 +102,18 @@ export function BorderScreen() {
     return (
       <View style={{ flex: 1, flexDirection: 'row', backgroundColor: theme.paper, paddingTop: insets.top }}>
         <Weave />
-        <ScrollView style={[{ flex: 1, maxWidth: 460, minWidth: 360 }, keepClear(bottom)]} contentContainerStyle={{ padding: gutter, paddingTop: 32, paddingBottom: bottom }}>
+        <ScrollView
+          style={[{ flex: 1, maxWidth: 460, minWidth: 360 }, keepClear(bottom)]}
+          contentContainerStyle={{ padding: gutter, paddingTop: 32, paddingBottom: bottom }}
+        >
           {list}
         </ScrollView>
         <View style={{ width: 1, backgroundColor: theme.line }} />
-        <ScrollView key={place.id} style={[{ flex: 1.2 }, keepClear(bottom)]} contentContainerStyle={{ padding: gutter, paddingTop: 32, paddingBottom: bottom, maxWidth: 720 }}>
+        <ScrollView
+          key={place.id}
+          style={[{ flex: 1.2 }, keepClear(bottom)]}
+          contentContainerStyle={{ padding: gutter, paddingTop: 32, paddingBottom: bottom, maxWidth: 720 }}
+        >
           <CrossingDetail panel place={place} onOpen={open} />
         </ScrollView>
       </View>
@@ -126,7 +133,19 @@ export function BorderScreen() {
   );
 }
 
-function Best({ best, lines, filter, now, onOpen }: { best: Leader; lines: Line[]; filter: Neighbour | null; now: number; onOpen: (c: Crossing) => void }) {
+function Best({
+  best,
+  lines,
+  filter,
+  now,
+  onOpen,
+}: {
+  best: Leader;
+  lines: Line[];
+  filter: Neighbour | null;
+  now: number;
+  onOpen: (c: Crossing) => void;
+}) {
   const { direction, mode } = useStore((s) => s.settings);
   const known = lines.filter((l) => l.reading !== null);
   const worst = known.reduce((a, b) => (b.reading!.minutes > a.reading!.minutes ? b : a));
@@ -141,7 +160,13 @@ function Best({ best, lines, filter, now, onOpen }: { best: Leader; lines: Line[
       minutes={best.reading.minutes}
       label={known.length > 1 ? `Найшвидше${direction === 'out' ? where : ''} зараз` : 'Єдине свіже показання'}
       value={duration(best.reading.minutes)}
-      line={best.reading.source !== 'sample' ? sourceLine(best.reading, now) : gap >= 30 ? `${worst.crossing.ua}: на ${duration(gap)} довше` : undefined}
+      line={
+        best.reading.source !== 'sample'
+          ? sourceLine(best.reading, now)
+          : gap >= 30
+            ? `${worst.crossing.ua}: на ${duration(gap)} довше`
+            : undefined
+      }
       onPress={() => onOpen(best.crossing)}
     />
   );
@@ -189,7 +214,17 @@ function SampleNote() {
       onPress={() => router.push('/settings')}
       accessibilityLabel="Це приклад, черги тут вигадані. Відкрити налаштування"
       scale={0.99}
-      style={{ flexDirection: 'row', gap: 12, alignItems: 'center', padding: 16, borderRadius: radius.l, borderCurve: 'continuous', borderWidth: 1.5, borderStyle: 'dashed', borderColor: theme.faint }}
+      style={{
+        flexDirection: 'row',
+        gap: 12,
+        alignItems: 'center',
+        padding: 16,
+        borderRadius: radius.l,
+        borderCurve: 'continuous',
+        borderWidth: 1.5,
+        borderStyle: 'dashed',
+        borderColor: theme.faint,
+      }}
     >
       <Icon name="info" size={20} />
       <T v="small" style={{ flex: 1 }}>
@@ -223,7 +258,12 @@ function Advice() {
           <LinkRow icon="map-trifold" title="Карта ДПСУ" subtitle="Авто й вантажівки на виїзд" url="https://dpsu.gov.ua/uk/map" />
           <LinkRow icon="broadcast" title="Telegram ДПСУ" subtitle="Стан черг зранку і ввечері" url="https://t.me/DPSUkr" />
           <LinkRow icon="bus" title="єЧерга" subtitle="Скільки автобусів записано" url="https://echerha.gov.ua/workload/2/1" />
-          <LinkRow icon="globe-hemisphere-west" title="granica.gov.pl" subtitle="З Польщі в Україну" url="https://granica.gov.pl/index.php/en/waiting-time/ukraine" />
+          <LinkRow
+            icon="globe-hemisphere-west"
+            title="granica.gov.pl"
+            subtitle="З Польщі в Україну"
+            url="https://granica.gov.pl/index.php/en/waiting-time/ukraine"
+          />
         </List>
         {used.has('nakordoni') && <TextLink title="Data by nakordoni.eu" url="https://nakordoni.eu" />}
         {used.has('granica') && (

@@ -23,7 +23,8 @@ export const APP_ICONS: readonly AppIconInfo[] = [
 export type Worn = { kind: IconKind; style?: StyleId };
 
 /** Імʼя іконки для iOS. Головна іконка імені не має, вишивка має своє для кожного краю. */
-export const iconName = (kind: IconKind, style: StyleId): string | null => (kind === 'letter' ? null : kind === 'cloth' ? `cloth_${style}` : kind);
+export const iconName = (kind: IconKind, style: StyleId): string | null =>
+  kind === 'letter' ? null : kind === 'cloth' ? `cloth_${style}` : kind;
 
 /** Що стоїть на телефоні за іменем, яке назвала iOS. Імʼя зі старої версії застосунку: вважаємо, що головна. */
 export function readIcon(name: string | null): Worn {

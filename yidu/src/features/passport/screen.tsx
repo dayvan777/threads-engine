@@ -65,7 +65,15 @@ export function PassportScreen() {
   const search = () => router.push('/photos');
   const about = (
     <List>
-      {been.length > 0 && <Row icon="images-fill" tone="yellow" title="Знайти поїздки у фото" subtitle="Раптом якусь забуто. Шукаємо за місцем і часом знімків." onPress={search} />}
+      {been.length > 0 && (
+        <Row
+          icon="images-fill"
+          tone="yellow"
+          title="Знайти поїздки у фото"
+          subtitle="Раптом якусь забуто. Шукаємо за місцем і часом знімків."
+          onPress={search}
+        />
+      )}
       {been.length > 0 && (
         <Row
           icon="file-text-fill"
@@ -91,7 +99,16 @@ export function PassportScreen() {
     look === 'cloth' || been.length === 0 ? (
       <Cloth view={view} today={today} name={travelers.length > 1 ? me.name : null} onAdd={add} onSearch={search} />
     ) : (
-      years.map((year) => <YearPage key={year} year={year} trips={been.filter((t) => yearMonth(tripStart(t)).year === year)} person={me} today={today} rows={look === 'rows'} />)
+      years.map((year) => (
+        <YearPage
+          key={year}
+          year={year}
+          trips={been.filter((t) => yearMonth(tripStart(t)).year === year)}
+          person={me}
+          today={today}
+          rows={look === 'rows'}
+        />
+      ))
     );
   const views = been.length > 0 && <Segmented label="Як показати поїздки" value={look} options={LOOKS} onChange={setLook} />;
 
@@ -168,7 +185,17 @@ function YearPage({ year, trips, person, today, rows }: PageProps & { year: numb
   return (
     <Card pad={0} style={{ overflow: 'hidden' }}>
       {!rows && <Guilloche />}
-      <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 16, paddingHorizontal: 20, paddingTop: 18, paddingBottom: 14 }}>
+      <View
+        style={{
+          flexDirection: 'row',
+          alignItems: 'flex-start',
+          justifyContent: 'space-between',
+          gap: 16,
+          paddingHorizontal: 20,
+          paddingTop: 18,
+          paddingBottom: 14,
+        }}
+      >
         <View style={{ flex: 1, gap: 2 }}>
           <T v="h2">{String(year)}</T>
           <T v="small" color={theme.sub}>
@@ -188,7 +215,12 @@ function describe(trip: Trip, today: Day) {
   const start = tripStart(trip);
   const end = tripEnd(trip, today);
   const count = end - start + 1;
-  return { start, end, count, label: `${country(trip.country).name}, ${roughly(trip.rough, dateRange(start, end))}, ${days(count)}. Відкрити` };
+  return {
+    start,
+    end,
+    count,
+    label: `${country(trip.country).name}, ${roughly(trip.rough, dateRange(start, end))}, ${days(count)}. Відкрити`,
+  };
 }
 
 function Stamps({ trips, today }: Omit<PageProps, 'person'>) {
@@ -205,7 +237,13 @@ function Stamps({ trips, today }: Omit<PageProps, 'person'>) {
             const trip = trips[i];
             const { start, end, count, label } = describe(trip, today);
             return (
-              <Press key={spot.id} onPress={() => openTrip(trip)} accessibilityLabel={label} scale={0.95} style={{ position: 'absolute', left: spot.x, top: spot.y }}>
+              <Press
+                key={spot.id}
+                onPress={() => openTrip(trip)}
+                accessibilityLabel={label}
+                scale={0.95}
+                style={{ position: 'absolute', left: spot.x, top: spot.y }}
+              >
                 <Stamp
                   seed={trip.id}
                   code={trip.country}
@@ -234,7 +272,13 @@ function TripRows({ trips, person, today }: PageProps): ReactNode {
         <Row
           icon={trip.transport ? TRANSPORT[trip.transport].icon : 'path'}
           title={country(trip.country).name}
-          subtitle={[roughly(trip.rough, dateRange(start, end)), isNow(trip, today) && 'триває', counted === 0 ? 'не рахується' : counted < count && `рахується ${counted}`].filter(Boolean).join(', ')}
+          subtitle={[
+            roughly(trip.rough, dateRange(start, end)),
+            isNow(trip, today) && 'триває',
+            counted === 0 ? 'не рахується' : counted < count && `рахується ${counted}`,
+          ]
+            .filter(Boolean)
+            .join(', ')}
           onPress={() => openTrip(trip)}
           accessibilityLabel={label}
           trail={

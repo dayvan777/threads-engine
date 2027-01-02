@@ -16,13 +16,14 @@ const open = () => renderRouter('./src/app', { initialUrl: '/plan' });
 const button = (name: RegExp | string) => screen.getByRole('button', { name });
 const tap = (name: RegExp | string) => fireEvent.press(button(name));
 /** Одна Олена з такими поїздками і статусом. */
-const olena = (trips: Trip[], status: Status = { kind: 'visaFree' }) => useStore.setState((s) => ({ travelers: [{ ...s.travelers[0], status }], trips }));
+const olena = (trips: Trip[], status: Status = { kind: 'visaFree' }) =>
+  useStore.setState((s) => ({ travelers: [{ ...s.travelers[0], status }], trips }));
 const there = (start: string): Trip => ({ id: 'x', travelerIds: ['olena'], country: 'PL', start, end: null });
 const without = (id: string) => useStore.setState((s) => ({ travelers: s.travelers.filter((t) => t.id !== id) }));
 
 it('під кожною датою стоїть, скільки днів можна бути всім разом', async () => {
   await open();
-  expect(button("25 грудня 2026, сьогодні, можна 7 днів")).toBeOnTheScreen();
+  expect(button('25 грудня 2026, сьогодні, можна 7 днів')).toBeOnTheScreen();
   expect(button('31 грудня 2026, можна 1 день')).toBeOnTheScreen();
   expect(button("1 січня 2027, в'їхати не можна")).toBeOnTheScreen();
   expect(button(/^4 січня 2027, поїздка: Австрія/)).toBeOnTheScreen();
@@ -49,7 +50,12 @@ it('два дотики дають відповідь і готові випра
   await tap('Повернутись 18 січня');
   expect(screen.getByText('Можна їхати')).toBeOnTheScreen();
   await tap('Зберегти поїздку');
-  expect(useStore.getState().trips.at(-1)).toMatchObject({ country: 'PL', start: '2026-12-28', end: '2027-01-18', travelerIds: ['olena', 'andrii'] });
+  expect(useStore.getState().trips.at(-1)).toMatchObject({
+    country: 'PL',
+    start: '2026-12-28',
+    end: '2027-01-18',
+    travelerIds: ['olena', 'andrii'],
+  });
 });
 
 it('дати можна скинути і почати знову', async () => {

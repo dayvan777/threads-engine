@@ -1,6 +1,13 @@
 import { memo, useEffect, useMemo, useRef } from 'react';
-import { StyleSheet, View } from 'react-native';
-import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSequence, withSpring, withTiming } from 'react-native-reanimated';
+import { StyleSheet } from 'react-native';
+import Animated, {
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withSequence,
+  withSpring,
+  withTiming,
+} from 'react-native-reanimated';
 import { faded, FELT, type FeltName, ICON } from '@/art/icons';
 import { useTheme } from '@/theme';
 import { Picture } from './art';
@@ -13,7 +20,9 @@ export const FeltIcon = memo(function FeltIcon({ name, on, size = 32 }: { name: 
   const [a, b] = useMemo(() => {
     if (on) return [still, moving];
     // Сірі відтінки під тон полотна, щоб закриті вкладки не сперечались із відкритою.
-    const tint = theme.dark ? (l: number) => `hsl(219,20%,${Math.round(30 + l * 42)}%)` : (l: number) => `hsl(217,24%,${Math.round(46 + l * 42)}%)`;
+    const tint = theme.dark
+      ? (l: number) => `hsl(219,20%,${Math.round(30 + l * 42)}%)`
+      : (l: number) => `hsl(217,24%,${Math.round(46 + l * 42)}%)`;
     return [faded(still, tint), moving && faded(moving, tint)];
   }, [on, still, moving, theme.dark]);
 
@@ -29,7 +38,9 @@ export const FeltIcon = memo(function FeltIcon({ name, on, size = 32 }: { name: 
   }, [on, calm, hop, turn]);
 
   const k = size / ICON.width;
-  const jump = useAnimatedStyle(() => ({ transform: [{ translateY: hop.get() * -6 }, { rotate: `${hop.get() * -7}deg` }, { scale: 1 + hop.get() * 0.08 }] }));
+  const jump = useAnimatedStyle(() => ({
+    transform: [{ translateY: hop.get() * -6 }, { rotate: `${hop.get() * -7}deg` }, { scale: 1 + hop.get() * 0.08 }],
+  }));
   const swung = useAnimatedStyle(() => ({ transform: [{ rotate: `${turn.get() * swing}deg` }] }));
   const height = ICON.height * k;
   return (
@@ -40,7 +51,6 @@ export const FeltIcon = memo(function FeltIcon({ name, on, size = 32 }: { name: 
           <Picture art={b} box={ICON} width={size} height={height} />
         </Animated.View>
       )}
-      <View />
     </Animated.View>
   );
 });

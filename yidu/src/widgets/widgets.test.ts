@@ -19,7 +19,9 @@ jest.mock('react-native/Libraries/Components/TextInput/TextInputState', () => ({
 jest.mock('react/jsx-runtime', () => jest.requireActual('expo-widgets/bundle/jsx-runtime-stub'));
 
 const { existsSync } = jest.requireActual('fs') as { existsSync: (path: string) => boolean };
-const { createHash } = jest.requireActual('crypto') as { createHash: (kind: string) => { update: (text: string) => { digest: (as: string) => string } } };
+const { createHash } = jest.requireActual('crypto') as {
+  createHash: (kind: string) => { update: (text: string) => { digest: (as: string) => string } };
+};
 
 const mockLayouts: Record<string, string> = {};
 const mockInitial: Record<string, object> = {};
@@ -92,7 +94,17 @@ describe('app.json говорить про те саме, що й код', () =>
     const [, app] = plugin<{ ios: { fonts: string[] } } & { fonts: string[] }>('expo-font');
     expect(app.fonts).toEqual(own.fonts);
     for (const font of own.fonts) expect(existsSync(font)).toBe(true);
-    for (const family of ['YiduStitch-Cloth', 'YiduStitch-Back', 'YiduStitch-Front', 'YiduFelt', 'YiduSteam', 'DelaGothicOne-Regular', 'DINish-Bold', 'DINish-Medium']) expect(own.fonts).toContain(`./assets/fonts/${family}.ttf`);
+    for (const family of [
+      'YiduStitch-Cloth',
+      'YiduStitch-Back',
+      'YiduStitch-Front',
+      'YiduFelt',
+      'YiduSteam',
+      'DelaGothicOne-Regular',
+      'DINish-Bold',
+      'DINish-Medium',
+    ])
+      expect(own.fonts).toContain(`./assets/fonts/${family}.ttf`);
   });
 
   test('у налаштуванні віджета лише ті вигляди, які він уміє, і жодного англійського слова', () => {
@@ -110,12 +122,25 @@ const trips = [
   { id: 'n', travelerIds: ['a'], country: 'AT' as const, start: '2027-02-19', end: '2027-02-26' },
 ];
 const travelers = [person, { ...person, id: 'b', name: 'Андрій' }];
-const entry = (more: Partial<DaysProps> = {}): DaysProps => ({ ...widgetTimeline({ trips, travelers, activeId: 'a' }, now, 1)[0].props, plus: true, cloth: clothOf(styleOf('naddnipro')), k: 0.93, lock: 72, ...more });
+const entry = (more: Partial<DaysProps> = {}): DaysProps => ({
+  ...widgetTimeline({ trips, travelers, activeId: 'a' }, now, 1)[0].props,
+  plus: true,
+  cloth: clothOf(styleOf('naddnipro')),
+  k: 0.93,
+  lock: 72,
+  ...more,
+});
 const home = { colorScheme: 'light', widgetRenderingMode: 'fullColor', showsContainerBackground: true };
 const lock = { colorScheme: 'dark', widgetRenderingMode: 'vibrant', showsContainerBackground: false };
 const families = ['systemSmall', 'systemMedium', 'accessoryRectangular', 'accessoryCircular', 'accessoryInline'];
 /** Кольори, які віджет вибрав сам, а не система. */
-const own = (node: unknown) => all(node).flatMap((n) => (n.props.modifiers ?? []).filter((m) => ['foregroundStyle', 'tint', 'strokeBorder'].includes(m.$type)).map((m) => JSON.stringify(m)).filter((m) => /#(?!00000000)/.test(m)));
+const own = (node: unknown) =>
+  all(node).flatMap((n) =>
+    (n.props.modifiers ?? [])
+      .filter((m) => ['foregroundStyle', 'tint', 'strokeBorder'].includes(m.$type))
+      .map((m) => JSON.stringify(m))
+      .filter((m) => /#(?!00000000)/.test(m)),
+  );
 
 describe('віджет «Дні»', () => {
   test.each(['systemSmall', 'systemMedium', 'accessoryRectangular'])("%s показує ім'я, число і дату", (widgetFamily) => {
@@ -131,9 +156,11 @@ describe('віджет «Дні»', () => {
         for (const env of [home, lock]) {
           const node = render(name, props, { ...env, widgetFamily });
           expect(texts(node).length).toBeGreaterThan(0);
-          if (widgetFamily !== 'accessoryInline') for (const family of fonts(node)) expect(existsSync(`assets/fonts/${family}.ttf`)).toBe(true);
+          if (widgetFamily !== 'accessoryInline')
+            for (const family of fonts(node)) expect(existsSync(`assets/fonts/${family}.ttf`)).toBe(true);
         }
-    if (widgetFamily !== 'accessoryCircular') expect(texts(render('DaysWidget', mockInitial.DaysWidget, { ...home, widgetFamily })).join(' ')).toContain('Відкрий Їду');
+    if (widgetFamily !== 'accessoryCircular')
+      expect(texts(render('DaysWidget', mockInitial.DaysWidget, { ...home, widgetFamily })).join(' ')).toContain('Відкрий Їду');
   });
 
   test('рядок над годинником це один текст', () => {
@@ -142,12 +169,21 @@ describe('віджет «Дні»', () => {
 
   test('VoiceOver чує одне речення, а не шари вишивки', () => {
     const { props } = render('DaysWidget', entry(), { ...home, widgetFamily: 'systemSmall' });
-    expect(props.modifiers).toEqual(expect.arrayContaining([expect.objectContaining({ $type: 'accessibilityElement', children: 'ignore' }), expect.objectContaining({ $type: 'accessibilityLabel', label: 'Олена Можна бути ще 83 дні, до 3 травня' })]));
+    expect(props.modifiers).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ $type: 'accessibilityElement', children: 'ignore' }),
+        expect.objectContaining({ $type: 'accessibilityLabel', label: 'Олена Можна бути ще 83 дні, до 3 травня' }),
+      ]),
+    );
   });
 
   test('без тла системи віджет не має власних кольорів, із тлом має небо відповіді', () => {
     for (const widgetFamily of ['systemSmall', 'systemMedium'])
-      for (const env of [{ ...home, widgetRenderingMode: 'accented' }, { ...home, showsContainerBackground: false }]) expect(own(render('DaysWidget', entry(), { ...env, widgetFamily }))).toEqual([]);
+      for (const env of [
+        { ...home, widgetRenderingMode: 'accented' },
+        { ...home, showsContainerBackground: false },
+      ])
+        expect(own(render('DaysWidget', entry(), { ...env, widgetFamily }))).toEqual([]);
     for (const widgetFamily of families) expect(own(render('DaysWidget', entry(), { ...lock, widgetFamily }))).toEqual([]);
     const node = render('DaysWidget', entry(), { ...home, widgetFamily: 'systemSmall' });
     expect(JSON.stringify(modifier(node, 'containerBackground'))).toContain(SKINS.light.go.sky);
@@ -167,11 +203,14 @@ describe('віджет «Дні»', () => {
 });
 
 describe('віджет, який налаштовує людина', () => {
-  const show = (configuration: object, props = entry(), widgetFamily = 'systemSmall') => render('PersonWidget', props, { ...home, widgetFamily, configuration });
+  const show = (configuration: object, props = entry(), widgetFamily = 'systemSmall') =>
+    render('PersonWidget', props, { ...home, widgetFamily, configuration });
 
   test('чиї дні показати, вирішує вона', () => {
     expect(texts(show({ who: 'Андрій', look: 'road' }))).toEqual(expect.arrayContaining(['Андрій', '90']));
-    expect(texts(show({ who: FAMILY, look: 'road' }, entry(), 'systemMedium'))).toEqual(expect.arrayContaining(['Олена', '83', 'Андрій', '90']));
+    expect(texts(show({ who: FAMILY, look: 'road' }, entry(), 'systemMedium'))).toEqual(
+      expect.arrayContaining(['Олена', '83', 'Андрій', '90']),
+    );
     // Поки нічого не вибрано, система дає порожнє значення.
     expect(texts(show({ who: null, look: 'road' }))).toEqual(texts(show({ who: 'Auto', look: 'road' })));
   });
@@ -186,12 +225,25 @@ describe('віджет, який налаштовує людина', () => {
 
 describe('таймер черги', () => {
   const startedAt = new Date(2027, 1, 10, 14, 5).getTime();
-  const props = (expected?: number) => queueActivity({ crossingId: 'shehyni-medyka', mode: 'bus', direction: 'out', startedAt, expected }, startedAt).props;
-  const sections = (env: object = {}, expected?: number) => render('QueueTimer', props(expected), { colorScheme: 'light', ...env }) as unknown as Record<string, Node>;
+  const props = (expected?: number) =>
+    queueActivity({ crossingId: 'shehyni-medyka', mode: 'bus', direction: 'out', startedAt, expected }, startedAt).props;
+  const sections = (env: object = {}, expected?: number) =>
+    render('QueueTimer', props(expected), { colorScheme: 'light', ...env }) as unknown as Record<string, Node>;
   const clocks = (node: Node) => all(node).filter((n) => n.type === 'TextView' && n.props.timerInterval);
 
   test('є в усіх місцях, де система його показує', () => {
-    expect(Object.keys(sections()).sort()).toEqual(['banner', 'bannerSmall', 'compactLeading', 'compactTrailing', 'expandedBottom', 'expandedLeading', 'expandedTrailing', 'minimal'].sort());
+    expect(Object.keys(sections()).sort()).toEqual(
+      [
+        'banner',
+        'bannerSmall',
+        'compactLeading',
+        'compactTrailing',
+        'expandedBottom',
+        'expandedLeading',
+        'expandedTrailing',
+        'minimal',
+      ].sort(),
+    );
     for (const node of Object.values(sections())) expect(node.type).toBe('ZStackView');
     expect(texts(sections().banner)).toEqual(expect.arrayContaining(['Шегині – Медика', 'з 14:05']));
   });
@@ -208,7 +260,10 @@ describe('таймер черги', () => {
   test('коли відомо, коли підійде черга, стібки на дорозі пришиваються самі', () => {
     const line = (node: Node) => all(node).find((n) => n.type === 'ProgressView');
     for (const place of ['banner', 'expandedBottom']) {
-      expect(line(sections({}, 45)[place])!.props).toMatchObject({ countsDown: false, timerInterval: { lower: startedAt, upper: startedAt + 45 * 60_000 } });
+      expect(line(sections({}, 45)[place])!.props).toMatchObject({
+        countsDown: false,
+        timerInterval: { lower: startedAt, upper: startedAt + 45 * 60_000 },
+      });
       expect(line(sections()[place])).toBeUndefined();
     }
     expect(texts(sections({}, 45).banner)).toContain('орієнтовно о 14:50');

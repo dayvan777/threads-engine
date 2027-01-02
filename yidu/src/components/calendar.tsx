@@ -49,8 +49,20 @@ export function Calendar({ initial, ...props }: Props & { initial?: Day }) {
         <T v="h3" accessibilityLiveRegion="polite" style={{ flex: 1, paddingLeft: 4 }}>
           {`${MONTHS[m - 1]} ${year}`}
         </T>
-        <IconButton icon="caret-left" label="Попередній місяць" feel="tick" disabled={!canBack} onPress={() => setMonth(addMonths(month, -1))} />
-        <IconButton icon="caret-right" label="Наступний місяць" feel="tick" disabled={!canNext} onPress={() => setMonth(addMonths(month, 1))} />
+        <IconButton
+          icon="caret-left"
+          label="Попередній місяць"
+          feel="tick"
+          disabled={!canBack}
+          onPress={() => setMonth(addMonths(month, -1))}
+        />
+        <IconButton
+          icon="caret-right"
+          label="Наступний місяць"
+          feel="tick"
+          disabled={!canNext}
+          onPress={() => setMonth(addMonths(month, 1))}
+        />
       </View>
       <Weekdays />
       <View>
@@ -130,7 +142,18 @@ const span = ({ from, to, left, right }: Pick<Band, 'from' | 'to' | 'left' | 'ri
 });
 const CORNER = { edge: 14, row: 10, flat: 0 } as const;
 
-function WeekRow({ week, value, onPick, today, allowedUntil, trips = [], min, max, note, tall }: Props & { week: Week; note?: (day: Day) => Note | null; tall?: boolean }) {
+function WeekRow({
+  week,
+  value,
+  onPick,
+  today,
+  allowedUntil,
+  trips = [],
+  min,
+  max,
+  note,
+  tall,
+}: Props & { week: Week; note?: (day: Day) => Note | null; tall?: boolean }) {
   const theme = useTheme();
   const { start, end } = value;
   const height = tall ? TALL : LOW;
@@ -193,7 +216,14 @@ function WeekRow({ week, value, onPick, today, allowedUntil, trips = [], min, ma
           ]}
         >
           {tall && (s.to > s.from || (s.first && s.last)) && (
-            <T v="metaStrong" color={theme.patch.navy.ink} center={s.to === s.from} numberOfLines={1} maxFontSizeMultiplier={1} style={{ letterSpacing: 0 }}>
+            <T
+              v="metaStrong"
+              color={theme.patch.navy.ink}
+              center={s.to === s.from}
+              numberOfLines={1}
+              maxFontSizeMultiplier={1}
+              style={{ letterSpacing: 0 }}
+            >
               {s.to > s.from ? s.trip.name : s.trip.code}
             </T>
           )}
@@ -201,7 +231,8 @@ function WeekRow({ week, value, onPick, today, allowedUntil, trips = [], min, ma
       ))}
       {week.map((day, i) => {
         if (day === null) return <View key={i} style={{ flex: 1 }} />;
-        const edge = start === null ? null : day === start && day === (end ?? start) ? 'both' : day === start ? 'start' : day === end ? 'end' : null;
+        const edge =
+          start === null ? null : day === start && day === (end ?? start) ? 'both' : day === start ? 'start' : day === end ? 'end' : null;
         const beyond = start !== null && day >= start && allowedUntil !== undefined && (allowedUntil === null || day > allowedUntil);
         const inside = start !== null && end !== null && day >= start && day <= end;
         const there = spans.find((s) => i >= s.from && i <= s.to)?.trip;
@@ -230,7 +261,8 @@ function WeekRow({ week, value, onPick, today, allowedUntil, trips = [], min, ma
   );
 }
 
-const edgeNote = (edge: 'start' | 'end' | 'both', end: Day | null) => (edge === 'both' && end !== null ? '1 день' : edge === 'end' ? 'виїзд' : "в'їзд");
+const edgeNote = (edge: 'start' | 'end' | 'both', end: Day | null) =>
+  edge === 'both' && end !== null ? '1 день' : edge === 'end' ? 'виїзд' : "в'їзд";
 
 type CellProps = {
   day: Day;
@@ -294,7 +326,12 @@ const DayCell = memo(function DayCell({ day, onPick, height, today, trip, disabl
         }}
       >
         {solid && <Seam color={patch.seam} radius={CORNER.edge} inset={3} width={1.3} />}
-        <T v={edge || over || today ? 'strong' : 'body'} color={color} maxFontSizeMultiplier={1.1} style={{ lineHeight: 20, fontVariant: ['tabular-nums'] }}>
+        <T
+          v={edge || over || today ? 'strong' : 'body'}
+          color={color}
+          maxFontSizeMultiplier={1.1}
+          style={{ lineHeight: 20, fontVariant: ['tabular-nums'] }}
+        >
           {dayOfMonth(day)}
         </T>
         {note !== undefined && (

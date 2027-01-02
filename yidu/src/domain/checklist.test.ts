@@ -7,10 +7,21 @@ import type { Traveler, Trip } from './travel';
 const TODAY = toDay('2026-12-25');
 const iso = (offset: number) => toISO(TODAY + offset);
 const person = (extra: Partial<Traveler> = {}): Traveler => ({
-  id: 'a', name: 'Олена', child: false, status: { kind: 'visaFree' }, passport: {}, ...extra,
+  id: 'a',
+  name: 'Олена',
+  child: false,
+  status: { kind: 'visaFree' },
+  passport: {},
+  ...extra,
 });
 const trip = (extra: Partial<Trip> = {}): Trip => ({
-  id: 't', travelerIds: ['a'], country: 'PL', start: iso(9), end: iso(16), transport: 'bus', ...extra,
+  id: 't',
+  travelerIds: ['a'],
+  country: 'PL',
+  start: iso(9),
+  end: iso(16),
+  transport: 'bus',
+  ...extra,
 });
 const ids = (t: Trip, people = [person()]) => checklistFor(t, people).map((x) => x.id);
 

@@ -37,17 +37,37 @@ const MOODS: Mood[] = ['ok', 'happy', 'worry', 'sleep'];
 
 /** Усі фарби малюнка одним кольором тексту. */
 const silhouette = (art: readonly Art[]): Art[] =>
-  art.map((a) => (isGroup(a) ? { ...a, kids: silhouette(a.kids) } : isWords(a) ? a : { ...a, fill: a.fill && 'ink', stroke: a.stroke && 'ink' }));
+  art.map((a) =>
+    isGroup(a) ? { ...a, kids: silhouette(a.kids) } : isWords(a) ? a : { ...a, fill: a.fill && 'ink', stroke: a.stroke && 'ink' },
+  );
 
 const SUN = 27;
-const STARS = [[140, 56, 4], [160, 66, 3], [146, 82, 3], [119, 92, 3], [184, 16, 3], [176, 60, 4], [190, 88, 3], [232, 76, 4], [270, 88, 3], [306, 72, 3], [338, 84, 4], [356, 70, 3], [386, 24, 4], [380, 60, 3]] as const;
+const STARS = [
+  [140, 56, 4],
+  [160, 66, 3],
+  [146, 82, 3],
+  [119, 92, 3],
+  [184, 16, 3],
+  [176, 60, 4],
+  [190, 88, 3],
+  [232, 76, 4],
+  [270, 88, 3],
+  [306, 72, 3],
+  [338, 84, 4],
+  [356, 70, 3],
+  [386, 24, 4],
+  [380, 60, 3],
+] as const;
 
 /** Кольорові малюнки: кожен розкладається на шари. */
 export const PICTURES: Record<string, Drawing> = {
   /** Краєвид над дорогою: зупинка, тополі, гніздо, соняшники. Важливе ліворуч, бо малий віджет показує лише початок. */
   land: { box: { x: 330, y: 20, width: 880, height: 140 }, art: [...land.far.kids, ...land.mid.kids, ...land.near.kids] },
   /** Самі пагорби: перед ними біжить час черги. */
-  field: { box: { x: 180, y: 42, width: 860, height: 122 }, art: [...bare(land.far.kids), ...bare(land.mid.kids), ...bare(land.near.kids)] },
+  field: {
+    box: { x: 180, y: 42, width: 860, height: 122 },
+    art: [...bare(land.far.kids), ...bare(land.mid.kids), ...bare(land.near.kids)],
+  },
   sun: { box: { x: -SUN, y: -SUN, width: SUN * 2, height: SUN * 2 + 4 }, art: sewButton(SUN, { face: 'sun', edge: 'sunEdge' }) },
   cloud: { box: { x: -2, y: -4, width: 130, height: 66 }, art: cloudArt(ROLE) },
   klek: { box: KLEK, art: [facing([legBack, legFront, body, beakLower, beakUpper, skull, wing])] },
@@ -99,7 +119,11 @@ const threads = ({ ch, cells, width }: (typeof SIGNS)[number]) => {
 
 /** Лише обрис мотиву, як у сокальській вишивці. */
 const outline = (rows: readonly string[]) =>
-  rows.map((row, y) => [...row].map((c, x) => (c === '#' && [rows[y - 1]?.[x], rows[y + 1]?.[x], row[x - 1], row[x + 1]].every((n) => n === '#') ? '.' : c)).join(''));
+  rows.map((row, y) =>
+    [...row]
+      .map((c, x) => (c === '#' && [rows[y - 1]?.[x], rows[y + 1]?.[x], row[x - 1], row[x + 1]].every((n) => n === '#') ? '.' : c))
+      .join(''),
+  );
 
 const used = [...new Set(STYLES.map((s) => s.tall[0]))].sort();
 /** Смуга вишивки: `#` головна нитка, `o` друга, `|` самі контури. Рядком «ружа ружа ружа» пишеться край рушника. */

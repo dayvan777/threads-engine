@@ -46,11 +46,20 @@ export const isPaint = (a: Art): a is Paint => 'd' in a;
 
 /** Рух групи одним рядком: його однаково розуміють браузер і react-native-svg. */
 export function moveOf({ x = 0, y = 0, rotate, scale = 1, flip }: Group): string | undefined {
-  const move = [x || y ? `translate(${x} ${y})` : '', rotate ? `rotate(${rotate})` : '', scale !== 1 || flip ? `scale(${flip ? -scale : scale} ${scale})` : ''];
+  const move = [
+    x || y ? `translate(${x} ${y})` : '',
+    rotate ? `rotate(${rotate})` : '',
+    scale !== 1 || flip ? `scale(${flip ? -scale : scale} ${scale})` : '',
+  ];
   return move.filter(Boolean).join(' ') || undefined;
 }
 
-export const at = (x: number, y: number, kids: readonly Art[], more: Omit<Group, 'kids' | 'x' | 'y'> = {}): Group => ({ x, y, kids, ...more });
+export const at = (x: number, y: number, kids: readonly Art[], more: Omit<Group, 'kids' | 'x' | 'y'> = {}): Group => ({
+  x,
+  y,
+  kids,
+  ...more,
+});
 
 export type Cloth = {
   fill: string;
@@ -71,7 +80,17 @@ export type Cloth = {
  * Шов уздовж краю будь-якої форми. Нитку кладемо широкою смугою по контуру, а зовнішню частину смуги
  * накриваємо кольором тканини: лишається тонка пунктирна лінія рівно на відстані `inset` від краю.
  */
-export const seamGroup = (d: string, { fill, seam, inset = 5, width = 1.6, dash = [6, 5], seamOpacity = 1 }: Pick<Cloth, 'fill' | 'inset' | 'width' | 'dash' | 'seamOpacity'> & { seam: string }): Group => ({
+export const seamGroup = (
+  d: string,
+  {
+    fill,
+    seam,
+    inset = 5,
+    width = 1.6,
+    dash = [6, 5],
+    seamOpacity = 1,
+  }: Pick<Cloth, 'fill' | 'inset' | 'width' | 'dash' | 'seamOpacity'> & { seam: string },
+): Group => ({
   clip: d,
   opacity: seamOpacity,
   kids: [

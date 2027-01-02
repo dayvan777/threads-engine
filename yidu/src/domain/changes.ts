@@ -86,9 +86,7 @@ export const emptyData = (): Data => ({
 
 export const saveTrip = (data: Data, trip: Trip): Data => ({
   ...data,
-  trips: data.trips.some((t) => t.id === trip.id)
-    ? data.trips.map((t) => (t.id === trip.id ? trip : t))
-    : [...data.trips, trip],
+  trips: data.trips.some((t) => t.id === trip.id) ? data.trips.map((t) => (t.id === trip.id ? trip : t)) : [...data.trips, trip],
 });
 
 export function removeTrip(data: Data, id: string): Data {
@@ -112,7 +110,12 @@ export type CheckIn = {
 export type Crossing = { kind: 'in' | 'out'; country: CountryCode | null; travelerIds: string[]; transport?: Transport };
 
 export function crossingNow({ trips }: Pick<Data, 'trips'>, me: Traveler, today: Day): Crossing {
-  const of = (kind: Crossing['kind'], t: Trip | undefined, who: string[]): Crossing => ({ kind, country: t?.country ?? null, travelerIds: who, transport: t?.transport });
+  const of = (kind: Crossing['kind'], t: Trip | undefined, who: string[]): Crossing => ({
+    kind,
+    country: t?.country ?? null,
+    travelerIds: who,
+    transport: t?.transport,
+  });
   const here = currentTrip(trips, me, today);
   if (here) return of('out', here, here.travelerIds);
   const plan = nextTrip(trips, me, today);
@@ -150,7 +153,16 @@ export function checkIn(before: Data, { id, travelerIds, country, on, transport,
       (t.end === null || toDay(t.end) > on),
   );
   // Двічі за кордоном одночасно не буває: в'їхали сюди, отже звідти вже виїхали.
-  const others = { ...data, trips: leaving(data.trips, travelerIds, on, (t) => t !== planned && t.end === null && tripStart(t) <= on, (t) => `${t.id}-${id}`) };
+  const others = {
+    ...data,
+    trips: leaving(
+      data.trips,
+      travelerIds,
+      on,
+      (t) => t !== planned && t.end === null && tripStart(t) <= on,
+      (t) => `${t.id}-${id}`,
+    ),
+  };
   if (planned)
     return saveTrip(others, {
       ...planned,
@@ -170,7 +182,10 @@ export function checkIn(before: Data, { id, travelerIds, country, on, transport,
 }
 
 export function checkOut(data: Data, travelerIds: string[], on: Day, newId: () => string): Data {
-  return { ...facing(data, travelerIds, 'out'), trips: leaving(data.trips, travelerIds, on, (t) => tripStart(t) <= on && tripEnd(t, on) >= on, newId) };
+  return {
+    ...facing(data, travelerIds, 'out'),
+    trips: leaving(data.trips, travelerIds, on, (t) => tripStart(t) <= on && tripEnd(t, on) >= on, newId),
+  };
 }
 
 export function saveTraveler(data: Data, traveler: Traveler): Data {
@@ -188,9 +203,7 @@ export function removeTraveler(data: Data, id: string): Data {
     ...data,
     travelers,
     activeId: data.activeId === id ? travelers[0].id : data.activeId,
-    trips: data.trips
-      .map((t) => ({ ...t, travelerIds: t.travelerIds.filter((x) => x !== id) }))
-      .filter((t) => t.travelerIds.length > 0),
+    trips: data.trips.map((t) => ({ ...t, travelerIds: t.travelerIds.filter((x) => x !== id) })).filter((t) => t.travelerIds.length > 0),
   };
 }
 

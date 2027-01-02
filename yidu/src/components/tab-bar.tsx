@@ -28,14 +28,29 @@ export function TabBar({ children }: { children: ReactNode }) {
   const { width } = useWindowDimensions();
   const queue = useStore((s) => s.queue);
   const place = useSharedValue(-1);
-  const cloth = { backgroundColor: theme.raised, borderWidth: 1.5, borderColor: theme.line, borderCurve: 'continuous', boxShadow: `0px ${EDGE - 1}px 0px ${theme.edge}, ${theme.shadow}` } as const;
+  const cloth = {
+    backgroundColor: theme.raised,
+    borderWidth: 1.5,
+    borderColor: theme.line,
+    borderCurve: 'continuous',
+    boxShadow: `0px ${EDGE - 1}px 0px ${theme.edge}, ${theme.shadow}`,
+  } as const;
 
   if (width >= SIDEBAR_FROM)
     return (
       <View style={{ flex: 1, flexDirection: 'row', backgroundColor: theme.paper }}>
         <View
           role="navigation"
-          style={{ width: SIDEBAR + insets.left, padding: 16, paddingLeft: 16 + insets.left, paddingTop: 24 + insets.top, gap: 6, borderRightWidth: 1.5, borderRightColor: theme.line, backgroundColor: theme.card }}
+          style={{
+            width: SIDEBAR + insets.left,
+            padding: 16,
+            paddingLeft: 16 + insets.left,
+            paddingTop: 24 + insets.top,
+            gap: 6,
+            borderRightWidth: 1.5,
+            borderRightColor: theme.line,
+            backgroundColor: theme.card,
+          }}
         >
           <View style={{ paddingHorizontal: 8, paddingBottom: 24 }}>
             <Logo width={112} />
@@ -61,7 +76,16 @@ export function TabBar({ children }: { children: ReactNode }) {
       </View>
       <View
         pointerEvents="box-none"
-        style={{ position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 12, paddingBottom: barGap(insets.bottom), gap: 8, alignItems: 'center' }}
+        style={{
+          position: 'absolute',
+          left: 0,
+          right: 0,
+          bottom: 0,
+          paddingHorizontal: 12,
+          paddingBottom: barGap(insets.bottom),
+          gap: 8,
+          alignItems: 'center',
+        }}
       >
         {queue && (
           <View role="region" accessibilityLabel="Таймер черги" style={{ width: '100%', maxWidth: 440 }}>
@@ -83,11 +107,29 @@ function Row({ place, style }: { place: SharedValue<number>; style: object }) {
   const theme = useTheme();
   const [width, setWidth] = useState(0);
   const cell = (width - PAD * 2 - 3) / TABS.length;
-  const slide = useAnimatedStyle(() => ({ transform: [{ translateX: Math.max(0, place.get()) * cell }], opacity: place.get() < 0 ? 0 : 1 }));
+  const slide = useAnimatedStyle(() => ({
+    transform: [{ translateX: Math.max(0, place.get()) * cell }],
+    opacity: place.get() < 0 ? 0 : 1,
+  }));
   return (
     <View role="navigation" onLayout={(e) => setWidth(e.nativeEvent.layout.width)} style={[{ flexDirection: 'row', padding: PAD }, style]}>
       {width > 0 && (
-        <Animated.View aria-hidden style={[{ position: 'absolute', left: PAD, top: PAD, bottom: PAD, width: cell, borderRadius: 20, borderCurve: 'continuous', backgroundColor: theme.fill }, slide]}>
+        <Animated.View
+          aria-hidden
+          style={[
+            {
+              position: 'absolute',
+              left: PAD,
+              top: PAD,
+              bottom: PAD,
+              width: cell,
+              borderRadius: 20,
+              borderCurve: 'continuous',
+              backgroundColor: theme.fill,
+            },
+            slide,
+          ]}
+        >
           <Seam color={theme.patch.linen.seam} radius={20} inset={3} />
         </Animated.View>
       )}
@@ -125,10 +167,20 @@ function Item({ tab, index, place, side, isFocused, ref, onPress, ...props }: It
       onPressOut={() => setDown(false)}
       accessibilityRole="tab"
       accessibilityLabel={tab.label}
-      {...(process.env.EXPO_OS === 'web' ? { 'aria-current': on ? 'page' : undefined, ...(embedded ? null : { role: 'link' as const }) } : { 'aria-selected': on })}
+      {...(process.env.EXPO_OS === 'web'
+        ? { 'aria-current': on ? 'page' : undefined, ...(embedded ? null : { role: 'link' as const }) }
+        : { 'aria-selected': on })}
       style={
         side
-          ? { height: 52, paddingHorizontal: 10, borderRadius: radius.l, flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: on ? theme.fill : undefined }
+          ? {
+              height: 52,
+              paddingHorizontal: 10,
+              borderRadius: radius.l,
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: 12,
+              backgroundColor: on ? theme.fill : undefined,
+            }
           : { flex: 1, borderRadius: 20, alignItems: 'center', justifyContent: 'center', gap: 1 }
       }
     >
@@ -136,7 +188,12 @@ function Item({ tab, index, place, side, isFocused, ref, onPress, ...props }: It
       <View style={{ transform: [{ scale: down ? 0.88 : 1 }] }}>
         <FeltIcon name={tab.felt} on={on} size={side ? 30 : 31} />
       </View>
-      <T v={side ? 'strong' : 'metaStrong'} color={on ? theme.ink : theme.sub} maxFontSizeMultiplier={1.2} style={side ? null : { letterSpacing: 0, lineHeight: 14 }}>
+      <T
+        v={side ? 'strong' : 'metaStrong'}
+        color={on ? theme.ink : theme.sub}
+        maxFontSizeMultiplier={1.2}
+        style={side ? null : { letterSpacing: 0, lineHeight: 14 }}
+      >
         {tab.label}
       </T>
     </Pressable>
@@ -148,7 +205,13 @@ export function Logo({ width }: { width: number }) {
   const { patch, dark } = useTheme();
   return (
     <Picture
-      art={logoArt({ face: dark ? '#4B8BFF' : patch.blue.face, edge: patch.blue.edge, seam: patch.blue.seam, button: patch.yellow.face, buttonEdge: patch.yellow.edge })}
+      art={logoArt({
+        face: dark ? '#4B8BFF' : patch.blue.face,
+        edge: patch.blue.edge,
+        seam: patch.blue.seam,
+        button: patch.yellow.face,
+        buttonEdge: patch.yellow.edge,
+      })}
       box={LOGO}
       width={width}
       label="Їду"

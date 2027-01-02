@@ -15,10 +15,14 @@ test('маршрутизатор на вебі каже, що вирізу не�
   jest
     .spyOn(window, 'getComputedStyle')
     .mockImplementation((el, pseudo) =>
-      (el as HTMLElement).style?.visibility === 'hidden' ? ({ paddingTop: '59px', paddingBottom: '34px' } as CSSStyleDeclaration) : real(el, pseudo),
+      (el as HTMLElement).style?.visibility === 'hidden'
+        ? ({ paddingTop: '59px', paddingBottom: '34px' } as CSSStyleDeclaration)
+        : real(el, pseudo),
     );
   // jsdom не розкладає сторінку, тож висота вікна тут збігається з висотою застосунку.
-  jest.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue({ top: 0, left: 0, right: innerWidth, bottom: innerHeight, width: innerWidth, height: innerHeight } as DOMRect);
+  jest
+    .spyOn(Element.prototype, 'getBoundingClientRect')
+    .mockReturnValue({ top: 0, left: 0, right: innerWidth, bottom: innerHeight, width: innerWidth, height: innerHeight } as DOMRect);
   const host = document.body.appendChild(document.createElement('div'));
   await act(async () =>
     createRoot(host).render(

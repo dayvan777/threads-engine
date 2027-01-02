@@ -5,7 +5,12 @@ const folder = new URL('../supabase/', import.meta.url);
 const read = (path) => (existsSync(new URL(path, folder)) ? readFileSync(new URL(path, folder), 'utf8') : '');
 
 /** Усе, що ставлять на порожній проєкт, у тому самому порядку. */
-const files = () => [...readdirSync(new URL('migrations/', folder)).sort().map((name) => `migrations/${name}`), 'seed.sql'];
+const files = () => [
+  ...readdirSync(new URL('migrations/', folder))
+    .sort()
+    .map((name) => `migrations/${name}`),
+  'seed.sql',
+];
 
 /**
  * Ролі й права, з якими народжується проєкт Supabase. Там власник таблиць зветься postgres і не суперкористувач.
@@ -38,7 +43,12 @@ export async function database() {
 
   /** Виклик функції так, як його робить застосунок: від імені anon, параметри за назвами. */
   const rows = (name, args) =>
-    anon(`select * from public.${name}(${Object.keys(args).map((key, i) => `${key} => $${i + 1}`).join(', ')})`, Object.values(args));
+    anon(
+      `select * from public.${name}(${Object.keys(args)
+        .map((key, i) => `${key} => $${i + 1}`)
+        .join(', ')})`,
+      Object.values(args),
+    );
 
   const migrate = async () => {
     for (const file of files()) await pg.exec(`set role owner; ${read(file)}; reset role;`);

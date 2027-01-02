@@ -52,7 +52,18 @@ export const HomeScreen = memo(function HomeScreen({ width, roomy, kind, embroid
   /** Сусідній застосунок: вигаданий і тихий, щоб око лишалось на нашій іконці. */
   const neighbour = (icon: IconName, left: number) => (
     <View
-      style={{ position: 'absolute', top, left, width: size, height: size, borderRadius: size * SQUIRCLE, borderCurve: 'continuous', backgroundColor: theme.dark ? '#2B4681' : '#A6C5F8', alignItems: 'center', justifyContent: 'center' }}
+      style={{
+        position: 'absolute',
+        top,
+        left,
+        width: size,
+        height: size,
+        borderRadius: size * SQUIRCLE,
+        borderCurve: 'continuous',
+        backgroundColor: theme.dark ? '#2B4681' : '#A6C5F8',
+        alignItems: 'center',
+        justifyContent: 'center',
+      }}
     >
       <Icon name={icon} size={size * 0.46} color={theme.dark ? '#93AEE8' : '#5A82C9'} />
     </View>
@@ -62,7 +73,14 @@ export const HomeScreen = memo(function HomeScreen({ width, roomy, kind, embroid
       accessible
       accessibilityRole="image"
       accessibilityLabel={`Початковий екран телефона, на ньому іконка «${label}»`}
-      style={{ width, height: tall, borderRadius: 32, borderCurve: 'continuous', overflow: 'hidden', backgroundColor: theme.dark ? '#203768' : '#BCD5FF' }}
+      style={{
+        width,
+        height: tall,
+        borderRadius: 32,
+        borderCurve: 'continuous',
+        overflow: 'hidden',
+        backgroundColor: theme.dark ? '#203768' : '#BCD5FF',
+      }}
     >
       <View style={{ position: 'absolute', left: width / 2 - MIDDLE, right: 0, bottom: -sunk, height: LAND }}>
         <Scene colors={theme.scene.go} width={width / 2 + MIDDLE} x={road} bare />

@@ -35,7 +35,8 @@ export function planFixes(check: PlanCheck, start: Day, end: Day): Fix[] {
   const [refused, others] = [true, false].map((bad) => check.people.filter((p) => p.refused === bad).map((p) => p.traveler));
   for (const { name, id } of refused) fixes.push({ kind: 'passport', label: `Змінити паспорт: ${name}`, id });
   const out = refused.map((t) => t.name).join(', ');
-  if (refused.length > 0 && others.length > 0) fixes.push({ kind: 'people', label: `Прибрати з поїздки: ${out}`, ids: others.map((t) => t.id), out });
+  if (refused.length > 0 && others.length > 0)
+    fixes.push({ kind: 'people', label: `Прибрати з поїздки: ${out}`, ids: others.map((t) => t.id), out });
   return fixes;
 }
 
@@ -62,7 +63,21 @@ const HOLD_SIGN = [at(286, 40, signArt, { scale: 0.95 })];
 const MOOD = { go: 'happy', warn: 'worry', stop: 'worry' } as const;
 
 /** Відповідь на вибрані дати разом із тим, що з нею можна зробити просто зараз. */
-export function VerdictCard({ check, start, end, onFix, onSave, onReset }: { check: PlanCheck; start: Day; end: Day; onFix: OnFix; onSave: () => void; onReset: () => void }) {
+export function VerdictCard({
+  check,
+  start,
+  end,
+  onFix,
+  onSave,
+  onReset,
+}: {
+  check: PlanCheck;
+  start: Day;
+  end: Day;
+  onFix: OnFix;
+  onSave: () => void;
+  onReset: () => void;
+}) {
   const theme = useTheme();
   const { state } = planVerdict(check);
   const c = theme.field[state];
@@ -73,7 +88,16 @@ export function VerdictCard({ check, start, end, onFix, onSave, onReset }: { che
       testID="verdict"
       entering={rise}
       exiting={sink}
-      style={{ gap: 14, padding: 16, paddingBottom: 18, borderRadius: radius.xl, borderCurve: 'continuous', backgroundColor: c.bg, boxShadow: `0px 5px 0px ${c.chipEdge}, ${theme.shadow}`, marginBottom: 5 }}
+      style={{
+        gap: 14,
+        padding: 16,
+        paddingBottom: 18,
+        borderRadius: radius.xl,
+        borderCurve: 'continuous',
+        backgroundColor: c.bg,
+        boxShadow: `0px 5px 0px ${c.chipEdge}, ${theme.shadow}`,
+        marginBottom: 5,
+      }}
     >
       <View style={{ paddingLeft: 4, paddingRight: 96, minHeight: 52, gap: 2, justifyContent: 'center' }}>
         <T v="h2" color={c.ink} accessibilityLiveRegion="polite">
@@ -84,7 +108,13 @@ export function VerdictCard({ check, start, end, onFix, onSave, onReset }: { che
         </T>
         {/* Стоїть на кнопці, а не над карткою: числа календаря лишаються видимі. */}
         <View style={{ position: 'absolute', right: 8, bottom: -13, height: storkSize(PERCH).ground }}>
-          <Stork size={PERCH} mood={MOOD[state]} cheer={state === 'go' ? start + end : 0} held={state === 'stop' ? HOLD_SIGN : undefined} flip={state !== 'stop'} />
+          <Stork
+            size={PERCH}
+            mood={MOOD[state]}
+            cheer={state === 'go' ? start + end : 0}
+            held={state === 'stop' ? HOLD_SIGN : undefined}
+            flip={state !== 'stop'}
+          />
         </View>
       </View>
       {state !== 'stop' ? (
@@ -123,7 +153,14 @@ export function PeopleAnswer({ check, start, end, today, title }: AnswerProps) {
         {title && (
           <Animated.View
             accessibilityLiveRegion="polite"
-            style={{ paddingHorizontal: 20, paddingVertical: 16, gap: 2, backgroundColor: c.bg, transitionProperty: 'backgroundColor', transitionDuration: time.base }}
+            style={{
+              paddingHorizontal: 20,
+              paddingVertical: 16,
+              gap: 2,
+              backgroundColor: c.bg,
+              transitionProperty: 'backgroundColor',
+              transitionDuration: time.base,
+            }}
           >
             <T v="h2" color={c.ink}>
               {sayPlan(check).title}
@@ -183,7 +220,10 @@ export function Fixes({ check, start, end, onFix }: { check: PlanCheck; start: D
   const { why, state, who } = planVerdict(check);
   if (state === 'go') return null;
   // Сумнів щодо паспорта поїздці не заважає, тому і дія тут одна: перевірити дату.
-  const list: Fix[] = state === 'warn' && why === 'passport' ? [{ kind: 'passport', label: `Змінити паспорт: ${who[0].name}`, id: who[0].id }] : planFixes(check, start, end);
+  const list: Fix[] =
+    state === 'warn' && why === 'passport'
+      ? [{ kind: 'passport', label: `Змінити паспорт: ${who[0].name}`, id: who[0].id }]
+      : planFixes(check, start, end);
   if (list.length === 0) return null;
   return (
     <View style={{ gap: 12 }}>

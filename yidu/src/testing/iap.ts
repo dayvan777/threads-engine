@@ -13,11 +13,33 @@ type Bought = {
 type Fault = { code: string; message?: string };
 
 const week = { type: 'introductory', paymentMode: 'free-trial', period: { unit: 'week', value: 1 }, periodCount: 1 };
-export const YEAR = { id: 'app.yidu.plus.year', type: 'subs', displayPrice: '8,99 $', price: 8.99, isFamilyShareableIOS: true, subscriptionGroupIdIOS: 'plus', subscriptionOffers: [week] };
-export const MONTH = { id: 'app.yidu.plus.month', type: 'subs', displayPrice: '1,99 $', price: 1.99, isFamilyShareableIOS: false, subscriptionGroupIdIOS: 'plus', subscriptionOffers: [] };
+export const YEAR = {
+  id: 'app.yidu.plus.year',
+  type: 'subs',
+  displayPrice: '8,99 $',
+  price: 8.99,
+  isFamilyShareableIOS: true,
+  subscriptionGroupIdIOS: 'plus',
+  subscriptionOffers: [week],
+};
+export const MONTH = {
+  id: 'app.yidu.plus.month',
+  type: 'subs',
+  displayPrice: '1,99 $',
+  price: 1.99,
+  isFamilyShareableIOS: false,
+  subscriptionGroupIdIOS: 'plus',
+  subscriptionOffers: [],
+};
 export const LIFE = { id: 'app.yidu.plus.lifetime', type: 'in-app', displayPrice: '19,99 $', price: 19.99, isFamilyShareableIOS: true };
 
-export const bought = (over: Partial<Bought>): Bought => ({ id: 't1', productId: YEAR.id, purchaseState: 'purchased', isAutoRenewing: true, ...over });
+export const bought = (over: Partial<Bought>): Bought => ({
+  id: 't1',
+  productId: YEAR.id,
+  purchaseState: 'purchased',
+  isAutoRenewing: true,
+  ...over,
+});
 
 const empty = () => ({
   online: true,
@@ -36,10 +58,12 @@ const empty = () => ({
 export const store = empty();
 export const resetStore = () => Object.assign(store, empty());
 
-const listen = <T>(set: Set<T>) => (listener: T) => {
-  set.add(listener);
-  return { remove: () => void set.delete(listener) };
-};
+const listen =
+  <T>(set: Set<T>) =>
+  (listener: T) => {
+    set.add(listener);
+    return { remove: () => void set.delete(listener) };
+  };
 const online = () => {
   if (!store.online) throw Object.assign(new Error('offline'), { code: 'network-error' });
 };

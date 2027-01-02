@@ -17,9 +17,7 @@ export type Block =
   | { kind: 'go'; label: string; href: '/plan' | '/' | '/passport' | '/border' };
 
 export type ArticleId =
-  | 'questions' | 'leaving' | 'customs'
-  | 'rule90' | 'ees' | 'overstay' | 'protection' | 'etias' | 'outside'
-  | 'car' | 'pets' | 'phone';
+  'questions' | 'leaving' | 'customs' | 'rule90' | 'ees' | 'overstay' | 'protection' | 'etias' | 'outside' | 'car' | 'pets' | 'phone';
 
 export type Article = {
   id: ArticleId;
@@ -103,7 +101,10 @@ export const ARTICLES: Article[] = [
         title: 'Прикордонна служба Польщі, часті питання',
         url: 'https://strazgraniczna.pl/pl/cudzoziemcy/ogolne-zasady-wjazdu-i-pobytu/12815,Najczesciej-zadawane-pytania.html',
       },
-      { title: 'Поліція Чехії, часті питання', url: 'https://policie.gov.cz/reditelstvi-sluzby-cizinecke-policie/casto-kladene-dotazy-faq' },
+      {
+        title: 'Поліція Чехії, часті питання',
+        url: 'https://policie.gov.cz/reditelstvi-sluzby-cizinecke-policie/casto-kladene-dotazy-faq',
+      },
       { title: 'МЗС про паспорти, жовтень 2025', url: 'https://turkiye.mfa.gov.ua/news/zmini-u-pasportnij-sferi-z-29-zhovtnya-2025-roku' },
     ],
     checked,
@@ -130,10 +131,7 @@ export const ARTICLES: Article[] = [
           'Дитина до 16 років з бабусею, дідусем, дорослим братом чи сестрою, мачухою або вітчимом',
           'Те саме і документи, які доводять спорідненість.',
         ],
-        [
-          'Дитина до 16 років з іншою дорослою людиною',
-          'Заява одного з батьків, засвідчена органом опіки, або нотаріальна згода обох.',
-        ],
+        ['Дитина до 16 років з іншою дорослою людиною', 'Заява одного з батьків, засвідчена органом опіки, або нотаріальна згода обох.'],
         ['16–17 років', 'Закордонний паспорт. Можна їхати без дорослих.'],
         ['Чоловік 18–22 років', 'Закордонний паспорт і військово-обліковий документ, паперовий або з Резерв+.'],
         ['Чоловік 23–59 років', 'Паспорт, військово-обліковий документ і папери, які підтверджують підставу.'],
@@ -167,7 +165,10 @@ export const ARTICLES: Article[] = [
       },
       { title: 'Огляд правил для чоловіків, грудень 2026', url: 'https://uazakon.com/2026/12/04/vyizd-za-kordon-cholovikiv/' },
       { title: 'Особистий кабінет ДПСУ', url: 'https://www.pravda.com.ua/news/2026/05/19/8035369/' },
-      { title: 'МЗС про штамп на виїзді', url: 'https://latvia.mfa.gov.ua/news/informaciya-dlya-gromadyan-ukrayini-yaki-viyizhdzhayut-za-kordon' },
+      {
+        title: 'МЗС про штамп на виїзді',
+        url: 'https://latvia.mfa.gov.ua/news/informaciya-dlya-gromadyan-ukrayini-yaki-viyizhdzhayut-za-kordon',
+      },
     ],
     checked,
   },
@@ -198,8 +199,14 @@ export const ARTICLES: Article[] = [
       note('Продукти, про які не сказали на митниці, заберуть і можуть оштрафувати.'),
     ],
     sources: [
-      { title: "Єврокомісія про м'ясо й молочне", url: 'https://europa.eu/youreurope/citizens/travel/carry/meat-dairy-animal/index_en.htm' },
-      { title: 'Єврокомісія про алкоголь, тютюн і готівку', url: 'https://europa.eu/youreurope/citizens/travel/carry/alcohol-tobacco-cash/index_en.htm' },
+      {
+        title: "Єврокомісія про м'ясо й молочне",
+        url: 'https://europa.eu/youreurope/citizens/travel/carry/meat-dairy-animal/index_en.htm',
+      },
+      {
+        title: 'Єврокомісія про алкоголь, тютюн і готівку',
+        url: 'https://europa.eu/youreurope/citizens/travel/carry/alcohol-tobacco-cash/index_en.htm',
+      },
       { title: 'Директива 2007/74/EC', url: 'https://eur-lex.europa.eu/legal-content/EN/TXT/PDF/?uri=CELEX:32007L0074' },
       { title: 'Польська фармінспекція про ліки', url: 'https://www.gov.pl/web/gif/przywoz-lekow-na-wlasny-uzytek' },
     ],
@@ -214,11 +221,7 @@ export const ARTICLES: Article[] = [
     title: 'Правило 90/180',
     lead: 'У Шенгені можна бути 90 днів за будь-які 180. Рахунок один на всі 29 країн.',
     blocks: [
-      facts(
-        ['90 днів', 'можна бути в Шенгені'],
-        ['180 днів', 'за які їх рахують, щодня наново'],
-        ['29 країн', 'на всі один рахунок'],
-      ),
+      facts(['90 днів', 'можна бути в Шенгені'], ['180 днів', 'за які їх рахують, щодня наново'], ['29 країн', 'на всі один рахунок']),
       list(
         "День в'їзду і день виїзду рахуються обидва, навіть якщо це кілька годин.",
         'Вікно рухається щодня: рахують дні за останні 180, разом із тим, який перевіряють.',
@@ -231,7 +234,7 @@ export const ARTICLES: Article[] = [
       text(
         'Дні в країні, яка видала тобі посвідку, візу D або документ тимчасового захисту, поки він дійсний. В інших країнах Шенгену діють ті самі 90 зі 180. Дні за безвізом до видачі документа теж рахуються.',
       ),
-      note('Для тимчасового захисту це висновок із загального правила. Окремого офіційного роз\'яснення ми не знайшли.'),
+      note("Для тимчасового захисту це висновок із загального правила. Окремого офіційного роз'яснення ми не знайшли."),
       { kind: 'go', label: 'Перевірити свої дати', href: '/plan' },
     ],
     sources: [
@@ -254,10 +257,7 @@ export const ARTICLES: Article[] = [
     title: 'EES: відбитки замість штампів',
     lead: "З 10 квітня 2026 система працює на всіх зовнішніх кордонах Шенгену і записує кожен в'їзд та виїзд.",
     blocks: [
-      facts(
-        ['3 роки', "система пам'ятає твої поїздки"],
-        ['12 років', 'з цього віку беруть відбитки пальців'],
-      ),
+      facts(['3 роки', "система пам'ятає твої поїздки"], ['12 років', 'з цього віку беруть відбитки пальців']),
       list(
         'На першому кордоні фотографують і беруть відбитки пальців. Заклади на це час.',
         'До 12 років відбитків не беруть, лише фото.',
@@ -271,10 +271,15 @@ export const ARTICLES: Article[] = [
       ),
       { kind: 'link', title: 'Перевірити в системі ЄС', url: 'https://travel-europe.europa.eu/ees/check-how-long-you-can-stay' },
       head('Зберігай квитки'),
-      text("Якщо запису про в'їзд немає, можуть вирішити, що людина тут занадто довго. Квитки й бронювання з датами допоможуть довести інше."),
+      text(
+        "Якщо запису про в'їзд немає, можуть вирішити, що людина тут занадто довго. Квитки й бронювання з датами допоможуть довести інше.",
+      ),
     ],
     sources: [
-      { title: 'Єврокомісія, 10 квітня 2026', url: 'https://home-affairs.ec.europa.eu/news/entryexit-system-ees-fully-operational-2026-04-10_en' },
+      {
+        title: 'Єврокомісія, 10 квітня 2026',
+        url: 'https://home-affairs.ec.europa.eu/news/entryexit-system-ees-fully-operational-2026-04-10_en',
+      },
       { title: 'Часті питання про EES', url: 'https://travel-europe.europa.eu/ees/faq' },
       { title: 'Кого не реєструють', url: 'https://travel-europe.europa.eu/ees/to-whom-does-ees-not-apply' },
       { title: 'Представництво ЄС в Україні', url: 'https://www.eeas.europa.eu/ukraine/travel-study_en' },
@@ -286,7 +291,7 @@ export const ARTICLES: Article[] = [
     group: 'rules',
     icon: 'hourglass-medium',
     title: 'Якщо днів не вистачає',
-    lead: 'Дев\'яносто перший день це вже порушення. Пільгових днів немає, і система бачить його сама.',
+    lead: "Дев'яносто перший день це вже порушення. Пільгових днів немає, і система бачить його сама.",
     blocks: [
       facts(
         ['0 днів', "запасу після дев'яностого"],
@@ -298,15 +303,17 @@ export const ARTICLES: Article[] = [
         'Подивись на екрані «Дні», який день останній. День виїзду теж рахується.',
         'Виїдь із Шенгену до цієї дати. Молдова, Кіпр і Туреччина рахують дні окремо.',
         'Потрібно довше: подавай на візу D або посвідку країни, де плануєш жити.',
-        'Виїхати заважає хвороба чи інша подія, яка від тебе не залежить: звернись до міграційної служби до дев\'яностого дня і збережи докази.',
+        "Виїхати заважає хвороба чи інша подія, яка від тебе не залежить: звернись до міграційної служби до дев'яностого дня і збережи докази.",
       ),
-      text('Продовжити безвіз можна лише у виняткових випадках і лише в тій країні, яка дала дозвіл. Польща для українців його не продовжує.'),
+      text(
+        'Продовжити безвіз можна лише у виняткових випадках і лише в тій країні, яка дала дозвіл. Польща для українців його не продовжує.',
+      ),
       { kind: 'go', label: 'Подивитись свої дні', href: '/' },
       head('Що загрожує'),
       list(
         "Наказ виїхати й заборона в'їзду до всіх країн Шенгену, зазвичай не довша за 5 років.",
         'З 17 жовтня 2027 найдовша заборона зросте до 10 років.',
-        'Штраф за законом країни. Польща, наприклад, забороняє в\'їзд на строк від 6 місяців до 3 років і штрафує.',
+        "Штраф за законом країни. Польща, наприклад, забороняє в'їзд на строк від 6 місяців до 3 років і штрафує.",
       ),
     ],
     sources: [
@@ -325,10 +332,7 @@ export const ARTICLES: Article[] = [
     title: 'Тимчасовий захист',
     lead: "Захист у ЄС діє до 4 березня 2028. Хто подається вперше з 5 серпня 2026, має довести, що виконує військовий обов'язок.",
     blocks: [
-      facts(
-        ['30 днів', 'поза Польщею, і статус UKR скасують'],
-        ['90 днів', 'зі 180 можна бути в інших країнах Шенгену'],
-      ),
+      facts(['30 днів', 'поза Польщею, і статус UKR скасують'], ['90 днів', 'зі 180 можна бути в інших країнах Шенгену']),
       head('Якщо подаєшся вперше'),
       list(
         'Польща, Словаччина, Угорщина й Румунія: за настановами ЄС досить законно перетнути кордон з України в пункті пропуску.',
@@ -336,7 +340,9 @@ export const ARTICLES: Article[] = [
         'Перевіряють усіх, жінок теж. Попроси штамп, коли виїжджаєш, без прохання його не ставлять.',
         'Хто мав захист 4 серпня 2026 і не переривав його, нічого наново не доводить.',
       ),
-      note('Країни ще змінюють свої вимоги, а Данія й Норвегія мають окремі, суворіші правила. Перед дорогою звір на сайті міграційної служби.'),
+      note(
+        'Країни ще змінюють свої вимоги, а Данія й Норвегія мають окремі, суворіші правила. Перед дорогою звір на сайті міграційної служби.',
+      ),
       head('Поїздки із захистом'),
       text('В інших країнах Шенгену можна бути 90 днів зі 180. На кордоні покажи і паспорт, і документ про захист.'),
       head('Як не втратити статус'),
@@ -357,7 +363,10 @@ export const ARTICLES: Article[] = [
         url: 'https://home-affairs.ec.europa.eu/news/commission-adopts-revised-guidelines-temporary-protection-displaced-persons-ukraine-2026-12-10_en',
       },
       { title: 'Польща: статус UKR', url: 'https://www.strazgraniczna.pl/pl/cudzoziemcy/status-ukr-zasady-ochrony' },
-      { title: 'Німеччина: поїздки в Україну', url: 'https://germany4ukraine.de/hilfeportal-en/entry-residence-and-return/travelling-to-ukraine' },
+      {
+        title: 'Німеччина: поїздки в Україну',
+        url: 'https://germany4ukraine.de/hilfeportal-en/entry-residence-and-return/travelling-to-ukraine',
+      },
       {
         title: 'Естонія: тимчасовий захист',
         url: 'https://www.politsei.ee/en/instructions/information-on-the-war-in-ukraine/temporary-protection-for-ukrainian-citizens-and-their-family-members',
@@ -376,10 +385,7 @@ export const ARTICLES: Article[] = [
     title: 'ETIAS: поки не потрібен',
     lead: 'Дозвіл ETIAS ще не запустили. Подати заявку зараз неможливо, і жоден справжній сайт їх не приймає.',
     blocks: [
-      facts(
-        ['20 євро', 'коштуватиме дозвіл'],
-        ['3 роки', 'він діятиме, якщо раніше не закінчиться паспорт'],
-      ),
+      facts(['20 євро', 'коштуватиме дозвіл'], ['3 роки', 'він діятиме, якщо раніше не закінчиться паспорт']),
       list(
         'План: другий квартал 2027. Точну дату обіцяють назвати за кілька місяців.',
         "Перші пів року він буде необов'язковим, далі ще щонайменше пів року перехідного періоду.",
@@ -392,7 +398,10 @@ export const ARTICLES: Article[] = [
     sources: [
       { title: 'Часті питання про ETIAS', url: 'https://travel-europe.europa.eu/etias/faq' },
       { title: 'Перехідний період', url: 'https://travel-europe.europa.eu/en/etias/about-etias/news-corner/etias-timeline-explained' },
-      { title: 'Єврокомісія про ціну', url: 'https://home-affairs.ec.europa.eu/news/european-travel-authorisation-etias-will-cost-eur-20-2025-07-17_en' },
+      {
+        title: 'Єврокомісія про ціну',
+        url: 'https://home-affairs.ec.europa.eu/news/european-travel-authorisation-etias-will-cost-eur-20-2025-07-17_en',
+      },
     ],
     checked,
   },
@@ -418,17 +427,29 @@ export const ARTICLES: Article[] = [
       ),
     ],
     sources: [
-      { title: 'Молдова, посольство', url: 'https://moldova.mfa.gov.ua/news/shchodo-umov-perebuvannya-na-teritoriyi-respubliki-moldova-ta-oformlennya-statusu-bizhencya' },
-      { title: 'Кіпр, посольство', url: 'https://cyprus.mfa.gov.ua/konsulski-pitannya/poradi-podorozhuyuchim/vazhliva-informaciya-shchodo-peretinu-kordonu' },
+      {
+        title: 'Молдова, посольство',
+        url: 'https://moldova.mfa.gov.ua/news/shchodo-umov-perebuvannya-na-teritoriyi-respubliki-moldova-ta-oformlennya-statusu-bizhencya',
+      },
+      {
+        title: 'Кіпр, посольство',
+        url: 'https://cyprus.mfa.gov.ua/konsulski-pitannya/poradi-podorozhuyuchim/vazhliva-informaciya-shchodo-peretinu-kordonu',
+      },
       { title: 'Ірландія', url: 'https://www.ireland.ie/en/kyiv/visas/' },
-      { title: 'Велика Британія', url: 'https://www.gov.uk/guidance/immigration-rules/immigration-rules-appendix-visitor-visa-national-list' },
+      {
+        title: 'Велика Британія',
+        url: 'https://www.gov.uk/guidance/immigration-rules/immigration-rules-appendix-visitor-visa-national-list',
+      },
       { title: 'Туреччина, посольство в Києві', url: 'https://kiev-emb.mfa.gov.tr/Mission/ShowInfoNote/417802' },
       { title: 'Сербія, посольство', url: 'https://serbia.mfa.gov.ua/3963-chasti-zapitannyafaq' },
       { title: 'Чорногорія, посольство', url: 'https://montenegro.mfa.gov.ua/konsulski-pitannya/1838-trips' },
       { title: 'Північна Македонія, посольство', url: 'https://macedonia.mfa.gov.ua/konsulski-pitannya/poradi-podorozhuyuchim' },
       { title: 'Албанія, посольство', url: 'https://albania.mfa.gov.ua/news/uryad-ra-prijnyav-rishennya-shchodo-ukrayinciv' },
       { title: 'Боснія і Герцеговина, МЗС', url: 'https://tripadvisor.mfa.gov.ua/?p=570' },
-      { title: 'Грузія, посольство', url: 'https://georgia.mfa.gov.ua/news/uvaga-zmineno-termin-perebuvannya-dlya-gromadyan-ukrayini-v-gruziyi' },
+      {
+        title: 'Грузія, посольство',
+        url: 'https://georgia.mfa.gov.ua/news/uvaga-zmineno-termin-perebuvannya-dlya-gromadyan-ukrayini-v-gruziyi',
+      },
     ],
     checked,
   },
@@ -455,7 +476,10 @@ export const ARTICLES: Article[] = [
         ['Угорщина', '10 днів за 6900 форинтів, з 1 січня 2027 за 6990, на ematrica.nemzetiutdij.hu'],
         ['Румунія', '10 днів за 27–39 леїв, ціна залежить від класу Euro, на erovinieta.ro'],
         ['Чехія', '10 днів за 300 крон на edalnice.gov.cz'],
-        ['Австрія', '10 днів за 13 євро у 2027 році на shop.asfinag.at. Річна й двомісячна з інтернету починають діяти приблизно за 18 днів.'],
+        [
+          'Австрія',
+          '10 днів за 13 євро у 2027 році на shop.asfinag.at. Річна й двомісячна з інтернету починають діяти приблизно за 18 днів.',
+        ],
       ),
       head('У багажнику'),
       text(
@@ -478,7 +502,10 @@ export const ARTICLES: Article[] = [
       { title: 'Угорщина: ціни', url: 'https://nemzetiutdij.hu/hu/e-matrica/e-matrica-arak' },
       { title: 'Чехія: ціни', url: 'https://edalnice.gov.cz/en/price-list' },
       { title: 'Австрія: ціни', url: 'https://www.bmimi.gv.at/en/topics/transport/roads/tollsticker.html' },
-      { title: 'Обладнання за країнами, Your Europe', url: 'https://europa.eu/youreurope/citizens/travel/driving-abroad/road-rules-and-safety/austria/index_en.htm' },
+      {
+        title: 'Обладнання за країнами, Your Europe',
+        url: 'https://europa.eu/youreurope/citizens/travel/driving-abroad/road-rules-and-safety/austria/index_en.htm',
+      },
     ],
     checked,
   },
@@ -541,7 +568,9 @@ export const ARTICLES: Article[] = [
 
 /** Що каже довідник про країну поза Шенгеном: одне речення для картки країни. */
 export const outsideRule = (name: string): string | undefined =>
-  article('outside')?.blocks.flatMap((b) => (b.kind === 'table' ? b.rows : [])).find(([title]) => title === name)?.[1];
+  article('outside')
+    ?.blocks.flatMap((b) => (b.kind === 'table' ? b.rows : []))
+    .find(([title]) => title === name)?.[1];
 
 export const article = (id: string | undefined): Article | undefined => ARTICLES.find((a) => a.id === id);
 

@@ -6,7 +6,15 @@ import type { Status, Transport, Traveler, Trip } from './travel';
 
 /** Те, що людина почала заповнювати й не зберегла. Лежить окремо від даних і в резервну копію не йде. */
 export type DraftOf = {
-  trip: { country: CountryCode; who: string[]; start: ISODate | null; end: ISODate | null; open: boolean; rough?: boolean; transport?: Transport };
+  trip: {
+    country: CountryCode;
+    who: string[];
+    start: ISODate | null;
+    end: ISODate | null;
+    open: boolean;
+    rough?: boolean;
+    transport?: Transport;
+  };
   person: Pick<Traveler, 'name' | 'child' | 'status' | 'earlier' | 'passport'>;
   /** Відповіді зі знайомства. */
   welcome: { id: string; status: Status; trips: Trip[] };
@@ -24,14 +32,36 @@ const read: { [K in DraftKey]: (x: Obj) => DraftOf[K] | null } = {
     const [start, end] = [x.start, x.end] as (string | null)[];
     if (end !== null && (start === null || end < start)) return null;
     const transport = oneOf(x.transport, TRANSPORT);
-    return { country: x.country, who: list(x.who).filter(isText), start, end, open: x.open === true, ...(x.rough === true && { rough: true }), ...(transport && { transport }) };
+    return {
+      country: x.country,
+      who: list(x.who).filter(isText),
+      start,
+      end,
+      open: x.open === true,
+      ...(x.rough === true && { rough: true }),
+      ...(transport && { transport }),
+    };
   },
   person: (x) =>
-    typeof x.name === 'string' ? { name: x.name, child: x.child === true, status: readStatus(x.status), ...readEarlier(x.earlier), passport: readPassport(x.passport) } : null,
+    typeof x.name === 'string'
+      ? {
+          name: x.name,
+          child: x.child === true,
+          status: readStatus(x.status),
+          ...readEarlier(x.earlier),
+          passport: readPassport(x.passport),
+        }
+      : null,
   welcome: (x) => {
     if (!isText(x.id)) return null;
     const me = new Set([x.id]);
-    return { id: x.id, status: readStatus(x.status), trips: list(x.trips).map((t) => readTrip(t, me)).filter(present) };
+    return {
+      id: x.id,
+      status: readStatus(x.status),
+      trips: list(x.trips)
+        .map((t) => readTrip(t, me))
+        .filter(present),
+    };
   },
 };
 

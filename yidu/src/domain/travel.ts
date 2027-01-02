@@ -1,6 +1,21 @@
 import { type CountryCode, isSchengen } from '@/data/countries';
 import { addMonths, type Day, type ISODate, toDay, toISO } from '@/lib/dates';
-import { assessTrip, type Assessment, earliestStart, lastWhere, LIMIT, longestStays, maxStay, mergeStays, NO_LIMIT, overstay, type Stay, usedOn, violations, WINDOW } from './schengen';
+import {
+  assessTrip,
+  type Assessment,
+  earliestStart,
+  lastWhere,
+  LIMIT,
+  longestStays,
+  maxStay,
+  mergeStays,
+  NO_LIMIT,
+  overstay,
+  type Stay,
+  usedOn,
+  violations,
+  WINDOW,
+} from './schengen';
 
 /** Тимчасовий захист, посвідка або віза D. Дні в країні документа не входять у «90 зі 180», дні в решті країн входять. */
 export type Permit = {
@@ -48,11 +63,15 @@ export const tripStart = (t: Trip): Day => toDay(t.start);
 export const tripEnd = (t: Trip, now: Day): Day => (t.end ? toDay(t.end) : Math.max(now, toDay(t.start)));
 
 /** Усі документи людини: теперішній перший. */
-export const permitsOf = ({ status, earlier = [] }: Pick<Traveler, 'status' | 'earlier'>): Permit[] => (status.kind === 'visaFree' ? earlier : [status, ...earlier]);
+export const permitsOf = ({ status, earlier = [] }: Pick<Traveler, 'status' | 'earlier'>): Permit[] =>
+  status.kind === 'visaFree' ? earlier : [status, ...earlier];
 const term = ({ since, until }: Permit): Stay => ({ start: since ? toDay(since) : -Infinity, end: until ? toDay(until) : Infinity });
 
 /** Коли документи людини знімають дні в цій країні з рахунку. */
-const freeIn = (code: CountryCode, traveler: Traveler): Stay[] => permitsOf(traveler).filter((p) => p.country === code).map(term);
+const freeIn = (code: CountryCode, traveler: Traveler): Stay[] =>
+  permitsOf(traveler)
+    .filter((p) => p.country === code)
+    .map(term);
 
 /** Частини перебування в країні, які входять у «90 зі 180» цієї людини. */
 export function countedParts(code: CountryCode, traveler: Traveler, stay: Stay): Stay[] {
@@ -77,13 +96,13 @@ export const countedDays = (code: CountryCode, traveler: Traveler, stay: Stay): 
 export const countsFor = (code: CountryCode, traveler: Traveler, stay: Stay): boolean => countedDays(code, traveler, stay) > 0;
 
 /** Документи, які діють цього дня: спершу теперішній, потім решта. */
-export const permitsOn = (traveler: Traveler, day: Day): Permit[] => permitsOf(traveler).filter((p) => term(p).start <= day && term(p).end >= day);
+export const permitsOn = (traveler: Traveler, day: Day): Permit[] =>
+  permitsOf(traveler).filter((p) => term(p).start <= day && term(p).end >= day);
 
 /** Чи діє цього дня захист або посвідка країни Шенгену: з таким документом вимоги до паспорта на кордоні інші. */
 export const permitOn = (traveler: Traveler, day: Day): boolean => permitsOn(traveler, day).some((p) => isSchengen(p.country));
 
-export const tripsOf = (trips: readonly Trip[], traveler: Traveler): Trip[] =>
-  trips.filter((t) => t.travelerIds.includes(traveler.id));
+export const tripsOf = (trips: readonly Trip[], traveler: Traveler): Trip[] => trips.filter((t) => t.travelerIds.includes(traveler.id));
 
 /**
  * Де закінчується поїздка, якщо дивитись наперед до дня `by`: хто ще там, той там і лишається,
@@ -100,7 +119,9 @@ export function tripEndBy(trip: Trip, own: readonly Trip[], now: Day, by: Day): 
 const openTrip = (trips: readonly Trip[], traveler: Traveler, today: Day, by: Day): Trip | undefined =>
   by <= today
     ? undefined
-    : tripsOf(trips, traveler).find((t) => t.end === null && tripStart(t) <= today && countsFor(t.country, traveler, { start: today + 1, end: by }));
+    : tripsOf(trips, traveler).find(
+        (t) => t.end === null && tripStart(t) <= today && countsFor(t.country, traveler, { start: today + 1, end: by }),
+      );
 
 /** Країни, звідки хтось із цих людей ще не виїхав: від цього залежить усе, що плануємо після сьогодні й до дня `by`. */
 export const stillIn = (trips: readonly Trip[], travelers: readonly Traveler[], today: Day, by: Day): CountryCode[] => [
@@ -174,7 +195,10 @@ export function overview(trips: readonly Trip[], traveler: Traveler, day: Day, n
 
   // Поїздка з датою виїзду могла початись сьогодні, а кордон іще попереду.
   const here = own.some(
-    (t) => countsFor(t.country, traveler, { start: day, end: day }) && (t.end === null ? tripStart(t) <= now : tripStart(t) < now) && tripEndBy(t, own, now, day) >= day,
+    (t) =>
+      countsFor(t.country, traveler, { start: day, end: day }) &&
+      (t.end === null ? tripStart(t) <= now : tripStart(t) < now) &&
+      tripEndBy(t, own, now, day) >= day,
   );
   const { limit, late } = passportRoom(traveler, day, now, here);
   if (limit === null) return { ...closed, why: 'passport' };
@@ -313,7 +337,13 @@ export type PlanCheck = {
  * Чи вміщається поїздка в дні однієї людини. Якщо вона ще десь у Шенгені, відповідь залежить від дня,
  * коли вона звідти виїде: рахуємо найпізніший, з яким план іще вдається.
  */
-function assessFor(trips: readonly Trip[], traveler: Traveler, country: CountryCode, trip: Stay, today: Day): Assessment & Pick<PersonCheck, 'leave'> {
+function assessFor(
+  trips: readonly Trip[],
+  traveler: Traveler,
+  country: CountryCode,
+  trip: Stay,
+  today: Day,
+): Assessment & Pick<PersonCheck, 'leave'> {
   const parts = countedParts(country, traveler, trip);
   const leaving = (by: Day) => assessTrip(countedStays(trips, traveler, today, by), trip, parts);
   const best = leaving(today);
@@ -328,7 +358,13 @@ function assessFor(trips: readonly Trip[], traveler: Traveler, country: CountryC
 }
 
 /** Що скажуть про паспорт на в'їзді. */
-function passportAt(traveler: Traveler, country: CountryCode, trip: Stay, today: Day, entered: boolean): Pick<PersonCheck, 'passport' | 'refused'> {
+function passportAt(
+  traveler: Traveler,
+  country: CountryCode,
+  trip: Stay,
+  today: Day,
+  entered: boolean,
+): Pick<PersonCheck, 'passport' | 'refused'> {
   // Хто вже там, того на в'їзді пустили: лишається стежити за тримісячним запасом. Минуле не перевіряємо.
   const passport = trip.end < today ? [] : checkPassport(entered ? { expires: traveler.passport.expires } : traveler.passport, trip);
   // З документом про захист або посвідкою і поза Шенгеном правила інші: там лише попереджаємо.
@@ -364,7 +400,8 @@ export function checkPlan({ trips, travelers, country, start, end, today, entere
 
   // Пізніші дати паспорт не врятують, він лише старіє.
   const later = ok || people.some((p) => p.refused) ? null : firstCommonStart(others, travelers, country, today, start, length);
-  const stopped = later !== null && travelers.some((t) => passportAt(t, country, { start: later, end: later + length - 1 }, today, false).refused);
+  const stopped =
+    later !== null && travelers.some((t) => passportAt(t, country, { start: later, end: later + length - 1 }, today, false).refused);
   return { ok, people, lastGood, shiftTo: stopped ? null : later };
 }
 
@@ -457,7 +494,9 @@ export function groupRoom({
         const last = permitOn(who, from + i) ? Infinity : passportLimit(who.passport, from + i);
         const passport = last === null ? 0 : last - (from + i) + 1;
         // Паспорт, дійсний ще роки, поруч із посвідкою теж не межа.
-        return passport < Math.min(longest[i], NO_LIMIT) ? { days: passport, who, why: 'passport' } : { days: longest[i], who, why: 'days' };
+        return passport < Math.min(longest[i], NO_LIMIT)
+          ? { days: passport, who, why: 'passport' }
+          : { days: longest[i], who, why: 'days' };
       })
       .reduce((least, r) => (r.days < least.days ? r : least)),
   );

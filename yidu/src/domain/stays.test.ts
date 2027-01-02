@@ -22,7 +22,11 @@ type Place = keyof typeof PLACES;
 const day = (n: number) => toDay('2026-09-01') + n - 1;
 const TODAY = toDay('2026-12-01');
 /** Знімок n-го вересня 2026 о цій годині за Гринвічем. */
-const shot = (n: number, place: Place, hour = 12): Shot => ({ at: day(n) * 86_400_000 + hour * 3_600_000, lat: PLACES[place][0], lon: PLACES[place][1] });
+const shot = (n: number, place: Place, hour = 12): Shot => ({
+  at: day(n) * 86_400_000 + hour * 3_600_000,
+  lat: PLACES[place][0],
+  lon: PLACES[place][1],
+});
 
 const me: Traveler = { id: 'me', name: 'Олена', child: false, status: { kind: 'visaFree' }, passport: {} };
 const protectedIn = (country: 'DE' | 'PL'): Traveler => ({ ...me, status: { kind: 'protection', country } });
@@ -35,8 +39,10 @@ const trip = (country: Trip['country'], start: number, end: number | null, more:
   ...more,
 });
 
-const find = (shots: Shot[], { trips = [], who = me, today = TODAY, since = day(-30) }: { trips?: Trip[]; who?: Traveler; today?: number; since?: number } = {}) =>
-  findTrips(shots, { trips, me: who, today, since });
+const find = (
+  shots: Shot[],
+  { trips = [], who = me, today = TODAY, since = day(-30) }: { trips?: Trip[]; who?: Traveler; today?: number; since?: number } = {},
+) => findTrips(shots, { trips, me: who, today, since });
 /** Коротко: країна і числа вересня. */
 const short = (list: Found[]) => list.map((f) => `${f.country} ${f.start - day(1) + 1}-${f.end - day(1) + 1}`);
 const nights = (list: number[]) => list.map((d) => d - day(1) + 1);
@@ -170,7 +176,14 @@ describe('дорогою через інші країни', () => {
   });
 
   test('кілька країн дорогою збираються по черзі', () => {
-    const { found } = find([shot(1, 'krakow', 8), shot(1, 'prague', 16), shot(2, 'vienna'), shot(6, 'vienna'), shot(7, 'krakow'), shot(8, 'kyiv')]);
+    const { found } = find([
+      shot(1, 'krakow', 8),
+      shot(1, 'prague', 16),
+      shot(2, 'vienna'),
+      shot(6, 'vienna'),
+      shot(7, 'krakow'),
+      shot(8, 'kyiv'),
+    ]);
     expect(short(found)).toEqual(['AT 1-7']);
     expect(found[0].via).toEqual(['PL', 'CZ']);
   });
@@ -222,7 +235,10 @@ describe('дорогою через інші країни', () => {
   });
 
   test('далекі одна від одної країни без знімків між ними не зшиваємо', () => {
-    expect(short(find([shot(1, 'krakow'), shot(3, 'krakow'), shot(12, 'berlin'), shot(14, 'berlin')]).found)).toEqual(['DE 12-14', 'PL 1-3']);
+    expect(short(find([shot(1, 'krakow'), shot(3, 'krakow'), shot(12, 'berlin'), shot(14, 'berlin')]).found)).toEqual([
+      'DE 12-14',
+      'PL 1-3',
+    ]);
   });
 });
 
@@ -271,7 +287,9 @@ describe('записане вдруге не пропонуємо', () => {
   });
 
   test('нова країна одразу після записаної починається зі спільного дня', () => {
-    const { found } = find([shot(8, 'berlin'), shot(9, 'berlin', 6), shot(9, 'prague', 18), shot(12, 'prague')], { trips: [trip('DE', 1, 9)] });
+    const { found } = find([shot(8, 'berlin'), shot(9, 'berlin', 6), shot(9, 'prague', 18), shot(12, 'prague')], {
+      trips: [trip('DE', 1, 9)],
+    });
     expect(short(found)).toEqual(['CZ 9-12']);
   });
 

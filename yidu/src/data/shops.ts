@@ -6,8 +6,16 @@ export type ShopId = 'insurance' | 'green-card' | 'bus';
 export type Shop = { label: string; url: string; /** Їду отримує відсоток, коли за цим посиланням щось купили. */ paid: boolean };
 
 const SHOPS: Record<ShopId, { label: string; url: string; partner?: string }> = {
-  insurance: { label: 'Порівняти страховки на hotline.finance', url: 'https://hotline.finance/ua/insurance-travel', partner: process.env.EXPO_PUBLIC_YIDU_INSURANCE },
-  'green-card': { label: 'Порівняти ціни на hotline.finance', url: 'https://hotline.finance/ua/green-card', partner: process.env.EXPO_PUBLIC_YIDU_GREEN_CARD },
+  insurance: {
+    label: 'Порівняти страховки на hotline.finance',
+    url: 'https://hotline.finance/ua/insurance-travel',
+    partner: process.env.EXPO_PUBLIC_YIDU_INSURANCE,
+  },
+  'green-card': {
+    label: 'Порівняти ціни на hotline.finance',
+    url: 'https://hotline.finance/ua/green-card',
+    partner: process.env.EXPO_PUBLIC_YIDU_GREEN_CARD,
+  },
   bus: { label: 'Знайти рейс на INFOBUS', url: 'https://infobus.eu/', partner: process.env.EXPO_PUBLIC_YIDU_BUS },
 };
 

@@ -3,7 +3,16 @@ import { type Offer, type Owned, isPlus, perMonth, readPrice, renewalOf, saving,
 
 const NOW = Date.UTC(2026, 11, 25, 12);
 const DAY = 86_400_000;
-const own = (over: Partial<Owned>): Owned => ({ productId: SKU.year, until: NOW + 30 * DAY, revoked: false, pending: false, grace: null, trial: false, renews: true, ...over });
+const own = (over: Partial<Owned>): Owned => ({
+  productId: SKU.year,
+  until: NOW + 30 * DAY,
+  revoked: false,
+  pending: false,
+  grace: null,
+  trial: false,
+  renews: true,
+  ...over,
+});
 const offer = (over: Partial<Offer>): Offer => ({ id: 'year', price: '8,99 $', amount: 8.99, trial: 0, family: false, ...over });
 
 describe('у кого є «Їду Плюс»', () => {
@@ -92,8 +101,10 @@ describe('кнопка й рядок над нею кажуть, що саме �
 
 describe('нагадування перед першим списанням', () => {
   const ends = Date.UTC(2027, 0, 1, 12);
-  it('за два дні до кінця пробного часу', () => expect(renewalOf([own({ trial: true, until: ends })], NOW)).toEqual({ day: toDay('2026-12-30'), last: toDay('2027-01-01') }));
-  it('якщо підписку вже скасовано, турбувати нема чого', () => expect(renewalOf([own({ trial: true, until: ends, renews: false })], NOW)).toBeNull());
+  it('за два дні до кінця пробного часу', () =>
+    expect(renewalOf([own({ trial: true, until: ends })], NOW)).toEqual({ day: toDay('2026-12-30'), last: toDay('2027-01-01') }));
+  it('якщо підписку вже скасовано, турбувати нема чого', () =>
+    expect(renewalOf([own({ trial: true, until: ends, renews: false })], NOW)).toBeNull());
   it('звичайне поновлення без нагадування', () => expect(renewalOf([own({ until: ends })], NOW)).toBeNull());
   it('день уже минув', () => expect(renewalOf([own({ trial: true, until: NOW + DAY })], NOW)).toBeNull());
 });

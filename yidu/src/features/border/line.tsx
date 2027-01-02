@@ -79,10 +79,19 @@ function Station({ line, now, main, first, last, selected, onPress }: StationPro
   return (
     <Press
       onPress={onPress}
-      accessibilityLabel={[`${c.ua} – ${c.foreign}`, main && 'зараз найшвидше', wait ?? (open && 'черга невідома'), source, note].filter(Boolean).join(', ')}
+      accessibilityLabel={[`${c.ua} – ${c.foreign}`, main && 'зараз найшвидше', wait ?? (open && 'черга невідома'), source, note]
+        .filter(Boolean)
+        .join(', ')}
       {...current(selected)}
       row
-      style={{ flexDirection: 'row', minHeight: 64, paddingLeft: 20, paddingRight: 16, gap: 12, backgroundColor: selected ? theme.fill : undefined }}
+      style={{
+        flexDirection: 'row',
+        minHeight: 64,
+        paddingLeft: 20,
+        paddingRight: 16,
+        gap: 12,
+        backgroundColor: selected ? theme.fill : undefined,
+      }}
     >
       <Rail up={!first} down={!last}>
         <Node state={reading ? levelOf(reading.minutes) : undefined} faded={faded} main={main} />

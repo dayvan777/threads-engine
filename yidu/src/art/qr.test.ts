@@ -14,7 +14,8 @@ function photo({ art, size }: { art: readonly Art[]; size: number }, scale: numb
     const tone = light(p.fill);
     for (const [, x, y, w, h] of p.d.matchAll(/M([\d.]+) ([\d.]+)h([\d.]+)v([\d.]+)h-[\d.]+z/g)) {
       const [x0, y0, x1, y1] = [+x, +y, +x + +w, +y + +h].map((n) => Math.round(n * scale));
-      for (let row = y0; row < y1; row++) for (let col = x0; col < x1; col++) pixels.fill(tone, (row * side + col) * 4, (row * side + col) * 4 + 3);
+      for (let row = y0; row < y1; row++)
+        for (let col = x0; col < x1; col++) pixels.fill(tone, (row * side + col) * 4, (row * side + col) * 4 + 3);
     }
   }
   return pixels;
@@ -26,7 +27,8 @@ const read = (text: string, scale = 0.4) => {
 };
 
 const ABC = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
-const noise = (length: number, seed: number) => Array.from({ length }, (_, i) => ABC[(i * 7919 + seed * 104729 + i * i * 31) % ABC.length]).join('');
+const noise = (length: number, seed: number) =>
+  Array.from({ length }, (_, i) => ABC[(i * 7919 + seed * 104729 + i * i * 31) % ABC.length]).join('');
 
 describe('вишитий QR', () => {
   it.each(Array.from({ length: 12 }, (_, i) => i))('живий код читається попри серце посередині, спроба %i', (seed) => {
@@ -46,7 +48,7 @@ describe('вишитий QR', () => {
     expect(Math.max(...xs) + 10).toBeLessThanOrEqual(size - 30);
   });
 
-  it('короткий текст теж читається: серце не з\'їдає маленький код', () => {
+  it("короткий текст теж читається: серце не з'їдає маленький код", () => {
     expect(read('yidu://kin')).toBe('yidu://kin');
   });
 });

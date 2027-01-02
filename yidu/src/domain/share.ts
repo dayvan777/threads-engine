@@ -41,14 +41,23 @@ export const clothRow = ({ trip, start, end, days: n, open }: Sewn): ClothCard['
 });
 
 function queueCard(now: number, queue: QueueSession | null, reports: readonly QueueReport[]): CardData | null {
-  const say = (at: { crossingId: string; mode: Mode; direction: Direction }, minutes: number, more: { when: string; done: boolean }): CardData => {
+  const say = (
+    at: { crossingId: string; mode: Mode; direction: Direction },
+    minutes: number,
+    more: { when: string; done: boolean },
+  ): CardData => {
     const c = crossing(at.crossingId)!;
     const [from, to] = at.direction === 'out' ? [c.ua, c.foreign] : [c.foreign, c.ua];
     return { kind: 'queue', from, to, mode: at.mode, minutes, state: levelOf(minutes), ...more };
   };
-  if (queue) return crossing(queue.crossingId) ? say(queue, Math.floor((now - queue.startedAt) / 60_000), { when: `станом на ${clockTime(now)}`, done: false }) : null;
+  if (queue)
+    return crossing(queue.crossingId)
+      ? say(queue, Math.floor((now - queue.startedAt) / 60_000), { when: `станом на ${clockTime(now)}`, done: false })
+      : null;
   const last = reports.reduce<QueueReport | null>((a, b) => (a && a.at >= b.at ? a : b), null);
-  return last && now - last.at <= FRESH && last.at <= now && crossing(last.crossingId) ? say(last, last.minutes, { when: `о ${clockTime(last.at)}`, done: true }) : null;
+  return last && now - last.at <= FRESH && last.at <= now && crossing(last.crossingId)
+    ? say(last, last.minutes, { when: `о ${clockTime(last.at)}`, done: true })
+    : null;
 }
 
 /** Усе, чим зараз є сенс поділитись. Перша картка найдоречніша саме в цю мить. */
@@ -66,17 +75,30 @@ export function cardsOf({ trips, me, today, now, queue, reports, tripId }: Ask):
       ? {
           id: 'trip',
           label: 'Поїздка',
-          data: { kind: 'trip', code: trip.trip.country, arrived: trip.start <= today, dates: dateRange(trip.start, trip.end), days: days(trip.days) },
+          data: {
+            kind: 'trip',
+            code: trip.trip.country,
+            arrived: trip.start <= today,
+            dates: dateRange(trip.start, trip.end),
+            days: days(trip.days),
+          },
           shapes: BOTH,
         }
       : null,
     // Перебором ліміту чи закритим в'їздом не хваляться.
-    o.over > 0 || o.until === null ? null : { id: 'days', label: 'Мої дні', data: { kind: 'days', state: o.state, headline, number, line }, shapes: [...BOTH, 'sticker'] },
+    o.over > 0 || o.until === null
+      ? null
+      : { id: 'days', label: 'Мої дні', data: { kind: 'days', state: o.state, headline, number, line }, shapes: [...BOTH, 'sticker'] },
     view.sewn.length > 0
       ? {
           id: 'cloth',
           label: 'Рушник',
-          data: { kind: 'cloth', rows: view.sewn.map(clothRow), title: 'Мій рушник поїздок', line: `${tripsWord(view.sewn.length)}, ${placesWord(view.places.length)}, ${days(view.days)}` },
+          data: {
+            kind: 'cloth',
+            rows: view.sewn.map(clothRow),
+            title: 'Мій рушник поїздок',
+            line: `${tripsWord(view.sewn.length)}, ${placesWord(view.places.length)}, ${days(view.days)}`,
+          },
           shapes: BOTH,
         }
       : null,
@@ -84,7 +106,11 @@ export function cardsOf({ trips, me, today, now, queue, reports, tripId }: Ask):
       ? {
           id: 'map',
           label: 'Мапа',
-          data: { kind: 'map', places: view.places.map((p) => p.code), line: `${placesWord(view.places.length)} ${view.places.every((p) => SCHENGEN.some((c) => c.code === p.code)) ? `з ${SCHENGEN.length}` : ''}`.trim() },
+          data: {
+            kind: 'map',
+            places: view.places.map((p) => p.code),
+            line: `${placesWord(view.places.length)} ${view.places.every((p) => SCHENGEN.some((c) => c.code === p.code)) ? `з ${SCHENGEN.length}` : ''}`.trim(),
+          },
           shapes: BOTH,
         }
       : null,

@@ -27,7 +27,15 @@ const Root = () => {
 };
 const start = async ({ on = true, plus = true, sample = false, trips = [] as Trip[] } = {}) => {
   const data = emptyData();
-  useStore.setState({ ...data, travelers: [me], activeId: 'me', trips, settings: { ...data.settings, autoCross: on, sample }, onboarded: true, ready: true });
+  useStore.setState({
+    ...data,
+    travelers: [me],
+    activeId: 'me',
+    trips,
+    settings: { ...data.settings, autoCross: on, sample },
+    onboarded: true,
+    ready: true,
+  });
   usePlusStore.setState({ active: plus });
   await render(<Root />);
   await act(async () => {});
@@ -126,7 +134,11 @@ describe('зони', () => {
     await start();
     const quiet = 'mali-selmentsi-velke-slemence';
     expect(zones()).not.toContain(quiet);
-    await act(async () => useStore.getState().saveTrip({ id: 't', travelerIds: ['me'], country: 'SK', start: toISO(now + 5), end: toISO(now + 9), crossingId: quiet }));
+    await act(async () =>
+      useStore
+        .getState()
+        .saveTrip({ id: 't', travelerIds: ['me'], country: 'SK', start: toISO(now + 5), end: toISO(now + 9), crossingId: quiet }),
+    );
     expect(zones()).toContain(quiet);
   });
 

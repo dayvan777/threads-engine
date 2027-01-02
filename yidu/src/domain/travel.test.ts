@@ -61,7 +61,12 @@ describe('які поїздки рахуються', () => {
 describe('захист або посвідка діє не завжди', () => {
   const holder = (since?: number, until?: number, country: Trip['country'] = 'PL'): Traveler => ({
     ...olena,
-    status: { kind: 'protection', country, ...(since !== undefined && { since: iso(since) }), ...(until !== undefined && { until: iso(until) }) },
+    status: {
+      kind: 'protection',
+      country,
+      ...(since !== undefined && { since: iso(since) }),
+      ...(until !== undefined && { until: iso(until) }),
+    },
   });
 
   it('дні до початку і після кінця рахуються, як за безвізом', () => {
@@ -90,7 +95,8 @@ describe('захист або посвідка діє не завжди', () => 
   });
 
   it('захист закінчується посеред поїздки: рахуються лише дні після нього', () => {
-    const plan = (end: number) => checkPlan({ trips: [], travelers: [holder(-300, 5)], country: 'PL', start: TODAY, end: TODAY + end, today: TODAY });
+    const plan = (end: number) =>
+      checkPlan({ trips: [], travelers: [holder(-300, 5)], country: 'PL', start: TODAY, end: TODAY + end, today: TODAY });
     expect(plan(95)).toMatchObject({ ok: true });
     expect(plan(100)).toMatchObject({ ok: false, lastGood: TODAY + 95 });
   });
@@ -111,7 +117,10 @@ describe('захист або посвідка діє не завжди', () => 
 
   it('паспорт міряють як за безвізом, щойно строк минув', () => {
     const passport = { expires: iso(60) };
-    const plan = (who: Traveler) => planVerdict(checkPlan({ trips: [], travelers: [{ ...who, passport }], country: 'AT', start: TODAY + 9, end: TODAY + 16, today: TODAY }));
+    const plan = (who: Traveler) =>
+      planVerdict(
+        checkPlan({ trips: [], travelers: [{ ...who, passport }], country: 'AT', start: TODAY + 9, end: TODAY + 16, today: TODAY }),
+      );
     expect(plan(holder(-300, 30))).toMatchObject({ state: 'warn', why: 'passport' });
     expect(plan(holder(-300, 5))).toMatchObject({ state: 'stop', why: 'passport' });
     expect(overview([], { ...holder(-300, -1), passport }, TODAY, TODAY)).toMatchObject({ state: 'stop', why: 'passport' });
@@ -119,11 +128,18 @@ describe('захист або посвідка діє не завжди', () => 
   });
 
   describe('документів було кілька', () => {
-    const permit = (country: Trip['country'], since: number, until?: number) => ({ kind: 'protection' as const, country, since: iso(since), ...(until !== undefined && { until: iso(until) }) });
+    const permit = (country: Trip['country'], since: number, until?: number) => ({
+      kind: 'protection' as const,
+      country,
+      since: iso(since),
+      ...(until !== undefined && { until: iso(until) }),
+    });
     const with2 = (...[now, ...earlier]: ReturnType<typeof permit>[]): Traveler => ({ ...olena, status: now, earlier });
 
     it('в одній країні рахується лише перерва між ними', () => {
-      expect(countedStays([trip(-80, -11)], with2(permit('PL', -40), permit('PL', -200, -61)), TODAY)).toEqual([{ start: TODAY - 60, end: TODAY - 41 }]);
+      expect(countedStays([trip(-80, -11)], with2(permit('PL', -40), permit('PL', -200, -61)), TODAY)).toEqual([
+        { start: TODAY - 60, end: TODAY - 41 },
+      ]);
     });
 
     it('у різних країнах кожен знімає дні лише у своїй і лише у свій строк', () => {
@@ -139,7 +155,10 @@ describe('захист або посвідка діє не завжди', () => 
       const who = { ...with2(permit('PL', 6), permit('PL', -300, 5)), passport: { expires: iso(60) } };
       expect(permitOn(who, TODAY)).toBe(true);
       expect(permitOn(who, TODAY + 6)).toBe(true);
-      expect(groupRoom({ trips: [], travelers: [{ ...who, passport: {} }], country: 'PL', from: TODAY, to: TODAY, today: TODAY })?.[0].days ?? Infinity).toBe(Infinity);
+      expect(
+        groupRoom({ trips: [], travelers: [{ ...who, passport: {} }], country: 'PL', from: TODAY, to: TODAY, today: TODAY })?.[0].days ??
+          Infinity,
+      ).toBe(Infinity);
     });
   });
 
@@ -148,8 +167,13 @@ describe('захист або посвідка діє не завжди', () => 
       const who = { ...holder(undefined, undefined, country), passport: { expires: iso(60) } };
       expect(permitOn(who, TODAY)).toBe(false);
       expect(overview([], who, TODAY, TODAY)).toMatchObject({ state: 'stop', why: 'passport' });
-      expect(planVerdict(checkPlan({ trips: [], travelers: [who], country: 'PL', start: TODAY + 9, end: TODAY + 16, today: TODAY }))).toMatchObject({ state: 'stop', why: 'passport' });
-      expect(groupRoom({ trips: [], travelers: [who], country: 'PL', from: TODAY, to: TODAY, today: TODAY })![0]).toMatchObject({ days: 0, why: 'passport' });
+      expect(
+        planVerdict(checkPlan({ trips: [], travelers: [who], country: 'PL', start: TODAY + 9, end: TODAY + 16, today: TODAY })),
+      ).toMatchObject({ state: 'stop', why: 'passport' });
+      expect(groupRoom({ trips: [], travelers: [who], country: 'PL', from: TODAY, to: TODAY, today: TODAY })![0]).toMatchObject({
+        days: 0,
+        why: 'passport',
+      });
     }
   });
 });
@@ -227,7 +251,10 @@ describe('паспорт у головній відповіді', () => {
 
   it('вертатись треба за три місяці до кінця паспорта, тож днів менше, ніж дає правило', () => {
     expect(overview([], withPassport({ expires: '2027-03-31' }), TODAY, TODAY)).toMatchObject({
-      state: 'warn', days: 7, until: toDay('2026-12-31'), why: 'passport',
+      state: 'warn',
+      days: 7,
+      until: toDay('2026-12-31'),
+      why: 'passport',
     });
   });
   it('якщо раніше закінчуються дні, то й причина в днях', () => {
@@ -253,11 +280,22 @@ describe('паспорт у головній відповіді', () => {
     expect(overview([trip(0, null)], old, TODAY, TODAY)).toMatchObject({ why: 'days' });
   });
   it('тримісячний запас минув, а людина ще там: межа сам строк паспорта, а не нуль', () => {
-    expect(overview([trip(-4, null)], withPassport({ expires: '2027-02-10' }), TODAY, TODAY)).toMatchObject({ state: 'warn', until: toDay('2027-02-10'), why: 'passport' });
-    expect(overview([trip(-4, null)], withPassport({ expires: '2026-12-20' }), TODAY, TODAY)).toMatchObject({ state: 'stop', until: null, why: 'passport' });
+    expect(overview([trip(-4, null)], withPassport({ expires: '2027-02-10' }), TODAY, TODAY)).toMatchObject({
+      state: 'warn',
+      until: toDay('2027-02-10'),
+      why: 'passport',
+    });
+    expect(overview([trip(-4, null)], withPassport({ expires: '2026-12-20' }), TODAY, TODAY)).toMatchObject({
+      state: 'stop',
+      until: null,
+      why: 'passport',
+    });
   });
   it("десять років від видачі рахують на день в'їзду, тож того, хто вже там, це не зачепить", () => {
-    expect(overview([trip(-30, null)], withPassport({ issued: '2016-12-10', expires: '2030-01-01' }), TODAY, TODAY)).toMatchObject({ why: 'days', days: 59 });
+    expect(overview([trip(-30, null)], withPassport({ issued: '2016-12-10', expires: '2030-01-01' }), TODAY, TODAY)).toMatchObject({
+      why: 'days',
+      days: 59,
+    });
   });
   it('після виїзду паспорт перевірять знову, і в Молдові він теж ще не перевірений', () => {
     const who = withPassport({ expires: '2027-03-31' });
@@ -295,7 +333,8 @@ describe('план поїздки', () => {
 
   it('поїздка вже триває: паспорт лише попереджає, а після повернення мовчить', () => {
     const who = { ...olena, passport: { issued: '2016-12-24', expires: '2027-03-31' } };
-    const plan = (start: number, end: number) => planVerdict(checkPlan({ ...base, trips: [], travelers: [who], start: TODAY + start, end: TODAY + end }));
+    const plan = (start: number, end: number) =>
+      planVerdict(checkPlan({ ...base, trips: [], travelers: [who], start: TODAY + start, end: TODAY + end }));
     expect(plan(-4, 20)).toEqual({ state: 'warn', why: 'passport', who: [who] });
     expect(plan(-14, -4)).toEqual({ state: 'go', why: null, who: [] });
     expect(plan(0, 20)).toMatchObject({ state: 'stop', why: 'passport' });
@@ -333,7 +372,8 @@ describe('план поїздки', () => {
 
   it('пізніших дат не радить, якщо з ними не пустить паспорт', () => {
     const trips = [trip(-100, -21, { travelerIds: ['olena'] })]; // 80 днів
-    const plan = (expires: string) => checkPlan({ ...base, trips, travelers: [{ ...olena, passport: { expires } }], start: TODAY, end: TODAY + 13 });
+    const plan = (expires: string) =>
+      checkPlan({ ...base, trips, travelers: [{ ...olena, passport: { expires } }], start: TODAY, end: TODAY + 13 });
     const { shiftTo } = plan('2030-01-01');
     expect(shiftTo).not.toBeNull();
     expect(plan(toISO(addMonths(shiftTo! + 13, 3) - 1)).shiftTo).toBeNull();
@@ -446,7 +486,7 @@ describe('людина ще там, а план на потім', () => {
     expect(protectedThere.people[0].leave).toBeNull();
   });
 
-  it("поїздка просто звідти, без повернення додому: чекати нічого", () => {
+  it('поїздка просто звідти, без повернення додому: чекати нічого', () => {
     expect(plan([trip(-39, null)], 1, 30).people[0].leave).toBeNull();
   });
 
@@ -464,16 +504,23 @@ describe('людина ще там, а план на потім', () => {
 
   it('названий день справді останній: на день пізніше план уже не вдасться', async () => {
     await fc.assert(
-      fc.property(fc.integer({ min: 1, max: 95 }), fc.integer({ min: 2, max: 150 }), fc.integer({ min: 1, max: 90 }), fc.integer({ min: -170, max: -100 }), (been, start, length, old) => {
-        const past = trip(old, old + 20);
-        const here = trip(1 - been, null);
-        const [p] = plan([past, here], start, start + length - 1).people;
-        const leaving = (by: number) => plan([past, { ...here, end: toISO(by) }], start, start + length - 1).ok;
-        expect(p.ok).toBe(leaving(TODAY));
-        if (p.leave && p.ok) expect([leaving(p.leave.by), leaving(p.leave.by + 1)]).toEqual([true, false]);
-        // Без умов: можна виїхати хоч в останній дозволений день.
-        if (!p.leave && p.ok) expect(leaving(Math.min(TODAY + start - 1, overview([past, here], olena, TODAY, TODAY).until ?? TODAY))).toBe(true);
-      }),
+      fc.property(
+        fc.integer({ min: 1, max: 95 }),
+        fc.integer({ min: 2, max: 150 }),
+        fc.integer({ min: 1, max: 90 }),
+        fc.integer({ min: -170, max: -100 }),
+        (been, start, length, old) => {
+          const past = trip(old, old + 20);
+          const here = trip(1 - been, null);
+          const [p] = plan([past, here], start, start + length - 1).people;
+          const leaving = (by: number) => plan([past, { ...here, end: toISO(by) }], start, start + length - 1).ok;
+          expect(p.ok).toBe(leaving(TODAY));
+          if (p.leave && p.ok) expect([leaving(p.leave.by), leaving(p.leave.by + 1)]).toEqual([true, false]);
+          // Без умов: можна виїхати хоч в останній дозволений день.
+          if (!p.leave && p.ok)
+            expect(leaving(Math.min(TODAY + start - 1, overview([past, here], olena, TODAY, TODAY).until ?? TODAY))).toBe(true);
+        },
+      ),
       { numRuns: 200 },
     );
   });
@@ -567,7 +614,14 @@ describe("скільки днів можна бути всім разом, як�
     for (const day of [0, 1, 5, 10, 17, 26, 40, 80]) {
       const [{ days }] = room(who('olena', 'andrii'), day)!;
       const ok = (length: number) =>
-        checkPlan({ trips, travelers: who('olena', 'andrii'), country: 'PL', start: TODAY + day, end: TODAY + day + length - 1, today: TODAY }).ok;
+        checkPlan({
+          trips,
+          travelers: who('olena', 'andrii'),
+          country: 'PL',
+          start: TODAY + day,
+          end: TODAY + day + length - 1,
+          today: TODAY,
+        }).ok;
       expect([day, ok(days), ok(days + 1)]).toEqual([day, true, false]);
     }
   });
@@ -601,7 +655,13 @@ describe('із чого складається відповідь', () => {
   });
 
   it('останній день: попереду нуль, але сьогодні ще можна', () => {
-    expect(overview([trip(-89, null)], olena, TODAY, TODAY)).toMatchObject({ state: 'warn', inside: true, used: 90, days: 0, until: TODAY });
+    expect(overview([trip(-89, null)], olena, TODAY, TODAY)).toMatchObject({
+      state: 'warn',
+      inside: true,
+      used: 90,
+      days: 0,
+      until: TODAY,
+    });
   });
 
   it('старі дні повертаються дорогою, тому можна довше, ніж проста різниця', () => {
@@ -617,13 +677,19 @@ describe('із чого складається відповідь', () => {
 
   it('поїздку до країни захисту видно, але днів вона не забирає', () => {
     const t = tally([trip(-60, -30, { country: 'DE' }), trip(-20, -10, { country: 'IT' })], andrii, TODAY, TODAY);
-    expect(t.rows.map((r) => [r.days, r.counts])).toEqual([[0, false], [11, true]]);
+    expect(t.rows.map((r) => [r.days, r.counts])).toEqual([
+      [0, false],
+      [11, true],
+    ]);
     expect(t.used).toBe(11);
   });
 
   it('поїздку всередині іншої не плутає з країною, де дні не рахуються', () => {
     const t = tally([trip(-20, -10), trip(-15, -12, { country: 'CZ' })], olena, TODAY, TODAY);
-    expect(t.rows.map((r) => [r.days, r.counts])).toEqual([[11, true], [0, true]]);
+    expect(t.rows.map((r) => [r.days, r.counts])).toEqual([
+      [11, true],
+      [0, true],
+    ]);
   });
 
   it('теперішня поїздка без дати виїзду росте разом із вибраним днем', () => {
@@ -637,12 +703,19 @@ describe('із чого складається відповідь', () => {
 
   it('сходиться завжди: 90 − використані + ті, що повернуться = відповідь', async () => {
     const some = fc.array(
-      fc.record({ from: fc.integer({ min: -230, max: 40 }), length: fc.integer({ min: 0, max: 70 }), open: fc.boolean(), code: fc.constantFrom('PL', 'DE', 'MD') }),
+      fc.record({
+        from: fc.integer({ min: -230, max: 40 }),
+        length: fc.integer({ min: 0, max: 70 }),
+        open: fc.boolean(),
+        code: fc.constantFrom('PL', 'DE', 'MD'),
+      }),
       { maxLength: 6 },
     );
     await fc.assert(
       fc.property(some, fc.integer({ min: -20, max: 90 }), fc.constantFrom(olena, andrii), (list, shift, who) => {
-        const trips = list.map((x) => trip(x.from, x.open && x.from <= 0 ? null : x.from + x.length, { country: x.code as Trip['country'] }));
+        const trips = list.map((x) =>
+          trip(x.from, x.open && x.from <= 0 ? null : x.from + x.length, { country: x.code as Trip['country'] }),
+        );
         const day = TODAY + shift;
         const o = overview(trips, who, day, TODAY);
         const t = tally(trips, who, day, TODAY);

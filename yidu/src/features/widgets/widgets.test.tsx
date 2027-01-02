@@ -15,7 +15,11 @@ const open = async () => {
 };
 const pick = async (name: string | RegExp) => fireEvent.press(screen.getByRole('radio', { name }));
 const press = async (name: string | RegExp) => fireEvent.press(screen.getByRole('button', { name }));
-const picture = () => screen.getAllByRole('image').map((n) => String(n.props.accessibilityLabel)).join(' | ');
+const picture = () =>
+  screen
+    .getAllByRole('image')
+    .map((n) => String(n.props.accessibilityLabel))
+    .join(' | ');
 /** Скільки разів на екрані намальовано цим кольором. */
 const painted = (hex: string) => JSON.stringify(screen.toJSON()).split(String(0xff000000 + parseInt(hex.slice(1), 16))).length - 1;
 const demo = () => demoData(today());
@@ -114,7 +118,10 @@ describe('екран «Віджет і таймер»', () => {
   });
 
   test('коли черга вже йде, показує саме її', async () => {
-    useStore.setState({ settings: { ...demo().settings, sample: false }, queue: { crossingId: 'shehyni-medyka', mode: 'car', direction: 'in', startedAt: Date.now() - 5 * 60_000 } });
+    useStore.setState({
+      settings: { ...demo().settings, sample: false },
+      queue: { crossingId: 'shehyni-medyka', mode: 'car', direction: 'in', startedAt: Date.now() - 5 * 60_000 },
+    });
     const app = await open();
     await pick('У черзі');
     expect(picture()).toMatch(/Медика.*Шегині/);

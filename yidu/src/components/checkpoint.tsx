@@ -1,6 +1,13 @@
 import { memo, useEffect } from 'react';
 import { View } from 'react-native';
-import Animated, { type CSSAnimationProperties, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withSpring } from 'react-native-reanimated';
+import Animated, {
+  type CSSAnimationProperties,
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withDelay,
+  withSpring,
+} from 'react-native-reanimated';
 import { BUS, busArt, carArt, GATE, gateArm, gatePost, HINGE } from '@/art/icons';
 import { inBeak } from '@/art/props';
 import type { Mode } from '@/domain/changes';
@@ -20,7 +27,8 @@ const GAP = 7;
 const EACH = 25;
 
 /** Скільки машин стоїть перед шлагбаумом: черга росте разом із часом, доки вистачає дороги. */
-export const inLine = (minutes: number, room: number): number => Math.max(1, Math.min(Math.floor(room / (CAR + GAP)), 1 + Math.floor(minutes / EACH)));
+export const inLine = (minutes: number, room: number): number =>
+  Math.max(1, Math.min(Math.floor(room / (CAR + GAP)), 1 + Math.floor(minutes / EACH)));
 
 const MOOD: Record<Verdict, Mood> = { go: 'happy', warn: 'ok', stop: 'worry' };
 
@@ -59,16 +67,35 @@ export const Checkpoint = memo(function Checkpoint({ state, width, minutes, mode
           <Scene colors={scene} width={width} x={parked} bare />
         </View>
         <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: ROAD, backgroundColor: scene.road }}>
-          <Dash color={scene.onRoad} opacity={0.3} width={3} dash={[14, 10]} style={{ position: 'absolute', left: 0, right: 0, bottom: 6 }} />
+          <Dash
+            color={scene.onRoad}
+            opacity={0.3}
+            width={3}
+            dash={[14, 10]}
+            style={{ position: 'absolute', left: 0, right: 0, bottom: 6 }}
+          />
         </View>
         {guard && (
           <View style={{ position: 'absolute', right: -2, bottom: ROAD - 4, height: storkSize(66).ground }}>
-            <Stork size={66} flip mood={MOOD[verdict]} cheer={open ? 1 : 0} held={state === 'warn' || state === 'stop' ? HELD : undefined} />
+            <Stork
+              size={66}
+              flip
+              mood={MOOD[verdict]}
+              cheer={open ? 1 : 0}
+              held={state === 'warn' || state === 'stop' ? HELD : undefined}
+            />
           </View>
         )}
         <Gate open={open} right={right - 62} />
         {Array.from({ length: count }, (_, i) => (
-          <Queued key={`${mode}${i}`} index={i} x={width - right - (i + 1) * (CAR + GAP)} mode={mode} moving={open && i === 0 && !calm} width={width} />
+          <Queued
+            key={`${mode}${i}`}
+            index={i}
+            x={width - right - (i + 1) * (CAR + GAP)}
+            mode={mode}
+            moving={open && i === 0 && !calm}
+            width={width}
+          />
         ))}
       </View>
     </View>

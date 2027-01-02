@@ -24,7 +24,8 @@ const [fetching, publishing, withdrawing] = [jest.mocked(fetchLink), jest.mocked
 const NOW = new Date(2026, 11, 25, 12).getTime();
 const HOUR = 3_600_000;
 const mama = (at = NOW, start = '2026-12-01'): Shared => ({
-  at, people: [{ name: 'Мама', child: false, status: { kind: 'visaFree' }, passport: {}, trips: [{ country: 'DE', start, end: null }] }],
+  at,
+  people: [{ name: 'Мама', child: false, status: { kind: 'visaFree' }, passport: {}, trips: [{ country: 'DE', start, end: null }] }],
 });
 const live = newLink();
 const names = () => useKin.getState().list.map((k) => k.shared?.people.map((p) => p.name) ?? k.name);
@@ -50,7 +51,7 @@ describe('додати рідних', () => {
     expect(names()).toEqual([['Мама']]);
   });
 
-  it('живий код питає сервер, і ключ лежить у зв\'язці, а не поруч із даними', async () => {
+  it("живий код питає сервер, і ключ лежить у зв'язці, а не поруч із даними", async () => {
     const found = await meetKin(linkCode(live));
     if (found.kind !== 'found') throw new Error(found.kind);
     await acceptKin(found);
@@ -106,7 +107,7 @@ describe('оновлення', () => {
     expect(useKin.getState().list[0].shared?.people[0].trips[0].start).toBe('2026-12-20');
   });
 
-  it('доступ забрали: дні зникають, лишається лише ім\'я', async () => {
+  it("доступ забрали: дні зникають, лишається лише ім'я", async () => {
     await add();
     fetching.mockResolvedValue('gone');
     await refreshKin({ force: true });
@@ -114,7 +115,7 @@ describe('оновлення', () => {
     expect(await AsyncStorage.getItem('yidu-kin')).not.toContain('2026-12-01');
   });
 
-  it('немає зв\'язку: останнє відоме лишається', async () => {
+  it("немає зв'язку: останнє відоме лишається", async () => {
     await add();
     fetching.mockResolvedValue('down');
     await refreshKin({ force: true });
@@ -202,7 +203,7 @@ describe('мої дні', () => {
     expect(useKin.getState().mine).toBeNull();
   });
 
-  it('стерто все без зв\'язку: сервер почистимо, щойно він відповість', async () => {
+  it("стерто все без зв'язку: сервер почистимо, щойно він відповість", async () => {
     await shareDays(['olena']);
     const link = useKin.getState().mine!.link!;
     withdrawing.mockResolvedValue('down');
@@ -241,7 +242,7 @@ describe('мої дні', () => {
     expect(withdrawing).not.toHaveBeenCalled();
   });
 
-  it('забрати не вийшло: каже про це і код пам\'ятає', async () => {
+  it("забрати не вийшло: каже про це і код пам'ятає", async () => {
     await shareDays(['olena']);
     withdrawing.mockResolvedValue('down');
     expect(await stopSharing()).toBe('down');

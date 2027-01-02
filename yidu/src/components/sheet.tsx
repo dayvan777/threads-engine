@@ -61,7 +61,10 @@ function Body({ title, answer, children, footer, action }: Props) {
   const side = { paddingLeft: 24 + insets.left, paddingRight: 24 + insets.right };
   const tint = { backgroundColor: c?.bg, transitionProperty: 'backgroundColor', transitionDuration: time.base } as const;
   return (
-    <View onLayout={(e) => setWidth(Math.round(e.nativeEvent.layout.width))} style={{ flex: WEB ? undefined : 1, flexShrink: 1, backgroundColor: theme.paper }}>
+    <View
+      onLayout={(e) => setWidth(Math.round(e.nativeEvent.layout.width))}
+      style={{ flex: WEB ? undefined : 1, flexShrink: 1, backgroundColor: theme.paper }}
+    >
       <Weave />
       <Animated.View
         style={{

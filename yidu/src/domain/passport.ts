@@ -28,12 +28,20 @@ export function passportOf(trips: readonly Trip[], me: Traveler, today: Day): Pa
   const places = new Map<CountryCode, Place>();
   for (const { trip, start, days } of sewn) {
     const was = places.get(trip.country);
-    places.set(trip.country, { code: trip.country, trips: (was?.trips ?? 0) + 1, days: (was?.days ?? 0) + days, last: Math.max(was?.last ?? start, start) });
+    places.set(trip.country, {
+      code: trip.country,
+      trips: (was?.trips ?? 0) + 1,
+      days: (was?.days ?? 0) + days,
+      last: Math.max(was?.last ?? start, start),
+    });
   }
   return {
     sewn,
     chalk: all.filter((t) => t.start > today),
     places: [...places.values()].sort((a, b) => b.days - a.days || b.last - a.last),
-    days: daysAway(sewn.map((t) => t.trip), today),
+    days: daysAway(
+      sewn.map((t) => t.trip),
+      today,
+    ),
   };
 }

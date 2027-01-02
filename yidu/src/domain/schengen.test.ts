@@ -1,17 +1,6 @@
 import * as fc from 'fast-check';
 import { toDay, toISO } from '@/lib/dates';
-import {
-  assessTrip,
-  barcode,
-  earliestStart,
-  LIMIT,
-  longestStays,
-  maxStay,
-  overstay,
-  type Stay,
-  usedOn,
-  WINDOW,
-} from './schengen';
+import { assessTrip, earliestStart, LIMIT, longestStays, maxStay, overstay, type Stay, usedOn, WINDOW } from './schengen';
 
 const stay = (start: string, end: string): Stay => ({ start: toDay(start), end: toDay(end) });
 
@@ -62,7 +51,7 @@ describe('скільки днів використано', () => {
 });
 
 describe('скільки можна бути поспіль', () => {
-  it('без поїздок: рівно 90 днів, рахуючи день в\'їзду', () => {
+  it("без поїздок: рівно 90 днів, рахуючи день в'їзду", () => {
     const r = maxStay([], toDay('2026-01-01'));
     expect(r.days).toBe(90);
     expect(toISO(r.until!)).toBe('2026-03-31');
@@ -195,7 +184,14 @@ describe('перевірка поїздки', () => {
     // Перші десять днів діє посвідка, тож у лічильник ідуть тільки останні десять, а вільних п'ять.
     const r = assessTrip([past], trip, [{ start: from + 10, end: from + 19 }]);
     expect(r).toMatchObject({ ok: false, length: 20, overBy: 5, lastGood: from + 14, usedAtEnd: 95 });
-    expect(assessTrip([past], trip, [])).toMatchObject({ ok: true, length: 20, overBy: 0, lastGood: from + 19, usedAtEnd: 85, leftAfter: 5 });
+    expect(assessTrip([past], trip, [])).toMatchObject({
+      ok: true,
+      length: 20,
+      overBy: 0,
+      lastGood: from + 19,
+      usedAtEnd: 85,
+      leftAfter: 5,
+    });
   });
 
   it('скорочена до останнього доброго дня поїздка вміщається завжди, а на день довша вже ні', async () => {
@@ -239,25 +235,21 @@ describe('перевищення', () => {
     expect(overstay([long, { start: day - 5, end: day }], day)).toBe(0);
   });
 
-  it("повернувся, хоча дні ще не звільнились: рахує й попередні зайві", () => {
+  it('повернувся, хоча дні ще не звільнились: рахує й попередні зайві', () => {
     const day = toDay('2026-12-25');
-    expect(overstay([{ start: day - 100, end: day - 6 }, { start: day, end: day }], day)).toBe(6);
+    expect(
+      overstay(
+        [
+          { start: day - 100, end: day - 6 },
+          { start: day, end: day },
+        ],
+        day,
+      ),
+    ).toBe(6);
   });
 
-  it('хто живе там рік, у того зайвий кожен день після дев\'яностого', () => {
+  it("хто живе там рік, у того зайвий кожен день після дев'яностого", () => {
     expect(overstay([{ start: 0, end: 364 }], 364)).toBe(275);
-  });
-});
-
-describe('штрихкод', () => {
-  it('має рівно 180 рисок, остання це обраний день', () => {
-    const day = toDay('2026-12-25');
-    const code = barcode([{ start: day - 2, end: day }, { start: day - 179, end: day - 178 }], day);
-    expect(code).toHaveLength(180);
-    expect(code[179]).toBe(true);
-    expect(code[176]).toBe(false);
-    expect(code.filter(Boolean)).toHaveLength(5);
-    expect(code[0] && code[1]).toBe(true);
   });
 });
 
@@ -275,7 +267,12 @@ describe("на скільки днів можна в'їхати кожного �
     expect(longestStays([{ start: -60, end: -1 }], 0, 0, [{ start: 20, end: Infinity }])).toEqual([Infinity]);
     expect(longestStays([{ start: -80, end: -1 }], 0, 0, [{ start: 20, end: Infinity }])).toEqual([10]);
     // Дві посвідки поспіль: лічильник чекає на перерві між ними.
-    expect(longestStays([], 0, 0, [{ start: -Infinity, end: 4 }, { start: 15, end: 24 }])).toEqual([105]);
+    expect(
+      longestStays([], 0, 0, [
+        { start: -Infinity, end: 4 },
+        { start: 15, end: 24 },
+      ]),
+    ).toEqual([105]);
   });
 
   it('із посвідкою теж збігається з перевіркою кожної довжини окремо', async () => {
@@ -284,7 +281,10 @@ describe("на скільки днів можна в'їхати кожного �
       fc.property(staysArb, fc.integer({ min: 0, max: 620 }), freeArb, (stays, start, { start: a, length }) => {
         const free = { start: a, end: a + length - 1 };
         const parts = (end: number) =>
-          [{ start, end: Math.min(end, free.start - 1) }, { start: Math.max(start, free.end + 1), end }].filter((x) => x.end >= x.start);
+          [
+            { start, end: Math.min(end, free.start - 1) },
+            { start: Math.max(start, free.end + 1), end },
+          ].filter((x) => x.end >= x.start);
         let n = 0;
         while (n < 200 && assessTrip(stays, { start, end: start + n }, parts(start + n)).ok) n++;
         expect(longestStays(stays, start, start, [free])).toEqual([n]);

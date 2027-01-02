@@ -2,8 +2,23 @@ import { crossing, CROSSINGS } from '@/data/crossings';
 import { clockTime } from '@/lib/uk';
 import type { Direction, Mode, QueueReport } from './changes';
 import {
-  bestHour, distanceKm, fastest, fastestByCountry, hoursNote, isFaded, isOpen, kyivTime, levelOf, type LiveReading, myWaits, neighbours, opensAgainAt,
-  queueState, readingFor, sampleWait, takes,
+  bestHour,
+  distanceKm,
+  fastest,
+  fastestByCountry,
+  hoursNote,
+  isFaded,
+  isOpen,
+  kyivTime,
+  levelOf,
+  type LiveReading,
+  myWaits,
+  neighbours,
+  opensAgainAt,
+  queueState,
+  readingFor,
+  sampleWait,
+  takes,
 } from './queues';
 
 const HOUR = 3_600_000;
@@ -92,10 +107,16 @@ describe('приклад черг', () => {
 describe('звідки береться число', () => {
   const c = get('krakivets-korczowa');
   const report = (minutes: number, ago: number, extra: Partial<QueueReport> = {}): QueueReport => ({
-    crossingId: c.id, mode: 'bus', direction: 'out', minutes, at: noon - ago * 60_000, ...extra,
+    crossingId: c.id,
+    mode: 'bus',
+    direction: 'out',
+    minutes,
+    at: noon - ago * 60_000,
+    ...extra,
   });
   const live: LiveReading = { crossingId: c.id, mode: 'bus', direction: 'out', minutes: 200, at: noon - 20 * 60_000, source: 'nakordoni' };
-  const ask = (o: Partial<Parameters<typeof readingFor>[4]>) => readingFor(c, 'bus', 'out', noon, { reports: [], live: [], sample: false, ...o });
+  const ask = (o: Partial<Parameters<typeof readingFor>[4]>) =>
+    readingFor(c, 'bus', 'out', noon, { reports: [], live: [], sample: false, ...o });
 
   it('без джерел чесно каже, що даних немає', () => expect(ask({})).toBeNull());
   it('власний свіжий час важливіший за все', () => {
@@ -113,7 +134,13 @@ describe('звідки береться число', () => {
   });
   describe('числа від людей', () => {
     const at = (source: LiveReading['source'], minutes: number, ago: number, people?: number): LiveReading => ({
-      crossingId: 'krakivets-korczowa', mode: 'bus', direction: 'out', minutes, at: noon - ago * HOUR, source, ...(people && { people }),
+      crossingId: 'krakivets-korczowa',
+      mode: 'bus',
+      direction: 'out',
+      minutes,
+      at: noon - ago * HOUR,
+      source,
+      ...(people && { people }),
     });
     it('несуть із собою, скільки людей це сказали', () => {
       expect(ask({ live: [at('community', 40, 0.2, 3)] })).toMatchObject({ minutes: 40, source: 'community', people: 3 });
@@ -157,7 +184,14 @@ describe('порівняння', () => {
     expect(near).toEqual(['hrushiv-budomierz', 'nyzhankovychi-malhowice']);
   });
   it('найкраща година: найменша черга, з однакових найближча', () => {
-    expect(bestHour([{ at: 1, minutes: 60 }, { at: 2, minutes: 20 }, { at: 3, minutes: 20 }, { at: 4, minutes: null }])).toEqual({ at: 2, minutes: 20 });
+    expect(
+      bestHour([
+        { at: 1, minutes: 60 },
+        { at: 2, minutes: 20 },
+        { at: 3, minutes: 20 },
+        { at: 4, minutes: null },
+      ]),
+    ).toEqual({ at: 2, minutes: 20 });
     expect(bestHour([{ at: 1, minutes: null }])).toBeNull();
   });
 });
@@ -168,7 +202,12 @@ describe('найшвидший у кожній країні', () => {
     reading: minutes === null ? null : { minutes, at: noon, source: 'sample' as const },
   });
   it('порівнює країни між собою і пропускає ті, де даних немає', () => {
-    const rows = [row('krakivets-korczowa', 200), row('smilnytsia-kroscienko', 60), row('uzhhorod-vysne-nemecke', null), row('chop-tysa-zahony', 90)];
+    const rows = [
+      row('krakivets-korczowa', 200),
+      row('smilnytsia-kroscienko', 60),
+      row('uzhhorod-vysne-nemecke', null),
+      row('chop-tysa-zahony', 90),
+    ];
     expect(fastestByCountry(rows).map((r) => [r.crossing.country, r.crossing.id])).toEqual([
       ['PL', 'smilnytsia-kroscienko'],
       ['HU', 'chop-tysa-zahony'],
@@ -194,7 +233,7 @@ describe('таймер у черзі', () => {
   it('чекаєш довше, ніж показувала черга: так і каже, а колір уже за справжнім часом', () => {
     expect(queueState({ ...queue, expected: 45 }, noon + 65 * MIN)).toEqual({ minutes: 65, level: 'warn', until: null, late: true });
   });
-  it('якщо годинник телефона перевели назад, час не стає від\'ємним', () => {
+  it("якщо годинник телефона перевели назад, час не стає від'ємним", () => {
     expect(queueState(queue, noon - 5 * MIN).minutes).toBe(0);
   });
 });
@@ -215,7 +254,13 @@ describe('рядок пункту', () => {
 });
 
 it('власні черги на пункті: лише його, спершу найновіші', () => {
-  const report = (crossingId: string, ago: number): QueueReport => ({ crossingId, mode: 'bus', direction: 'out', minutes: ago, at: noon - ago * HOUR });
+  const report = (crossingId: string, ago: number): QueueReport => ({
+    crossingId,
+    mode: 'bus',
+    direction: 'out',
+    minutes: ago,
+    at: noon - ago * HOUR,
+  });
   const all = [report('krakivets-korczowa', 90), report('shehyni-medyka', 10), report('krakivets-korczowa', 40)];
   expect(myWaits(all, 'krakivets-korczowa').map((r) => r.minutes)).toEqual([40, 90]);
 });

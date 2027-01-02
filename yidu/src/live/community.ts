@@ -36,7 +36,12 @@ export async function fetchCommunity(mode: Mode, direction: Direction): Promise<
  * Час звіту ставить сервер, коли його отримає, тому надсилати треба одразу, а не через кілька годин.
  * 'limited': на сьогодні досить. 'down': не вийшло, зокрема й коли сервер не прийняв самих даних.
  */
-export async function sendReport({ crossingId, mode, direction, minutes }: QueueReport, device: string): Promise<'ok' | 'limited' | 'down'> {
-  const said = await rpc('report_queue', { device, crossing: crossingId, mode, direction, minutes: Math.round(minutes) }).catch(() => 'down');
+export async function sendReport(
+  { crossingId, mode, direction, minutes }: QueueReport,
+  device: string,
+): Promise<'ok' | 'limited' | 'down'> {
+  const said = await rpc('report_queue', { device, crossing: crossingId, mode, direction, minutes: Math.round(minutes) }).catch(
+    () => 'down',
+  );
   return said === 'ok' || said === 'limited' ? said : 'down';
 }

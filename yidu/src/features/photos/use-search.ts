@@ -79,7 +79,8 @@ export function useSearch(today: Day, example: { trips: readonly Trip[]; me: Tra
           });
           if (fresh.length === 0 && done < 1 && Date.now() - told < BLINK) return;
           told = Date.now();
-          if (run.current === mine) setState((s) => ({ ...s, day: Math.min(day, today), done, lands: fresh.length ? [...s.lands, ...fresh] : s.lands }));
+          if (run.current === mine)
+            setState((s) => ({ ...s, day: Math.min(day, today), done, lands: fresh.length ? [...s.lands, ...fresh] : s.lands }));
         },
       });
       if (!calm) await new Promise((next) => setTimeout(next, LANDING));

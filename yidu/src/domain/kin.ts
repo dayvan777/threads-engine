@@ -14,7 +14,12 @@ export type Shared = { at: number; people: SharedPerson[] };
 const some = (x: { earlier: Permit[] }) => (x.earlier.length ? x : {});
 
 /** Лише вибрані люди і лише поїздки, які ще впливають на дні або попереду. */
-export function shareable({ travelers, trips }: Pick<Data, 'travelers' | 'trips'>, ids: readonly string[], today: Day, now: number): Shared {
+export function shareable(
+  { travelers, trips }: Pick<Data, 'travelers' | 'trips'>,
+  ids: readonly string[],
+  today: Day,
+  now: number,
+): Shared {
   return {
     at: Math.floor(now / 1000) * 1000,
     people: travelers
@@ -51,12 +56,21 @@ const KIND = { p: 'protection', r: 'residence' } as const;
 const date = (iso?: string) => (iso ? toDay(iso) : 0);
 
 const packStatus = (s: Status) => (s.kind === 'visaFree' ? 0 : [s.kind[0], s.country, date(s.since), date(s.until)]);
-const packTrip = ({ country, start, end }: SharedTrip) => `${country}${toDay(start).toString(36)}${end === null ? '-' : `.${(toDay(end) - toDay(start)).toString(36)}`}`;
+const packTrip = ({ country, start, end }: SharedTrip) =>
+  `${country}${toDay(start).toString(36)}${end === null ? '-' : `.${(toDay(end) - toDay(start)).toString(36)}`}`;
 
 export const pack = ({ at, people }: Shared): unknown => [
   VERSION,
   Math.floor(at / 1000),
-  people.map((p) => [p.name, Number(p.child), packStatus(p.status), date(p.passport.issued), date(p.passport.expires), p.trips.map(packTrip).join(), ...(p.earlier ?? []).map(packStatus)]),
+  people.map((p) => [
+    p.name,
+    Number(p.child),
+    packStatus(p.status),
+    date(p.passport.issued),
+    date(p.passport.expires),
+    p.trips.map(packTrip).join(),
+    ...(p.earlier ?? []).map(packStatus),
+  ]),
 ];
 
 /** Кидає, щойно щось не так: пропущена поїздка означала б неправильне число. */
@@ -66,7 +80,8 @@ const must = <T>(value: T | null | undefined | false): T => {
 };
 /** Дати поза цим століттям це вже не дати. */
 const LAST = toDay('2100-01-01');
-const unpackDate = (x: unknown): string | undefined => (x === 0 ? undefined : toISO(must(typeof x === 'number' && Number.isInteger(x) && x > 0 && x < LAST && x)));
+const unpackDate = (x: unknown): string | undefined =>
+  x === 0 ? undefined : toISO(must(typeof x === 'number' && Number.isInteger(x) && x > 0 && x < LAST && x));
 
 const unpackStatus = (x: unknown): Status => (x === 0 ? { kind: 'visaFree' } : unpackPermit(x));
 
@@ -82,14 +97,21 @@ function unpackTrip(text: string): SharedTrip {
   const [, country, from, long] = must(/^([A-Z]{2})([\da-z]+)(?:-|\.([\da-z]+))$/.exec(text));
   const start = parseInt(from, 36);
   const end = long === undefined ? null : start + parseInt(long, 36);
-  return { country: must(isCountryCode(country) && country), start: must(unpackDate(start)), end: end === null ? null : must(unpackDate(end)) };
+  return {
+    country: must(isCountryCode(country) && country),
+    start: must(unpackDate(start)),
+    end: end === null ? null : must(unpackDate(end)),
+  };
 }
 
 function unpackPerson(x: unknown): SharedPerson {
   const [name, child, status, issued, expires, trips, ...earlier] = must(Array.isArray(x) && x);
-  const passport: Passport = { ...(issued !== 0 && { issued: unpackDate(issued) }), ...(expires !== 0 && { expires: unpackDate(expires) }) };
+  const passport: Passport = {
+    ...(issued !== 0 && { issued: unpackDate(issued) }),
+    ...(expires !== 0 && { expires: unpackDate(expires) }),
+  };
   return {
-    name: must(isText(name) && name.trim().slice(0, 24) || null),
+    name: must((isText(name) && name.trim().slice(0, 24)) || null),
     child: child === 1,
     status: unpackStatus(status),
     ...some({ earlier: earlier.map(unpackPermit) }),

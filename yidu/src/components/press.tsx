@@ -45,7 +45,20 @@ type Props = Omit<PressableProps, 'style' | 'children'> & {
 };
 
 /** Усе, що натискається: однакова відповідь на дотик, мишу і клавіатуру. */
-export function Press({ children, style, patch, face, row, feel = 'tap', scale = row ? 0.99 : 0.97, onPress, disabled, tip, keys, ...rest }: Props) {
+export function Press({
+  children,
+  style,
+  patch,
+  face,
+  row,
+  feel = 'tap',
+  scale = row ? 0.99 : 0.97,
+  onPress,
+  disabled,
+  tip,
+  keys,
+  ...rest
+}: Props) {
   const theme = useTheme();
   const { on, hide, bubble } = useTip(tip, keys);
   const [down, setDown] = useState(false);
@@ -86,7 +99,12 @@ export function Press({ children, style, patch, face, row, feel = 'tap', scale =
           patch
             ? [{ borderRadius: patch.radius }, style, { opacity: disabled ? 0.45 : 1 }]
             : [
-                { borderRadius: row ? 0 : radius.s, transitionProperty: ['transform', 'opacity'], transitionDuration: time.tap, transitionTimingFunction: 'ease-out' },
+                {
+                  borderRadius: row ? 0 : radius.s,
+                  transitionProperty: ['transform', 'opacity'],
+                  transitionDuration: time.tap,
+                  transitionTimingFunction: 'ease-out',
+                },
                 style,
                 row && over && { backgroundColor: theme.fill },
                 { transform: [{ scale: down ? scale : 1 }], opacity: disabled ? 0.4 : down ? 0.85 : 1 },
@@ -95,7 +113,19 @@ export function Press({ children, style, patch, face, row, feel = 'tap', scale =
       >
         {patch ? (
           <>
-            <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: thick, bottom: 0, borderRadius: patch.radius, borderCurve: 'continuous', backgroundColor: patch.edge }} />
+            <View
+              pointerEvents="none"
+              style={{
+                position: 'absolute',
+                left: 0,
+                right: 0,
+                top: thick,
+                bottom: 0,
+                borderRadius: patch.radius,
+                borderCurve: 'continuous',
+                backgroundColor: patch.edge,
+              }}
+            />
             <Animated.View
               pointerEvents="none"
               style={[

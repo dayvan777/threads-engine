@@ -20,9 +20,47 @@ const { geoAzimuthalEqualArea, geoCentroid, geoConicConformal, geoArea } = requi
 const read = (name) => JSON.parse(fs.readFileSync(require.resolve(`world-atlas/${name}.json`)));
 
 const ISO = {
-  AT: '040', BE: '056', BG: '100', HR: '191', CZ: '203', DK: '208', EE: '233', FI: '246', FR: '250', DE: '276', GR: '300', HU: '348', IS: '352', IT: '380', LV: '428',
-  LI: '438', LT: '440', LU: '442', MT: '470', NL: '528', NO: '578', PL: '616', PT: '620', RO: '642', SK: '703', SI: '705', ES: '724', SE: '752', CH: '756',
-  MD: '498', CY: '196', GB: '826', IE: '372', TR: '792', RS: '688', ME: '499', AL: '008', MK: '807', BA: '070', GE: '268', UA: '804',
+  AT: '040',
+  BE: '056',
+  BG: '100',
+  HR: '191',
+  CZ: '203',
+  DK: '208',
+  EE: '233',
+  FI: '246',
+  FR: '250',
+  DE: '276',
+  GR: '300',
+  HU: '348',
+  IS: '352',
+  IT: '380',
+  LV: '428',
+  LI: '438',
+  LT: '440',
+  LU: '442',
+  MT: '470',
+  NL: '528',
+  NO: '578',
+  PL: '616',
+  PT: '620',
+  RO: '642',
+  SK: '703',
+  SI: '705',
+  ES: '724',
+  SE: '752',
+  CH: '756',
+  MD: '498',
+  CY: '196',
+  GB: '826',
+  IE: '372',
+  TR: '792',
+  RS: '688',
+  ME: '499',
+  AL: '008',
+  MK: '807',
+  BA: '070',
+  GE: '268',
+  UA: '804',
 };
 const SMALL = new Set(['LI', 'LU', 'MT', 'CY']);
 /** Острови цих країн це половина їхнього вигляду, тож дрібні лишаємо. */
@@ -45,10 +83,22 @@ function ukraine(world) {
 }
 
 /** Кіпр малюємо цілим островом, як його визнає Україна. */
-const cyprus = (world) => merge(world, world.objects.countries.geometries.filter((g) => /Cyprus|Dhekelia|Akrotiri/.test(g.properties.name)));
+const cyprus = (world) =>
+  merge(
+    world,
+    world.objects.countries.geometries.filter((g) => /Cyprus|Dhekelia|Akrotiri/.test(g.properties.name)),
+  );
 
 function polygonsOf(world, code) {
-  const g = code === 'UA' ? ukraine(world) : code === 'CY' ? cyprus(world) : feature(world, world.objects.countries.geometries.find((x) => x.id === ISO[code])).geometry;
+  const g =
+    code === 'UA'
+      ? ukraine(world)
+      : code === 'CY'
+        ? cyprus(world)
+        : feature(
+            world,
+            world.objects.countries.geometries.find((x) => x.id === ISO[code]),
+          ).geometry;
   const all = g.type === 'Polygon' ? [g.coordinates] : g.coordinates;
   const home = all.filter((rings) => inHome(geoCentroid({ type: 'Polygon', coordinates: rings }), code));
   const area = (rings) => Math.abs(((a) => Math.min(a, 4 * Math.PI - a))(geoArea({ type: 'Polygon', coordinates: rings })));
@@ -90,7 +140,11 @@ const ring = (points, tolerance) => {
   return [...simplify(points.slice(0, half + 1), tolerance), ...simplify(points.slice(half), tolerance).slice(1)];
 };
 
-const line = (points, digits) => `M${points.slice(0, -1).map((p) => p.map((v) => +v.toFixed(digits)).join(' ')).join('L')}Z`;
+const line = (points, digits) =>
+  `M${points
+    .slice(0, -1)
+    .map((p) => p.map((v) => +v.toFixed(digits)).join(' '))
+    .join('L')}Z`;
 
 const w50 = read('countries-50m');
 const w10 = read('countries-10m');
@@ -109,7 +163,12 @@ for (const code of Object.keys(ISO)) {
   const dx = (100 - (x1 - x0) * k) / 2;
   const dy = (100 - (y1 - y0) * k) / 2;
   const d = rings
-    .map((r) => ring(r.map(([x, y]) => [(x - x0) * k + dx, (y - y0) * k + dy]), 0.85))
+    .map((r) =>
+      ring(
+        r.map(([x, y]) => [(x - x0) * k + dx, (y - y0) * k + dy]),
+        0.85,
+      ),
+    )
     .filter((r) => r.length > 4)
     .map((r) => line(r, 1))
     .join('');
@@ -127,7 +186,12 @@ const map = Object.fromEntries(
   rough.map(([code, rs]) => [
     code,
     rs
-      .map((r) => ring(r.map(([x, y]) => [(x - mx0) * mk, (y - my0) * mk]), SMALL.has(code) ? 0.3 : 0.9))
+      .map((r) =>
+        ring(
+          r.map(([x, y]) => [(x - mx0) * mk, (y - my0) * mk]),
+          SMALL.has(code) ? 0.3 : 0.9,
+        ),
+      )
       .filter((r) => r.length > (SMALL.has(code) ? 3 : 5))
       .map((r) => line(r, 1))
       .join(''),
@@ -135,21 +199,47 @@ const map = Object.fromEntries(
 );
 
 const kosovo = w50.objects.countries.geometries.find((x) => x.properties.name === 'Kosovo');
-const other = feature(w50, kosovo).geometry.coordinates.map((r) => line(ring((Array.isArray(r[0][0]) ? r[0] : r).map(flat).map(([x, y]) => [(x - mx0) * mk, (y - my0) * mk]), 0.9), 1)).join('');
+const other = feature(w50, kosovo)
+  .geometry.coordinates.map((r) =>
+    line(
+      ring(
+        (Array.isArray(r[0][0]) ? r[0] : r).map(flat).map(([x, y]) => [(x - mx0) * mk, (y - my0) * mk]),
+        0.9,
+      ),
+      1,
+    ),
+  )
+  .join('');
 
 // Пошук країни за фотографією: градуси з трьома знаками це близько ста метрів.
 const places = Object.fromEntries(
-  Object.keys(ISO).map((code) => [code, polygonsOf(SMALL.has(code) ? w10 : w50, code).all.map((r) => ring(r[0], 0.004).flatMap((p) => p.map((v) => Math.round(v * 1000))))]),
+  Object.keys(ISO).map((code) => [
+    code,
+    polygonsOf(SMALL.has(code) ? w10 : w50, code).all.map((r) => ring(r[0], 0.004).flatMap((p) => p.map((v) => Math.round(v * 1000)))),
+  ]),
 );
 
 const head = '// Створено scripts/build-shapes.mjs із даних Natural Earth. Руками не правити.\n';
 fs.writeFileSync(
   path.join(root, 'src/data/shapes.ts'),
-  `${head}import type { CountryCode } from './countries';\n\n/** Силуети країн, кожен у полі 100×100. */\nexport const SHAPES: Record<CountryCode | 'UA', string> = ${JSON.stringify(shapes, null, 2).replace(/"([A-Z]{2})":/g, '$1:').replace(/"/g, "'")};\n`,
+  `${head}import type { CountryCode } from './countries';\n\n/** Силуети країн, кожен у полі 100×100. */\nexport const SHAPES: Record<CountryCode | 'UA', string> = ${JSON.stringify(
+    shapes,
+    null,
+    2,
+  )
+    .replace(/"([A-Z]{2})":/g, '$1:')
+    .replace(/"/g, "'")};\n`,
 );
 fs.writeFileSync(
   path.join(root, 'src/data/europe.ts'),
-  `${head}import type { CountryCode } from './countries';\n\nexport const EUROPE = { width: 1000, height: ${Math.ceil((my1 - my0) * mk)} } as const;\n\n/** Суходіл, якого немає в списку країн, щоб на мапі не було діри. */\nexport const OTHER = '${other}';\n\n/** Ті самі країни на одній мапі. */\nexport const LANDS: Record<CountryCode | 'UA', string> = ${JSON.stringify(map, null, 2).replace(/"([A-Z]{2})":/g, '$1:').replace(/"/g, "'")};\n`,
+  `${head}import type { CountryCode } from './countries';\n\n/** Суходіл, якого немає в списку країн, щоб на мапі не було діри. */\nexport const OTHER = '${other}';\n\n/** Ті самі країни на одній мапі. */\nexport const LANDS: Record<CountryCode | 'UA', string> = ${JSON.stringify(
+    map,
+    null,
+    2,
+  )
+    .replace(/"([A-Z]{2})":/g, '$1:')
+    .replace(/"/g, "'")};\n`,
 );
 fs.writeFileSync(path.join(root, 'src/data/places.json'), JSON.stringify(places));
-for (const f of ['shapes.ts', 'europe.ts', 'places.json']) console.log(f, `${(fs.statSync(path.join(root, 'src/data', f)).size / 1024).toFixed(0)} КБ`);
+for (const f of ['shapes.ts', 'europe.ts', 'places.json'])
+  console.log(f, `${(fs.statSync(path.join(root, 'src/data', f)).size / 1024).toFixed(0)} КБ`);

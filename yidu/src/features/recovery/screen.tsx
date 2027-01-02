@@ -51,7 +51,19 @@ export function RecoveryScreen() {
         </View>
       </View>
       <Zigzag color={theme.scene.warn.near} width={width} />
-      <View style={{ flex: 1, width: '100%', maxWidth: 520, marginHorizontal: 'auto', paddingHorizontal: gutter + 4, paddingTop: 24, paddingBottom: Math.max(insets.bottom, 24), justifyContent: 'space-between', gap: 24 }}>
+      <View
+        style={{
+          flex: 1,
+          width: '100%',
+          maxWidth: 520,
+          marginHorizontal: 'auto',
+          paddingHorizontal: gutter + 4,
+          paddingTop: 24,
+          paddingBottom: Math.max(insets.bottom, 24),
+          justifyContent: 'space-between',
+          gap: 24,
+        }}
+      >
         <View style={{ gap: 12 }}>
           <T v="title">Не вдалося прочитати твої дані</T>
           <T color={theme.sub} accessibilityLiveRegion="polite">

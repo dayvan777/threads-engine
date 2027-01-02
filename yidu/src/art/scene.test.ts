@@ -3,7 +3,14 @@ import { hills, ridge, sunRise, TILE } from './scene';
 import { light } from '@/theme/tokens';
 
 test('пагорби повторюються без стику: через кожні TILE точок та сама висота', () => {
-  const r = ridge({ base: 60, waves: [[1, 14, 0.4], [2, 7, 1.9]], width: TILE * 3 });
+  const r = ridge({
+    base: 60,
+    waves: [
+      [1, 14, 0.4],
+      [2, 7, 1.9],
+    ],
+    width: TILE * 3,
+  });
   for (const x of [0, 33, 210, 479]) {
     expect(r.at(x)).toBeCloseTo(r.at(x + TILE), 6);
     expect(r.at(x)).toBeCloseTo(r.at(x + TILE * 2), 6);

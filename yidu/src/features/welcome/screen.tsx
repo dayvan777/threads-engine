@@ -68,13 +68,38 @@ export function WelcomeScreen() {
 
   return (
     <View role="main" style={{ flex: 1, backgroundColor: theme.paper }}>
-      {step === 'hello' && <Hello onStart={(e) => flood(theme.patch.yellow.face, e, () => setStep('status'))} onDemo={() => start(demoData(today))} />}
-      {step === 'status' && <StatusStep value={status} onChange={(next) => patch({ status: next })} onBack={() => setStep('hello')} onDone={() => setStep('trips')} />}
+      {step === 'hello' && (
+        <Hello onStart={(e) => flood(theme.patch.yellow.face, e, () => setStep('status'))} onDemo={() => start(demoData(today))} />
+      )}
+      {step === 'status' && (
+        <StatusStep
+          value={status}
+          onChange={(next) => patch({ status: next })}
+          onBack={() => setStep('hello')}
+          onDone={() => setStep('trips')}
+        />
+      )}
       {step === 'trips' && (
-        <TripsStep me={me} trips={trips} onChange={(next) => patch({ trips: next })} today={today} onBack={() => setStep('status')} onDone={() => setStep('kin')} />
+        <TripsStep
+          me={me}
+          trips={trips}
+          onChange={(next) => patch({ trips: next })}
+          today={today}
+          onBack={() => setStep('status')}
+          onDone={() => setStep('kin')}
+        />
       )}
       {step === 'kin' && <KinStep value={kin} onChange={setKin} onBack={() => setStep('trips')} onDone={() => setStep('answer')} />}
-      {step === 'answer' && <Answer me={me} trips={trips} kin={kin} today={today} onDone={(e) => flood(theme.patch.yellow.face, e, begin)} onBack={() => setStep('kin')} />}
+      {step === 'answer' && (
+        <Answer
+          me={me}
+          trips={trips}
+          kin={kin}
+          today={today}
+          onDone={(e) => flood(theme.patch.yellow.face, e, begin)}
+          onBack={() => setStep('kin')}
+        />
+      )}
       {layer}
     </View>
   );
@@ -140,7 +165,15 @@ function Hello({ onStart, onDemo }: { onStart: (event?: GestureResponderEvent) =
             <Stork size={KLEK} fly={!landed} mood={landed ? 'happy' : 'ok'} cheer={landed && !calm ? 1 : 0} />
           </Animated.View>
         </View>
-        <View style={{ backgroundColor: scene.road, paddingTop: 18, paddingHorizontal: gutter + 4, paddingBottom: Math.max(insets.bottom, 20), alignItems: 'center' }}>
+        <View
+          style={{
+            backgroundColor: scene.road,
+            paddingTop: 18,
+            paddingHorizontal: gutter + 4,
+            paddingBottom: Math.max(insets.bottom, 20),
+            alignItems: 'center',
+          }}
+        >
           <Dash color={scene.onRoad} opacity={0.4} width={3} dash={[16, 11]} style={{ position: 'absolute', left: 0, right: 0, top: 8 }} />
           <View style={{ width: '100%', maxWidth: 480, gap: 4, marginTop: 10 }}>
             <Button kind="go" label="Порахувати мої дні" onPress={onStart} />
@@ -177,14 +210,37 @@ const STEPS = 3;
 function Thread({ step }: { step: number }) {
   const theme = useTheme();
   return (
-    <View accessible accessibilityRole="progressbar" accessibilityLabel={`Крок ${step} з ${STEPS}`} style={{ flex: 1, maxWidth: 150, height: HIT, flexDirection: 'row', alignItems: 'center' }}>
+    <View
+      accessible
+      accessibilityRole="progressbar"
+      accessibilityLabel={`Крок ${step} з ${STEPS}`}
+      style={{ flex: 1, maxWidth: 150, height: HIT, flexDirection: 'row', alignItems: 'center' }}
+    >
       {Array.from({ length: STEPS }, (_, i) => (
         <View key={i} style={{ flexDirection: 'row', alignItems: 'center', flex: i ? 1 : undefined }}>
-          {i > 0 && <Dash round color={i < step ? theme.patch.blue.face : theme.faint} opacity={i < step ? 1 : 0.5} width={3} dash={[5, 6]} style={{ flex: 1, marginHorizontal: 4 }} />}
+          {i > 0 && (
+            <Dash
+              round
+              color={i < step ? theme.patch.blue.face : theme.faint}
+              opacity={i < step ? 1 : 0.5}
+              width={3}
+              dash={[5, 6]}
+              style={{ flex: 1, marginHorizontal: 4 }}
+            />
+          )}
           {i < step ? (
             <Node state="go" main={i === step - 1} />
           ) : (
-            <View style={{ width: 22, height: 22, borderRadius: radius.full, borderWidth: 1.8, borderStyle: 'dashed', borderColor: theme.faint }} />
+            <View
+              style={{
+                width: 22,
+                height: 22,
+                borderRadius: radius.full,
+                borderWidth: 1.8,
+                borderStyle: 'dashed',
+                borderColor: theme.faint,
+              }}
+            />
           )}
         </View>
       ))}
@@ -218,7 +274,16 @@ function Frame({ title, says, trail, cheer, step, children, footer, onBack, asid
         </View>
       </FormScroll>
       {!low && (
-        <View style={{ paddingHorizontal: gutter, paddingTop: 12, paddingBottom: Math.max(insets.bottom, 16), borderTopWidth: 1.5, borderTopColor: theme.line, backgroundColor: theme.paper }}>
+        <View
+          style={{
+            paddingHorizontal: gutter,
+            paddingTop: 12,
+            paddingBottom: Math.max(insets.bottom, 16),
+            borderTopWidth: 1.5,
+            borderTopColor: theme.line,
+            backgroundColor: theme.paper,
+          }}
+        >
           <View style={{ width: '100%', maxWidth: 560, marginHorizontal: 'auto' }}>{footer}</View>
         </View>
       )}
@@ -262,9 +327,16 @@ function TripsStep({ me, trips, onChange, today, onBack, onDone }: TripsProps) {
     onChange([...trips, { id: newId(), travelerIds: [me.id], country: code, start: toISO(from), end: to === null ? null : toISO(to) }]);
     setStart(null);
   };
-  const been = trips.map((t) => ({ id: t.id, start: tripStart(t), end: tripEnd(t, today), name: country(t.country).name, code: t.country }));
+  const been = trips.map((t) => ({
+    id: t.id,
+    start: tripStart(t),
+    end: tripEnd(t, today),
+    name: country(t.country).name,
+    code: t.country,
+  }));
 
-  const says = start === null ? (trips.length ? "Ще поїздка? Вибери день в'їзду" : "Вибери країну, а в календарі день в'їзду") : 'Тепер день виїзду';
+  const says =
+    start === null ? (trips.length ? "Ще поїздка? Вибери день в'їзду" : "Вибери країну, а в календарі день в'їзду") : 'Тепер день виїзду';
   return (
     <Frame
       step={2}
@@ -277,7 +349,16 @@ function TripsStep({ me, trips, onChange, today, onBack, onDone }: TripsProps) {
             onPress={() => setStart(null)}
             feel="tick"
             accessibilityLabel={`Скинути день в'їзду, ${dayMonth(start)}`}
-            style={{ height: HIT, flexDirection: 'row', alignItems: 'center', gap: 8, paddingLeft: 14, paddingRight: 10, borderRadius: radius.full, backgroundColor: theme.fillStrong }}
+            style={{
+              height: HIT,
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: 8,
+              paddingLeft: 14,
+              paddingRight: 10,
+              borderRadius: radius.full,
+              backgroundColor: theme.fillStrong,
+            }}
           >
             <T v="smallStrong">{`з ${dayMonth(start)}`}</T>
             <Icon name="x" size={16} />
@@ -318,7 +399,15 @@ function TripsStep({ me, trips, onChange, today, onBack, onDone }: TripsProps) {
                 lead={<CountryPatch code={t.country} size={40} />}
                 title={country(t.country).name}
                 subtitle={`${dateRange(tripStart(t), tripEnd(t, today))}, ${t.end === null ? 'ще там' : days(tripEnd(t, today) - tripStart(t) + 1)}`}
-                trail={<IconButton kind="ghost" icon="x" label={`Прибрати поїздку ${country(t.country).to}`} iconSize={18} onPress={() => onChange(trips.filter((x) => x.id !== t.id))} />}
+                trail={
+                  <IconButton
+                    kind="ghost"
+                    icon="x"
+                    label={`Прибрати поїздку ${country(t.country).to}`}
+                    iconSize={18}
+                    onPress={() => onChange(trips.filter((x) => x.id !== t.id))}
+                  />
+                }
               />
             ))}
           </List>
@@ -331,7 +420,17 @@ function TripsStep({ me, trips, onChange, today, onBack, onDone }: TripsProps) {
 export type Kin = { region: string | null; embroidery: StyleId };
 
 /** «Звідки твій рід?» Один дотик, і рушник поїздок стає своїм. */
-function KinStep({ value, onChange, onBack, onDone }: { value: Kin; onChange: (kin: Kin) => void; onBack: () => void; onDone: () => void }) {
+function KinStep({
+  value,
+  onChange,
+  onBack,
+  onDone,
+}: {
+  value: Kin;
+  onChange: (kin: Kin) => void;
+  onBack: () => void;
+  onDone: () => void;
+}) {
   const theme = useTheme();
   const style = styleOf(value.embroidery);
   const own = regionStyles(value.region);
@@ -346,12 +445,20 @@ function KinStep({ value, onChange, onBack, onDone }: { value: Kin; onChange: (k
       says="Кожна поїздка лягає смугою на твій рушник. Вишию її візерунком твого краю."
       cheer={value.region ? REGIONS.findIndex((r) => r.name === value.region) + 1 : 0}
       onBack={onBack}
-      footer={<Button label={value.region ? 'Показати, скільки лишилось' : 'Пропустити'} kind={value.region ? 'primary' : 'secondary'} onPress={onDone} />}
+      footer={
+        <Button
+          label={value.region ? 'Показати, скільки лишилось' : 'Пропустити'}
+          kind={value.region ? 'primary' : 'secondary'}
+          onPress={onDone}
+        />
+      }
     >
       <View style={{ gap: 8 }}>
         <Preview style={style} />
         <T v="small" color={theme.sub} accessibilityLiveRegion="polite">
-          {value.region && !own.length ? 'Орьнек, орнамент кримських татар, має малювати кримськотатарський художник. Ми його шукаємо, а поки відкрили тобі всі вишивки.' : style.label}
+          {value.region && !own.length
+            ? 'Орьнек, орнамент кримських татар, має малювати кримськотатарський художник. Ми його шукаємо, а поки відкрили тобі всі вишивки.'
+            : style.label}
         </T>
       </View>
       <Chips label="Край">
@@ -387,7 +494,14 @@ function useRoll(to: number | null) {
   return n;
 }
 
-type AnswerProps = { me: Traveler; trips: Trip[]; kin: Kin; today: Day; onDone: (event?: GestureResponderEvent) => void; onBack: () => void };
+type AnswerProps = {
+  me: Traveler;
+  trips: Trip[];
+  kin: Kin;
+  today: Day;
+  onDone: (event?: GestureResponderEvent) => void;
+  onBack: () => void;
+};
 
 function Answer({ me, trips, kin, today, onDone, onBack }: AnswerProps) {
   const theme = useTheme();
@@ -412,7 +526,14 @@ function Answer({ me, trips, kin, today, onDone, onBack }: AnswerProps) {
     <View style={{ flex: 1, backgroundColor: theme.paper }}>
       <Weave />
       <ScrollView contentContainerStyle={{ paddingBottom: 32 }}>
-        <Animated.View style={{ backgroundColor: c.bg, paddingTop: insets.top + 8, transitionProperty: 'backgroundColor', transitionDuration: time.slow }}>
+        <Animated.View
+          style={{
+            backgroundColor: c.bg,
+            paddingTop: insets.top + 8,
+            transitionProperty: 'backgroundColor',
+            transitionDuration: time.slow,
+          }}
+        >
           <View style={{ position: 'absolute', left: 0, right: 0, bottom: '100%', height: 600, backgroundColor: c.bg }} />
           <View style={{ width: '100%', maxWidth: 568, marginHorizontal: 'auto', paddingHorizontal: gutter + 4, gap: 14, zIndex: 1 }}>
             <IconButton icon="arrow-left" label="Назад" on={c} onPress={onBack} style={{ marginLeft: -4, alignSelf: 'flex-start' }} />
@@ -439,12 +560,19 @@ function Answer({ me, trips, kin, today, onDone, onBack }: AnswerProps) {
             <Zigzag color={scene.road} width={full} />
           </View>
         </Animated.View>
-        <View style={{ width: '100%', maxWidth: 568, marginHorizontal: 'auto', paddingHorizontal: gutter, paddingTop: ZIGZAG + 24, gap: 24 }}>
+        <View
+          style={{ width: '100%', maxWidth: 568, marginHorizontal: 'auto', paddingHorizontal: gutter, paddingTop: ZIGZAG + 24, gap: 24 }}
+        >
           {rows.length > 0 && (
             <Card style={{ gap: 16 }}>
               {left !== null && <Equation used={used} back={back} left={left} state={o.state} />}
               <View style={{ gap: 6 }}>
-                {rest.length > 0 && <Line title={`Ще ${rest.length} ${plural(rest.length, 'поїздка', 'поїздки', 'поїздок')} до того`} value={days(rest.reduce((sum, r) => sum + r.days, 0))} />}
+                {rest.length > 0 && (
+                  <Line
+                    title={`Ще ${rest.length} ${plural(rest.length, 'поїздка', 'поїздки', 'поїздок')} до того`}
+                    value={days(rest.reduce((sum, r) => sum + r.days, 0))}
+                  />
+                )}
                 {shown.map(({ trip, days: n, counts }) => (
                   <Line
                     key={trip.id}
@@ -457,13 +585,27 @@ function Answer({ me, trips, kin, today, onDone, onBack }: AnswerProps) {
           )}
           {view.sewn.length > 0 && (
             <Section title="Твій рушник">
-              <Rushnyk rows={view.sewn.slice(0, ROWS).map(rowOf)} style={styleOf(kin.embroidery)} width={Math.min(full - gutter * 2, 568 - gutter * 2)} sew />
+              <Rushnyk
+                rows={view.sewn.slice(0, ROWS).map(rowOf)}
+                style={styleOf(kin.embroidery)}
+                width={Math.min(full - gutter * 2, 568 - gutter * 2)}
+                sew
+              />
             </Section>
           )}
           <Says mood="talk">Небо завжди відповідає: синє можна, бурштинове обережно, червоне стоп.</Says>
         </View>
       </ScrollView>
-      <View style={{ paddingHorizontal: gutter, paddingTop: 12, paddingBottom: Math.max(insets.bottom, 16), borderTopWidth: 1.5, borderTopColor: theme.line, backgroundColor: theme.paper }}>
+      <View
+        style={{
+          paddingHorizontal: gutter,
+          paddingTop: 12,
+          paddingBottom: Math.max(insets.bottom, 16),
+          borderTopWidth: 1.5,
+          borderTopColor: theme.line,
+          backgroundColor: theme.paper,
+        }}
+      >
         <View style={{ width: '100%', maxWidth: 560, marginHorizontal: 'auto' }}>
           <Button kind="go" label="Рушаймо!" onPress={onDone} />
         </View>

@@ -56,7 +56,13 @@ const spoken = (p: Props) => `${p.title}, ${p.dates}, ${p.length}, ${p.when}. ${
  */
 function Route({ near }: { near: number }) {
   const theme = useTheme();
-  const button = (color: 'yellow' | 'blue') => <Picture art={sewButton(9, { face: theme.patch[color].face, edge: theme.patch[color].edge })} box={{ x: -10, y: -10, width: 20, height: 22 }} width={20} />;
+  const button = (color: 'yellow' | 'blue') => (
+    <Picture
+      art={sewButton(9, { face: theme.patch[color].face, edge: theme.patch[color].edge })}
+      box={{ x: -10, y: -10, width: 20, height: 22 }}
+      width={20}
+    />
+  );
   return (
     <View aria-hidden style={{ height: 34, flexDirection: 'row', alignItems: 'center' }}>
       {button('yellow')}
@@ -76,7 +82,11 @@ function Route({ near }: { near: number }) {
 const useTicket = (state: Verdict) => {
   const theme = useTheme();
   const c = theme.field[state];
-  return { theme, c, patch: { face: theme.card, edge: theme.dark ? theme.edge : theme.patch.linen.edge, seam: c.ink, radius: radius.xl, plain: true } };
+  return {
+    theme,
+    c,
+    patch: { face: theme.card, edge: theme.dark ? theme.edge : theme.patch.linen.edge, seam: c.ink, radius: radius.xl, plain: true },
+  };
 };
 
 /** Запланована поїздка це квиток: звідки, куди, коли, і відривний корінець кольору відповіді. */
@@ -102,7 +112,18 @@ export function Ticket({ away, ...p }: Props & { /** Скільки днів д�
         </View>
         <Route near={Math.max(0, Math.min(1, 1 - away / 30))} />
       </View>
-      <View style={{ backgroundColor: c.bg, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 20, paddingTop: 16, paddingBottom: 15, minHeight: 58 }}>
+      <View
+        style={{
+          backgroundColor: c.bg,
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: 10,
+          paddingHorizontal: 20,
+          paddingTop: 16,
+          paddingBottom: 15,
+          minHeight: 58,
+        }}
+      >
         <Tear />
         <Icon name={ICON[p.state]} size={20} color={c.ink} />
         <T v="smallStrong" color={c.ink} style={{ flex: 1 }}>
@@ -121,7 +142,9 @@ export function TicketStub(p: Props) {
   const { theme, c, patch } = useTicket(p.state);
   return (
     <Press onPress={p.onPress} accessibilityLabel={spoken(p)} patch={patch} face={{ overflow: 'hidden', flexDirection: 'row' }}>
-      <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', paddingLeft: 14, paddingRight: 14, paddingVertical: 14, gap: 12 }}>
+      <View
+        style={{ flex: 1, flexDirection: 'row', alignItems: 'center', paddingLeft: 14, paddingRight: 14, paddingVertical: 14, gap: 12 }}
+      >
         <Land code={p.code} size={48} />
         <View style={{ flex: 1, gap: 2 }}>
           <T v="h3">{p.title}</T>
@@ -130,7 +153,17 @@ export function TicketStub(p: Props) {
           </T>
         </View>
       </View>
-      <View style={{ backgroundColor: c.bg, minWidth: 122, paddingLeft: 18, paddingRight: 14, paddingVertical: 14, gap: 2, justifyContent: 'center' }}>
+      <View
+        style={{
+          backgroundColor: c.bg,
+          minWidth: 122,
+          paddingLeft: 18,
+          paddingRight: 14,
+          paddingVertical: 14,
+          gap: 2,
+          justifyContent: 'center',
+        }}
+      >
         <Tear upright />
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
           <Icon name={ICON[p.state]} size={18} color={c.ink} />

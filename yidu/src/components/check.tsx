@@ -1,6 +1,14 @@
 import { memo, useEffect, useRef } from 'react';
 import { StyleSheet, View } from 'react-native';
-import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withSequence, withSpring, withTiming } from 'react-native-reanimated';
+import Animated, {
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withDelay,
+  withSequence,
+  withSpring,
+  withTiming,
+} from 'react-native-reanimated';
 import Svg, { Path, Rect } from 'react-native-svg';
 import { useTheme } from '@/theme';
 
@@ -52,8 +60,12 @@ export const Check = memo(function Check({ on, size = SIZE }: { on: boolean; siz
       </Svg>
       {on && (
         <View style={StyleSheet.absoluteFill}>
-          <Animated.View style={[StyleSheet.absoluteFill, { transformOrigin: `${7.5 * k}px ${15.5 * k}px` }, down]}>{stitch('M7.5 15.5L12.5 20.5', seam)}</Animated.View>
-          <Animated.View style={[StyleSheet.absoluteFill, { transformOrigin: `${12.5 * k}px ${20.5 * k}px` }, up]}>{stitch('M12.5 20.5L22.5 9.5', '#FFFFFF')}</Animated.View>
+          <Animated.View style={[StyleSheet.absoluteFill, { transformOrigin: `${7.5 * k}px ${15.5 * k}px` }, down]}>
+            {stitch('M7.5 15.5L12.5 20.5', seam)}
+          </Animated.View>
+          <Animated.View style={[StyleSheet.absoluteFill, { transformOrigin: `${12.5 * k}px ${20.5 * k}px` }, up]}>
+            {stitch('M12.5 20.5L22.5 9.5', '#FFFFFF')}
+          </Animated.View>
         </View>
       )}
     </Animated.View>

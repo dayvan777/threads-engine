@@ -21,15 +21,21 @@ jest.mock('@/lib/send', () => ({ SEND_LABEL: 'Надіслати словами'
 const iso = (n: number) => toISO(today() + n);
 const mama: Shared = {
   at: Date.now(),
-  people: [{ name: 'Мама', child: false, status: { kind: 'visaFree' }, passport: {}, trips: [{ country: 'DE', start: iso(-5), end: null }] }],
+  people: [
+    { name: 'Мама', child: false, status: { kind: 'visaFree' }, passport: {}, trips: [{ country: 'DE', start: iso(-5), end: null }] },
+  ],
 };
-const both: Shared = { ...mama, people: [...mama.people, { name: 'Тато', child: false, status: { kind: 'visaFree' }, passport: {}, trips: [] }] };
+const both: Shared = {
+  ...mama,
+  people: [...mama.people, { name: 'Тато', child: false, status: { kind: 'visaFree' }, passport: {}, trips: [] }],
+};
 
 const open = async (path: string) => {
   await renderRouter('./src/app', { initialUrl: path });
   await act(async () => {});
 };
-const press = (name: string | RegExp, role = 'button') => act(async () => void fireEvent.press(screen.getByRole(role as 'button', { name })));
+const press = (name: string | RegExp, role = 'button') =>
+  act(async () => void fireEvent.press(screen.getByRole(role as 'button', { name })));
 
 beforeEach(async () => {
   await AsyncStorage.clear();
@@ -58,7 +64,13 @@ describe('мої дні для рідних', () => {
   });
 
   it('поїздок забагато для QR: лишається повідомлення', async () => {
-    const trips = Array.from({ length: 80 }, (_, i) => ({ id: `m${i}`, travelerIds: ['olena'], country: 'PL' as const, start: iso(-2 * i - 2), end: iso(-2 * i - 1) }));
+    const trips = Array.from({ length: 80 }, (_, i) => ({
+      id: `m${i}`,
+      travelerIds: ['olena'],
+      country: 'PL' as const,
+      start: iso(-2 * i - 2),
+      end: iso(-2 * i - 1),
+    }));
     useStore.setState({ trips });
     await open('/kin');
     expect(screen.queryByRole('image', { name: /QR-код/ })).toBeNull();
@@ -103,7 +115,7 @@ describe('дні рідних', () => {
     expect(screen.getByRole('button', { name: /^Тато/ })).toBeTruthy();
   });
 
-  it('прибрати: перепитує на ім\'я', async () => {
+  it("прибрати: перепитує на ім'я", async () => {
     const id = await acceptKin({ kind: 'found', shared: mama, link: null });
     await open(`/r?id=${id}`);
     const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});

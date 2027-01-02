@@ -40,9 +40,18 @@ const PLACES: { value: Place; label: string; title: string }[] = [
 
 const CHOOSE = 'Для іншої людини чи вигляду візьми віджет «Дні на твій вибір». Затисни його і натисни «Редагувати віджет». Є з iOS 17';
 const STEPS: Record<Place, string[]> = {
-  home: ['Затисни порожнє місце на екрані', 'Натисни «Змінити», а потім «Додати віджет»', 'Знайди Їду, вибери розмір і натисни «Готово»', CHOOSE],
+  home: [
+    'Затисни порожнє місце на екрані',
+    'Натисни «Змінити», а потім «Додати віджет»',
+    'Знайди Їду, вибери розмір і натисни «Готово»',
+    CHOOSE,
+  ],
   lock: ['Затисни заблокований екран', 'Натисни кнопку налаштування внизу', 'Торкнись місця під годинником і додай Їду'],
-  queue: ['Відкрий свій пункт і натисни «Засікти час у черзі»', 'Заблокуй телефон: таймер уже там, відмикати не треба', 'В іншому застосунку він стоїть біля камери. Затисни його, і він розгорнеться'],
+  queue: [
+    'Відкрий свій пункт і натисни «Засікти час у черзі»',
+    'Заблокуй телефон: таймер уже там, відмикати не треба',
+    'В іншому застосунку він стоїть біля камери. Затисни його, і він розгорнеться',
+  ],
 };
 
 /** Ширша за справжній телефон картинка вже не допомагає. */
@@ -67,7 +76,13 @@ export function WidgetsScreen() {
   const width = columns ? (room - GAP * 2) / 3 : Math.min(WIDEST, room + BLEED * 2);
   const column = (one: Place) => (
     <>
-      {one === 'home' ? <Home width={width} props={props} ready={ready} /> : one === 'lock' ? <Lock width={width} props={props} ready={ready} /> : <Queue width={width} ready={ready} />}
+      {one === 'home' ? (
+        <Home width={width} props={props} ready={ready} />
+      ) : one === 'lock' ? (
+        <Lock width={width} props={props} ready={ready} />
+      ) : (
+        <Queue width={width} ready={ready} />
+      )}
       <View style={{ gap: 16, paddingTop: 16, paddingHorizontal: columns ? 0 : BLEED }}>
         <T v="h2">{one === 'queue' ? 'Зʼявляється сам' : 'Як поставити'}</T>
         <Steps>{STEPS[one]}</Steps>
@@ -170,7 +185,9 @@ function Home({ width, props, ready }: DaysStand) {
         <Looks width={width - 32} props={props} who={who} look={look} plus={plus} onPick={setLook} />
       </Setting>
       <Hint>{`${about[look]}${props.sample ? ' Дні на малюнку для прикладу.' : ''}`}</Hint>
-      {look !== 'road' && !plus && <Button kind="go" icon="lock-simple-fill" label="Відкрити з «Їду Плюс»" onPress={() => router.push('/plus?from=widgets')} />}
+      {look !== 'road' && !plus && (
+        <Button kind="go" icon="lock-simple-fill" label="Відкрити з «Їду Плюс»" onPress={() => router.push('/plus?from=widgets')} />
+      )}
     </Pocket>
   );
 }
@@ -182,7 +199,19 @@ function Lock({ width, props, ready }: DaysStand) {
   // Коли показано всю родину, на місці смужки стоїть список.
   const strip = who === FAMILY ? '' : ' На смужці зашито ті, що вже минули.';
   return (
-    <Pocket width={width} ready={ready} phone={<LockPhone width={inside(width)} props={props} who={who} date={`${WEEKDAYS_SHORT[weekday(today)]}, ${dayOfMonth(today)}`} time={time} />}>
+    <Pocket
+      width={width}
+      ready={ready}
+      phone={
+        <LockPhone
+          width={inside(width)}
+          props={props}
+          who={who}
+          date={`${WEEKDAYS_SHORT[weekday(today)]}, ${dayOfMonth(today)}`}
+          time={time}
+        />
+      }
+    >
       <Whose props={props} who={who} onPick={setWho} />
       <Hint>{`Стібки навколо кружечка це дні, які ще є.${strip} Колір усьому дає сама iOS.${props.sample ? ' Дні на малюнку для прикладу.' : ''}`}</Hint>
     </Pocket>
@@ -195,14 +224,26 @@ function Queue({ width, ready }: StandProps) {
   const now = useNow(1000);
   const [where, setWhere] = useState<'lock' | 'camera'>('lock');
   const running = useStore((s) => s.queue);
-  const [sample] = useState<QueueSession>(() => ({ crossingId: 'krakivets-korczowa', mode: 'bus', direction: 'out', startedAt: Date.now() - 42 * 60_000, expected: 95 }));
+  const [sample] = useState<QueueSession>(() => ({
+    crossingId: 'krakivets-korczowa',
+    mode: 'bus',
+    direction: 'out',
+    startedAt: Date.now() - 42 * 60_000,
+    expected: 95,
+  }));
   const session = running ?? sample;
   const minute = Math.floor(now / 60_000);
   // Поки хвилина та сама, міняються лише цифри: решту малюнка не перераховуємо.
   const queue = useMemo(() => queueActivity(session, Math.max(session.startedAt, minute * 60_000)).props, [session, minute]);
   const frame = { width: inside(width), queue, now, time: clockTime(now) };
   return (
-    <Pocket width={width} ready={ready} phone={where === 'lock' ? <QueuePhone {...frame} date={`${WEEKDAYS[weekday(today)]}, ${dayMonth(today)}`} /> : <IslandPhone {...frame} />}>
+    <Pocket
+      width={width}
+      ready={ready}
+      phone={
+        where === 'lock' ? <QueuePhone {...frame} date={`${WEEKDAYS[weekday(today)]}, ${dayMonth(today)}`} /> : <IslandPhone {...frame} />
+      }
+    >
       <Setting title="Де видно таймер">
         <Chips label="Де видно таймер">
           <Chip label="Заблокований екран" selected={where === 'lock'} onPress={() => setWhere('lock')} />
@@ -210,7 +251,11 @@ function Queue({ width, ready }: StandProps) {
         </Chips>
       </Setting>
       <Hint>{`Яка черга, таке й небо: до години синє, до трьох бурштинове, далі червоне.${running ? '' : ' Час на малюнку для прикладу.'}`}</Hint>
-      <Button kind="go" label={running ? 'Відкрити таймер' : 'Вибрати пункт'} onPress={() => (running ? router.push('/queue') : router.navigate('/border'))} />
+      <Button
+        kind="go"
+        label={running ? 'Відкрити таймер' : 'Вибрати пункт'}
+        onPress={() => (running ? router.push('/queue') : router.navigate('/border'))}
+      />
     </Pocket>
   );
 }

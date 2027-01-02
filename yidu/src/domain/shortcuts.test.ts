@@ -5,7 +5,14 @@ import type { Traveler, Trip } from './travel';
 
 const today = toDay('2026-12-27');
 const me: Traveler = { id: 'me', name: 'Олена', child: false, status: { kind: 'visaFree' }, passport: {} };
-const trip = (start: string, end: string | null, more: Partial<Trip> = {}): Trip => ({ id: start, travelerIds: ['me'], country: 'PL', start, end, ...more });
+const trip = (start: string, end: string | null, more: Partial<Trip> = {}): Trip => ({
+  id: start,
+  travelerIds: ['me'],
+  country: 'PL',
+  start,
+  end,
+  ...more,
+});
 const data = (trips: Trip[] = []) => ({ ...emptyData(), travelers: [me], activeId: 'me', trips, onboarded: true });
 const titles = (d: Parameters<typeof shortcutsFor>[0]) => shortcutsFor(d, today).map((s) => s.title);
 const stamp = (d: Parameters<typeof shortcutsFor>[0]) => shortcutsFor(d, today).find((s) => s.id === 'stamp');
@@ -19,7 +26,11 @@ test('хто за кордоном, тому пропонуємо виїзд, і
 });
 
 test("хто вдома, тому пропонуємо в'їзд. Країну кажемо, коли вона відома", () => {
-  expect(stamp(data([trip('2026-12-29', '2027-01-05', { country: 'DE' })]))).toMatchObject({ title: "Відмітити в'їзд", subtitle: 'Німеччина', href: '/stamp?kind=in' });
+  expect(stamp(data([trip('2026-12-29', '2027-01-05', { country: 'DE' })]))).toMatchObject({
+    title: "Відмітити в'їзд",
+    subtitle: 'Німеччина',
+    href: '/stamp?kind=in',
+  });
   expect(stamp(data())?.subtitle).toBeUndefined();
 });
 

@@ -12,8 +12,27 @@ export function kinCard({ link, names, style }: { link: string; names: string; s
   const ground = clothGround(style);
   const size = { width: W, height: HEIGHT };
   const top = band(style, 34, 8);
-  const title = text('Дні одне одного', { y: top.height + 142, size: 84, color: ground.ink, font: 'display', anchor: 'middle', x: W / 2, max: ROOM, one: true, move: 'still' });
-  const who = text(names, { y: title.bottom + 66, size: 44, color: ground.sub, anchor: 'middle', x: W / 2, max: ROOM, one: true, move: 'still' });
+  const title = text('Дні одне одного', {
+    y: top.height + 142,
+    size: 84,
+    color: ground.ink,
+    font: 'display',
+    anchor: 'middle',
+    x: W / 2,
+    max: ROOM,
+    one: true,
+    move: 'still',
+  });
+  const who = text(names, {
+    y: title.bottom + 66,
+    size: 44,
+    color: ground.sub,
+    anchor: 'middle',
+    x: W / 2,
+    max: ROOM,
+    one: true,
+    move: 'still',
+  });
   const qr = qrArt(link);
   const y = who.bottom + 40;
   return {
@@ -24,7 +43,11 @@ export function kinCard({ link, names, style }: { link: string; names: string; s
       top.layer,
       title.layer,
       who.layer,
-      { art: [at((W - CODE) / 2, y, qr.art, { scale: CODE / qr.size })], box: { x: (W - CODE) / 2, y, width: CODE, height: CODE }, move: 'still' },
+      {
+        art: [at((W - CODE) / 2, y, qr.art, { scale: CODE / qr.size })],
+        box: { x: (W - CODE) / 2, y, width: CODE, height: CODE },
+        move: 'still',
+      },
       sign(ground, HEIGHT - PAD - 104, 132, ['Наведи камеру іншого iPhone', 'або встав код у розділі «Рідні»']),
     ],
   };

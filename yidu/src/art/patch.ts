@@ -91,7 +91,9 @@ export function patchArt(code: CountryCode): Art[] {
     at(0, 6, [{ d, fill: base.edge }]),
     { d, fill: base.face },
     { clip: d, kids: hem(d, base) },
-    at(27, 27, felt(SHAPES[code], { fill: land.face, edge: base.edge, seam: land.seam, inset: 4.5, width: 1.8, dash: [6, 5], thick: 4 }), { scale: 0.66 }),
+    at(27, 27, felt(SHAPES[code], { fill: land.face, edge: base.edge, seam: land.seam, inset: 4.5, width: 1.8, dash: [6, 5], thick: 4 }), {
+      scale: 0.66,
+    }),
   ];
 }
 

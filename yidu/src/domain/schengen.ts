@@ -39,8 +39,7 @@ export const usedOn = (stays: readonly Stay[], day: Day): number => usedIn(merge
 export function violations(stays: readonly Stay[], from: Day, to: Day): Day[] {
   const merged = mergeStays(stays);
   const bad: Day[] = [];
-  for (const s of merged)
-    for (let d = Math.max(s.start, from); d <= Math.min(s.end, to); d++) if (usedIn(merged, d) > LIMIT) bad.push(d);
+  for (const s of merged) for (let d = Math.max(s.start, from); d <= Math.min(s.end, to); d++) if (usedIn(merged, d) > LIMIT) bad.push(d);
   return bad;
 }
 
@@ -116,7 +115,12 @@ export function assessTrip(stays: readonly Stay[], trip: Stay, counted: readonly
  * Найраніший день, з якого можна поїхати на `days` днів окремою поїздкою:
  * вона не накладається на вже записані і не ламає жодної пізнішої.
  */
-export function earliestStart(stays: readonly Stay[], from: Day, days: number, counted: (trip: Stay) => readonly Stay[] = (trip) => [trip]): Day | null {
+export function earliestStart(
+  stays: readonly Stay[],
+  from: Day,
+  days: number,
+  counted: (trip: Stay) => readonly Stay[] = (trip) => [trip],
+): Day | null {
   if (days < 1) return null;
   const lastEnd = Math.max(from, ...stays.map((s) => s.end));
   // Через 90 днів після останньої поїздки ліміт відновлюється повністю, далі шукати нема чого.
@@ -184,13 +188,4 @@ export function overstay(stays: readonly Stay[], on: Day): number {
   if (bad[first] !== on) return 0;
   while (first > 0 && bad[first] - bad[first - 1] < WINDOW) first--;
   return bad.length - first;
-}
-
-/** 180 рисок: true там, де людина була в Шенгені. Остання риска це обраний день. */
-export function barcode(stays: readonly Stay[], day: Day): boolean[] {
-  const merged = mergeStays(stays);
-  return Array.from({ length: WINDOW }, (_, i) => {
-    const d = day - WINDOW + 1 + i;
-    return merged.some((s) => d >= s.start && d <= s.end);
-  });
 }

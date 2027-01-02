@@ -64,7 +64,10 @@ function MyCode() {
   const { code, card, art } = useMemo(() => {
     const code = link ? linkCode(link) : snapshotCode(shareable({ travelers, trips }, who, today, new Date().setHours(0, 0, 0, 0)));
     if (linkTo(code).length > QR_ROOM) return { code, card: null, art: [] };
-    const names = travelers.filter((t) => who.includes(t.id)).map((t) => t.name).join(', ');
+    const names = travelers
+      .filter((t) => who.includes(t.id))
+      .map((t) => t.name)
+      .join(', ');
     const card = kinCard({ link: linkTo(code), names, style: styleOf(settings.embroidery) });
     return { code, card, art: flatCard(card) };
   }, [link, travelers, trips, who, today, settings.embroidery]);
@@ -82,7 +85,10 @@ function MyCode() {
         title: 'Забрати доступ до моїх днів?',
         message: 'Дні зникнуть із сервера, а рідні побачать, що ти їх більше не показуєш. Цей код уже не запрацює.',
         action: 'Забрати доступ',
-        onConfirm: () => void stopSharing().then((said) => showToast(said === 'ok' ? 'Доступ забрано' : 'Сервер не відповідає. Спробуй ще раз, коли буде зв\'язок')),
+        onConfirm: () =>
+          void stopSharing().then((said) =>
+            showToast(said === 'ok' ? 'Доступ забрано' : "Сервер не відповідає. Спробуй ще раз, коли буде зв'язок"),
+          ),
       });
     setBusy(true);
     const said = await shareDays(who);
@@ -120,7 +126,13 @@ function MyCode() {
         >
           {width > 0 && (
             <View style={{ borderRadius: 21, borderCurve: 'continuous', overflow: 'hidden' }}>
-              <Picture ref={picture} art={art} box={{ x: 0, y: 0, width: card.width, height: card.height }} width={width - 12} height={((width - 12) * card.height) / card.width} />
+              <Picture
+                ref={picture}
+                art={art}
+                box={{ x: 0, y: 0, width: card.width, height: card.height }}
+                width={width - 12}
+                height={((width - 12) * card.height) / card.width}
+              />
             </View>
           )}
         </View>
@@ -128,8 +140,16 @@ function MyCode() {
         <Says>Поїздок стільки, що QR вийшов би задрібним. Надішли код повідомленням.</Says>
       )}
       <View style={{ flexDirection: 'row', gap: 10 }}>
-        <Button style={{ flex: 1 }} kind="go" icon="paper-plane-tilt-fill" label="Надіслати код" onPress={() => void sendText(letter(code))} />
-        {card && <IconButton size={58} icon="qr-code" label={CAN_SAVE ? 'Надіслати картинкою' : 'Зберегти картинку'} onPress={() => void send()} />}
+        <Button
+          style={{ flex: 1 }}
+          kind="go"
+          icon="paper-plane-tilt-fill"
+          label="Надіслати код"
+          onPress={() => void sendText(letter(code))}
+        />
+        {card && (
+          <IconButton size={58} icon="qr-code" label={CAN_SAVE ? 'Надіслати картинкою' : 'Зберегти картинку'} onPress={() => void send()} />
+        )}
       </View>
       {SERVER && !settings.sample && (
         <List>
@@ -137,7 +157,13 @@ function MyCode() {
             icon="broadcast-fill"
             tone="green"
             title="Оновлювати в рідних самому"
-            subtitle={busy ? 'Надсилаємо дні' : link ? `Надіслано ${mine!.sentAt > now - 86_400_000 ? `о ${clockTime(mine!.sentAt)}` : 'раніше'}. Нова поїздка з'явиться в них сама` : 'Дні шифрує цей телефон, а ключ є лише в самому коді'}
+            subtitle={
+              busy
+                ? 'Надсилаємо дні'
+                : link
+                  ? `Надіслано ${mine!.sentAt > now - 86_400_000 ? `о ${clockTime(mine!.sentAt)}` : 'раніше'}. Нова поїздка з'явиться в них сама`
+                  : 'Дні шифрує цей телефон, а ключ є лише в самому коді'
+            }
             value={link !== null || busy}
             onChange={(on) => void live(on)}
           />
@@ -145,15 +171,35 @@ function MyCode() {
       )}
       <Card style={{ gap: 14 }}>
         <Fact icon="user-fill" title="Рідні побачать" line="ім'я, країни й дати поїздок за пів року, підставу і строк паспорта" />
-        <Fact icon="lock-simple-fill" title="Не побачать" line="пункт пропуску, транспорт і з ким ти їдеш. Номера паспорта в застосунку немає взагалі" />
-        {!link && <Fact icon="calendar-check-fill" title="Працює без інтернету" line="дні лежать у самому коді. Після нової поїздки надішли новий" />}
+        <Fact
+          icon="lock-simple-fill"
+          title="Не побачать"
+          line="пункт пропуску, транспорт і з ким ти їдеш. Номера паспорта в застосунку немає взагалі"
+        />
+        {!link && (
+          <Fact
+            icon="calendar-check-fill"
+            title="Працює без інтернету"
+            line="дні лежать у самому коді. Після нової поїздки надішли новий"
+          />
+        )}
       </Card>
       {shown && card && <SavedPicture shot={shown} label={card.spoken} onClose={() => setShown(null)} />}
     </Section>
   );
 }
 
-const FRAME = { width: '100%', maxWidth: 440, minHeight: 320, marginHorizontal: 'auto', marginBottom: 5, padding: 6, borderRadius: 26, borderCurve: 'continuous', backgroundColor: '#FFFFFF' } as const;
+const FRAME = {
+  width: '100%',
+  maxWidth: 440,
+  minHeight: 320,
+  marginHorizontal: 'auto',
+  marginBottom: 5,
+  padding: 6,
+  borderRadius: 26,
+  borderCurve: 'continuous',
+  backgroundColor: '#FFFFFF',
+} as const;
 
 function Fact({ icon, title, line }: { icon: IconName; title: string; line: string }) {
   const theme = useTheme();

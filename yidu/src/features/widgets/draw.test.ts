@@ -5,14 +5,22 @@ import { draw, rounded, ticks } from './draw';
 
 const scene = (layers: Layer[], more: Partial<Scene> = {}): Scene => ({ sky: '#123456', rows: [[{ layers }]], said: '', url: '', ...more });
 /** Усі малюнки одним рядком, разом із тим, куди їх зсунуто. */
-const flat = (art: readonly Art[], x = 0, y = 0): { art: Art; x: number; y: number }[] => art.flatMap((a) => (isGroup(a) ? flat(a.kids, x + (a.x ?? 0), y + (a.y ?? 0)) : [{ art: a, x, y }]));
+const flat = (art: readonly Art[], x = 0, y = 0): { art: Art; x: number; y: number }[] =>
+  art.flatMap((a) => (isGroup(a) ? flat(a.kids, x + (a.x ?? 0), y + (a.y ?? 0)) : [{ art: a, x, y }]));
 const words = (art: readonly Art[]) => flat(art).flatMap(({ art: a, x, y }) => (isWords(a) ? [{ ...a, x: x + a.x, y: y + a.y }] : []));
 const shapes = (art: readonly Art[]) => flat(art).flatMap(({ art: a }) => (isPaint(a) ? [a] : []));
-const sign = (o: object): Layer => ({ kind: 'sign', ax: 0, ay: 0, x: 0, y: 0, fill: '#FFFFFF', text: 'a', font: 'YiduFelt', size: 40, align: 0, ...o }) as Layer;
+const sign = (o: object): Layer =>
+  ({ kind: 'sign', ax: 0, ay: 0, x: 0, y: 0, fill: '#FFFFFF', text: 'a', font: 'YiduFelt', size: 40, align: 0, ...o }) as Layer;
 
 describe('час на малюнку', () => {
   test.each([
-    [0, '0:00'], [7_000, '0:07'], [5 * 60_000 + 7_000, '5:07'], [42 * 60_000 + 17_999, '42:17'], [3_600_000, '1:00:00'], [6_137_000, '1:42:17'], [-5_000, '0:00'],
+    [0, '0:00'],
+    [7_000, '0:07'],
+    [5 * 60_000 + 7_000, '5:07'],
+    [42 * 60_000 + 17_999, '42:17'],
+    [3_600_000, '1:00:00'],
+    [6_137_000, '1:42:17'],
+    [-5_000, '0:00'],
   ])('%d мс це «%s», як пише сама система', (ms, said) => expect(ticks(ms)).toBe(said));
 });
 
@@ -29,10 +37,14 @@ describe('шари віджета у SVG', () => {
   });
 
   test('клаптик без ширини тягнеться до протилежного краю, шов лише обводить', () => {
-    const [sky, road] = shapes(draw(scene([{ kind: 'patch', ax: 0, ay: 1, x: 10, y: -30, right: 20, bottom: 0, fill: '#000001' }]), 200, 100));
+    const [sky, road] = shapes(
+      draw(scene([{ kind: 'patch', ax: 0, ay: 1, x: 10, y: -30, right: 20, bottom: 0, fill: '#000001' }]), 200, 100),
+    );
     expect(sky).toMatchObject({ d: rounded(0, 0, 200, 100), fill: '#123456' });
     expect(road.d).toBe('M10 70H180V100H10Z');
-    const [, seam] = shapes(draw(scene([{ kind: 'patch', ax: 0, ay: 0, x: 0, y: 0, w: 50, h: 40, fill: '#000002', seam: true }]), 200, 100));
+    const [, seam] = shapes(
+      draw(scene([{ kind: 'patch', ax: 0, ay: 0, x: 0, y: 0, w: 50, h: 40, fill: '#000002', seam: true }]), 200, 100),
+    );
     expect(seam).toMatchObject({ stroke: '#000002', dash: [4, 3.4] });
     expect(seam.fill).toBeUndefined();
   });
@@ -56,7 +68,11 @@ describe('шари віджета у SVG', () => {
   });
 
   test('клаптики родини ділять поле порівну і мають товщину', () => {
-    const quilt = scene([], { pad: 9, gap: 7, rows: [[0, 1].map(() => ({ radius: 17, edge: '#000003', layers: [sign({ ay: 1, y: -40 })] }))] });
+    const quilt = scene([], {
+      pad: 9,
+      gap: 7,
+      rows: [[0, 1].map(() => ({ radius: 17, edge: '#000003', layers: [sign({ ay: 1, y: -40 })] }))],
+    });
     const [left, right] = words(draw(quilt, 339, 158));
     expect(left.x).toBe(9);
     // (339 − 9 × 2 − 7) / 2 = 157

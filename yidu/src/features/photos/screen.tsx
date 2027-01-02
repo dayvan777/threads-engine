@@ -68,7 +68,8 @@ export function PhotosScreen() {
   }, [stage]);
 
   if (stage === 'search') return <Walk search={search} example={example !== null} />;
-  if (stage === 'result') return <Result key={search.shots.length} search={search} data={data} me={me} show={show} example={example !== null} today={today} />;
+  if (stage === 'result')
+    return <Result key={search.shots.length} search={search} data={data} me={me} show={show} example={example !== null} today={today} />;
   if (stage === 'denied')
     return (
       <Message
@@ -125,7 +126,9 @@ function Frame({ verdict = 'go', badge, top, picture, sky, children, footer }: F
     <Animated.View role="main" entering={appear} style={{ flex: 1, backgroundColor: theme.paper }}>
       <Weave />
       <ScrollView contentContainerStyle={{ flexGrow: 1, paddingBottom: sky ? 0 : 24 }}>
-        <Animated.View style={[{ paddingTop: insets.top + 8, marginBottom: ZIGZAG }, sky && { flexGrow: 1, justifyContent: 'space-between' }, tint]}>
+        <Animated.View
+          style={[{ paddingTop: insets.top + 8, marginBottom: ZIGZAG }, sky && { flexGrow: 1, justifyContent: 'space-between' }, tint]}
+        >
           <Animated.View style={[{ position: 'absolute', left: 0, right: 0, bottom: '100%', height: 800 }, tint]} />
           <View style={{ paddingHorizontal: gutter + 4, width: '100%', maxWidth: MAX, marginHorizontal: 'auto', gap: 14, zIndex: 1 }}>
             <Bar badge={badge} verdict={verdict} />
@@ -136,9 +139,28 @@ function Frame({ verdict = 'go', badge, top, picture, sky, children, footer }: F
             <Zigzag color={theme.scene[verdict].road} width={width} />
           </View>
         </Animated.View>
-        {children && <View style={{ width: '100%', maxWidth: MAX, marginHorizontal: 'auto', paddingHorizontal: gutter, paddingTop: sky ? 12 : 20, paddingBottom: sky ? 12 : 0, gap: 20 }}>{children}</View>}
+        {children && (
+          <View
+            style={{
+              width: '100%',
+              maxWidth: MAX,
+              marginHorizontal: 'auto',
+              paddingHorizontal: gutter,
+              paddingTop: sky ? 12 : 20,
+              paddingBottom: sky ? 12 : 0,
+              gap: 20,
+            }}
+          >
+            {children}
+          </View>
+        )}
       </ScrollView>
-      <View style={[{ backgroundColor: theme.paper, paddingTop: 12, paddingBottom: Math.max(insets.bottom, 12) }, (!sky || !!children) && { borderTopWidth: 1.5, borderTopColor: theme.line }]}>
+      <View
+        style={[
+          { backgroundColor: theme.paper, paddingTop: 12, paddingBottom: Math.max(insets.bottom, 12) },
+          (!sky || !!children) && { borderTopWidth: 1.5, borderTopColor: theme.line },
+        ]}
+      >
         <View style={{ width: '100%', maxWidth: MAX, marginHorizontal: 'auto', paddingHorizontal: gutter, gap: 4 }}>{footer}</View>
       </View>
     </Animated.View>
@@ -177,7 +199,9 @@ function Start({ search, show, example }: { search: Search; show: boolean; examp
             Знайти поїздки у фото
           </T>
           <T v="lead" color={c.ink}>
-            {show ? 'Клек складе їх із місця й часу знімків. У браузері фото немає, тож дивись на вигаданих.' : 'Клек складе їх із місця й часу знімків.'}
+            {show
+              ? 'Клек складе їх із місця й часу знімків. У браузері фото немає, тож дивись на вигаданих.'
+              : 'Клек складе їх із місця й часу знімків.'}
           </T>
         </View>
       }
@@ -186,7 +210,15 @@ function Start({ search, show, example }: { search: Search; show: boolean; examp
           <View style={{ zIndex: 1, marginBottom: small ? -46 : -58 }}>
             <Line width={width} ink={c.ink} size={snap} />
           </View>
-          <Road bare width={width} colors={theme.scene.go} land={land + (small ? 30 : 44)} size={small ? 66 : 88} mood="wow" place={width > 700 ? 0.5 : 0.24} />
+          <Road
+            bare
+            width={width}
+            colors={theme.scene.go}
+            land={land + (small ? 30 : 44)}
+            size={small ? 66 : 88}
+            mood="wow"
+            place={width > 700 ? 0.5 : 0.24}
+          />
         </View>
       }
       footer={
@@ -198,12 +230,21 @@ function Start({ search, show, example }: { search: Search; show: boolean; examp
     >
       <List>
         <Row icon="map-pin-fill" tone="blue" title="Читаємо лише місце й час" subtitle="Самих фото не відкриваємо" />
-        <Row icon="lock-simple-fill" tone="yellow" title="З телефона нічого не йде" subtitle="Клек рахує просто тут, навіть без інтернету" />
+        <Row
+          icon="lock-simple-fill"
+          tone="yellow"
+          title="З телефона нічого не йде"
+          subtitle="Клек рахує просто тут, навіть без інтернету"
+        />
         <Row icon="needle-fill" tone="red" title="Записуєш лише ти" subtitle="Спершу покажемо знайдене й спитаємо" />
       </List>
       <Field
         label="За який час шукати"
-        hint={search.depth === 'count' ? 'Рівно стільки днів бачить правило 90/180.' : 'Щоб на «Моїй Європі» були всі країни. Шукатимемо трохи довше.'}
+        hint={
+          search.depth === 'count'
+            ? 'Рівно стільки днів бачить правило 90/180.'
+            : 'Щоб на «Моїй Європі» були всі країни. Шукатимемо трохи довше.'
+        }
       >
         <Segmented<Depth>
           label="За який час шукати"
@@ -245,7 +286,13 @@ function Walk({ search, example }: { search: Search; example: boolean }) {
     <View role="main" style={{ flex: 1, backgroundColor: c.bg, paddingTop: insets.top + 8, overflow: 'hidden' }}>
       <View style={{ width: '100%', maxWidth: MAX, marginHorizontal: 'auto', paddingHorizontal: gutter + 4, gap: 14, zIndex: 1 }}>
         <Bar badge={example} />
-        <View accessible accessibilityRole="progressbar" accessibilityLabel="Шукаємо поїздки" accessibilityValue={{ min: 0, max: 100, now: Math.round(search.done * 100) }} style={{ gap: 10 }}>
+        <View
+          accessible
+          accessibilityRole="progressbar"
+          accessibilityLabel="Шукаємо поїздки"
+          accessibilityValue={{ min: 0, max: 100, now: Math.round(search.done * 100) }}
+          style={{ gap: 10 }}
+        >
           <T v="lead" color={c.ink}>
             Клек іде твоїми знімками
           </T>
@@ -255,7 +302,19 @@ function Walk({ search, example }: { search: Search; example: boolean }) {
           <Thread done={search.done} width={inner} ink={c.ink} faint={c.line} />
         </View>
       </View>
-      <View style={{ flex: 1, width: cols * (patch + SIDE + GAP) - GAP, marginHorizontal: 'auto', paddingTop: 20, flexDirection: 'row', flexWrap: 'wrap', alignContent: 'flex-start', gap: GAP, zIndex: 1 }}>
+      <View
+        style={{
+          flex: 1,
+          width: cols * (patch + SIDE + GAP) - GAP,
+          marginHorizontal: 'auto',
+          paddingTop: 20,
+          flexDirection: 'row',
+          flexWrap: 'wrap',
+          alignContent: 'flex-start',
+          gap: GAP,
+          zIndex: 1,
+        }}
+      >
         {lands.map((code) => (
           <Falling key={code} code={code} size={patch} ink={c.ink} />
         ))}
@@ -264,8 +323,18 @@ function Walk({ search, example }: { search: Search; example: boolean }) {
       <View accessibilityLiveRegion="polite" style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden' }}>
         <T>{last ? country(last).name : ''}</T>
       </View>
-      <Road width={width} colors={scene} walking={search.done < 1} mood={search.done < 1 ? 'ok' : 'happy'} cheer={lands.length} size={height < 720 ? 92 : 124} land={height < 720 ? 92 : 150} />
-      <View style={{ backgroundColor: scene.road, paddingHorizontal: gutter, paddingTop: 4, paddingBottom: Math.max(insets.bottom, 16) + 4 }}>
+      <Road
+        width={width}
+        colors={scene}
+        walking={search.done < 1}
+        mood={search.done < 1 ? 'ok' : 'happy'}
+        cheer={lands.length}
+        size={height < 720 ? 92 : 124}
+        land={height < 720 ? 92 : 150}
+      />
+      <View
+        style={{ backgroundColor: scene.road, paddingHorizontal: gutter, paddingTop: 4, paddingBottom: Math.max(insets.bottom, 16) + 4 }}
+      >
         <View style={{ width: '100%', maxWidth: MAX, marginHorizontal: 'auto' }}>
           <Button on={c} kind="secondary" label="Досить, покажи знайдене" onPress={search.stop} />
         </View>
@@ -316,7 +385,8 @@ function Result({
   const news = found.filter((f) => f.tripId === null).length;
   const fixes = found.length - news;
   const wrong = plural(fixes, 'неточну дату', 'неточні дати', 'неточних дат');
-  const what = news === 0 ? [wrong] : [plural(news, 'нову поїздку', 'нові поїздки', 'нових поїздок'), ...(fixes ? [`і ${fixes} ${wrong}`] : [])];
+  const what =
+    news === 0 ? [wrong] : [plural(news, 'нову поїздку', 'нові поїздки', 'нових поїздок'), ...(fixes ? [`і ${fixes} ${wrong}`] : [])];
   const inner = Math.min(width - gutter * 2, MAX - gutter * 2);
 
   const write = (list: readonly Found[], text: string) => {
@@ -335,7 +405,9 @@ function Result({
     const picked = { ...f, ...edits[f.id]?.dates };
     if (show) return byHand();
     if (f.tripId !== null) return write([picked], `Дати поїздки ${country(f.country).to} виправлено`);
-    useStore.getState().keepDraft('trip', { country: f.country, who, start: toISO(picked.start), end: f.open ? null : toISO(picked.end), open: f.open });
+    useStore
+      .getState()
+      .keepDraft('trip', { country: f.country, who, start: toISO(picked.start), end: f.open ? null : toISO(picked.end), open: f.open });
     router.push('/trip?from=photos');
   };
 
@@ -344,7 +416,12 @@ function Result({
       verdict={after.state}
       badge={example}
       top={
-        <View accessible accessibilityRole="header" accessibilityLabel={`Клек знайшов ${news || fixes} ${what.join(' ')}`} style={{ gap: 10, paddingRight: 92 }}>
+        <View
+          accessible
+          accessibilityRole="header"
+          accessibilityLabel={`Клек знайшов ${news || fixes} ${what.join(' ')}`}
+          style={{ gap: 10, paddingRight: 92 }}
+        >
           <T v="lead" color={c.ink}>
             Клек знайшов
           </T>
@@ -363,7 +440,17 @@ function Result({
         </View>
       }
       picture={
-        <Road bare dip={32} width={width} colors={theme.scene[after.state]} land={small ? 92 : 104} size={small ? 104 : 124} mood={after.state === 'stop' ? 'worry' : 'happy'} cheer={picks.length} place={width > 700 ? 0.62 : 0.82} />
+        <Road
+          bare
+          dip={32}
+          width={width}
+          colors={theme.scene[after.state]}
+          land={small ? 92 : 104}
+          size={small ? 104 : 124}
+          mood={after.state === 'stop' ? 'worry' : 'happy'}
+          cheer={picks.length}
+          place={width > 700 ? 0.62 : 0.82}
+        />
       }
       footer={
         <>
@@ -375,7 +462,12 @@ function Result({
           {show ? (
             <Button icon="plus" label="Додати свою поїздку" onPress={byHand} />
           ) : (
-            <Button icon={picks.length === 0 ? undefined : plus ? 'needle' : 'lock-simple-fill'} label={picks.length === 0 ? 'Вибрати всі' : `Пришити ${trips(picks.length)}`} feel={picks.length > 0 && plus ? false : 'tap'} onPress={all} />
+            <Button
+              icon={picks.length === 0 ? undefined : plus ? 'needle' : 'lock-simple-fill'}
+              label={picks.length === 0 ? 'Вибрати всі' : `Пришити ${trips(picks.length)}`}
+              feel={picks.length > 0 && plus ? false : 'tap'}
+              onPress={all}
+            />
           )}
         </>
       }
@@ -438,7 +530,11 @@ function Limited({ search }: { search: Search }) {
 
 function Nothing({ search, known, shots, example }: { search: Search; known: number; shots: number; example: boolean }) {
   const [title, text, mood]: [string, string, Mood] = known
-    ? ['Усе вже записано', search.limited ? 'Вибрані знімки збіглися з твоїми поїздками.' : 'Знімки збіглися з твоїми поїздками, жодної не пропущено.', 'happy']
+    ? [
+        'Усе вже записано',
+        search.limited ? 'Вибрані знімки збіглися з твоїми поїздками.' : 'Знімки збіглися з твоїми поїздками, жодної не пропущено.',
+        'happy',
+      ]
     : shots
       ? ['Поїздок не видно', 'За цей час усі знімки з місцем зроблено вдома.', 'ok']
       : ['Знімків із місцем немає', 'Може, для Камери вимкнено геолокацію або знімки лежать на іншому телефоні.', 'worry'];
@@ -456,7 +552,11 @@ function Nothing({ search, known, shots, example }: { search: Search; known: num
           ) : (
             <Button icon="plus" label="Додати вручну" onPress={byHand} />
           )}
-          {deeper ? <Button kind="plain" label="Додати вручну" onPress={byHand} /> : <Button kind="plain" label="Повернутись" onPress={leave} />}
+          {deeper ? (
+            <Button kind="plain" label="Додати вручну" onPress={byHand} />
+          ) : (
+            <Button kind="plain" label="Повернутись" onPress={leave} />
+          )}
         </>
       }
     >
@@ -465,7 +565,21 @@ function Nothing({ search, known, shots, example }: { search: Search; known: num
   );
 }
 
-function Message({ mood, title, text, badge, children, footer }: { mood: Mood; title: string; text: string; badge?: boolean; children?: ReactNode; footer: ReactNode }) {
+function Message({
+  mood,
+  title,
+  text,
+  badge,
+  children,
+  footer,
+}: {
+  mood: Mood;
+  title: string;
+  text: string;
+  badge?: boolean;
+  children?: ReactNode;
+  footer: ReactNode;
+}) {
   const theme = useTheme();
   const { width, height } = useWindowDimensions();
   const c = theme.field.go;
@@ -485,7 +599,15 @@ function Message({ mood, title, text, badge, children, footer }: { mood: Mood; t
       }
       picture={
         <View style={{ marginTop: 16 }}>
-          <Road width={width} colors={theme.scene.go} land={height < 720 ? 136 : undefined} size={height < 720 ? 132 : 176} mood={mood} cheer={mood === 'happy' ? 1 : 0} place={width > 700 ? 0.5 : 0.36} />
+          <Road
+            width={width}
+            colors={theme.scene.go}
+            land={height < 720 ? 136 : undefined}
+            size={height < 720 ? 132 : 176}
+            mood={mood}
+            cheer={mood === 'happy' ? 1 : 0}
+            place={width > 700 ? 0.5 : 0.36}
+          />
         </View>
       }
       footer={footer}

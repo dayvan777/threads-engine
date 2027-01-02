@@ -36,7 +36,9 @@ import type { Cell, Layer, Scene } from './place';
 export const Draw = (scene: Scene, modifiers: ViewModifier[] = [], under: ReactNode = null) => {
   'widget';
   const corner = (ax: number, ay: number) =>
-    (['topLeading', 'top', 'topTrailing', 'leading', 'center', 'trailing', 'bottomLeading', 'bottom', 'bottomTrailing'] as const)[ay * 6 + ax * 2];
+    (['topLeading', 'top', 'topTrailing', 'leading', 'center', 'trailing', 'bottomLeading', 'bottom', 'bottomTrailing'] as const)[
+      ay * 6 + ax * 2
+    ];
   const whole = { maxWidth: Infinity, maxHeight: Infinity };
   const paint = (l: { fill: string; opacity?: number }) => [
     foregroundStyle(l.fill === 'primary' ? { type: 'hierarchical', style: 'primary' } : l.fill),
@@ -46,20 +48,52 @@ export const Draw = (scene: Scene, modifiers: ViewModifier[] = [], under: ReactN
   /** Клаптик і смуга: відома сторона має розмір, невідома тягнеться до полів. */
   const stretch = (l: Layer, { w, h, right = 0, bottom = 0 }: { w?: number; h?: number; right?: number; bottom?: number }) => [
     ...(w === undefined && h === undefined ? [] : [frame({ width: w, height: h, alignment: 'top' })]),
-    padding({ leading: w === undefined ? l.x : 0, trailing: w === undefined ? right : 0, top: h === undefined ? l.y : 0, bottom: h === undefined ? bottom : 0 }),
+    padding({
+      leading: w === undefined ? l.x : 0,
+      trailing: w === undefined ? right : 0,
+      top: h === undefined ? l.y : 0,
+      bottom: h === undefined ? bottom : 0,
+    }),
     ...stand(l, w === undefined ? 0 : l.x + l.ax * w, h === undefined ? 0 : l.y + l.ay * h),
   ];
 
   const draw = (l: Layer, i: number) => {
     if (l.kind === 'patch') {
       const look = l.seam
-        ? [foregroundStyle('#00000000'), strokeBorder({ content: l.fill === 'primary' ? { type: 'hierarchical', style: 'primary' } : l.fill, style: { lineWidth: 1.2, dash: [4, 3.4] }, shape: 'roundedRectangle', cornerRadius: l.radius }), ...(l.opacity === undefined ? [] : [opacity(l.opacity)])]
+        ? [
+            foregroundStyle('#00000000'),
+            strokeBorder({
+              content: l.fill === 'primary' ? { type: 'hierarchical', style: 'primary' } : l.fill,
+              style: { lineWidth: 1.2, dash: [4, 3.4] },
+              shape: 'roundedRectangle',
+              cornerRadius: l.radius,
+            }),
+            ...(l.opacity === undefined ? [] : [opacity(l.opacity)]),
+          ]
         : paint(l);
-      return l.radius ? <RoundedRectangle key={i} cornerRadius={l.radius} modifiers={[...look, ...stretch(l, l)]} /> : <Rectangle key={i} modifiers={[...look, ...stretch(l, l)]} />;
+      return l.radius ? (
+        <RoundedRectangle key={i} cornerRadius={l.radius} modifiers={[...look, ...stretch(l, l)]} />
+      ) : (
+        <Rectangle key={i} modifiers={[...look, ...stretch(l, l)]} />
+      );
     }
     if (l.kind === 'bar')
       // Під смугою система пише ще один час: ховаємо його й обрізаємо все, крім самої смуги.
-      return <ProgressView key={i} timerInterval={{ lower: new Date(l.from), upper: new Date(l.to) }} countsDown={false} modifiers={[progressViewStyle('linear'), labelsHidden(), tint(l.fill), frame({ height: l.h, alignment: 'top' }), clipped(), ...stretch(l, { right: l.right, h: l.h })]} />;
+      return (
+        <ProgressView
+          key={i}
+          timerInterval={{ lower: new Date(l.from), upper: new Date(l.to) }}
+          countsDown={false}
+          modifiers={[
+            progressViewStyle('linear'),
+            labelsHidden(),
+            tint(l.fill),
+            frame({ height: l.h, alignment: 'top' }),
+            clipped(),
+            ...stretch(l, { right: l.right, h: l.h }),
+          ]}
+        />
+      );
 
     const letters = [font({ family: l.font, size: l.size }), dynamicTypeSize('large'), lineLimit(1), ...paint(l)];
     const spot = (align: number) => [frame({ width: 0, height: 0, alignment: corner(align, 0) }), ...stand(l, l.x, l.y)];
@@ -80,7 +114,9 @@ export const Draw = (scene: Scene, modifiers: ViewModifier[] = [], under: ReactN
           ...letters,
           monospacedDigit(),
           multilineTextAlignment(side),
-          ...(l.last ? [fixedSize(), frame({ width: l.w, height: l.size, alignment: 'topTrailing' }), clipped()] : [minimumScaleFactor(0.5), frame({ width: l.w, alignment: side })]),
+          ...(l.last
+            ? [fixedSize(), frame({ width: l.w, height: l.size, alignment: 'topTrailing' }), clipped()]
+            : [minimumScaleFactor(0.5), frame({ width: l.w, alignment: side })]),
           ...spot(0),
         ]}
       />
@@ -88,7 +124,18 @@ export const Draw = (scene: Scene, modifiers: ViewModifier[] = [], under: ReactN
   };
 
   const field = (cell: Cell, i: number) => {
-    const face = <ZStack key={i} modifiers={[frame(whole), ...(cell.radius ? [clipShape('roundedRectangle', cell.radius)] : [clipped()]), ...(cell.edge ? [padding({ bottom: 3 })] : [])]}>{cell.layers.map(draw)}</ZStack>;
+    const face = (
+      <ZStack
+        key={i}
+        modifiers={[
+          frame(whole),
+          ...(cell.radius ? [clipShape('roundedRectangle', cell.radius)] : [clipped()]),
+          ...(cell.edge ? [padding({ bottom: 3 })] : []),
+        ]}
+      >
+        {cell.layers.map(draw)}
+      </ZStack>
+    );
     if (!cell.edge) return face;
     return (
       <ZStack key={i} modifiers={[frame(whole)]}>
@@ -98,7 +145,9 @@ export const Draw = (scene: Scene, modifiers: ViewModifier[] = [], under: ReactN
     );
   };
   const rows = scene.rows.map((row, i) =>
-    row.length === 1 ? field(row[0], i) : (
+    row.length === 1 ? (
+      field(row[0], i)
+    ) : (
       <HStack key={i} spacing={scene.gap ?? 0}>
         {row.map(field)}
       </HStack>
@@ -111,10 +160,17 @@ export const Draw = (scene: Scene, modifiers: ViewModifier[] = [], under: ReactN
         clipped(),
         ...(scene.said ? [accessibilityElement('ignore'), accessibilityLabel(scene.said)] : [accessibilityHidden(true)]),
         ...modifiers,
-      ]}>
+      ]}
+    >
       {under}
       {scene.sky ? <Rectangle modifiers={[foregroundStyle(scene.sky)]} /> : null}
-      {rows.length === 1 && !scene.pad ? rows[0] : <VStack spacing={scene.gap ?? 0} modifiers={[padding({ all: scene.pad ?? 0 })]}>{rows}</VStack>}
+      {rows.length === 1 && !scene.pad ? (
+        rows[0]
+      ) : (
+        <VStack spacing={scene.gap ?? 0} modifiers={[padding({ all: scene.pad ?? 0 })]}>
+          {rows}
+        </VStack>
+      )}
     </ZStack>
   );
 };

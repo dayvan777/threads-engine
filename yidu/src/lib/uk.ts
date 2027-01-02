@@ -13,20 +13,36 @@ export const daysWord = (n: number) => plural(n, 'день', 'дні', 'днів
 export const days = (n: number) => `${n} ${daysWord(n)}`;
 
 export const MONTHS = [
-  'Січень', 'Лютий', 'Березень', 'Квітень', 'Травень', 'Червень',
-  'Липень', 'Серпень', 'Вересень', 'Жовтень', 'Листопад', 'Грудень',
+  'Січень',
+  'Лютий',
+  'Березень',
+  'Квітень',
+  'Травень',
+  'Червень',
+  'Липень',
+  'Серпень',
+  'Вересень',
+  'Жовтень',
+  'Листопад',
+  'Грудень',
 ];
 export const MONTHS_OF = [
-  'січня', 'лютого', 'березня', 'квітня', 'травня', 'червня',
-  'липня', 'серпня', 'вересня', 'жовтня', 'листопада', 'грудня',
+  'січня',
+  'лютого',
+  'березня',
+  'квітня',
+  'травня',
+  'червня',
+  'липня',
+  'серпня',
+  'вересня',
+  'жовтня',
+  'листопада',
+  'грудня',
 ];
 export const MONTHS_SHORT = ['січ', 'лют', 'бер', 'кві', 'тра', 'чер', 'лип', 'сер', 'вер', 'жов', 'лис', 'гру'];
 export const WEEKDAYS_SHORT = ['пн', 'вт', 'ср', 'чт', 'пт', 'сб', 'нд'];
 export const WEEKDAYS = ['понеділок', 'вівторок', 'середа', 'четвер', "п'ятниця", 'субота', 'неділя'];
-/** Коли: у п'ятницю. */
-export const WEEKDAYS_ON = [
-  'у понеділок', 'у вівторок', 'у середу', 'у четвер', "у п'ятницю", 'у суботу', 'у неділю',
-];
 
 export const capitalize = (s: string) => (s ? s[0].toLocaleUpperCase('uk') + s.slice(1) : s);
 
@@ -34,8 +50,7 @@ export const dayMonth = (day: Day) => `${dayOfMonth(day)} ${MONTHS_OF[yearMonth(
 export const dayMonthYear = (day: Day) => `${dayMonth(day)} ${yearMonth(day).year}`;
 export const dayMonthShort = (day: Day) => `${dayOfMonth(day)} ${MONTHS_SHORT[yearMonth(day).month - 1]}`;
 /** Рік лише тоді, коли він відрізняється від поточного. */
-export const dayMonthSmart = (day: Day, now: Day) =>
-  yearMonth(day).year === yearMonth(now).year ? dayMonth(day) : dayMonthYear(day);
+export const dayMonthSmart = (day: Day, now: Day) => (yearMonth(day).year === yearMonth(now).year ? dayMonth(day) : dayMonthYear(day));
 export const weekdayShort = (day: Day) => WEEKDAYS_SHORT[weekday(day)];
 
 export function dateRange(start: Day, end: Day): string {

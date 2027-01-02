@@ -47,7 +47,12 @@ type Door = (typeof DOORS)[number];
 
 const INSIDE = [
   { icon: 'needle-fill', tone: 'red', title: 'Усі десять вишивок', subtitle: 'На рушнику, картках і віджеті' },
-  { icon: 'images-fill', tone: 'blue', title: 'Поїздки з фото', subtitle: 'Телефон пам’ятає місце й день, тож рушник вишиється за хвилину' },
+  {
+    icon: 'images-fill',
+    tone: 'blue',
+    title: 'Поїздки з фото',
+    subtitle: 'Телефон пам’ятає місце й день, тож рушник вишиється за хвилину',
+  },
   { icon: 'map-pin-fill', tone: 'green', title: 'Кордон відмічається сам', subtitle: 'Біля пункту пропуску Їду спитає, чи ставити штамп' },
   { icon: 'device-mobile-fill', tone: 'navy', title: 'Віджети й іконки', subtitle: 'Вишиті, нічні, з Клеком' },
   { icon: 'sparkle-fill', tone: 'plum', title: 'Зимові й вечірні картки', subtitle: 'Для сторіс і шпалер' },
@@ -126,7 +131,13 @@ function Offers({ style, door, onStyle }: { style: Style; door?: Door; onStyle: 
               </T>
             )}
             <View style={{ flexDirection: compact ? 'column' : 'row-reverse', gap: compact ? 8 : 12 }}>
-              <Button kind="go" label={busy ? 'Чекаємо App Store…' : sayBuy(offer)} disabled={busy} onPress={buy} style={!compact && { flex: 3 }} />
+              <Button
+                kind="go"
+                label={busy ? 'Чекаємо App Store…' : sayBuy(offer)}
+                disabled={busy}
+                onPress={buy}
+                style={!compact && { flex: 3 }}
+              />
               {!low && without}
             </View>
           </>
@@ -182,7 +193,13 @@ function Offers({ style, door, onStyle }: { style: Style; door?: Door; onStyle: 
             { label: 'Умови користування', href: '/article/terms' },
             { label: 'Приватність', href: '/article/privacy' },
           ].map(({ label, href }) => (
-            <Press key={href} accessibilityRole="link" accessibilityLabel={label} onPress={() => open(href as '/article/terms')} style={{ minHeight: HIT, justifyContent: 'center' }}>
+            <Press
+              key={href}
+              accessibilityRole="link"
+              accessibilityLabel={label}
+              onPress={() => open(href as '/article/terms')}
+              style={{ minHeight: HIT, justifyContent: 'center' }}
+            >
               <T v="smallStrong" color={theme.text.go} style={STITCHED}>
                 {label}
               </T>
@@ -200,19 +217,52 @@ function Thanks({ style, door }: { style: Style; door?: Door }) {
   const theme = useTheme();
   const open = useOpen();
   return (
-    <Sheet title="Плюс твій" footer={door ? <Button icon="check" label={door.back} onPress={leave} /> : <Button icon="needle-fill" label="Вибрати вишивку" onPress={() => open('/embroidery')} />}>
+    <Sheet
+      title="Плюс твій"
+      footer={
+        door ? (
+          <Button icon="check" label={door.back} onPress={leave} />
+        ) : (
+          <Button icon="needle-fill" label="Вибрати вишивку" onPress={() => open('/embroidery')} />
+        )
+      }
+    >
       <Collage style={style} />
       <Says mood="happy" cheer={1}>
         Дякую! Тепер усі нитки в нас з тобою. З чого почнемо?
       </Says>
       <List>
-        <Row icon="images-fill" tone="blue" title="Знайти поїздки у фото" subtitle="Рушник вишиється за хвилину" onPress={() => open('/photos')} />
-        <Row icon="palette-fill" tone="plum" title="Вибрати іконку" subtitle="Клек, ніч, соняшник і ще кілька" onPress={() => open('/icons')} />
-        <Row icon="device-mobile-fill" tone="navy" title="Поставити віджет" subtitle="Число видно, коли застосунок закрито" onPress={() => open('/widgets')} />
+        <Row
+          icon="images-fill"
+          tone="blue"
+          title="Знайти поїздки у фото"
+          subtitle="Рушник вишиється за хвилину"
+          onPress={() => open('/photos')}
+        />
+        <Row
+          icon="palette-fill"
+          tone="plum"
+          title="Вибрати іконку"
+          subtitle="Клек, ніч, соняшник і ще кілька"
+          onPress={() => open('/icons')}
+        />
+        <Row
+          icon="device-mobile-fill"
+          tone="navy"
+          title="Поставити віджет"
+          subtitle="Число видно, коли застосунок закрито"
+          onPress={() => open('/widgets')}
+        />
       </List>
       {SHOP ? (
         <List>
-          <Row icon="receipt-fill" tone="green" title="Керувати підпискою" subtitle="Змінити або скасувати, у вікні App Store" onPress={() => void manage().catch(() => showToast('App Store не відповів. Спробуй ще раз'))} />
+          <Row
+            icon="receipt-fill"
+            tone="green"
+            title="Керувати підпискою"
+            subtitle="Змінити або скасувати, у вікні App Store"
+            onPress={() => void manage().catch(() => showToast('App Store не відповів. Спробуй ще раз'))}
+          />
         </List>
       ) : (
         <T v="small" color={theme.sub} center>

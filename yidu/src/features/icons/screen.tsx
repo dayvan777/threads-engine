@@ -20,7 +20,9 @@ import { useTheme } from '@/theme';
 import { HomeScreen } from './home';
 
 const ONLY_IPHONE =
-  process.env.EXPO_OS === 'web' ? 'Іконка міняється лише на iPhone. Тут її можна приміряти.' : 'Expo Go має власну іконку. Змінити її можна у встановленому застосунку.';
+  process.env.EXPO_OS === 'web'
+    ? 'Іконка міняється лише на iPhone. Тут її можна приміряти.'
+    : 'Expo Go має власну іконку. Змінити її можна у встановленому застосунку.';
 
 /** З якої висоти екрана поміщається повна примірка і під нею весь вибір. */
 const ROOMY_FROM = 840;
@@ -73,7 +75,8 @@ export function IconsSheet() {
 
 function Footer({ locked, on, onPut }: { locked: boolean; on: boolean; onPut: () => void }) {
   const theme = useTheme();
-  if (locked) return <Button kind="go" icon="lock-simple-fill" label="Відкрити з «Їду Плюс»" onPress={() => router.push('/plus?from=icon')} />;
+  if (locked)
+    return <Button kind="go" icon="lock-simple-fill" label="Відкрити з «Їду Плюс»" onPress={() => router.push('/plus?from=icon')} />;
   const line = { minHeight: 59, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 } as const;
   if (!ICONS)
     return (
@@ -99,14 +102,27 @@ const GAP = 12;
 const RIM = 6;
 const THICK = 4;
 /** Темніший бік кожної іконки: видно, що це нашивка. */
-const EDGES: Record<IconKind, string> = { letter: '#1746A0', klek: '#15592F', cloth: '#CDBE9C', sunflower: '#114D2A', bag: '#AEBBD0', road: '#2C0E30', bus: '#050A17', tea: '#7C1A16' };
+const EDGES: Record<IconKind, string> = {
+  letter: '#1746A0',
+  klek: '#15592F',
+  cloth: '#CDBE9C',
+  sunflower: '#114D2A',
+  bag: '#AEBBD0',
+  road: '#2C0E30',
+  bus: '#050A17',
+  tea: '#7C1A16',
+};
 
 type GridProps = { width: number; chosen: IconKind; embroidery: StyleId; plus: boolean; onPick: (kind: IconKind) => void };
 
 function Grid({ width, chosen, plus, ...rest }: GridProps) {
   const cell = (width - GAP * (COLUMNS - 1)) / COLUMNS;
   return (
-    <View role="radiogroup" accessibilityLabel="Іконка" style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: GAP - 0.1, rowGap: 16 }}>
+    <View
+      role="radiogroup"
+      accessibilityLabel="Іконка"
+      style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: GAP - 0.1, rowGap: 16 }}
+    >
       {APP_ICONS.map((icon) => (
         <Tile key={icon.kind} icon={icon} cell={cell} on={icon.kind === chosen} locked={!icon.free && !plus} {...rest} />
       ))}
@@ -114,13 +130,35 @@ function Grid({ width, chosen, plus, ...rest }: GridProps) {
   );
 }
 
-function Tile({ icon, cell, on, locked, embroidery, onPick }: { icon: AppIconInfo; cell: number; on: boolean; locked: boolean; embroidery: StyleId; onPick: (kind: IconKind) => void }) {
+function Tile({
+  icon,
+  cell,
+  on,
+  locked,
+  embroidery,
+  onPick,
+}: {
+  icon: AppIconInfo;
+  cell: number;
+  on: boolean;
+  locked: boolean;
+  embroidery: StyleId;
+  onPick: (kind: IconKind) => void;
+}) {
   const theme = useTheme();
   const size = Math.min(68, Math.floor(cell - RIM * 2));
   const round = size * SQUIRCLE;
   return (
     <View style={{ width: cell, alignItems: 'center', gap: 4 }}>
-      <View style={{ padding: RIM - 3, borderRadius: round + RIM, borderCurve: 'continuous', borderWidth: 3, borderColor: on ? theme.ink : 'transparent' }}>
+      <View
+        style={{
+          padding: RIM - 3,
+          borderRadius: round + RIM,
+          borderCurve: 'continuous',
+          borderWidth: 3,
+          borderColor: on ? theme.ink : 'transparent',
+        }}
+      >
         <Press
           feel="tick"
           onPress={() => onPick(icon.kind)}
@@ -132,7 +170,22 @@ function Tile({ icon, cell, on, locked, embroidery, onPick }: { icon: AppIconInf
           <AppIcon size={size} kind={icon.kind} embroidery={embroidery} />
         </Press>
         {locked && (
-          <View style={{ position: 'absolute', right: -3, bottom: -3, width: 26, height: 26, borderRadius: 13, borderWidth: 2, borderColor: theme.paper, backgroundColor: theme.patch.yellow.face, alignItems: 'center', justifyContent: 'center', pointerEvents: 'none' }}>
+          <View
+            style={{
+              position: 'absolute',
+              right: -3,
+              bottom: -3,
+              width: 26,
+              height: 26,
+              borderRadius: 13,
+              borderWidth: 2,
+              borderColor: theme.paper,
+              backgroundColor: theme.patch.yellow.face,
+              alignItems: 'center',
+              justifyContent: 'center',
+              pointerEvents: 'none',
+            }}
+          >
             <Icon name="lock-simple-fill" size={14} color={theme.patch.yellow.ink} />
           </View>
         )}

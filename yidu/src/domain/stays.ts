@@ -51,9 +51,22 @@ const FRESH = 3;
 
 /** Взимку на скільки годин країна попереду Гринвіча. Решта списку живе за центральноєвропейським часом. */
 const AHEAD: Partial<Record<Land, number>> = {
-  PT: 0, IE: 0, GB: 0, IS: 0,
-  UA: 2, RO: 2, BG: 2, GR: 2, LT: 2, LV: 2, EE: 2, FI: 2, MD: 2, CY: 2,
-  TR: 3, GE: 4,
+  PT: 0,
+  IE: 0,
+  GB: 0,
+  IS: 0,
+  UA: 2,
+  RO: 2,
+  BG: 2,
+  GR: 2,
+  LT: 2,
+  LV: 2,
+  EE: 2,
+  FI: 2,
+  MD: 2,
+  CY: 2,
+  TR: 3,
+  GE: 4,
 };
 /** Де годинник не переводять. */
 const STEADY = new Set<Land>(['IS', 'TR', 'GE']);
@@ -80,7 +93,14 @@ const NEAR = 0.036;
 function byBorder(land: Land, { lat, lon }: Shot): boolean {
   if (!NEIGHBOURS.has(land)) return false;
   const wide = NEAR / Math.cos((lat * Math.PI) / 180);
-  return ([[NEAR, 0], [-NEAR, 0], [0, wide], [0, -wide]] as const).some(([y, x]) => countryAt(lat + y, lon + x) === 'UA');
+  return (
+    [
+      [NEAR, 0],
+      [-NEAR, 0],
+      [0, wide],
+      [0, -wide],
+    ] as const
+  ).some(([y, x]) => countryAt(lat + y, lon + x) === 'UA');
 }
 
 type Visit = Omit<Found, 'id' | 'open' | 'tripId' | 'was'> & { first: number; last: number };
@@ -115,8 +135,17 @@ function journeys(shots: readonly Shot[], today: Day): { list: Visit[][]; lastAt
       continue;
     }
     const visit: Visit = {
-      country: land, start: day, end: day, first: shot.at, last: shot.at, seen: [day],
-      via: [], transit: false, edge: byBorder(land, shot), left, back: null,
+      country: land,
+      start: day,
+      end: day,
+      first: shot.at,
+      last: shot.at,
+      seen: [day],
+      via: [],
+      transit: false,
+      edge: byBorder(land, shot),
+      left,
+      back: null,
     };
     left = null;
     if (going && pause <= HOP) going.push(visit);
@@ -150,7 +179,8 @@ function foldTransit(journey: Visit[], me: Traveler): Visit[] {
     const at = journey.indexOf(aim);
     const take = (step: 1 | -1) => {
       const taken: Visit[] = [];
-      for (let i = at + step; journey[i] && !aims.has(journey[i]) && !gone.has(journey[i]) && alike(journey[i], aim, me); i += step) taken.push(journey[i]);
+      for (let i = at + step; journey[i] && !aims.has(journey[i]) && !gone.has(journey[i]) && alike(journey[i], aim, me); i += step)
+        taken.push(journey[i]);
       return step === -1 ? taken.reverse() : taken;
     };
     const [before, after] = [take(-1), take(1)];
@@ -180,8 +210,13 @@ function stitchTouching(visits: Visit[]): Visit[] {
     }
     if (v.end >= u.end) u.back = v.back;
     Object.assign(u, {
-      start: Math.min(u.start, v.start), end: Math.max(u.end, v.end), last: Math.max(u.last, v.last),
-      seen: sorted(join(u.seen, v.seen)), via: join(u.via, v.via), edge: u.edge && v.edge, transit: u.transit && v.transit,
+      start: Math.min(u.start, v.start),
+      end: Math.max(u.end, v.end),
+      last: Math.max(u.last, v.last),
+      seen: sorted(join(u.seen, v.seen)),
+      via: join(u.via, v.via),
+      edge: u.edge && v.edge,
+      transit: u.transit && v.transit,
     });
   }
   return out;
@@ -191,7 +226,10 @@ function stitchTouching(visits: Visit[]): Visit[] {
 const knownDay = (own: readonly Trip[], country: CountryCode, me: Traveler, day: Day, today: Day): boolean => {
   const on = { start: day, end: day };
   return own.some(
-    (t) => tripStart(t) <= day && tripEnd(t, today) >= day && (t.country === country || (countsFor(t.country, me, on) && countsFor(country, me, on))),
+    (t) =>
+      tripStart(t) <= day &&
+      tripEnd(t, today) >= day &&
+      (t.country === country || (countsFor(t.country, me, on) && countsFor(country, me, on))),
   );
 };
 
@@ -208,7 +246,8 @@ function unknown(v: Visit, own: readonly Trip[], me: Traveler, today: Day): Span
    * Записані дати людина ставила сама, тож здогади біля них не доказ: починаємо від першого знімка.
    * Інша річ, коли поруч записано сусідню країну: день переїзду спільний.
    */
-  const shared = (day: Day) => v.seen.includes(day) && !own.some((t) => t.country === v.country && tripStart(t) <= day && tripEnd(t, today) >= day);
+  const shared = (day: Day) =>
+    v.seen.includes(day) && !own.some((t) => t.country === v.country && tripStart(t) <= day && tripEnd(t, today) >= day);
   return runs.flatMap((run) => {
     const seen = v.seen.filter((d) => d >= run.start && d <= run.end);
     if (seen.length === 0) return [];
@@ -222,7 +261,8 @@ function unknown(v: Visit, own: readonly Trip[], me: Traveler, today: Day): Span
 }
 
 /** Скільки днів поїздки це припущення: людина була там до і після, а знімків немає. */
-export const guessed = (f: Pick<Found, 'start' | 'end' | 'seen'>): number => f.end - f.start + 1 - f.seen.filter((d) => d >= f.start && d <= f.end).length;
+export const guessed = (f: Pick<Found, 'start' | 'end' | 'seen'>): number =>
+  f.end - f.start + 1 - f.seen.filter((d) => d >= f.start && d <= f.end).length;
 
 export type Findings = {
   /** Нові поїздки, найсвіжіші згори. */
@@ -269,7 +309,13 @@ export function findTrips(
       const seen = v.seen.filter((d) => d >= start && d <= end);
       found.push({
         id: `${v.country}-${toISO(seen[0])}`,
-        country: v.country, start, end, seen, via: v.via, transit: v.transit, edge: v.edge,
+        country: v.country,
+        start,
+        end,
+        seen,
+        via: v.via,
+        transit: v.transit,
+        edge: v.edge,
         left: start === v.start ? v.left : null,
         back: end === v.end ? v.back : null,
         open: (open && end === v.end) || near?.end === null,
@@ -293,7 +339,14 @@ export function addFound(data: Data, picks: readonly Found[], who: readonly stri
       if (staying.length === 0) return saveTrip(d, { ...old, ...dates });
       return {
         ...d,
-        trips: d.trips.flatMap((t) => (t.id === old.id ? [{ ...t, travelerIds: staying }, { ...t, id: newId(), travelerIds: going, ...dates }] : [t])),
+        trips: d.trips.flatMap((t) =>
+          t.id === old.id
+            ? [
+                { ...t, travelerIds: staying },
+                { ...t, id: newId(), travelerIds: going, ...dates },
+              ]
+            : [t],
+        ),
       };
     }
     const going = d.travelers.filter((t) => who.includes(t.id) && !allKnown(f, tripsOf(d.trips, t), t, today)).map((t) => t.id);

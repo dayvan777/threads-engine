@@ -48,7 +48,8 @@ function say(o: Overview, day: Day): Said {
     return { headline, number: String(n), unit, line: after ? `${unit}, ${after}` : unit, lock, brief, short: sayShort(o) };
   };
   if (o.over > 0) return words('Понад ліміт уже', o.over, 'час виїжджати', 'понад ліміт', 'понад ліміт');
-  if (o.until === null && o.why === 'passport') return words('З цим паспортом', 0, 'потрібен новий', 'потрібен новий паспорт', 'новий паспорт');
+  if (o.until === null && o.why === 'passport')
+    return words('З цим паспортом', 0, 'потрібен новий', 'потрібен новий паспорт', 'новий паспорт');
   if (o.until === null)
     return o.opensOn === null
       ? words("В'їзд закрито ще", 0, '', "в'їзд закрито", "в'їзд закрито")
@@ -56,7 +57,9 @@ function say(o: Overview, day: Day): Said {
   const until = `до ${dayMonth(o.until)}`;
   const brief = `до ${dayMonthShort(o.until)}`;
   if (!o.inside) return words('Можна бути ще', o.days, until, until, brief);
-  return o.days === 0 ? words('Можна лишатись ще', 0, 'сьогодні останній', 'сьогодні останній день', 'останній день') : words('Можна лишатись ще', o.days, until, until, brief);
+  return o.days === 0
+    ? words('Можна лишатись ще', 0, 'сьогодні останній', 'сьогодні останній день', 'останній день')
+    : words('Можна лишатись ще', o.days, until, until, brief);
 }
 
 /** Імена на віджеті й у списку «Чиї дні» мають збігатись і не повторюватись. */
@@ -75,9 +78,19 @@ export const whoseDays = (travelers: readonly Traveler[]): { value: string; name
 
 /** Розміри віджетів Apple дає лише таблицею. Коротша сторона екрана, від якої пропорції, малий віджет, круглий. */
 const FITS: [side: number, ratio: number, small: number, circle: number][] = [
-  [0, 0, 141, 68], [360, 0, 148, 68], [360, 1.9, 155, 72], [390, 1.9, 158, 72], [414, 0, 157, 72], [414, 1.9, 169, 76], [428, 1.9, 170, 76],
+  [0, 0, 141, 68],
+  [360, 0, 148, 68],
+  [360, 1.9, 155, 72],
+  [390, 1.9, 158, 72],
+  [414, 0, 157, 72],
+  [414, 1.9, 169, 76],
+  [428, 1.9, 170, 76],
   // iPad
-  [744, 0, 141, 72], [810, 0, 146, 72], [820, 0, 150, 72], [954, 0, 162, 72], [1024, 0, 170, 72],
+  [744, 0, 141, 72],
+  [810, 0, 146, 72],
+  [820, 0, 150, 72],
+  [954, 0, 162, 72],
+  [1024, 0, 170, 72],
 ];
 /** Наскільки зменшити малюнок на цьому екрані: `k` відносно 170 точок, `lock` це круглий на заблокованому. */
 export function widgetFit({ width, height }: { width: number; height: number }): { k: number; lock: number } {
@@ -98,7 +111,10 @@ export function widgetTimeline(
   sample = false,
 ): WidgetEntry[] {
   if (travelers.length === 0) return [];
-  const chosen = Math.max(0, travelers.findIndex((t) => t.id === activeId));
+  const chosen = Math.max(
+    0,
+    travelers.findIndex((t) => t.id === activeId),
+  );
   // Приклад це одна вигадана людина: родину з чужими іменами на своєму екрані не показуємо.
   const people = sample ? [travelers[chosen]] : travelers;
   const names = sample ? ['Приклад'] : people.length > 1 ? namesOf(people) : [''];
@@ -116,8 +132,14 @@ export function widgetTimeline(
       next: trip ? { title: country(trip.country).name, line: relativeDay(tripStart(trip), day) } : null,
     };
   };
-  const entries = Array.from({ length: count }, (_, i): WidgetEntry => ({ day: today + i, props: { people: people.map((p, at) => face(p, names[at], today + i)), active } }));
-  return [...entries, { day: today + count, props: { people: names.map((name) => ({ ...EMPTY, name, headline: 'Давно не оновлювалось' })), active } }];
+  const entries = Array.from({ length: count }, (_, i): WidgetEntry => ({
+    day: today + i,
+    props: { people: people.map((p, at) => face(p, names[at], today + i)), active },
+  }));
+  return [
+    ...entries,
+    { day: today + count, props: { people: names.map((name) => ({ ...EMPTY, name, headline: 'Давно не оновлювалось' })), active } },
+  ];
 }
 
 /** Таймер черги на заблокованому екрані та в Dynamic Island. */

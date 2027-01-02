@@ -46,7 +46,10 @@ describe('виїзд', () => {
 describe('відгук у магазині', () => {
   const leave = async (sample: boolean) => {
     mockReview.mockClear();
-    useStore.setState((s) => ({ settings: { ...s.settings, sample, reviewAsked: null }, trips: [...s.trips.filter((t) => t.end !== null), there('x', ['olena'], '2026-12-20')] }));
+    useStore.setState((s) => ({
+      settings: { ...s.settings, sample, reviewAsked: null },
+      trips: [...s.trips.filter((t) => t.end !== null), there('x', ['olena'], '2026-12-20')],
+    }));
     await open('out');
     await fireEvent.press(screen.getByRole('button', { name: 'Відмітити виїзд' }));
     expect(mockReview).not.toHaveBeenCalled();
@@ -88,7 +91,9 @@ describe('відповідь до штампа', () => {
 
   it('де дні не рахуються, шапка каже саме це', async () => {
     const { travelers } = useStore.getState();
-    useStore.setState({ travelers: travelers.map((t) => (t.id === 'olena' ? { ...t, status: { kind: 'protection' as const, country: 'PL' as const } } : t)) });
+    useStore.setState({
+      travelers: travelers.map((t) => (t.id === 'olena' ? { ...t, status: { kind: 'protection' as const, country: 'PL' as const } } : t)),
+    });
     await open('in');
     expect(screen.getByLabelText(/^У Польщі дні не рахуються/)).toBeOnTheScreen();
   });

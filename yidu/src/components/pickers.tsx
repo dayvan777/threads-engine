@@ -41,7 +41,15 @@ export function CountryPicker({
   };
 
   const items = [
-    ...chips.map((code) => <Chip key={code} lead={<Land code={code} size={22} color={code === value ? 'white' : undefined} />} label={country(code).name} selected={code === value} onPress={() => choose(code)} />),
+    ...chips.map((code) => (
+      <Chip
+        key={code}
+        lead={<Land code={code} size={22} color={code === value ? 'white' : undefined} />}
+        label={country(code).name}
+        selected={code === value}
+        onPress={() => choose(code)}
+      />
+    )),
     <Chip key="other" opens icon="magnifying-glass" label="Інша" selected={open} onPress={() => setOpen(!open)} />,
   ];
 
@@ -53,7 +61,12 @@ export function CountryPicker({
   );
 }
 
-type SearchProps = { value: CountryCode | null; fits: (code: CountryCode) => boolean; note: boolean; onChange: (code: CountryCode) => void };
+type SearchProps = {
+  value: CountryCode | null;
+  fits: (code: CountryCode) => boolean;
+  note: boolean;
+  onChange: (code: CountryCode) => void;
+};
 
 /** Пошук стає вгорі екрана: знайдене видно під полем, а не під клавіатурою. */
 function CountrySearch({ value, fits, note, onChange }: SearchProps) {
@@ -104,15 +117,7 @@ function CountrySearch({ value, fits, note, onChange }: SearchProps) {
 }
 
 /** Хто їде. Щонайменше одна людина завжди вибрана. */
-export function PeoplePicker({
-  people,
-  value,
-  onChange,
-}: {
-  people: Traveler[];
-  value: string[];
-  onChange: (ids: string[]) => void;
-}) {
+export function PeoplePicker({ people, value, onChange }: { people: Traveler[]; value: string[]; onChange: (ids: string[]) => void }) {
   return (
     <Chips multi label="Хто їде">
       {people.map((p) => {

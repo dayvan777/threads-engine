@@ -18,7 +18,19 @@ export const linkProps = (url: string): object => {
 };
 
 /** Рядок списку, який веде на інший сайт або в іншу програму. */
-export function LinkRow({ title, subtitle, icon, tone, url }: { title: string; subtitle?: string; icon?: IconName; /** Значок на кольоровому клаптику. */ tone?: Spool; url: string }) {
+export function LinkRow({
+  title,
+  subtitle,
+  icon,
+  tone,
+  url,
+}: {
+  title: string;
+  subtitle?: string;
+  icon?: IconName;
+  /** Значок на кольоровому клаптику. */ tone?: Spool;
+  url: string;
+}) {
   const theme = useTheme();
   return (
     <Press
@@ -46,7 +58,14 @@ export function LinkRow({ title, subtitle, icon, tone, url }: { title: string; s
 export function TextLink({ title, url }: { title: string; url: string }) {
   const theme = useTheme();
   return (
-    <Press {...linkProps(url)} accessibilityRole="link" accessibilityLabel={title} hitSlop={12} feel={false} style={{ alignSelf: 'flex-start', minHeight: 24, justifyContent: 'center' }}>
+    <Press
+      {...linkProps(url)}
+      accessibilityRole="link"
+      accessibilityLabel={title}
+      hitSlop={12}
+      feel={false}
+      style={{ alignSelf: 'flex-start', minHeight: 24, justifyContent: 'center' }}
+    >
       <T v="small" color={theme.sub} style={{ textDecorationLine: 'underline' }}>
         {title}
       </T>

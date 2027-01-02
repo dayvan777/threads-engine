@@ -87,7 +87,17 @@ export function dayRows(days: number, cells: number): string[] {
 }
 
 export type RushnykTrip = { id: string; code: CountryCode; days: number; label: string };
-export type Band = { id: string; label: string; motif: Motif; y: number; height: number; art: Art[]; daysPath: string; daysColor: string; textY: number };
+export type Band = {
+  id: string;
+  label: string;
+  motif: Motif;
+  y: number;
+  height: number;
+  art: Art[];
+  daysPath: string;
+  daysColor: string;
+  textY: number;
+};
 
 type Size = { width: number; cell: number; /** Місце для підпису під візерунком. */ label?: number; margin?: number };
 
@@ -95,7 +105,11 @@ type Size = { width: number; cell: number; /** Місце для підпису 
  * Рушник дороги. Кожна поїздка це смуга: що довша поїздка, то ширша смуга, кожен день у ній один хрестик.
  * Нову смугу вишивають зверху, старі опускаються до краю.
  */
-export function rushnyk(trips: readonly RushnykTrip[], style: Style, { width, cell, label = 22, margin = 14 }: Size): { bands: Band[]; height: number } {
+export function rushnyk(
+  trips: readonly RushnykTrip[],
+  style: Style,
+  { width, cell, label = 22, margin = 14 }: Size,
+): { bands: Band[]; height: number } {
   const cells = Math.floor((width - margin * 2) / cell);
   const x = (width - cells * cell) / 2;
   let y = margin;
@@ -109,7 +123,11 @@ export function rushnyk(trips: readonly RushnykTrip[], style: Style, { width, ce
     const patternH = rows.length * cell;
     const ground = style.stitching === 'ground';
     const [from, to] = [patternY - cell, patternY + patternH + cell];
-    const edges: Paint = { d: crossPath(seam, '#', cell, x, top) + crossPath(seam, '#', cell, x, patternY + patternH + cell), stroke: border, width: r1(cell * STITCH) };
+    const edges: Paint = {
+      d: crossPath(seam, '#', cell, x, top) + crossPath(seam, '#', cell, x, patternY + patternH + cell),
+      stroke: border,
+      width: r1(cell * STITCH),
+    };
     const art: Art[] = [
       ...(ground ? [{ d: `M0 ${r1(from)}H${width}V${r1(to)}H0Z`, fill: border }] : [edges]),
       ...sew(rows, style, i, cell, x, patternY),
@@ -119,7 +137,17 @@ export function rushnyk(trips: readonly RushnykTrip[], style: Style, { width, ce
     const daysY = textY + cell;
     const height = daysY + days.length * cell + cell * 3 - top;
     y = top + height;
-    return { id: t.id, label: t.label, motif: motifs[i], y: top, height, art, daysPath: crossPath(days, '#', cell, x, daysY), daysColor: style.stitching === 'relief' ? '#FFFFFF' : style.second[i % style.second.length], textY: textY - 5 };
+    return {
+      id: t.id,
+      label: t.label,
+      motif: motifs[i],
+      y: top,
+      height,
+      art,
+      daysPath: crossPath(days, '#', cell, x, daysY),
+      daysColor: style.stitching === 'relief' ? '#FFFFFF' : style.second[i % style.second.length],
+      textY: textY - 5,
+    };
   });
   return { bands, height: y + margin };
 }
@@ -130,7 +158,9 @@ export function hem(style: Style, width: number, cell: number): { art: Art[]; he
   const x = (width - cells * cell) / 2;
   const rows = tile(MOTIFS.teeth, cells, 0);
   const h = rows.length * cell;
-  const threads = Array.from({ length: Math.floor(width / (cell * 1.5)) }, (_, i) => `M${r1((i + 0.5) * cell * 1.5)} 0v${cell * 5}`).join('');
+  const threads = Array.from({ length: Math.floor(width / (cell * 1.5)) }, (_, i) => `M${r1((i + 0.5) * cell * 1.5)} 0v${cell * 5}`).join(
+    '',
+  );
   const edge = h + cell * 2;
   return {
     art: [

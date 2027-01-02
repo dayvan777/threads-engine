@@ -8,7 +8,8 @@ import { notifyNow } from './notify';
 import { storage } from './storage';
 
 /** Expo Go не працює у тлі, а в збірці модулів може не бути: тоді просто не стежимо. */
-export const FENCES: boolean = !isRunningInExpoGo() && requireOptionalNativeModule('ExpoLocation') !== null && requireOptionalNativeModule('ExpoTaskManager') !== null;
+export const FENCES: boolean =
+  !isRunningInExpoGo() && requireOptionalNativeModule('ExpoLocation') !== null && requireOptionalNativeModule('ExpoTaskManager') !== null;
 const location = () => require('expo-location') as typeof import('expo-location');
 
 /** use: лише поки застосунок відкрито. rough: завжди, але приблизно. Щоб помітити кордон із кишені, треба always. */
@@ -58,18 +59,23 @@ async function hear({ data, error }: Body): Promise<void> {
   const kind = data.eventType === location().GeofencingEventType.Enter ? 'enter' : 'exit';
   const state = await read();
   // Після перезапуску iPhone згадує всі зони разом. Те, що вже знаємо, далі не йде.
-  if ((kind === 'enter') === (id in state.inside)) return;
+  if ((kind === 'enter') === id in state.inside) return;
   const s = await records();
   if (!s || !s.settings.autoCross || s.settings.sample) return;
   const me = s.travelers.find((t) => t.id === s.activeId) ?? s.travelers[0];
   if (!me) return;
-  const { state: next, say } = onFence(state, { id, kind, at: Date.now(), place: await whereNow() }, { trips: s.trips, me, today: today(), queue: s.queue });
+  const { state: next, say } = onFence(
+    state,
+    { id, kind, at: Date.now(), place: await whereNow() },
+    { trips: s.trips, me, today: today(), queue: s.queue },
+  );
   await write(next);
   if (say) await notifyNow(say);
 }
 
 // Оголошуємо разом із модулем: у тлі iPhone запускає застосунок без жодного екрана, і питати вже нікого.
-if (FENCES) (require('expo-task-manager') as typeof import('expo-task-manager')).defineTask<Body['data']>(TASK, (body) => inLine(() => hear(body)));
+if (FENCES)
+  (require('expo-task-manager') as typeof import('expo-task-manager')).defineTask<Body['data']>(TASK, (body) => inLine(() => hear(body)));
 
 /** За чим стежити. Порожній список вимикає. Повертає, чи телефон погодився. */
 export const setZones = (ids: string[]): Promise<boolean> =>
@@ -98,7 +104,10 @@ export const setZones = (ids: string[]): Promise<boolean> =>
 export const lastPlace = (): Promise<Place | null> =>
   location()
     .getLastKnownPositionAsync()
-    .then((spot) => spot && { lat: spot.coords.latitude, lon: spot.coords.longitude }, () => null);
+    .then(
+      (spot) => spot && { lat: spot.coords.latitude, lon: spot.coords.longitude },
+      () => null,
+    );
 
 export async function getLeave(): Promise<Leave> {
   const { getBackgroundPermissionsAsync, getForegroundPermissionsAsync } = location();
@@ -109,6 +118,14 @@ export async function getLeave(): Promise<Leave> {
 }
 
 /** Перше питання: місце під час користування. */
-export const askUse = (): Promise<Leave> => location().requestForegroundPermissionsAsync().then(getLeave).catch(() => 'denied');
+export const askUse = (): Promise<Leave> =>
+  location()
+    .requestForegroundPermissionsAsync()
+    .then(getLeave)
+    .catch(() => 'denied');
 /** Друге, окремо: завжди. Якщо людина вже відмовила, iPhone мовчить, і лишається 'use'. */
-export const askAlways = (): Promise<Leave> => location().requestBackgroundPermissionsAsync().then(getLeave).catch(() => 'use');
+export const askAlways = (): Promise<Leave> =>
+  location()
+    .requestBackgroundPermissionsAsync()
+    .then(getLeave)
+    .catch(() => 'use');

@@ -21,7 +21,9 @@ function draw({ art, width, height, scale = 1 }: Shot): HTMLCanvasElement {
 export const pictureUrl = (shot: Shot): string | null => draw(shot).toDataURL('image/png');
 
 export async function copyPicture(shot: Shot): Promise<void> {
-  const blob = new Promise<Blob>((resolve, reject) => draw(shot).toBlob((b) => (b ? resolve(b) : reject(new Error('no image'))), 'image/png'));
+  const blob = new Promise<Blob>((resolve, reject) =>
+    draw(shot).toBlob((b) => (b ? resolve(b) : reject(new Error('no image'))), 'image/png'),
+  );
   await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
 }
 

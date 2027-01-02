@@ -51,7 +51,9 @@ export const Scene = memo(function Scene({ colors, width, x, sun = 1, bare, heig
     <View aria-hidden pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height, overflow: 'hidden' }}>
       {!bare && (
         <>
-          <Animated.View style={[{ position: 'absolute', right: width * 0.1, bottom: LAND - SUN * 2 - 6, width: SUN * 2, height: SUN * 2 + 8 }, rise]}>
+          <Animated.View
+            style={[{ position: 'absolute', right: width * 0.1, bottom: LAND - SUN * 2 - 6, width: SUN * 2, height: SUN * 2 + 8 }, rise]}
+          >
             <Picture art={disc} box={{ x: -SUN, y: -SUN, width: SUN * 2, height: SUN * 2 + 8 }} width={SUN * 2} />
           </Animated.View>
           <Animated.View style={[{ position: 'absolute', right: width * 0.13, bottom: LAND - 60 }, drift]}>
@@ -87,7 +89,13 @@ export const Zigzag = memo(function Zigzag({ color, width, up }: { color: string
     <Animated.View
       aria-hidden
       pointerEvents="none"
-      style={{ height: ZIGZAG, marginTop: up ? 0 : -0.5, transform: up ? [{ scaleY: -1 }] : undefined, transitionProperty: 'opacity', transitionDuration: time.base }}
+      style={{
+        height: ZIGZAG,
+        marginTop: up ? 0 : -0.5,
+        transform: up ? [{ scaleY: -1 }] : undefined,
+        transitionProperty: 'opacity',
+        transitionDuration: time.base,
+      }}
     >
       <Picture art={[{ d: `${d}Z`, fill: color }]} box={{ x: 0, y: 0, width, height: ZIGZAG }} width={width} height={ZIGZAG} />
     </Animated.View>

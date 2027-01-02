@@ -12,7 +12,8 @@ function copySelected(text: string): boolean {
   const holder = document.createElement('span');
   holder.textContent = text;
   holder.setAttribute('aria-hidden', 'true');
-  holder.style.cssText = 'position:fixed;top:0;left:0;opacity:0;white-space:pre;user-select:text;-webkit-user-select:text;pointer-events:none';
+  holder.style.cssText =
+    'position:fixed;top:0;left:0;opacity:0;white-space:pre;user-select:text;-webkit-user-select:text;pointer-events:none';
   document.body.append(holder);
   const range = document.createRange();
   range.selectNodeContents(holder);

@@ -75,36 +75,50 @@ export function Page({ title, actions, children, max = 1120, footer, scroller }:
 }
 
 /** Екран, який відкрився поверх вкладок: назад, заголовок, вміст. 600 пунктів це рядок до 75 знаків. */
-export function SubPage({ title, note, children, actions, cover, max = 600 }: { title: string; note?: string; children: ReactNode; actions?: ReactNode; /** Кольорова обкладинка з назвою замість простого заголовка. */ cover?: ReactNode; max?: number }) {
+export function SubPage({
+  title,
+  note,
+  children,
+  actions,
+  cover,
+  max = 600,
+}: {
+  title: string;
+  note?: string;
+  children: ReactNode;
+  actions?: ReactNode;
+  /** Кольорова обкладинка з назвою замість простого заголовка. */ cover?: ReactNode;
+  max?: number;
+}) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const { gutter } = useLayout();
   return (
     <View style={{ flex: 1, backgroundColor: theme.paper }}>
-    <Weave />
-    <FormScroll
-      role="main"
-      top={insets.top}
-      style={{ flex: 1 }}
-      contentInsetAdjustmentBehavior="never"
-      contentContainerStyle={{ paddingTop: insets.top + 8, paddingBottom: insets.bottom + 48, paddingHorizontal: gutter }}
-    >
-      <View style={{ width: '100%', maxWidth: max, marginHorizontal: 'auto', gap: 32 }}>
-        <View style={{ gap: 12 }}>
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8 }}>
-            <IconButton icon="arrow-left" label="Назад" onPress={leave} />
-            {actions && <View style={{ flexDirection: 'row', gap: 8 }}>{actions}</View>}
+      <Weave />
+      <FormScroll
+        role="main"
+        top={insets.top}
+        style={{ flex: 1 }}
+        contentInsetAdjustmentBehavior="never"
+        contentContainerStyle={{ paddingTop: insets.top + 8, paddingBottom: insets.bottom + 48, paddingHorizontal: gutter }}
+      >
+        <View style={{ width: '100%', maxWidth: max, marginHorizontal: 'auto', gap: 32 }}>
+          <View style={{ gap: 12 }}>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8 }}>
+              <IconButton icon="arrow-left" label="Назад" onPress={leave} />
+              {actions && <View style={{ flexDirection: 'row', gap: 8 }}>{actions}</View>}
+            </View>
+            {cover ?? <T v="title">{title}</T>}
+            {note && (
+              <T v="small" color={theme.sub}>
+                {note}
+              </T>
+            )}
           </View>
-          {cover ?? <T v="title">{title}</T>}
-          {note && (
-            <T v="small" color={theme.sub}>
-              {note}
-            </T>
-          )}
+          {children}
         </View>
-        {children}
-      </View>
-    </FormScroll>
+      </FormScroll>
     </View>
   );
 }

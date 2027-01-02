@@ -13,7 +13,14 @@ jest.mock('expo-task-manager', () => {
   return { tasks, defineTask: (name: string, run: unknown) => void (tasks[name] = run) };
 });
 jest.mock('expo-location', () => {
-  const phone = { zones: null as unknown[] | null, starts: 0, place: null as unknown, refuses: false, use: { granted: true }, always: { granted: true } };
+  const phone = {
+    zones: null as unknown[] | null,
+    starts: 0,
+    place: null as unknown,
+    refuses: false,
+    use: { granted: true },
+    always: { granted: true },
+  };
   return {
     phone,
     Accuracy: { Balanced: 3 },
@@ -35,11 +42,19 @@ jest.mock('expo-location', () => {
 });
 jest.mock('./notify', () => ({ notifyNow: jest.fn(async () => {}) }));
 
-type Phone = { zones: { identifier: string; radius: number; latitude: number }[] | null; starts: number; place: unknown; refuses: boolean; use: unknown; always: unknown };
+type Phone = {
+  zones: { identifier: string; radius: number; latitude: number }[] | null;
+  starts: number;
+  place: unknown;
+  refuses: boolean;
+  use: unknown;
+  always: unknown;
+};
 const { phone } = jest.requireMock('expo-location') as { phone: Phone };
 const { tasks } = jest.requireMock('expo-task-manager') as { tasks: Record<string, (body: unknown) => Promise<void>> };
 /** Подія так, як її дає iPhone. */
-const happen = (kind: 'enter' | 'exit', identifier: string) => Object.values(tasks)[0]({ data: { eventType: kind === 'enter' ? 1 : 2, region: { identifier } }, error: null });
+const happen = (kind: 'enter' | 'exit', identifier: string) =>
+  Object.values(tasks)[0]({ data: { eventType: kind === 'enter' ? 1 : 2, region: { identifier } }, error: null });
 
 const me: Traveler = { id: 'me', name: 'Марта', child: false, status: { kind: 'visaFree' }, passport: {} };
 const KRAKIVETS = 'krakivets-korczowa';
@@ -52,7 +67,15 @@ beforeEach(async () => {
   Object.assign(phone, { zones: null, starts: 0, place: null, refuses: false });
   await storage.removeItem('yidu-fences');
   const data = emptyData();
-  useStore.setState({ ...data, travelers: [me], activeId: 'me', settings: { ...data.settings, autoCross: true }, onboarded: true, ready: true, lost: false });
+  useStore.setState({
+    ...data,
+    travelers: [me],
+    activeId: 'me',
+    settings: { ...data.settings, autoCross: true },
+    onboarded: true,
+    ready: true,
+    lost: false,
+  });
   // Зони поставлено давно: перша хвилина після цього мовчить навмисно.
   clock = REAL - 5 * 3_600_000;
   jest.spyOn(Date, 'now').mockImplementation(() => clock);
@@ -68,7 +91,13 @@ it('завдання оголошено разом із модулем, щоб i
 
 it('ставить зони один раз і не чіпає, доки набір той самий', async () => {
   expect(phone.zones).toHaveLength(20);
-  expect(phone.zones![0]).toMatchObject({ identifier: ZONES[0], radius: RADIUS, latitude: crossing(ZONES[0])!.lat, notifyOnEnter: true, notifyOnExit: true });
+  expect(phone.zones![0]).toMatchObject({
+    identifier: ZONES[0],
+    radius: RADIUS,
+    latitude: crossing(ZONES[0])!.lat,
+    notifyOnEnter: true,
+    notifyOnExit: true,
+  });
   await setZones([...ZONES]);
   expect(phone.starts).toBe(1);
   await setZones(ZONES.slice(1));
@@ -101,10 +130,12 @@ it('біля пункту надсилає одне питання, з яког�
   phone.place = { coords: { latitude: 49.966, longitude: 23.16 } };
   await happen('enter', KRAKIVETS);
   expect(notifyNow).toHaveBeenCalledTimes(1);
-  expect(notifyNow).toHaveBeenCalledWith(expect.objectContaining({ title: 'Ти біля пункту «Краківець»', href: '/crossing/krakivets-korczowa' }));
+  expect(notifyNow).toHaveBeenCalledWith(
+    expect.objectContaining({ title: 'Ти біля пункту «Краківець»', href: '/crossing/krakivets-korczowa' }),
+  );
 });
 
-it("після кордону питає про штамп, а поїздок сам не записує", async () => {
+it('після кордону питає про штамп, а поїздок сам не записує', async () => {
   await happen('enter', KRAKIVETS);
   clock += 3 * 3_600_000;
   phone.place = { coords: { latitude: 49.945, longitude: 23.07 } };

@@ -65,7 +65,7 @@ it('таймер торкнули випадково: менше хвилини 
   expect(sending).not.toHaveBeenCalled();
 });
 
-it('зв\'язку немає: пробує ще кілька разів, поки час свіжий, і не довше', async () => {
+it("зв'язку немає: пробує ще кілька разів, поки час свіжий, і не довше", async () => {
   sending.mockResolvedValue('down');
   const done = giveWait(wait());
   await jest.advanceTimersByTimeAsync(0);
@@ -76,7 +76,7 @@ it('зв\'язку немає: пробує ще кілька разів, пок
   expect(sending.mock.calls.length).toBeLessThan(6);
 });
 
-it('зв\'язок з\'явився: дійшло, і далі не турбує', async () => {
+it("зв'язок з'явився: дійшло, і далі не турбує", async () => {
   sending.mockResolvedValueOnce('down');
   const done = giveWait(wait());
   await jest.advanceTimersByTimeAsync(60 * MINUTE);

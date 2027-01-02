@@ -79,7 +79,10 @@ export function TimeStrip({ day, today, trips, stays, until, opensOn, used, colo
   const first = today - BACK;
   const last = today + AHEAD;
   const offset = (d: Day) => (d - first) * STEP;
-  const s = useMemo(() => stripLayout({ stays, day, now: today, until, opensOn, width, height: HEIGHT }), [stays, day, today, until, opensOn, width]);
+  const s = useMemo(
+    () => stripLayout({ stays, day, now: today, until, opensOn, width, height: HEIGHT }),
+    [stays, day, today, until, opensOn, width],
+  );
 
   useEffect(() => {
     if (width === 0) return;
@@ -94,7 +97,11 @@ export function TimeStrip({ day, today, trips, stays, until, opensOn, used, colo
     shown.current = day;
     // Рисунок уже стоїть на потрібному дні, тож невидиму прокрутку переставляємо одразу. Лелека доходить сам.
     scroll.current?.scrollTo({ x: offset(day), animated: false });
-    way.set(calm ? offset(day) - offset(today) : withTiming(offset(day) - offset(today), { duration: Math.min(900, 180 + Math.abs(offset(day) - offset(today) - way.get()) * 2) }));
+    way.set(
+      calm
+        ? offset(day) - offset(today)
+        : withTiming(offset(day) - offset(today), { duration: Math.min(900, 180 + Math.abs(offset(day) - offset(today) - way.get()) * 2) }),
+    );
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [day]);
 
@@ -168,22 +175,50 @@ export function TimeStrip({ day, today, trips, stays, until, opensOn, used, colo
                 <Path d={s.free} fill={scene.onRoad} />
                 {s.mark && <Path d={`M${s.mark.x - 1.5} ${HEIGHT - MARK}h3V${HEIGHT}h-3z`} fill={scene.onRoad} />}
               </Svg>
-              <View style={{ position: 'absolute', left: bleed + s.pointer - 2, top: 0, width: 4, height: TOP + HEIGHT, backgroundColor: scene.onRoad, borderBottomLeftRadius: 2, borderBottomRightRadius: 2 }} />
+              <View
+                style={{
+                  position: 'absolute',
+                  left: bleed + s.pointer - 2,
+                  top: 0,
+                  width: 4,
+                  height: TOP + HEIGHT,
+                  backgroundColor: scene.onRoad,
+                  borderBottomLeftRadius: 2,
+                  borderBottomRightRadius: 2,
+                }}
+              />
               <View style={{ height: LABELS, justifyContent: 'flex-end' }}>
                 <T v="meta" color={scene.onRoad} style={{ position: 'absolute', left: 0, bottom: 0 }}>
                   {dayMonthShort(day - WINDOW + 1)}
                 </T>
-                <T v="metaStrong" color={scene.used} center style={{ width: s.pointer, paddingLeft: LABEL * 0.6, fontVariant: ['tabular-nums'] }}>
+                <T
+                  v="metaStrong"
+                  color={scene.used}
+                  center
+                  style={{ width: s.pointer, paddingLeft: LABEL * 0.6, fontVariant: ['tabular-nums'] }}
+                >
                   {`використано ${used} з ${LIMIT}`}
                 </T>
                 {s.mark && (
-                  <T v="metaStrong" color={scene.onRoad} center numberOfLines={1} style={{ position: 'absolute', bottom: 0, width: LABEL, left: Math.min(s.mark.x - LABEL / 2, width - LABEL + 8) }}>
+                  <T
+                    v="metaStrong"
+                    color={scene.onRoad}
+                    center
+                    numberOfLines={1}
+                    style={{ position: 'absolute', bottom: 0, width: LABEL, left: Math.min(s.mark.x - LABEL / 2, width - LABEL + 8) }}
+                  >
                     {dayMonthShort(s.mark.day)}
                   </T>
                 )}
               </View>
             </View>
-            <Stork size={TALL} mood={mood} stride={way} cheer={cheer} style={{ position: 'absolute', left: s.pointer - stork.feet, top: LAND + STAND - stork.ground }} />
+            <Stork
+              size={TALL}
+              mood={mood}
+              stride={way}
+              cheer={cheer}
+              style={{ position: 'absolute', left: s.pointer - stork.feet, top: LAND + STAND - stork.ground }}
+            />
           </View>
         )}
         <ScrollView
@@ -196,7 +231,18 @@ export function TimeStrip({ day, today, trips, stays, until, opensOn, used, colo
           decelerationRate="fast"
           onScrollBeginDrag={release}
           onScroll={(e) => onScroll(e.nativeEvent.contentOffset.x)}
-          style={{ position: 'absolute', top: LAND - TALL, left: 0, right: 0, bottom: 0, borderRadius: radius.s, cursor: 'grab', userSelect: 'none' } as object}
+          style={
+            {
+              position: 'absolute',
+              top: LAND - TALL,
+              left: 0,
+              right: 0,
+              bottom: 0,
+              borderRadius: radius.s,
+              cursor: 'grab',
+              userSelect: 'none',
+            } as object
+          }
           {...(WEB ? a11y : null)}
         >
           <View style={{ width: width + (last - first) * STEP }} />
@@ -211,12 +257,34 @@ export function TimeStrip({ day, today, trips, stays, until, opensOn, used, colo
                 <Icon name="arrow-counter-clockwise" size={18} color={theme.dark ? theme.paper : theme.ink} />
               </Press>
             ) : (
-              <View aria-hidden style={{ marginBottom: 4, borderRadius: radius.m, backgroundColor: cloth.face, boxShadow: `0px 4px 0px ${cloth.edge}`, ...bubble }}>
+              <View
+                aria-hidden
+                style={{
+                  marginBottom: 4,
+                  borderRadius: radius.m,
+                  backgroundColor: cloth.face,
+                  boxShadow: `0px 4px 0px ${cloth.edge}`,
+                  ...bubble,
+                }}
+              >
                 {words}
               </View>
             )}
             {/* Хвостик репліки: дату каже лелека. */}
-            <View aria-hidden pointerEvents="none" style={{ position: 'absolute', right: -5, top: 15, width: 12, height: 12, borderRadius: 3, backgroundColor: cloth.face, transform: [{ rotate: '45deg' }] }} />
+            <View
+              aria-hidden
+              pointerEvents="none"
+              style={{
+                position: 'absolute',
+                right: -5,
+                top: 15,
+                width: 12,
+                height: 12,
+                borderRadius: 3,
+                backgroundColor: cloth.face,
+                transform: [{ rotate: '45deg' }],
+              }}
+            />
           </View>
           <Pressable
             aria-hidden
@@ -229,9 +297,33 @@ export function TimeStrip({ day, today, trips, stays, until, opensOn, used, colo
             }}
             style={{ position: 'absolute', left: s.pointer - 8, top: 4, width: 52, height: 52 }}
           />
-          <View style={{ position: 'absolute', left: 0, right: 0, bottom: -8, flexDirection: 'row', justifyContent: 'space-between', pointerEvents: 'box-none' }}>
-            <IconButton icon="caret-left" label="На день раніше" feel="tick" on={colors} disabled={day <= first} onPress={() => onChange(day - 1)} />
-            <IconButton icon="caret-right" label="На день пізніше" feel="tick" on={colors} disabled={day >= last} onPress={() => onChange(day + 1)} />
+          <View
+            style={{
+              position: 'absolute',
+              left: 0,
+              right: 0,
+              bottom: -8,
+              flexDirection: 'row',
+              justifyContent: 'space-between',
+              pointerEvents: 'box-none',
+            }}
+          >
+            <IconButton
+              icon="caret-left"
+              label="На день раніше"
+              feel="tick"
+              on={colors}
+              disabled={day <= first}
+              onPress={() => onChange(day - 1)}
+            />
+            <IconButton
+              icon="caret-right"
+              label="На день пізніше"
+              feel="tick"
+              on={colors}
+              disabled={day >= last}
+              onPress={() => onChange(day + 1)}
+            />
           </View>
         </View>
       )}

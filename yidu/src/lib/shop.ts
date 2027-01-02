@@ -75,11 +75,12 @@ export async function owned(): Promise<Owned[]> {
   return list.filter((p) => !('isUpgradedIOS' in p && p.isUpgradedIOS)).map(read);
 }
 
-const finish = (iap: Iap, purchase: Purchase) => iap.finishTransaction({ purchase, isConsumable: false }).then(
-  () => {},
-  // Незакритий чек App Store надішле ще раз під час наступного запуску.
-  () => {},
-);
+const finish = (iap: Iap, purchase: Purchase) =>
+  iap.finishTransaction({ purchase, isConsumable: false }).then(
+    () => {},
+    // Незакритий чек App Store надішле ще раз під час наступного запуску.
+    () => {},
+  );
 
 export async function buy(id: PlanId): Promise<Buy> {
   if (!SHOP) return new Promise((done) => setTimeout(() => done('bought'), 700));

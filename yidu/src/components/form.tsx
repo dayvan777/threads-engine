@@ -21,7 +21,9 @@ export function useForm() {
   };
 }
 
-export const Form = ({ form, children }: { form: ReturnType<typeof useForm>; children: ReactNode }) => <Checks value={form.checks}>{children}</Checks>;
+export const Form = ({ form, children }: { form: ReturnType<typeof useForm>; children: ReactNode }) => (
+  <Checks value={form.checks}>{children}</Checks>
+);
 
 type Props = Omit<TextInputProps, 'value' | 'onChangeText'> & {
   label: string;

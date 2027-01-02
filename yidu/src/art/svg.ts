@@ -1,10 +1,16 @@
 import { type Art, isGroup, isWords, moveOf } from './shape';
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
-const attr = (name: string, value: string | number | undefined) => (value === undefined ? '' : ` ${name}="${typeof value === 'string' ? esc(value) : value}"`);
+const attr = (name: string, value: string | number | undefined) =>
+  value === undefined ? '' : ` ${name}="${typeof value === 'string' ? esc(value) : value}"`;
 
 /** Малюнок рядком SVG: для скриптів, які готують іконку, наліпки й картинки магазину. */
-export function svgOf(art: readonly Art[], box: { x: number; y: number; width: number; height: number }, size: { width: number; height: number } = box, name = 'c'): string {
+export function svgOf(
+  art: readonly Art[],
+  box: { x: number; y: number; width: number; height: number },
+  size: { width: number; height: number } = box,
+  name = 'c',
+): string {
   let id = 0;
   const draw = (a: Art): string => {
     if (isGroup(a)) {

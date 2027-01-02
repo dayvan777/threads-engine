@@ -32,8 +32,11 @@ import { countOf, whereIs } from './where';
 const TROUBLE: Record<Exclude<Meeting['kind'], 'found'>, { title: string; line: string }> = {
   unknown: { title: 'Це не код від рідних', line: 'Попроси надіслати його ще раз і скопіюй повідомлення повністю.' },
   gone: { title: 'Доступу вже немає', line: 'Ці дні більше не показують. Якщо це помилка, попроси новий код.' },
-  down: { title: 'Немає зв\'язку', line: 'Сервер не відповідає. Код справний, спробуй ще раз за хвилину.' },
-  broken: { title: 'Код не читається', line: 'Його пошкоджено дорогою або створено в новішій версії «Їду». Онови застосунок і попроси код ще раз.' },
+  down: { title: "Немає зв'язку", line: 'Сервер не відповідає. Код справний, спробуй ще раз за хвилину.' },
+  broken: {
+    title: 'Код не читається',
+    line: 'Його пошкоджено дорогою або створено в новішій версії «Їду». Онови застосунок і попроси код ще раз.',
+  },
 };
 
 /** Дні рідних: за новим кодом або вже доданих. Працює й тоді, коли застосунок відкрили вперше. */
@@ -51,8 +54,23 @@ export function GuestScreen() {
   }, [params.id, read]);
 
   if (params.id) {
-    if (saved?.shared) return <Days shared={saved.shared} from={saved.id} first={Number(params.who) || 0} still={saved.kind === 'still'} onDrop={saved.id === DEMO ? undefined : () => remove(saved.id, saved.name)} />;
-    return <Trouble {...TROUBLE.gone} title={saved ? saved.name : TROUBLE.gone.title} action={saved && { label: 'Прибрати з рідних', onPress: () => remove(saved.id, saved.name) }} />;
+    if (saved?.shared)
+      return (
+        <Days
+          shared={saved.shared}
+          from={saved.id}
+          first={Number(params.who) || 0}
+          still={saved.kind === 'still'}
+          onDrop={saved.id === DEMO ? undefined : () => remove(saved.id, saved.name)}
+        />
+      );
+    return (
+      <Trouble
+        {...TROUBLE.gone}
+        title={saved ? saved.name : TROUBLE.gone.title}
+        action={saved && { label: 'Прибрати з рідних', onPress: () => remove(saved.id, saved.name) }}
+      />
+    );
   }
   if (!found)
     return (
@@ -64,7 +82,11 @@ export function GuestScreen() {
     return (
       <Trouble
         {...TROUBLE[found.kind]}
-        action={found.kind === 'down' ? { label: 'Спробувати ще раз', onPress: read } : { label: useStore.getState().onboarded ? 'Вставити інший код' : 'Рахувати свої дні', onPress: () => router.replace('/kin') }}
+        action={
+          found.kind === 'down'
+            ? { label: 'Спробувати ще раз', onPress: read }
+            : { label: useStore.getState().onboarded ? 'Вставити інший код' : 'Рахувати свої дні', onPress: () => router.replace('/kin') }
+        }
       />
     );
   return <Days shared={found.shared} from="new" first={0} still={!found.link} onAdd={() => add(found)} />;
@@ -98,7 +120,14 @@ function Trouble({ title, line, action }: { title: string; line: string; action?
   );
 }
 
-type DaysProps = { shared: Shared; from: string; first: number; /** Знімок: сам не оновиться. */ still: boolean; onAdd?: () => Promise<void>; onDrop?: () => void };
+type DaysProps = {
+  shared: Shared;
+  from: string;
+  first: number;
+  /** Знімок: сам не оновиться. */ still: boolean;
+  onAdd?: () => Promise<void>;
+  onDrop?: () => void;
+};
 
 function Days({ shared, from, first, still, onAdd, onDrop }: DaysProps) {
   const theme = useTheme();
@@ -129,10 +158,21 @@ function Days({ shared, from, first, still, onAdd, onDrop }: DaysProps) {
           </List>
         )}
         <T v="small" color={theme.sub}>
-          {from === DEMO ? 'Це приклад. Справжні дні з\'являться, коли відкриєш код від рідних.' : still ? `Код створено ${sent}. Після нової поїздки попроси новий.` : `Оновлено ${sent}. Нові поїздки з'являться самі.`}
+          {from === DEMO
+            ? "Це приклад. Справжні дні з'являться, коли відкриєш код від рідних."
+            : still
+              ? `Код створено ${sent}. Після нової поїздки попроси новий.`
+              : `Оновлено ${sent}. Нові поїздки з'являться самі.`}
         </T>
       </View>
-      {onAdd && <Button kind="go" icon="heart-fill" label={onboarded ? 'Додати до рідних' : 'Додати й рахувати свої дні'} onPress={() => void onAdd()} />}
+      {onAdd && (
+        <Button
+          kind="go"
+          icon="heart-fill"
+          label={onboarded ? 'Додати до рідних' : 'Додати й рахувати свої дні'}
+          onPress={() => void onAdd()}
+        />
+      )}
       {own.length > 0 && (
         <Section title="Поїздки">
           <List>
@@ -168,7 +208,19 @@ function Window({ guest }: { guest: Guest }) {
   const o = countOf(guest, today);
   const { bg, ink } = theme.field[o.state];
   return (
-    <View onLayout={(e) => setWidth(e.nativeEvent.layout.width)} style={{ borderRadius: radius.xl, borderCurve: 'continuous', overflow: 'hidden', backgroundColor: bg, paddingHorizontal: 22, paddingTop: 20, paddingBottom: LAND - 40, gap: 8 }}>
+    <View
+      onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
+      style={{
+        borderRadius: radius.xl,
+        borderCurve: 'continuous',
+        overflow: 'hidden',
+        backgroundColor: bg,
+        paddingHorizontal: 22,
+        paddingTop: 20,
+        paddingBottom: LAND - 40,
+        gap: 8,
+      }}
+    >
       {width > 0 && <Scene colors={theme.scene[o.state]} width={width} />}
       <T v="title" color={ink}>
         {guest.traveler.name}

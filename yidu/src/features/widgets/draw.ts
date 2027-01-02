@@ -32,17 +32,39 @@ function layer(l: Layer, w: number, h: number, now: number, tint: string): Art {
     const right = l.w === undefined ? w - (l.right ?? 0) : x + l.w;
     const bottom = l.h === undefined ? h - (l.bottom ?? 0) : y + l.h;
     if (!l.seam) return { d: rounded(x, y, right - x, bottom - y, l.radius), ...own };
-    return { d: rounded(x + 0.6, y + 0.6, right - x - 1.2, bottom - y - 1.2, (l.radius ?? 0) - 0.6), stroke: fill, width: 1.2, dash: [4, 3.4], cap: 'butt', opacity: l.opacity };
+    return {
+      d: rounded(x + 0.6, y + 0.6, right - x - 1.2, bottom - y - 1.2, (l.radius ?? 0) - 0.6),
+      stroke: fill,
+      width: 1.2,
+      dash: [4, 3.4],
+      cap: 'butt',
+      opacity: l.opacity,
+    };
   }
-  if (l.kind === 'bar') return { d: rounded(x, y, Math.max(0, Math.min(1, (now - l.from) / (l.to - l.from))) * (w - l.right - x), l.h), ...own };
+  if (l.kind === 'bar')
+    return { d: rounded(x, y, Math.max(0, Math.min(1, (now - l.from) / (l.to - l.from))) * (w - l.right - x), l.h), ...own };
   const drop = /^Yidu/.test(l.font) ? 1 : ASCENT;
-  if (l.kind === 'sign') return { text: l.text, x: n(x), y: n(y + l.size * drop), size: n(l.size), font: l.font, anchor: ANCHOR[l.align], ...own };
+  if (l.kind === 'sign')
+    return { text: l.text, x: n(x), y: n(y + l.size * drop), size: n(l.size), font: l.font, anchor: ANCHOR[l.align], ...own };
   const time = ticks(now - l.from);
-  return { text: l.last ? time.slice(-1) : time, x: n(l.align ? x + l.w : x), y: n(y + l.size * drop), size: n(l.size), font: l.font, anchor: ANCHOR[l.align], ...own };
+  return {
+    text: l.last ? time.slice(-1) : time,
+    x: n(l.align ? x + l.w : x),
+    y: n(y + l.size * drop),
+    size: n(l.size),
+    font: l.font,
+    anchor: ANCHOR[l.align],
+    ...own,
+  };
 }
 
 /** Віджет малюнком: ті самі шари, літери й кольори, що й у системи, лише пише їх не SwiftUI, а SVG. */
-export function draw(scene: Scene, w: number, h: number, { now = 0, tint = '#FFFFFF', radius = 0 }: { now?: number; tint?: string; radius?: number } = {}): Art[] {
+export function draw(
+  scene: Scene,
+  w: number,
+  h: number,
+  { now = 0, tint = '#FFFFFF', radius = 0 }: { now?: number; tint?: string; radius?: number } = {},
+): Art[] {
   const { pad = 0, gap = 0, rows } = scene;
   const high = (h - pad * 2 - gap * (rows.length - 1)) / rows.length;
   const cells = rows.flatMap((row, r): Art[] => {
@@ -52,7 +74,12 @@ export function draw(scene: Scene, w: number, h: number, { now = 0, tint = '#FFF
       const tall = cell.edge ? high - EDGE : high;
       return [
         ...(cell.edge ? [at(n(x), n(y + EDGE), [{ d: rounded(0, 0, wide, tall, cell.radius), fill: cell.edge }])] : []),
-        at(n(x), n(y), cell.layers.map((l) => layer(l, wide, tall, now, tint)), cell.radius ? { clip: rounded(0, 0, wide, tall, cell.radius) } : {}),
+        at(
+          n(x),
+          n(y),
+          cell.layers.map((l) => layer(l, wide, tall, now, tint)),
+          cell.radius ? { clip: rounded(0, 0, wide, tall, cell.radius) } : {},
+        ),
       ];
     });
   });

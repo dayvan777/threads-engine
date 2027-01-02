@@ -31,7 +31,8 @@ const SHORT = 4;
 
 const length = (s: Stay) => s.end - s.start + 1;
 const total = (stays: readonly Stay[]) => mergeStays([...stays]).reduce((sum, s) => sum + length(s), 0);
-const clip = (s: Stay, to: Stay): Stay | null => (s.end < to.start || s.start > to.end ? null : { start: Math.max(s.start, to.start), end: Math.min(s.end, to.end) });
+const clip = (s: Stay, to: Stay): Stay | null =>
+  s.end < to.start || s.start > to.end ? null : { start: Math.max(s.start, to.start), end: Math.min(s.end, to.end) };
 
 type Ask = { trips: readonly Trip[]; me: Traveler; year: number; today: Day; reports: readonly QueueReport[] };
 
@@ -49,7 +50,10 @@ export function yearOf({ trips, me, year, today, reports }: Ask): YearView {
     places.set(trip.country, { code: trip.country, days: (was?.days ?? 0) + length(part), trips: (was?.trips ?? 0) + 1 });
   }
   const within = (day: Day) => day >= span.start && day <= span.end;
-  const longest = own.reduce<YearView['longest']>((best, { trip, part }) => (best && best.days >= length(part) ? best : { code: trip.country, days: length(part), ...part }), null);
+  const longest = own.reduce<YearView['longest']>(
+    (best, { trip, part }) => (best && best.days >= length(part) ? best : { code: trip.country, days: length(part), ...part }),
+    null,
+  );
   const months = Array.from({ length: 12 }, (_, m) => {
     const month: Stay = { start: fromParts(year, m + 1, 1), end: fromParts(year, m + 2, 1) - 1 };
     return total(parts.map((p) => clip(p, month)).filter((p) => p !== null));
@@ -63,7 +67,10 @@ export function yearOf({ trips, me, year, today, reports }: Ask): YearView {
     year,
     days: total(parts),
     trips: own.length,
-    crossings: own.reduce((sum, { trip }) => sum + (within(tripStart(trip)) ? 1 : 0) + (trip.end !== null && within(tripEnd(trip, today)) ? 1 : 0), 0),
+    crossings: own.reduce(
+      (sum, { trip }) => sum + (within(tripStart(trip)) ? 1 : 0) + (trip.end !== null && within(tripEnd(trip, today)) ? 1 : 0),
+      0,
+    ),
     places: [...places.values()].sort((a, b) => b.days - a.days || b.trips - a.trips),
     longest,
     months,
@@ -94,13 +101,19 @@ export function sayTitle({ title, trips, places, longest, peak }: YearView): { n
     case 'season':
       return { name: 'Сезонний птах', line: `Один довгий політ на ${sayDays(longest?.days ?? 0)} замість десяти коротких.` };
     case 'collector':
-      return { name: 'Збирач нашивок', line: `${places.length} ${plural(places.length, 'країна', 'країни', 'країн')} за рік. На куртці скоро не вистачить місця.` };
+      return {
+        name: 'Збирач нашивок',
+        line: `${places.length} ${plural(places.length, 'країна', 'країни', 'країн')} за рік. На куртці скоро не вистачить місця.`,
+      };
     case 'master':
       return { name: 'Майстер 90/180', line: `${sayDays(peak)} з ${LIMIT} і жодного зайвого.` };
     case 'first':
       return { name: 'Перша ластівка', line: 'Одна поїздка, а рушник уже почато.' };
     case 'pendulum':
-      return { name: 'Дорожній маятник', line: `Туди й назад, ${trips} ${plural(trips, 'раз', 'рази', 'разів')}. ${places[0] ? `${country(places[0].code).name} уже вітається.` : ''}`.trim() };
+      return {
+        name: 'Дорожній маятник',
+        line: `Туди й назад, ${trips} ${plural(trips, 'раз', 'рази', 'разів')}. ${places[0] ? `${country(places[0].code).name} уже вітається.` : ''}`.trim(),
+      };
     case 'weekend':
       return { name: 'Людина вихідних', line: "У п'ятницю там, у понеділок тут." };
     default:

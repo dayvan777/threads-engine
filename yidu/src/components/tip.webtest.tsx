@@ -8,12 +8,20 @@ let root: Root;
 let mouse = true;
 const button = () => document.querySelector<HTMLElement>('[aria-label="Закрити"]')!;
 const tip = () => document.querySelector('[role="tooltip"]')?.textContent ?? null;
-const over = (type: 'mouseover' | 'mouseout') => act(async () => void button().dispatchEvent(new MouseEvent(type, { bubbles: true, relatedTarget: document.body })));
+const over = (type: 'mouseover' | 'mouseout') =>
+  act(async () => void button().dispatchEvent(new MouseEvent(type, { bubbles: true, relatedTarget: document.body })));
 const wait = (ms: number) => act(async () => jest.advanceTimersByTime(ms));
 
 beforeEach(async () => {
   jest.useFakeTimers();
-  window.matchMedia = ((media: string) => ({ media, matches: media.includes('hover') && mouse, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} })) as never;
+  window.matchMedia = ((media: string) => ({
+    media,
+    matches: media.includes('hover') && mouse,
+    addEventListener() {},
+    removeEventListener() {},
+    addListener() {},
+    removeListener() {},
+  })) as never;
   document.body.innerHTML = '<div id="root"></div>';
   root = createRoot(document.getElementById('root')!);
   await act(async () => root.render(<IconButton icon="x" label="Закрити" keys="Esc" onPress={() => {}} />));
@@ -24,7 +32,7 @@ afterEach(async () => {
   jest.useRealTimers();
 });
 
-test('під мишею назва з\'являється не одразу і зникає, коли мишу забрали', async () => {
+test("під мишею назва з'являється не одразу і зникає, коли мишу забрали", async () => {
   await over('mouseover');
   await wait(100);
   expect(tip()).toBeNull();

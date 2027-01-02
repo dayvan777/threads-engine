@@ -14,7 +14,13 @@ beforeEach(() => {
 
 const open = () => renderRouter('./src/app', { initialUrl: '/' });
 const button = (name: RegExp | string) => screen.getByRole('button', { name });
-const trip = (country: Trip['country'], start: string, end: string | null): Trip => ({ id: country, travelerIds: ['olena'], country, start, end });
+const trip = (country: Trip['country'], start: string, end: string | null): Trip => ({
+  id: country,
+  travelerIds: ['olena'],
+  country,
+  start,
+  end,
+});
 /** Одна Олена з такими поїздками і статусом. */
 const olena = (trips: Trip[], status: Status = { kind: 'visaFree' }) =>
   useStore.setState((s) => ({ travelers: [{ ...s.travelers[0], status }], trips }));

@@ -32,7 +32,9 @@ function Phone({ width, label, onPress, wall, children }: Frame & { wall: ReactN
   const theme = useTheme();
   const k = width / FULL;
   const metal = theme.dark ? '#55637F' : '#8D9BB6';
-  const key = (style: ViewStyle) => <View style={[{ position: 'absolute', width: 10, borderRadius: 3, backgroundColor: theme.dark ? '#3F4C66' : '#6F7F9D' }, style]} />;
+  const key = (style: ViewStyle) => (
+    <View style={[{ position: 'absolute', width: 10, borderRadius: 3, backgroundColor: theme.dark ? '#3F4C66' : '#6F7F9D' }, style]} />
+  );
   const crop = { width, height: TALL * k, overflow: 'hidden' } as const;
   const body = (
     <View style={{ width: FULL, height: TALL + 90, transform: [{ scale: k }], transformOrigin: '0% 0%' }}>
@@ -40,7 +42,19 @@ function Phone({ width, label, onPress, wall, children }: Frame & { wall: ReactN
       {key({ left: 0, top: 222, height: 62 })}
       {key({ left: 0, top: 298, height: 62 })}
       {key({ right: 0, top: 236, height: 98 })}
-      <View style={{ position: 'absolute', left: KEYS, right: KEYS, top: 0, bottom: 0, padding: METAL, borderRadius: 66, borderCurve: 'continuous', backgroundColor: metal }}>
+      <View
+        style={{
+          position: 'absolute',
+          left: KEYS,
+          right: KEYS,
+          top: 0,
+          bottom: 0,
+          padding: METAL,
+          borderRadius: 66,
+          borderCurve: 'continuous',
+          backgroundColor: metal,
+        }}
+      >
         <View style={{ flex: 1, padding: BLACK, borderRadius: 63, borderCurve: 'continuous', backgroundColor: '#05070C' }}>
           <View style={{ flex: 1, borderRadius: 56, borderCurve: 'continuous', overflow: 'hidden', alignItems: 'center' }}>
             {wall}
@@ -64,9 +78,25 @@ function Phone({ width, label, onPress, wall, children }: Frame & { wall: ReactN
 }
 
 /** Рядок на намальованому екрані: від розміру тексту в налаштуваннях не залежить, бо це малюнок. */
-function S({ size, strong, color, style, children }: { size: number; strong?: boolean; color: string; style?: TextStyle; children: string }) {
+function S({
+  size,
+  strong,
+  color,
+  style,
+  children,
+}: {
+  size: number;
+  strong?: boolean;
+  color: string;
+  style?: TextStyle;
+  children: string;
+}) {
   return (
-    <Text allowFontScaling={false} numberOfLines={1} style={{ fontFamily: strong ? FONT.strong : FONT.text, fontSize: size, lineHeight: Math.round(size * 1.268), color, ...style }}>
+    <Text
+      allowFontScaling={false}
+      numberOfLines={1}
+      style={{ fontFamily: strong ? FONT.strong : FONT.text, fontSize: size, lineHeight: Math.round(size * 1.268), color, ...style }}
+    >
       {children}
     </Text>
   );
@@ -75,7 +105,16 @@ function S({ size, strong, color, style, children }: { size: number; strong?: bo
 /** Година ліворуч, батарея праворуч, між ними камера. */
 function StatusBar({ time, color, children }: { time: string; color: string; children?: ReactNode }) {
   return (
-    <View style={{ width: SCREEN.width, height: 62, paddingTop: 14, paddingHorizontal: children ? 24 : 34, flexDirection: 'row', justifyContent: 'space-between' }}>
+    <View
+      style={{
+        width: SCREEN.width,
+        height: 62,
+        paddingTop: 14,
+        paddingHorizontal: children ? 24 : 34,
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+      }}
+    >
       <View style={{ width: 52, height: 37, justifyContent: 'center' }}>
         <S size={17} strong color={color}>
           {time}
@@ -96,7 +135,13 @@ function StatusBar({ time, color, children }: { time: string; color: string; chi
 
 const PATCH = SCREEN.width / 3;
 const DAY = { tones: ['#D3DFF0', '#CAD8EC', '#DBE5F3'], seam: 'rgba(255,255,255,0.75)', tile: '#B4C7E4', mark: '#6C89B8', ink: '#161F30' };
-const EVENING = { tones: ['#25314C', '#212C45', '#2A3753'], seam: 'rgba(160,184,230,0.16)', tile: '#384869', mark: '#8CA0C9', ink: '#EEF3FB' };
+const EVENING = {
+  tones: ['#25314C', '#212C45', '#2A3753'],
+  seam: 'rgba(160,184,230,0.16)',
+  tile: '#384869',
+  mark: '#8CA0C9',
+  ink: '#EEF3FB',
+};
 
 /** Клаптикова ковдра, тиха: головне на екрані це віджет. */
 function Quilt({ tones, seam }: { tones: string[]; seam: string }) {
@@ -118,9 +163,26 @@ function Quilt({ tones, seam }: { tones: string[]; seam: string }) {
 }
 
 /** Зорі обминають годинник і віджети під ним. */
-const STARS: [x: number, y: number, r: number][] = [[62, 62, 2.4], [44, 136, 3], [30, 216, 2.4], [374, 116, 3], [356, 170, 2.4], [376, 244, 2.8], [44, 296, 2.6], [360, 318, 2.4], [92, 344, 3], [196, 336, 2.4], [288, 350, 2.8]];
+const STARS: [x: number, y: number, r: number][] = [
+  [62, 62, 2.4],
+  [44, 136, 3],
+  [30, 216, 2.4],
+  [374, 116, 3],
+  [356, 170, 2.4],
+  [376, 244, 2.8],
+  [44, 296, 2.6],
+  [360, 318, 2.4],
+  [92, 344, 3],
+  [196, 336, 2.4],
+  [288, 350, 2.8],
+];
 const NIGHT = SKINS.night.go;
-const SKY: Art[] = STARS.map(([x, y, r]) => ({ d: `M${x - r} ${y - r}L${x + r} ${y + r}M${x + r} ${y - r}L${x - r} ${y + r}`, stroke: NIGHT.star, width: 1.3, opacity: 0.8 }));
+const SKY: Art[] = STARS.map(([x, y, r]) => ({
+  d: `M${x - r} ${y - r}L${x + r} ${y + r}M${x + r} ${y - r}L${x - r} ${y + r}`,
+  stroke: NIGHT.star,
+  width: 1.3,
+  opacity: 0.8,
+}));
 
 /** Заблокований екран завжди вечірній: система пише на ньому білим. */
 function Evening({ land }: { land?: boolean }) {
@@ -176,7 +238,17 @@ export function HomePhone({ width, props, who, look, time }: DaysPhoneProps & { 
   const f = props.people.find((p) => p.name !== '' && p.name === who) ?? props.people[props.active];
   const next = f.next && medium.rows.length === 1 && medium.rows[0].length === 1 ? `. ${f.next.title} ${f.next.line}` : '';
   const icon = (i: number) => (
-    <View style={{ width: TILE, height: TILE, borderRadius: 14, borderCurve: 'continuous', backgroundColor: wall.tile, alignItems: 'center', justifyContent: 'center' }}>
+    <View
+      style={{
+        width: TILE,
+        height: TILE,
+        borderRadius: 14,
+        borderCurve: 'continuous',
+        backgroundColor: wall.tile,
+        alignItems: 'center',
+        justifyContent: 'center',
+      }}
+    >
       <Icon name={NEIGHBOURS[i]} size={30} color={wall.mark} />
     </View>
   );
@@ -234,7 +306,11 @@ export function LockPhone({ width, props, who, date, time }: DaysPhoneProps & { 
   const { dark } = useTheme();
   const [line, circle, plate] = useMemo(() => {
     const env = { dark, plain: true, look: 'road' as const, who };
-    return [days(props, { ...env, family: 'accessoryInline' }).said, days(props, { ...env, family: 'accessoryCircular' }), days(props, { ...env, family: 'accessoryRectangular' })];
+    return [
+      days(props, { ...env, family: 'accessoryInline' }).said,
+      days(props, { ...env, family: 'accessoryCircular' }),
+      days(props, { ...env, family: 'accessoryRectangular' }),
+    ];
   }, [props, dark, who]);
   return (
     <Phone width={width} label={`Заблокований екран. ${line}`} wall={<Evening land />}>
@@ -287,9 +363,18 @@ export function IslandPhone({ width, queue, now, time }: QueuePhoneProps) {
   const { lead, trail, leading, trailing, bottom } = part;
   const height = OPEN.pad * 2 + leading.h! + bottom.h!;
   const small = SIDES.lead + CAMERA + SIDES.trail;
-  const move = { transitionProperty: ['transform', 'opacity'], transitionDuration: pace.slow, transitionTimingFunction: 'ease-out' as const };
+  const move = {
+    transitionProperty: ['transform', 'opacity'],
+    transitionDuration: pace.slow,
+    transitionTimingFunction: 'ease-out' as const,
+  };
   return (
-    <Phone width={width} onPress={() => setOpen(!open)} label={open ? 'Згорнути таймер до камери' : `Таймер біля камери. ${said(queue)}. Розгорнути`} wall={<View style={[StyleSheet.absoluteFill, { backgroundColor: theme.dark ? '#182133' : '#F4F7FB' }]} />}>
+    <Phone
+      width={width}
+      onPress={() => setOpen(!open)}
+      label={open ? 'Згорнути таймер до камери' : `Таймер біля камери. ${said(queue)}. Розгорнути`}
+      wall={<View style={[StyleSheet.absoluteFill, { backgroundColor: theme.dark ? '#182133' : '#F4F7FB' }]} />}
+    >
       <StatusBar time={time} color={wall.ink}>
         <View style={{ width: CAMERA }} />
       </StatusBar>
@@ -297,7 +382,20 @@ export function IslandPhone({ width, queue, now, time }: QueuePhoneProps) {
       <Animated.View
         style={[
           move,
-          { position: 'absolute', top: OPEN.top, left: (SCREEN.width - CAMERA) / 2 - SIDES.lead, width: small, height: 37, borderRadius: 19, backgroundColor: '#000000', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingLeft: 11, paddingRight: 11 },
+          {
+            position: 'absolute',
+            top: OPEN.top,
+            left: (SCREEN.width - CAMERA) / 2 - SIDES.lead,
+            width: small,
+            height: 37,
+            borderRadius: 19,
+            backgroundColor: '#000000',
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            paddingLeft: 11,
+            paddingRight: 11,
+          },
           { opacity: open ? 0 : 1, transform: [{ scale: open ? 1.25 : 1 }] },
         ]}
       >
@@ -307,7 +405,17 @@ export function IslandPhone({ width, queue, now, time }: QueuePhoneProps) {
       <Animated.View
         style={[
           move,
-          { position: 'absolute', top: OPEN.top, width: OPEN.width, height, padding: OPEN.pad, borderRadius: 44, borderCurve: 'continuous', backgroundColor: '#000000', transformOrigin: '50% 0%' },
+          {
+            position: 'absolute',
+            top: OPEN.top,
+            width: OPEN.width,
+            height,
+            padding: OPEN.pad,
+            borderRadius: 44,
+            borderCurve: 'continuous',
+            backgroundColor: '#000000',
+            transformOrigin: '50% 0%',
+          },
           { opacity: open ? 1 : 0, transform: [{ scaleX: open ? 1 : small / OPEN.width }, { scaleY: open ? 1 : 37 / height }] },
         ]}
       >
@@ -327,8 +435,26 @@ function OtherApp() {
   const [mine, theirs] = theme.dark ? ['#2B4681', '#26324A'] : ['#A9C6F5', '#DDE6F2'];
   return (
     <View style={{ width: SCREEN.width, paddingTop: 116, paddingHorizontal: 20, gap: 12 }}>
-      {([[210, 44, false], [168, 44, false], [236, 64, true], [150, 44, false], [190, 44, true]] as const).map(([w, h, own], i) => (
-        <View key={i} style={{ width: w, height: h, borderRadius: 20, borderCurve: 'continuous', alignSelf: own ? 'flex-end' : 'flex-start', backgroundColor: own ? mine : theirs }} />
+      {(
+        [
+          [210, 44, false],
+          [168, 44, false],
+          [236, 64, true],
+          [150, 44, false],
+          [190, 44, true],
+        ] as const
+      ).map(([w, h, own], i) => (
+        <View
+          key={i}
+          style={{
+            width: w,
+            height: h,
+            borderRadius: 20,
+            borderCurve: 'continuous',
+            alignSelf: own ? 'flex-end' : 'flex-start',
+            backgroundColor: own ? mine : theirs,
+          }}
+        />
       ))}
     </View>
   );

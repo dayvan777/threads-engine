@@ -59,7 +59,10 @@ describe('права', () => {
       `select c.relname, c.relrowsecurity, (select count(*)::int from pg_policy p where p.polrelid = c.oid) as policies
        from pg_class c where c.relnamespace = 'public'::regnamespace and c.relkind = 'r' order by 1`,
     );
-    assert.deepEqual(tables, ['crossings', 'links', 'reports'].map((relname) => ({ relname, relrowsecurity: true, policies: 0 })));
+    assert.deepEqual(
+      tables,
+      ['crossings', 'links', 'reports'].map((relname) => ({ relname, relrowsecurity: true, policies: 0 })),
+    );
   });
 
   it('функції працюють від імені власника і не шукають таблиць у чужих схемах', async () => {
@@ -68,7 +71,8 @@ describe('права', () => {
       [OPEN],
     );
     assert.equal(functions.length, OPEN.length);
-    for (const f of functions) assert.deepEqual({ prosecdef: f.prosecdef, proconfig: f.proconfig }, { prosecdef: true, proconfig: ['search_path=""'] }, f.proname);
+    for (const f of functions)
+      assert.deepEqual({ prosecdef: f.prosecdef, proconfig: f.proconfig }, { prosecdef: true, proconfig: ['search_path=""'] }, f.proname);
   });
 });
 

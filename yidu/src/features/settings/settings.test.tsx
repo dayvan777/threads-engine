@@ -12,7 +12,8 @@ const open = async (path = '/settings') => {
   useStore.setState({ ...demoData(today()), drafts: {}, onboarded: true, ready: true });
   await renderRouter('./src/app', { initialUrl: path });
 };
-const press = (name: string | RegExp, role = 'button') => act(async () => void fireEvent.press(screen.getByRole(role as 'button', { name })));
+const press = (name: string | RegExp, role = 'button') =>
+  act(async () => void fireEvent.press(screen.getByRole(role as 'button', { name })));
 afterEach(() => usePlusStore.setState({ active: false }));
 
 it('картка Плюса веде до пропозиції', async () => {

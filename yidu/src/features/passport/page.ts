@@ -44,7 +44,10 @@ function strip({ rows, from, to }: Report): string {
     const { year, month } = yearMonth(day);
     if (toDay(`${year}-${String(month).padStart(2, '0')}-01`) !== day) continue;
     // Підпис біля самого правого краю не вмістився б.
-    const label = x(day) < WIDTH - 24 ? `<text x="${x(day) + 4}" y="10" font-size="9" fill="${SUB}">${MONTHS_SHORT[month - 1]}${month === 1 ? ` ${year}` : ''}</text>` : '';
+    const label =
+      x(day) < WIDTH - 24
+        ? `<text x="${x(day) + 4}" y="10" font-size="9" fill="${SUB}">${MONTHS_SHORT[month - 1]}${month === 1 ? ` ${year}` : ''}</text>`
+        : '';
     months.push(`<path d="M${x(day)} 2V${BAR.top + BAR.height + 8}" stroke="${LINE}" stroke-width="1"/>${label}`);
   }
   const bars = rows.map((r, i) => {
@@ -52,14 +55,20 @@ function strip({ rows, from, to }: Report): string {
     const width = Math.max(3, x(Math.min(r.end ?? to, to) + 1) - left - 1);
     const corner = Math.min(4, width / 2);
     const d = `M${left + corner} ${BAR.top}h${width - corner * 2}a${corner} ${corner} 0 0 1 ${corner} ${corner}v${BAR.height - corner * 2}a${corner} ${corner} 0 0 1 -${corner} ${corner}h-${width - corner * 2}a${corner} ${corner} 0 0 1 -${corner} -${corner}v-${BAR.height - corner * 2}a${corner} ${corner} 0 0 1 ${corner} -${corner}Z`;
-    const art: Art[] = r.counted === 0 ? [{ d, fill: C.white, stroke: SUB, width: 1.2 }] : width > 14 ? [{ d, fill: C.blue }, seamGroup(d, { fill: C.blue, seam: C.blueSeam, inset: 2.5, width: 1, dash: [3, 2.5] })] : [{ d, fill: C.blue }];
+    const art: Art[] =
+      r.counted === 0
+        ? [{ d, fill: C.white, stroke: SUB, width: 1.2 }]
+        : width > 14
+          ? [{ d, fill: C.blue }, seamGroup(d, { fill: C.blue, seam: C.blueSeam, inset: 2.5, width: 1, dash: [3, 2.5] })]
+          : [{ d, fill: C.blue }];
     return `<g data-stay="${i}">${inner(art, `s${i}`)}</g>`;
   });
   const height = BAR.top + BAR.height + 8;
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" height="${height}" viewBox="0 0 ${WIDTH} ${height}"><path d="M0 ${BAR.top + BAR.height / 2}H${WIDTH}" stroke="${LINE}" stroke-width="6" stroke-linecap="round"/>${months.join('')}${bars.join('')}</svg>`;
 }
 /** Малюнок без своєї обгортки: для вставки в уже відкритий svg. */
-const inner = (art: readonly Art[], name: string) => svgOf(art, { x: 0, y: 0, width: 1, height: 1 }, undefined, name).replace(/^<svg[^>]*>|<\/svg>$/g, '');
+const inner = (art: readonly Art[], name: string) =>
+  svgOf(art, { x: 0, y: 0, width: 1, height: 1 }, undefined, name).replace(/^<svg[^>]*>|<\/svg>$/g, '');
 
 const line = (r: ReportRow, i: number) => {
   const { name, en } = country(r.country);
@@ -105,10 +114,18 @@ export function reportPage(report: Report, traveler: Traveler, { embroidery, fon
   const big = stitchText(number, cell);
   const color = report.over ? { face: C.red, edge: C.redEdge } : { face: C.blue, edge: C.blueEdge };
   const width = cell * 0.34;
-  const faces = Object.entries(fonts).map(([name, data]) => `@font-face{font-family:'${name}';src:url(data:font/ttf;base64,${data}) format('truetype')}`);
+  const faces = Object.entries(fonts).map(
+    ([name, data]) => `@font-face{font-family:'${name}';src:url(data:font/ttf;base64,${data}) format('truetype')}`,
+  );
   const left = report.over
-    ? both(`<b>перевищено на ${report.over} ${daysWord(report.over)}</b>`, `${report.over} ${report.over === 1 ? 'day' : 'days'} over the limit`)
-    : both(`<b>${report.left} ${daysWord(report.left)} ${plural(report.left, 'лишився', 'лишилось', 'лишилось')}</b>`, `${report.left} ${report.left === 1 ? 'day' : 'days'} left`);
+    ? both(
+        `<b>перевищено на ${report.over} ${daysWord(report.over)}</b>`,
+        `${report.over} ${report.over === 1 ? 'day' : 'days'} over the limit`,
+      )
+    : both(
+        `<b>${report.left} ${daysWord(report.left)} ${plural(report.left, 'лишився', 'лишилось', 'лишилось')}</b>`,
+        `${report.left} ${report.left === 1 ? 'day' : 'days'} left`,
+      );
   const outlined = report.rows.some((r) => r.counted === 0);
   return `<!doctype html><html lang="uk"><head><meta charset="utf-8"><title>Їду: дні 90/180</title><style>${faces.join('')}${CSS}</style></head><body>
 ${svg(edge.art, { x: 0, y: 0, width: WIDTH, height: edge.height }, WIDTH, 'hem')}
@@ -134,4 +151,5 @@ ${report.papers.length ? `<div class="papers"><h2>Документи, за як�
 </body></html>`;
 }
 
-const mark = (fill: string, stroke: string) => `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="10" viewBox="0 0 14 10"><rect x="0.6" y="0.6" width="12.8" height="8.8" rx="2.5" fill="${fill}" stroke="${stroke}" stroke-width="1.2"/></svg>`;
+const mark = (fill: string, stroke: string) =>
+  `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="10" viewBox="0 0 14 10"><rect x="0.6" y="0.6" width="12.8" height="8.8" rx="2.5" fill="${fill}" stroke="${stroke}" stroke-width="1.2"/></svg>`;

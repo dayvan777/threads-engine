@@ -66,7 +66,13 @@ export function Hero({ person, day, today, onDay, panel }: Props) {
       accessible
       accessibilityRole="header"
       accessibilityLabel={`${person.name}. ${headline} ${number} ${line}`}
-      style={{ flex: beside ? 45 : undefined, paddingLeft: pad, paddingRight: beside ? 0 : pad, paddingTop: beside ? 16 : 24, gap: beside ? 12 : 14 }}
+      style={{
+        flex: beside ? 45 : undefined,
+        paddingLeft: pad,
+        paddingRight: beside ? 0 : pad,
+        paddingTop: beside ? 16 : 24,
+        gap: beside ? 12 : 14,
+      }}
     >
       <T v="lead" color={colors.ink}>
         {headline}

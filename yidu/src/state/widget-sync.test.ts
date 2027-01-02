@@ -10,7 +10,15 @@ import { useWidgetSync } from './widgets';
 
 jest.mock('expo-notifications', () => require('@/testing/notifications').module);
 /** Віджет живе в iOS. Тут підробка на межі з нею: що саме йому передали. */
-jest.mock('@/widgets', () => ({ WIDGETS: true, showDays: jest.fn(), offerPeople: jest.fn(), runningQueues: () => 0, startQueueTimer: jest.fn(), updateQueueTimer: jest.fn(), endQueueTimer: jest.fn() }));
+jest.mock('@/widgets', () => ({
+  WIDGETS: true,
+  showDays: jest.fn(),
+  offerPeople: jest.fn(),
+  runningQueues: () => 0,
+  startQueueTimer: jest.fn(),
+  updateQueueTimer: jest.fn(),
+  endQueueTimer: jest.fn(),
+}));
 
 const shown = jest.mocked(showDays);
 const offered = jest.mocked(offerPeople);

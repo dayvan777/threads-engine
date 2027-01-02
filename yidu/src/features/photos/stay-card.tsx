@@ -88,7 +88,17 @@ export function StayCard({ found: f, dates, on, me, today, width, onToggle, onDa
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
           <View>
             <CountryPatch code={f.country} size={size} empty />
-            <Animated.View style={{ position: 'absolute', left: 0, top: 0, opacity: on ? 1 : 0, transform: [{ scale: on ? 1 : 1.18 }], transitionProperty: ['opacity', 'transform'], transitionDuration: time.base }}>
+            <Animated.View
+              style={{
+                position: 'absolute',
+                left: 0,
+                top: 0,
+                opacity: on ? 1 : 0,
+                transform: [{ scale: on ? 1 : 1.18 }],
+                transitionProperty: ['opacity', 'transform'],
+                transitionDuration: time.base,
+              }}
+            >
               <CountryPatch code={f.country} size={size} />
             </Animated.View>
           </View>
@@ -113,17 +123,38 @@ export function StayCard({ found: f, dates, on, me, today, width, onToggle, onDa
         )}
       </Press>
       {edit && (
-        <Animated.View entering={FadeIn.duration(time.base).reduceMotion(ReduceMotion.System)} style={{ paddingHorizontal: 16, paddingTop: 12, gap: 8 }}>
-          <Edge label="В'їзд" day={start} min={start - 60} max={end} note={f.left === null ? undefined : `Останній знімок удома ${dayMonth(f.left)}`} onChange={(day) => onDates({ start: day, end })} />
+        <Animated.View
+          entering={FadeIn.duration(time.base).reduceMotion(ReduceMotion.System)}
+          style={{ paddingHorizontal: 16, paddingTop: 12, gap: 8 }}
+        >
+          <Edge
+            label="В'їзд"
+            day={start}
+            min={start - 60}
+            max={end}
+            note={f.left === null ? undefined : `Останній знімок удома ${dayMonth(f.left)}`}
+            onChange={(day) => onDates({ start: day, end })}
+          />
           {!f.open && (
-            <Edge label="Виїзд" day={end} min={start} max={today} note={f.back === null ? undefined : `Перший знімок удома ${dayMonth(f.back)}`} onChange={(day) => onDates({ start, end: day })} />
+            <Edge
+              label="Виїзд"
+              day={end}
+              min={start}
+              max={today}
+              note={f.back === null ? undefined : `Перший знімок удома ${dayMonth(f.back)}`}
+              onChange={(day) => onDates({ start, end: day })}
+            />
           )}
         </Animated.View>
       )}
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 6, paddingTop: 2, paddingBottom: 4 }}>
         {f.tripId === null ? (
           <>
-            <Action label={edit ? 'Готово' : 'Змінити дати'} spoken={`${edit ? 'Готово' : 'Змінити дати'}: ${name}`} onPress={() => setEdit(!edit)} />
+            <Action
+              label={edit ? 'Готово' : 'Змінити дати'}
+              spoken={`${edit ? 'Готово' : 'Змінити дати'}: ${name}`}
+              onPress={() => setEdit(!edit)}
+            />
             <Action label="Додати окремо" spoken={`Додати окремо: ${name}`} onPress={onAlone} />
           </>
         ) : (
@@ -146,7 +177,21 @@ function Action({ label, spoken, onPress }: { label: string; spoken: string; onP
 }
 
 /** Перший чи останній день: посунути на день і побачити, на що спертись. */
-function Edge({ label, day, min, max, note, onChange }: { label: string; day: Day; min: Day; max: Day; note?: string; onChange: (day: Day) => void }) {
+function Edge({
+  label,
+  day,
+  min,
+  max,
+  note,
+  onChange,
+}: {
+  label: string;
+  day: Day;
+  min: Day;
+  max: Day;
+  note?: string;
+  onChange: (day: Day) => void;
+}) {
   const theme = useTheme();
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>

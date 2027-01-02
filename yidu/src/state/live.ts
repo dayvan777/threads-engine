@@ -30,7 +30,11 @@ const spoken = (mode: Mode, direction: Direction) => `people:${mode}:${direction
 type Ask = { mode: Mode; direction: Direction; now: number; askedAt: AskedAt; hasKey: boolean; hasServer: boolean };
 
 /** Кого варто спитати зараз. */
-export function neededUpdates({ mode, direction, now, askedAt, hasKey, hasServer }: Ask): { countries: Neighbour[]; polish: boolean; people: boolean } {
+export function neededUpdates({ mode, direction, now, askedAt, hasKey, hasServer }: Ask): {
+  countries: Neighbour[];
+  polish: boolean;
+  people: boolean;
+} {
   const due = (name: string, every: number) => now - (askedAt[name] ?? 0) >= every;
   return {
     countries: hasKey ? COUNTRIES.filter((code) => due(slot(code, mode, direction), EVERY.nakordoni)) : [],
@@ -63,7 +67,10 @@ export async function setLiveKey(value: string | null) {
   await (key ? secret.set(KEY, key) : secret.remove(KEY));
 }
 
-const stamp = (askedAt: AskedAt, names: string[], at: number): AskedAt => ({ ...askedAt, ...Object.fromEntries(names.map((name) => [name, at])) });
+const stamp = (askedAt: AskedAt, names: string[], at: number): AskedAt => ({
+  ...askedAt,
+  ...Object.fromEntries(names.map((name) => [name, at])),
+});
 
 let running = 0;
 /** Час ставимо ще до відповіді, тож другий такий самий запит слідом не піде. */
@@ -107,7 +114,10 @@ async function askGranica(now: number) {
   useLive.setState((s) => {
     if (!reply) return { polishDown: true, askedAt: stamp(s.askedAt, [POLISH], now - EVERY.granica + RETRY) };
     const answered = new Set(reply.answered);
-    return { polishDown: false, readings: [...s.readings.filter((r) => !(r.source === 'granica' && answered.has(r.crossingId))), ...reply.readings] };
+    return {
+      polishDown: false,
+      readings: [...s.readings.filter((r) => !(r.source === 'granica' && answered.has(r.crossingId))), ...reply.readings],
+    };
   });
 }
 
@@ -116,7 +126,9 @@ async function askPeople(mode: Mode, direction: Direction) {
   // Сервер мовчить: те, що вже відомо, лишається, поки свіже.
   if (!heard) return;
   const same = (r: LiveReading) => r.source === 'community' && r.mode === mode && r.direction === direction;
-  useLive.setState((s) => ({ readings: [...s.readings.filter((r) => !same(r)), ...heard.map((r) => ({ ...r, source: 'community' as const }))] }));
+  useLive.setState((s) => ({
+    readings: [...s.readings.filter((r) => !same(r)), ...heard.map((r) => ({ ...r, source: 'community' as const }))],
+  }));
 }
 
 export async function refreshLive(mode: Mode, direction: Direction) {
@@ -124,7 +136,14 @@ export async function refreshLive(mode: Mode, direction: Direction) {
   const now = Date.now();
   const { countries, polish, people } = neededUpdates({ mode, direction, now, askedAt, hasKey: key !== null, hasServer: SERVER !== null });
   await Promise.all([
-    LIVE_AVAILABLE && key !== null && countries.length > 0 && request(countries.map((code) => slot(code, mode, direction)), now, () => askNakordoni(key, countries, mode, direction, now)),
+    LIVE_AVAILABLE &&
+      key !== null &&
+      countries.length > 0 &&
+      request(
+        countries.map((code) => slot(code, mode, direction)),
+        now,
+        () => askNakordoni(key, countries, mode, direction, now),
+      ),
     LIVE_AVAILABLE && polish && request([POLISH], now, () => askGranica(now)),
     people && request([spoken(mode, direction)], now, () => askPeople(mode, direction)),
   ]);

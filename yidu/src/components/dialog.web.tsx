@@ -121,7 +121,16 @@ export function Dialog({ label, onClose, small, children }: Props) {
         {sheet && (
           <View
             pointerEvents="none"
-            style={{ position: 'absolute', top: 7, alignSelf: 'center', width: 36, height: 5, borderRadius: radius.full, backgroundColor: theme.ink, opacity: 0.18 }}
+            style={{
+              position: 'absolute',
+              top: 7,
+              alignSelf: 'center',
+              width: 36,
+              height: 5,
+              borderRadius: radius.full,
+              backgroundColor: theme.ink,
+              opacity: 0.18,
+            }}
           />
         )}
       </Animated.View>

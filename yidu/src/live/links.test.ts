@@ -1,5 +1,17 @@
 import * as fc from 'fast-check';
-import { type FamilyLink, fetchLink, fromBase64url, linkCode, newLink, open, parseCode, publish, seal, toBase64url, withdraw } from './links';
+import {
+  type FamilyLink,
+  fetchLink,
+  fromBase64url,
+  linkCode,
+  newLink,
+  open,
+  parseCode,
+  publish,
+  seal,
+  toBase64url,
+  withdraw,
+} from './links';
 import { rpc, ServerError } from './server';
 
 jest.mock('./server', () => ({ ...jest.requireActual('./server'), rpc: jest.fn() }));
@@ -14,7 +26,11 @@ const payload = { name: 'Леся', used: 39, trips: [{ country: 'PL', start: '2
 
 describe('base64url', () => {
   /** Для звірки: те саме вбудованими btoa й atob, яких у телефоні може не бути. */
-  const write = (data: Uint8Array) => btoa(String.fromCharCode(...data)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  const write = (data: Uint8Array) =>
+    btoa(String.fromCharCode(...data))
+      .replace(/\+/g, '-')
+      .replace(/\//g, '_')
+      .replace(/=+$/, '');
   const rewrite = (text: string) => {
     try {
       return write(Uint8Array.from(atob(text.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0)));
@@ -44,7 +60,9 @@ describe('base64url', () => {
     );
   });
 
-  it.each(['A', 'AB', 'AAAAA', 'AA==', 'A+/A', 'AA AA', 'AAAА', 'AAAA\n'])('%p: не base64url', (text) => expect(fromBase64url(text)).toBeNull());
+  it.each(['A', 'AB', 'AAAAA', 'AA==', 'A+/A', 'AA AA', 'AAAА', 'AAAA\n'])('%p: не base64url', (text) =>
+    expect(fromBase64url(text)).toBeNull(),
+  );
 });
 
 describe('замок', () => {

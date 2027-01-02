@@ -19,26 +19,26 @@ export function CrossingScreen() {
   const place = crossing(id);
   return (
     <View style={{ flex: 1, backgroundColor: theme.paper }}>
-    <Weave />
-    <ScrollView
-      role="main"
-      style={{ flex: 1 }}
-      contentInsetAdjustmentBehavior="never"
-      contentContainerStyle={{ paddingTop: insets.top + 8, paddingBottom: insets.bottom + 48, paddingHorizontal: gutter }}
-    >
-      <View style={{ width: '100%', maxWidth: 640, marginHorizontal: 'auto', gap: 16 }}>
-        {place ? (
-          <CrossingDetail place={place} onBack={leave} onOpen={(c) => router.push(`/crossing/${c.id}`)} />
-        ) : (
-          <View style={{ gap: 16 }}>
-            <IconButton icon="arrow-left" label="Назад" size={48} onPress={leave} />
-            <T v="title">Такого пункту немає</T>
-            <Says mood="worry">Можливо, посилання застаріло. Усі пункти є на екрані «Кордон».</Says>
-            <Button label="Показати всі пункти" onPress={() => router.replace('/border')} />
-          </View>
-        )}
-      </View>
-    </ScrollView>
+      <Weave />
+      <ScrollView
+        role="main"
+        style={{ flex: 1 }}
+        contentInsetAdjustmentBehavior="never"
+        contentContainerStyle={{ paddingTop: insets.top + 8, paddingBottom: insets.bottom + 48, paddingHorizontal: gutter }}
+      >
+        <View style={{ width: '100%', maxWidth: 640, marginHorizontal: 'auto', gap: 16 }}>
+          {place ? (
+            <CrossingDetail place={place} onBack={leave} onOpen={(c) => router.push(`/crossing/${c.id}`)} />
+          ) : (
+            <View style={{ gap: 16 }}>
+              <IconButton icon="arrow-left" label="Назад" size={48} onPress={leave} />
+              <T v="title">Такого пункту немає</T>
+              <Says mood="worry">Можливо, посилання застаріло. Усі пункти є на екрані «Кордон».</Says>
+              <Button label="Показати всі пункти" onPress={() => router.replace('/border')} />
+            </View>
+          )}
+        </View>
+      </ScrollView>
     </View>
   );
 }

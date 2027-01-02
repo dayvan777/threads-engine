@@ -12,8 +12,14 @@ type Answer = { granted: boolean; canAskAgain: boolean; accessPrivileges?: 'all'
 const read = ({ granted, canAskAgain, accessPrivileges }: Answer): PhotoAccess =>
   granted ? (accessPrivileges === 'limited' ? 'limited' : 'all') : canAskAgain ? 'ask' : 'denied';
 
-export const photoAccess = (): Promise<PhotoAccess> => media().getPermissionsAsync(false, ['photo']).then(read, () => 'denied');
-export const askPhotos = (): Promise<PhotoAccess> => media().requestPermissionsAsync(false, ['photo']).then(read, () => 'denied');
+export const photoAccess = (): Promise<PhotoAccess> =>
+  media()
+    .getPermissionsAsync(false, ['photo'])
+    .then(read, () => 'denied');
+export const askPhotos = (): Promise<PhotoAccess> =>
+  media()
+    .requestPermissionsAsync(false, ['photo'])
+    .then(read, () => 'denied');
 
 /**
  * Дає вибрати, які знімки видно застосунку. iOS не каже, коли вікно закрили, лише коли змінився сам вибір.

@@ -18,7 +18,8 @@ export function sayAnswer(o: Overview, day: Day, now: Day): Answer {
       line: `${word}. ${o.leaveBy === null ? 'Плануй виїзд якнайшвидше' : `Виїхати треба до ${dayMonth(o.leaveBy)}`}`,
     };
   }
-  if (o.until === null && o.why === 'passport') return { headline: 'З цим паспортом можна бути', number: 0, line: `${daysWord(0)}. Потрібен новий паспорт` };
+  if (o.until === null && o.why === 'passport')
+    return { headline: 'З цим паспортом можна бути', number: 0, line: `${daysWord(0)}. Потрібен новий паспорт` };
   if (o.until === null) {
     const wait = o.opensOn === null ? 0 : o.opensOn - day;
     return {
@@ -30,7 +31,10 @@ export function sayAnswer(o: Overview, day: Day, now: Day): Answer {
   const word = daysWord(o.days);
   if (o.inside) {
     const today = day === now;
-    const ends = o.days === 0 ? `. ${today ? 'Сьогодні' : dayMonth(day)} останній день` : `, до ${dayMonth(o.until)}${o.why === 'passport' ? ' через паспорт' : ''}`;
+    const ends =
+      o.days === 0
+        ? `. ${today ? 'Сьогодні' : dayMonth(day)} останній день`
+        : `, до ${dayMonth(o.until)}${o.why === 'passport' ? ' через паспорт' : ''}`;
     return {
       headline: today ? 'Можна лишатись ще' : `${dayMonth(day)} можна ${day < now ? 'було ' : ''}лишатись ще`,
       number: o.days,
@@ -52,7 +56,10 @@ export function sayShort(o: Overview): string {
 }
 
 const names = (list: readonly { name: string }[]) =>
-  list.map((p) => p.name).join(', ').replace(/, ([^,]*)$/, ' та $1');
+  list
+    .map((p) => p.name)
+    .join(', ')
+    .replace(/, ([^,]*)$/, ' та $1');
 
 /** Чого саме бракує одній людині. */
 function sayShortage(p: PersonCheck): string {
@@ -69,7 +76,10 @@ const leaving = (from: readonly CountryCode[], when: string) =>
 function sayLeave(people: readonly PersonCheck[]): string {
   const all = people.flatMap((p) => p.leave ?? []);
   const { by, now } = all.reduce((a, b) => (b.by < a.by ? b : a));
-  return leaving(all.map((x) => x.trip.country), now ? 'сьогодні' : `до ${dayMonth(by)}`);
+  return leaving(
+    all.map((x) => x.trip.country),
+    now ? 'сьогодні' : `до ${dayMonth(by)}`,
+  );
 }
 
 /** Умова до чисел, порахованих так, ніби звідти, де люди ще зараз, вони виїжджають сьогодні. */
@@ -84,7 +94,15 @@ export function sayPlan(check: PlanCheck): { title: string; line: string } {
     return { title: `Можна, якщо ${leave}`, line: `${names(who)}: ${leave}` };
   }
   const say =
-    why === 'days' ? (who.length === 1 ? sayShortage(check.people.find((p) => !p.ok)!) : 'не вистачає днів') : state === 'warn' ? 'перевір паспорт' : who.length > 1 ? 'паспорти не підходять' : 'паспорт не підходить';
+    why === 'days'
+      ? who.length === 1
+        ? sayShortage(check.people.find((p) => !p.ok)!)
+        : 'не вистачає днів'
+      : state === 'warn'
+        ? 'перевір паспорт'
+        : who.length > 1
+          ? 'паспорти не підходять'
+          : 'паспорт не підходить';
   const title =
     why === 'days'
       ? 'Не вистачає днів'
@@ -130,7 +148,8 @@ export function sayPerson(p: PersonCheck): string[] {
 export function sayRoom(rooms: readonly Room[], from: Day, people: number, there: readonly CountryCode[] = []): string {
   const [{ days: left, who, why }] = rooms;
   const group = people > 1;
-  if (rooms.every((r) => r.days === Infinity)) return `Обмеження немає, поки діє ${permitsOn(who, from)[0]?.kind === 'protection' ? 'захист' : 'посвідка'}`;
+  if (rooms.every((r) => r.days === Infinity))
+    return `Обмеження немає, поки діє ${permitsOn(who, from)[0]?.kind === 'protection' ? 'захист' : 'посвідка'}`;
   if (why === 'passport') {
     if (left === 0) return group ? `${who.name}: потрібен новий паспорт` : 'Потрібен новий паспорт';
     const last = dayMonth(from + left - 1);
@@ -138,7 +157,9 @@ export function sayRoom(rooms: readonly Room[], from: Day, people: number, there
   }
   const only = sayIfLeft(there);
   if (!group) return `Під датою: скільки днів можна бути${only}`;
-  return left < LIMIT ? `Під датою: скільки днів можна${only}. Найменше має ${who.name}` : `Під датою: скільки днів можна бути разом${only}`;
+  return left < LIMIT
+    ? `Під датою: скільки днів можна${only}. Найменше має ${who.name}`
+    : `Під датою: скільки днів можна бути разом${only}`;
 }
 
 /** Заради меншої різниці чекати не варто. */

@@ -35,7 +35,12 @@ describe('нова поїздка', () => {
     chosen('checkbox', 'Андрій').toBeChecked();
     await tap(/^29 грудня 2026/);
     await tap('Зберегти поїздку');
-    expect(useStore.getState().trips.at(-1)).toMatchObject({ country: 'CZ', start: '2026-12-27', end: '2026-12-29', travelerIds: ['olena', 'andrii'] });
+    expect(useStore.getState().trips.at(-1)).toMatchObject({
+      country: 'CZ',
+      start: '2026-12-27',
+      end: '2026-12-29',
+      travelerIds: ['olena', 'andrii'],
+    });
     expect(useStore.getState().drafts.trip).toBeUndefined();
   });
 

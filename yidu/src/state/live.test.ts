@@ -31,7 +31,14 @@ describe('що варто оновити', () => {
 
 describe('черги зі слів людей', () => {
   const asking = jest.mocked(fetchCommunity);
-  const said = (minutes: number, people: number): CommunityReading => ({ crossingId: 'krakivets-korczowa', mode: 'bus', direction: 'out', minutes, people, at: NOW });
+  const said = (minutes: number, people: number): CommunityReading => ({
+    crossingId: 'krakivets-korczowa',
+    mode: 'bus',
+    direction: 'out',
+    minutes,
+    people,
+    at: NOW,
+  });
   const heard = () => useLive.getState().readings.map((r) => `${r.source} ${r.minutes} ${r.people}`);
   beforeEach(() => {
     jest.useFakeTimers({ now: NOW });
@@ -40,7 +47,7 @@ describe('черги зі слів людей', () => {
   });
   afterEach(() => jest.useRealTimers());
 
-  it('питає про них без жодного ключа, але не частіше, ніж раз на п\'ять хвилин', async () => {
+  it("питає про них без жодного ключа, але не частіше, ніж раз на п'ять хвилин", async () => {
     asking.mockResolvedValue([said(40, 3)]);
     await refreshLive('bus', 'out');
     expect(asking).toHaveBeenCalledWith('bus', 'out');
@@ -53,7 +60,10 @@ describe('черги зі слів людей', () => {
   });
 
   it('нова відповідь замінює стару, а мовчання лишає її на місці', async () => {
-    asking.mockResolvedValueOnce([said(40, 3)]).mockRejectedValueOnce(new Error('down')).mockResolvedValueOnce([]);
+    asking
+      .mockResolvedValueOnce([said(40, 3)])
+      .mockRejectedValueOnce(new Error('down'))
+      .mockResolvedValueOnce([]);
     await refreshLive('bus', 'out');
     jest.setSystemTime(NOW + 5 * MINUTE);
     await refreshLive('bus', 'out');
@@ -89,7 +99,9 @@ describe('живі черги', () => {
   const SLOVAKIA = '/border/1/3/';
   const pl = (wait_min: number): Page => ({ points: [{ name: 'Краківець', wait_min, age_min: 5 }] });
   const sk = (wait_min: number): Page => ({ points: [{ name: 'Ужгород', wait_min, age_min: 5 }] });
-  const soap = (hours: string): Page => ({ text: `<x><czas_osobowe_wyjazd>${hours}</czas_osobowe_wyjazd><czas_autokary_wyjazd>${hours}</czas_autokary_wyjazd></x>` });
+  const soap = (hours: string): Page => ({
+    text: `<x><czas_osobowe_wyjazd>${hours}</czas_osobowe_wyjazd><czas_autokary_wyjazd>${hours}</czas_autokary_wyjazd></x>`,
+  });
   const down: Page = { status: 500 };
 
   let asked: string[] = [];
@@ -125,7 +137,7 @@ describe('живі черги', () => {
     expect(problem()).toBeNull();
   });
 
-  it('за п\'ять хвилин перепитує лише ту країну, яка мовчала', async () => {
+  it("за п'ять хвилин перепитує лише ту країну, яка мовчала", async () => {
     answer = (url) => (url.includes(POLAND) ? down : url.includes(SLOVAKIA) ? sk(200) : {});
     await refreshLive('car', 'out');
     asked = [];
@@ -165,7 +177,7 @@ describe('живі черги', () => {
     expect(useLive.getState()).toMatchObject({ problem: null, polishDown: true, loading: false });
   });
 
-  it('польський сервіс віддав сторінку помилки: старі показання лишаються, питає знову за п\'ять хвилин', async () => {
+  it("польський сервіс віддав сторінку помилки: старі показання лишаються, питає знову за п'ять хвилин", async () => {
     await setLiveKey(null);
     answer = () => soap('1');
     await refreshLive('car', 'in');

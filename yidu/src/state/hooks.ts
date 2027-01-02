@@ -31,5 +31,4 @@ export function useNow(stepMs: number): number {
 
 const nobody: Traveler = { id: '', name: '', child: false, status: { kind: 'visaFree' }, passport: {} };
 
-export const useActive = (): Traveler =>
-  useStore((s) => s.travelers.find((t) => t.id === s.activeId) ?? s.travelers[0] ?? nobody);
+export const useActive = (): Traveler => useStore((s) => s.travelers.find((t) => t.id === s.activeId) ?? s.travelers[0] ?? nobody);

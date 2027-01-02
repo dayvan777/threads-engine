@@ -34,7 +34,15 @@ export function People({ colors, today }: { colors: FieldColors; today: Day }) {
             accessibilityRole="tab"
             aria-selected={on}
             accessibilityLabel={`${person.name}: ${sayShort(o)}`}
-            patch={{ face: on ? tag.face : colors.chip, edge: on ? tag.edge : colors.chipEdge, seam: on ? tag.seam : colors.ink, radius: radius.m, thick: 4, inset: 4, plain: !on }}
+            patch={{
+              face: on ? tag.face : colors.chip,
+              edge: on ? tag.edge : colors.chipEdge,
+              seam: on ? tag.seam : colors.ink,
+              radius: radius.m,
+              thick: 4,
+              inset: 4,
+              plain: !on,
+            }}
             face={{ height: HIT - 4, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', gap: 8 }}
           >
             <T v="smallStrong" color={on ? tag.ink : colors.ink} maxFontSizeMultiplier={1.2}>

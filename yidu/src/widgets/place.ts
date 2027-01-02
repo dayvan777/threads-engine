@@ -19,11 +19,33 @@ export type Family = 'systemSmall' | 'systemMedium' | 'accessoryCircular' | 'acc
 type Edge = 0 | 0.5 | 1;
 type Spot = { ax: Edge; ay: Edge; x: number; y: number; fill: string; opacity?: number };
 /** Рядок тексту або шар малюнка: одна літера шрифту YiduFelt. `y` це верх рядка. */
-export type Sign = Spot & { kind: 'sign'; text: string; font: string; size: number; /** Яким краєм рядок стоїть на своїй точці. */ align: Edge };
+export type Sign = Spot & {
+  kind: 'sign';
+  text: string;
+  font: string;
+  size: number;
+  /** Яким краєм рядок стоїть на своїй точці. */ align: Edge;
+};
 /** Клаптик. Без ширини чи висоти тягнеться до протилежного краю, `right` і `bottom` це поля з того боку. */
-export type Patch = Spot & { kind: 'patch'; w?: number; h?: number; right?: number; bottom?: number; radius?: number; /** Лише шов уздовж краю. */ seam?: boolean };
+export type Patch = Spot & {
+  kind: 'patch';
+  w?: number;
+  h?: number;
+  right?: number;
+  bottom?: number;
+  radius?: number;
+  /** Лише шов уздовж краю. */ seam?: boolean;
+};
 /** Час, який іде сам. */
-export type Clock = Spot & { kind: 'clock'; from: number; font: string; size: number; w: number; align: 0 | 1; /** Видно лише останню цифру: так парує чай. */ last?: boolean };
+export type Clock = Spot & {
+  kind: 'clock';
+  from: number;
+  font: string;
+  size: number;
+  w: number;
+  align: 0 | 1;
+  /** Видно лише останню цифру: так парує чай. */ last?: boolean;
+};
 /** Смуга, яка заповнюється сама. */
 export type Bar = Spot & { kind: 'bar'; from: number; to: number; right: number; h: number };
 export type Layer = Sign | Patch | Clock | Bar;
@@ -44,7 +66,12 @@ export type Scene = {
 };
 
 /** Незмінне разом із людиною: чи є «Плюс», її вишивка, розмір екрана. */
-export type Kit = { plus: boolean; cloth: Cloth; /** Малий віджет цього iPhone відносно 170 точок. */ k: number; /** Круглий на заблокованому екрані, у точках. */ lock: number };
+export type Kit = {
+  plus: boolean;
+  cloth: Cloth;
+  /** Малий віджет цього iPhone відносно 170 точок. */ k: number;
+  /** Круглий на заблокованому екрані, у точках. */ lock: number;
+};
 export type DaysProps = WidgetProps & Kit;
 
 export type DaysEnv = {
@@ -95,32 +122,93 @@ export function painter(t: Tables) {
   /** Усе, чим малюємо, у кольорах однієї шкірки. Без шкірки лишається один колір системи. */
   const brush = (skin: Skin | null) => {
     const color = (role: string) => (skin ? (skin[role as `#${string}`] ?? role) : 'primary');
-    const spot = ({ ax = 0, ay = 0, opacity }: Place, x: number, y: number, role: string): Spot => ({ ax, ay, x, y, fill: color(role), ...(opacity === undefined || opacity === 1 ? {} : { opacity }) });
+    const spot = ({ ax = 0, ay = 0, opacity }: Place, x: number, y: number, role: string): Spot => ({
+      ax,
+      ay,
+      x,
+      y,
+      fill: color(role),
+      ...(opacity === undefined || opacity === 1 ? {} : { opacity }),
+    });
 
-    const text = (words: string, x: number, y: number, size: number, role: string, { bold = true, max = 0, align = 0 as Edge, ...at }: Place & { bold?: boolean; max?: number; align?: Edge } = {}): Layer[] => {
+    const text = (
+      words: string,
+      x: number,
+      y: number,
+      size: number,
+      role: string,
+      { bold = true, max = 0, align = 0 as Edge, ...at }: Place & { bold?: boolean; max?: number; align?: Edge } = {},
+    ): Layer[] => {
       if (!words) return [];
       const font = bold ? BOLD : TEXT;
       let line = words;
       // Дрібніше за 11 не читається: далі рядок коротшає, а не меншає.
-      while (max && line.length > 2 && widthOf(line, font, Math.min(size, 11)) > max) line = `${line.replace('…', '').slice(0, -1).trimEnd()}…`;
+      while (max && line.length > 2 && widthOf(line, font, Math.min(size, 11)) > max)
+        line = `${line.replace('…', '').slice(0, -1).trimEnd()}…`;
       const fits = max ? Math.min(size, max / widthOf(line, font, 1)) : size;
       // Стиснутий рядок лишається посередині свого місця.
-      return [{ kind: 'sign', ...spot({ ...at, opacity: at.opacity ?? (!skin && role === 'sub' ? 0.7 : 1) }, x, y + (size - fits) * 0.63, role), text: line, font, size: fits, align }];
+      return [
+        {
+          kind: 'sign',
+          ...spot({ ...at, opacity: at.opacity ?? (!skin && role === 'sub' ? 0.7 : 1) }, x, y + (size - fits) * 0.63, role),
+          text: line,
+          font,
+          size: fits,
+          align,
+        },
+      ];
     };
     /** Малюнок цілком: `size` це його висота. */
     const picture = (name: string, x: number, y: number, size: number, { opacity = 1, ...at }: Place = {}): Layer[] =>
-      t.glyphs.pictures[name][1].map(([ch, role, own = 1]) => ({ kind: 'sign', ...spot({ ...at, opacity: own * opacity }, x, y, role), text: ch, font: FELT, size, align: 0 }));
-    const glyph = (chars: string, x: number, y: number, size: number, role: string, at: Place & { align?: Edge } = {}): Layer => ({ kind: 'sign', ...spot(at, x, y, role), text: chars, font: FELT, size, align: at.align ?? 0 });
-    const patch = (x: number, y: number, role: string, { w, h, right, bottom, radius, seam, ...at }: Place & Partial<Pick<Patch, 'w' | 'h' | 'right' | 'bottom' | 'radius' | 'seam'>> = {}): Layer => ({ kind: 'patch', ...spot(at, x, y, role), w, h, right, bottom, radius, seam });
+      t.glyphs.pictures[name][1].map(([ch, role, own = 1]) => ({
+        kind: 'sign',
+        ...spot({ ...at, opacity: own * opacity }, x, y, role),
+        text: ch,
+        font: FELT,
+        size,
+        align: 0,
+      }));
+    const glyph = (chars: string, x: number, y: number, size: number, role: string, at: Place & { align?: Edge } = {}): Layer => ({
+      kind: 'sign',
+      ...spot(at, x, y, role),
+      text: chars,
+      font: FELT,
+      size,
+      align: at.align ?? 0,
+    });
+    const patch = (
+      x: number,
+      y: number,
+      role: string,
+      { w, h, right, bottom, radius, seam, ...at }: Place & Partial<Pick<Patch, 'w' | 'h' | 'right' | 'bottom' | 'radius' | 'seam'>> = {},
+    ): Layer => ({ kind: 'patch', ...spot(at, x, y, role), w, h, right, bottom, radius, seam });
 
     /** Число хрестиком: тінь на тканині, тканина, нижня і верхня нитка. */
-    const stitched = (chars: string, x: number, y: number, cell: number, { align = 0 as Edge, ...at }: Place & { align?: Edge } = {}): Layer[] => {
+    const stitched = (
+      chars: string,
+      x: number,
+      y: number,
+      cell: number,
+      { align = 0 as Edge, ...at }: Place & { align?: Edge } = {},
+    ): Layer[] => {
       const size = cell * 17;
       // Після останньої цифри лишаються дві порожні клітинки: зсуваємо, щоб число стояло рівно.
       const left = x + align * 2 * cell;
-      const thread = (style: string, role: string, opacity: number, dy = 0): Layer => ({ kind: 'sign', ...spot({ ...at, opacity }, left, y + dy, role), text: chars, font: `YiduStitch-${style}`, size, align });
+      const thread = (style: string, role: string, opacity: number, dy = 0): Layer => ({
+        kind: 'sign',
+        ...spot({ ...at, opacity }, left, y + dy, role),
+        text: chars,
+        font: `YiduStitch-${style}`,
+        size,
+        align,
+      });
       return skin
-        ? [thread('Cloth', 'under', 1, cell * THREAD), thread('Cloth', 'threadBack', 0.7), thread('Back', 'threadBack', 1), thread('Front', 'thread', 1)]
+        ? [
+            thread('Cloth', 'under', 1, cell * THREAD),
+            thread('Cloth', 'threadBack', 0.7),
+            thread('Back', 'threadBack', 1),
+            thread('Front', 'thread', 1),
+          ]
         : [thread('Cloth', 'thread', 0.45), thread('Back', 'thread', 0.8), thread('Front', 'thread', 1)];
     };
     return { text, picture, glyph, patch, stitched, color };
@@ -136,12 +224,21 @@ export function painter(t: Tables) {
   const klekFor = { go: 'happy', warn: 'ok', stop: 'worry', neutral: 'ok' };
   /** Середина сонця: опускається разом із днями і в нуль ховається за пагорби. Крива та сама, що й у застосунку. */
   const sunAt = (left: number) => 98 - Math.min(1, Math.max(0, left / 90)) ** 0.3 * 53;
-  const klek = (b: Brush, mood: string, x: number, bottom: number, size: number, at: Place): Layer[] => [...b.picture('klek', x, bottom - size, size, at), ...b.picture(mood, x, bottom - size, size, at)];
-  const road = (b: Brush, h = ROAD): Layer[] => [b.patch(0, -h, 'road', { ay: 1, right: 0, h }), b.patch(0, -h - 0.7, 'roadEdge', { ay: 1, right: 0, h: 1.4 })];
+  const klek = (b: Brush, mood: string, x: number, bottom: number, size: number, at: Place): Layer[] => [
+    ...b.picture('klek', x, bottom - size, size, at),
+    ...b.picture(mood, x, bottom - size, size, at),
+  ];
+  const road = (b: Brush, h = ROAD): Layer[] => [
+    b.patch(0, -h, 'road', { ay: 1, right: 0, h }),
+    b.patch(0, -h - 0.7, 'roadEdge', { ay: 1, right: 0, h: 1.4 }),
+  ];
   /** Дев'яносто днів хрестиками: вишиті вже використано. */
   const strip = (b: Brush, used: number, x: number, y: number, cell: number, at: Place = {}): Layer[] => {
     const sewn = Array.from({ length: 30 }, (_, i) => Math.min(3, Math.max(0, used - i * 3)));
-    return [b.glyph(sewn.map((n) => 'abcd'[n]).join(''), x, y, cell * 3, 'strip', { ...at, opacity: 0.55 }), b.glyph(sewn.join(''), x, y, cell * 3, 'stripUsed', at)];
+    return [
+      b.glyph(sewn.map((n) => 'abcd'[n]).join(''), x, y, cell * 3, 'strip', { ...at, opacity: 0.55 }),
+      b.glyph(sewn.join(''), x, y, cell * 3, 'stripUsed', at),
+    ];
   };
 
   const one = (layers: Layer[]): Cell[][] => [[{ layers }]];
@@ -229,7 +326,12 @@ export function painter(t: Tables) {
   const cloth1 = (skin: Skin, c: Cloth, f: Face, wide: boolean): Layer[] => {
     const b = brush(skin);
     const pattern = band(b, c, 44, 12);
-    if (f.state === 'neutral') return [...pattern, ...wrap(f.headline, BOLD, 17, wide ? 300 : 142).flatMap((row, i) => b.text(row, 14, 12 + i * 20, 17, 'ink')), ...b.text(f.line, 14, wide ? 36 : 56, 14, 'sub', { bold: false })];
+    if (f.state === 'neutral')
+      return [
+        ...pattern,
+        ...wrap(f.headline, BOLD, 17, wide ? 300 : 142).flatMap((row, i) => b.text(row, 14, 12 + i * 20, 17, 'ink')),
+        ...b.text(f.line, 14, wide ? 36 : 56, 14, 'sub', { bold: false }),
+      ];
     return [
       ...pattern,
       ...answer(b, f, f.name ? { top: 8, cell: 2.7, room: 130 } : { top: 10, cell: 2.9, room: 130 }),
@@ -241,12 +343,18 @@ export function painter(t: Tables) {
   /** Без кольорів: число, слова і смужка днів. */
   const plain1 = (f: Face, wide: boolean): Layer[] => {
     const b = brush(null);
-    if (!f.number) return [...wrap(f.headline, BOLD, 17, wide ? 300 : 142).flatMap((row, i) => b.text(row, 14, 12 + i * 20, 17, 'ink')), ...b.text(f.line, 14, -30, 14, 'sub', { ay: 1, bold: false })];
+    if (!f.number)
+      return [
+        ...wrap(f.headline, BOLD, 17, wide ? 300 : 142).flatMap((row, i) => b.text(row, 14, 12 + i * 20, 17, 'ink')),
+        ...b.text(f.line, 14, -30, 14, 'sub', { ay: 1, bold: false }),
+      ];
     return [
       ...answer(b, f, { room: 142 }),
       ...b.text(f.line, 14, -52, 14, 'ink', { ay: 1, max: 142 }),
       ...strip(b, f.used, 14, -28, 4.7, { ay: 1 }),
-      ...(wide && f.next ? [...b.text(f.next.title, 196, 10, 16, 'ink', { max: 150 }), ...b.text(f.next.line, 196, 30, 13, 'sub', { bold: false, max: 150 })] : []),
+      ...(wide && f.next
+        ? [...b.text(f.next.title, 196, 10, 16, 'ink', { max: 150 }), ...b.text(f.next.line, 196, 30, 13, 'sub', { bold: false, max: 150 })]
+        : []),
       ...(wide ? b.text(`Використано ${f.used} з 90`, 196, -52, 14, 'ink', { ay: 1, max: 150 }) : []),
     ];
   };
@@ -275,7 +383,17 @@ export function painter(t: Tables) {
       const seam = b.patch(4, 4, 'farSeam', { right: 4, bottom: 4, radius: 13, seam: true, opacity: skin ? 0.8 : 0.4 });
       const ground = b.patch(0, 0, 'sky', { right: 0, bottom: 0, opacity: skin ? 1 : 0.14 });
       const cell = cellFor(number, high ? 2.2 : 1.75, room);
-      if (!number) return { radius: 17, edge: skin?.chipEdge, layers: [ground, seam, ...b.text(f.name, 0, high ? 16 : 12, high ? 15 : 13, 'ink', { ax: 0.5, align: 0.5, max: room + 6 }), ...b.text(f.line, 0, high ? 40 : 32, 12, 'sub', { ax: 0.5, align: 0.5, bold: false, max: room + 6 })] };
+      if (!number)
+        return {
+          radius: 17,
+          edge: skin?.chipEdge,
+          layers: [
+            ground,
+            seam,
+            ...b.text(f.name, 0, high ? 16 : 12, high ? 15 : 13, 'ink', { ax: 0.5, align: 0.5, max: room + 6 }),
+            ...b.text(f.line, 0, high ? 40 : 32, 12, 'sub', { ax: 0.5, align: 0.5, bold: false, max: room + 6 }),
+          ],
+        };
       return {
         radius: 17,
         edge: skin?.chipEdge,
@@ -286,7 +404,9 @@ export function painter(t: Tables) {
               ...(c ? [] : [seam]),
               ...b.text(f.name, 0, 11, 15, 'ink', { ax: 0.5, align: 0.5, max: room + 6 }),
               ...b.stitched(number, 0, 34 + (2.2 - cell) * 8.5, cell, { ax: 0.5, align: 0.5 }),
-              ...(c ? b.text(f.brief, 0, 76, 13, 'sub', { ax: 0.5, align: 0.5, bold: false, max: room + 8 }) : b.text(f.brief, 0, -28 + 5, 13, skin ? 'onRoad' : 'sub', { ax: 0.5, ay: 1, align: 0.5, max: room + 8 })),
+              ...(c
+                ? b.text(f.brief, 0, 76, 13, 'sub', { ax: 0.5, align: 0.5, bold: false, max: room + 8 })
+                : b.text(f.brief, 0, -28 + 5, 13, skin ? 'onRoad' : 'sub', { ax: 0.5, ay: 1, align: 0.5, max: room + 8 })),
             ]
           : [
               ground,
@@ -299,7 +419,15 @@ export function painter(t: Tables) {
     const cells = shown.map(face);
     if (more) {
       const b = brush(skinOf('neutral'));
-      cells.push({ radius: 17, edge: skinOf('neutral')?.chipEdge, layers: [b.patch(0, 0, 'sky', { right: 0, bottom: 0, opacity: skinOf('neutral') ? 1 : 0.14 }), b.patch(4, 4, 'farSeam', { right: 4, bottom: 4, radius: 13, seam: true }), ...b.text(`і ще ${more}`, 0, -9, 15, 'ink', { ax: 0.5, ay: 0.5, align: 0.5 })] });
+      cells.push({
+        radius: 17,
+        edge: skinOf('neutral')?.chipEdge,
+        layers: [
+          b.patch(0, 0, 'sky', { right: 0, bottom: 0, opacity: skinOf('neutral') ? 1 : 0.14 }),
+          b.patch(4, 4, 'farSeam', { right: 4, bottom: 4, radius: 13, seam: true }),
+          ...b.text(`і ще ${more}`, 0, -9, 15, 'ink', { ax: 0.5, ay: 0.5, align: 0.5 }),
+        ],
+      });
     }
     return Array.from({ length: rows }, (_, r) => cells.slice(r * per, (r + 1) * per)).filter((row) => row.length > 0);
   };
@@ -316,7 +444,20 @@ export function painter(t: Tables) {
       b.glyph(t.glyphs.ring[29], 0, -36, 72, 'ink', { ...at, opacity: 0.35 }),
       ...(lit ? [b.glyph(t.glyphs.ring[lit - 1], 0, -36, 72, 'ink', at)] : []),
       ...(number
-        ? [{ kind: 'sign' as const, ax: 0.5 as const, ay: 0.5 as const, x: cell, y: -cell * 8.5 - (named ? 6 : 0), fill: 'primary', text: number, font: 'YiduStitch-Cloth', size: cell * 17, align: 0.5 as const }]
+        ? [
+            {
+              kind: 'sign' as const,
+              ax: 0.5 as const,
+              ay: 0.5 as const,
+              x: cell,
+              y: -cell * 8.5 - (named ? 6 : 0),
+              fill: 'primary',
+              text: number,
+              font: 'YiduStitch-Cloth',
+              size: cell * 17,
+              align: 0.5 as const,
+            },
+          ]
         : b.text('Їду', 0, -11, 17, 'ink', at)),
       ...(number && named ? b.text(f.name, 0, 5, 11, 'ink', { ...at, max: 42 }) : []),
     ];
@@ -324,7 +465,11 @@ export function painter(t: Tables) {
 
   const plate = (f: Face): Layer[] => {
     const b = brush(null);
-    if (!f.number) return [...wrap(f.headline, BOLD, 15, 150).flatMap((row, i) => b.text(row, 0, 4 + i * 18, 15, 'ink')), ...b.text(f.lock, 0, 46, 14, 'sub', { bold: false })];
+    if (!f.number)
+      return [
+        ...wrap(f.headline, BOLD, 15, 150).flatMap((row, i) => b.text(row, 0, 4 + i * 18, 15, 'ink')),
+        ...b.text(f.lock, 0, 46, 14, 'sub', { bold: false }),
+      ];
     const number = still(f.number);
     const cell = cellFor(number, 1.8, 74);
     const x = cellsOf(number) * cell + 8;
@@ -340,7 +485,10 @@ export function painter(t: Tables) {
     const b = brush(null);
     const { shown, more } = crowd(people, 3);
     return [
-      ...shown.flatMap((f, i) => [...b.text(f.name, 0, 2 + i * 23, 16, 'ink', { max: 104 }), ...b.text(f.number || '…', 0, 2 + i * 23, 16, 'ink', { ax: 1, align: 1 })]),
+      ...shown.flatMap((f, i) => [
+        ...b.text(f.name, 0, 2 + i * 23, 16, 'ink', { max: 104 }),
+        ...b.text(f.number || '…', 0, 2 + i * 23, 16, 'ink', { ax: 1, align: 1 }),
+      ]),
       ...(more ? b.text(`і ще ${more}`, 0, 48, 14, 'sub', { bold: false }) : []),
     ];
   };
@@ -352,11 +500,19 @@ export function painter(t: Tables) {
     const grow = (l: Layer): Layer => {
       const at = { x: l.x * k, y: l.y * k };
       if (l.kind === 'sign') return { ...l, ...at, size: l.size * k };
-      if (l.kind === 'patch') return { ...l, ...at, w: by(l.w), h: by(l.h), right: by(l.right), bottom: by(l.bottom), radius: by(l.radius) };
+      if (l.kind === 'patch')
+        return { ...l, ...at, w: by(l.w), h: by(l.h), right: by(l.right), bottom: by(l.bottom), radius: by(l.radius) };
       if (l.kind === 'clock') return { ...l, ...at, size: l.size * k, w: l.w * k };
       return { ...l, ...at, right: l.right * k, h: l.h * k };
     };
-    return { ...scene, pad: by(scene.pad), gap: by(scene.gap), w: by(scene.w), h: by(scene.h), rows: scene.rows.map((row) => row.map((cell) => ({ ...cell, radius: by(cell.radius), layers: cell.layers.map(grow) }))) };
+    return {
+      ...scene,
+      pad: by(scene.pad),
+      gap: by(scene.gap),
+      w: by(scene.w),
+      h: by(scene.h),
+      rows: scene.rows.map((row) => row.map((cell) => ({ ...cell, radius: by(cell.radius), layers: cell.layers.map(grow) }))),
+    };
   };
 
   const days = (props: DaysProps, env: DaysEnv): Scene => {
@@ -371,7 +527,13 @@ export function painter(t: Tables) {
     const scheme = look === 'night' ? 'night' : env.dark ? 'dark' : 'light';
     const base = { said, url };
 
-    if (env.family === 'accessoryInline') return { ...base, sky: '', rows: [], said: together ? people.map((p) => `${p.name} ${p.number}`).join(', ') : f.name ? `${f.name}: ${f.short}` : f.short };
+    if (env.family === 'accessoryInline')
+      return {
+        ...base,
+        sky: '',
+        rows: [],
+        said: together ? people.map((p) => `${p.name} ${p.number}`).join(', ') : f.name ? `${f.name}: ${f.short}` : f.short,
+      };
     if (env.family === 'accessoryCircular') {
       const least = together ? [...people].sort((a, b) => a.left - b.left)[0] : f;
       return grown({ ...base, sky: '', rows: one(circle(least, together || f.name !== '')) }, lock / 72);
@@ -380,16 +542,49 @@ export function painter(t: Tables) {
 
     const wide = env.family === 'systemMedium';
     const linen = cloth[env.dark ? 'dark' : 'light'];
-    const clothSkin = (mood: Mood): Skin => ({ ...t.skins.light[mood], sky: linen, ink: t.clothInk, sub: '#5A4C44', chip: linen, chipEdge: '#CDBFA6', farSeam: cloth.main, ...t.cloth[mood], under: '#D8CBB6', main: cloth.main, second: cloth.second, shade: '#B9A77F', strip: '#A99A86', stripUsed: cloth.main }) as Skin;
+    const clothSkin = (mood: Mood): Skin =>
+      ({
+        ...t.skins.light[mood],
+        sky: linen,
+        ink: t.clothInk,
+        sub: '#5A4C44',
+        chip: linen,
+        chipEdge: '#CDBFA6',
+        farSeam: cloth.main,
+        ...t.cloth[mood],
+        under: '#D8CBB6',
+        main: cloth.main,
+        second: cloth.second,
+        shade: '#B9A77F',
+        strip: '#A99A86',
+        stripUsed: cloth.main,
+      }) as Skin;
     const skinOf = (mood: Mood): Skin => {
       if (look === 'cloth') return clothSkin(mood);
       const skin = t.skins[scheme][mood];
-      return { ...skin, strip: skin.threadBack, stripUsed: mood === 'warn' && !env.dark && look !== 'night' ? skin.thread : skin.used } as Skin;
+      return {
+        ...skin,
+        strip: skin.threadBack,
+        stripUsed: mood === 'warn' && !env.dark && look !== 'night' ? skin.thread : skin.used,
+      } as Skin;
     };
-    if (together) return grown({ ...base, sky: env.plain ? '' : look === 'cloth' ? '#CDBFA6' : t.paper[scheme], pad: 9, gap: 7, rows: quilt(people, wide, env.plain ? () => null : skinOf, look === 'cloth' && !env.plain ? cloth : null) }, k);
+    if (together)
+      return grown(
+        {
+          ...base,
+          sky: env.plain ? '' : look === 'cloth' ? '#CDBFA6' : t.paper[scheme],
+          pad: 9,
+          gap: 7,
+          rows: quilt(people, wide, env.plain ? () => null : skinOf, look === 'cloth' && !env.plain ? cloth : null),
+        },
+        k,
+      );
     if (env.plain) return grown({ ...base, sky: '', rows: one(plain1(f, wide)) }, k);
     const skin = skinOf(f.state);
-    return grown({ ...base, sky: skin.sky, rows: one(look === 'cloth' ? cloth1(skin, cloth, f, wide) : road1(skin, f, wide, look === 'night')) }, k);
+    return grown(
+      { ...base, sky: skin.sky, rows: one(look === 'cloth' ? cloth1(skin, cloth, f, wide) : road1(skin, f, wide, look === 'night')) },
+      k,
+    );
   };
 
   // ─── Черга ────────────────────────────────────────────────────────────
@@ -397,8 +592,26 @@ export function painter(t: Tables) {
   const TICK = 'YiduStitch-';
   /** Час хрестиком: цифри однієї ширини, місця вистачає і на «9:59:59», тож нічого не стрибає. */
   const ticking = (b: Brush, from: number, x: number, y: number, cell: number, at: Place = {}): Layer[] => {
-    const clock = (style: string, role: string, opacity: number, dy = 0): Layer => ({ kind: 'clock', ax: at.ax ?? 0, ay: at.ay ?? 0, x, y: y + dy, fill: b.color(role), ...(opacity === 1 ? {} : { opacity }), from, font: TICK + style, size: cell * 17, w: 107 * cell, align: 0 });
-    return [clock('Cloth', 'under', 1, cell * THREAD), clock('Cloth', 'threadBack', 0.7), clock('Back', 'threadBack', 1), clock('Front', 'thread', 1)];
+    const clock = (style: string, role: string, opacity: number, dy = 0): Layer => ({
+      kind: 'clock',
+      ax: at.ax ?? 0,
+      ay: at.ay ?? 0,
+      x,
+      y: y + dy,
+      fill: b.color(role),
+      ...(opacity === 1 ? {} : { opacity }),
+      from,
+      font: TICK + style,
+      size: cell * 17,
+      w: 107 * cell,
+      align: 0,
+    });
+    return [
+      clock('Cloth', 'under', 1, cell * THREAD),
+      clock('Cloth', 'threadBack', 0.7),
+      clock('Back', 'threadBack', 1),
+      clock('Front', 'thread', 1),
+    ];
   };
   /** Склянки чаю: одна поки черга коротка, три коли довша за три години. Повні парують. */
   const tea = (b: Brush, level: Verdict, from: number, x: number, y: number, size: number, at: Place): Layer[] =>
@@ -407,7 +620,25 @@ export function painter(t: Tables) {
       const left = x + i * size * 0.72;
       return [
         ...b.picture(full ? 'tea' : 'cup', left, y, size, { ...at, opacity: full ? 1 : 0.24 }),
-        ...(full ? [{ kind: 'clock' as const, ax: at.ax ?? 0, ay: at.ay ?? 0, x: left + size * 0.06, y: y - size * 0.34, fill: b.color('ink'), opacity: 0.75, from, font: 'YiduSteam', size: size * 0.36, w: size * 0.48, align: 1 as const, last: true }] : []),
+        ...(full
+          ? [
+              {
+                kind: 'clock' as const,
+                ax: at.ax ?? 0,
+                ay: at.ay ?? 0,
+                x: left + size * 0.06,
+                y: y - size * 0.34,
+                fill: b.color('ink'),
+                opacity: 0.75,
+                from,
+                font: 'YiduSteam',
+                size: size * 0.36,
+                w: size * 0.48,
+                align: 1 as const,
+                last: true,
+              },
+            ]
+          : []),
       ];
     });
   /** Дорога до шлагбаума: стібки пришиваються самі, поки черга рухається. */
@@ -417,7 +648,22 @@ export function painter(t: Tables) {
     const [left, right] = [side + 58, side + 74];
     return [
       b.patch(left, y, 'onRoad', { ...at, right, h: 3, opacity: 0.32 }),
-      ...(q.endsAt ? [{ kind: 'bar' as const, ax: 0 as const, ay: 1 as const, x: left, y, fill: b.color('used'), from: q.startedAt, to: q.endsAt, right, h: 3 }] : []),
+      ...(q.endsAt
+        ? [
+            {
+              kind: 'bar' as const,
+              ax: 0 as const,
+              ay: 1 as const,
+              x: left,
+              y,
+              fill: b.color('used'),
+              from: q.startedAt,
+              to: q.endsAt,
+              right,
+              h: 3,
+            },
+          ]
+        : []),
       // Проміжки кольору дороги ділять суцільну смугу на стібки.
       b.glyph(t.glyphs.patterns.gap[0].repeat(40), left, y - 0.5, 4, 'road', at),
       ...b.picture(q.mode, side + 6, -bottom - (q.mode === 'foot' ? 45 : 35), q.mode === 'foot' ? 45 : 34, at),
@@ -457,15 +703,38 @@ export function painter(t: Tables) {
         rows: one([...b.text(q.place, 10, 7, 14, 'ink', { max: 140 }), ...ticking(b, q.startedAt, 10, 29, 1.4)]),
       },
       lead: { ...base, sky: '', w: 30, h: 22, rows: one(i.picture(q.mode, 0, 0, 22)) },
-      trail: { ...base, said: '', sky: '', w: 56, h: 20, rows: one([{ kind: 'clock', ax: 1, ay: 0, x: -56, y: 0, fill: i.color('thread'), from: q.startedAt, font: BOLD, size: 15, w: 56, align: 1 }]) },
-      leading: { ...base, said: '', sky: '', w: 110, h: 40, rows: one([...i.text(q.place, 6, 2, 15, 'ink', { max: 100 }), ...i.text(q.since, 6, 21, 13, 'sub', { bold: false })]) },
+      trail: {
+        ...base,
+        said: '',
+        sky: '',
+        w: 56,
+        h: 20,
+        rows: one([
+          { kind: 'clock', ax: 1, ay: 0, x: -56, y: 0, fill: i.color('thread'), from: q.startedAt, font: BOLD, size: 15, w: 56, align: 1 },
+        ]),
+      },
+      leading: {
+        ...base,
+        said: '',
+        sky: '',
+        w: 110,
+        h: 40,
+        rows: one([...i.text(q.place, 6, 2, 15, 'ink', { max: 100 }), ...i.text(q.since, 6, 21, 13, 'sub', { bold: false })]),
+      },
       trailing: {
         ...base,
         said: '',
         sky: '',
         w: 110,
         h: 40,
-        rows: one(q.endsAt ? [...i.text('Орієнтовно', -6, 2, 15, 'ink', { ax: 1, align: 1, max: 100 }), ...i.text(q.until.replace('орієнтовно ', ''), -6, 21, 13, 'sub', { ax: 1, align: 1, bold: false })] : []),
+        rows: one(
+          q.endsAt
+            ? [
+                ...i.text('Орієнтовно', -6, 2, 15, 'ink', { ax: 1, align: 1, max: 100 }),
+                ...i.text(q.until.replace('орієнтовно ', ''), -6, 21, 13, 'sub', { ax: 1, align: 1, bold: false }),
+              ]
+            : [],
+        ),
       },
       // Разом із боками острів не буває вищим за 160 точок, решту система обрізає.
       bottom: {

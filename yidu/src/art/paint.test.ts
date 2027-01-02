@@ -30,7 +30,18 @@ const draw = (art: Art[]) => {
 
 it('група рухається, обрізається і повертає все на місце', () => {
   const log = draw([{ x: 10, y: 20, rotate: 90, scale: 2, flip: true, clip: 'M0 0H5V5Z', kids: [{ d: 'M0 0H1', fill: '#fff' }] }]);
-  expect(log).toEqual(['save()', 'translate(10,20)', `rotate(${Math.PI / 2})`, 'scale(-2,2)', 'clip(path)', 'save()', 'fillStyle=#fff', 'fill(path)', 'restore()', 'restore()']);
+  expect(log).toEqual([
+    'save()',
+    'translate(10,20)',
+    `rotate(${Math.PI / 2})`,
+    'scale(-2,2)',
+    'clip(path)',
+    'save()',
+    'fillStyle=#fff',
+    'fill(path)',
+    'restore()',
+    'restore()',
+  ]);
 });
 
 it('штрих має товщину, пунктир і рівні кінці, коли так сказано', () => {

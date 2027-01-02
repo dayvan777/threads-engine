@@ -55,7 +55,15 @@ function TripEditor({ trip, found, onSaved }: { trip: Trip | undefined; found: b
   const form = useDraft(
     'trip',
     trip
-      ? { country: trip.country, who: trip.travelerIds, start: trip.start, end: trip.end, open: trip.end === null, rough: trip.rough, transport: trip.transport }
+      ? {
+          country: trip.country,
+          who: trip.travelerIds,
+          start: trip.start,
+          end: trip.end,
+          open: trip.end === null,
+          rough: trip.rough,
+          transport: trip.transport,
+        }
       : { ...NEW, who: [me.id] },
     !trip,
   );
@@ -106,14 +114,13 @@ function TripEditor({ trip, found, onSaved }: { trip: Trip | undefined; found: b
   const people = travelers.filter((t) => who.includes(t.id));
   const others = trips.filter((t) => t.id !== trip?.id);
   const limit =
-    start !== null && start > today ? untilOf(groupRoom({ trips: others, travelers: people, country: code, from: start, to: start, today })?.[0], start) : undefined;
+    start !== null && start > today
+      ? untilOf(groupRoom({ trips: others, travelers: people, country: code, from: start, to: start, today })?.[0], start)
+      : undefined;
   const seen = next && checkTrip(next, { trips, travelers, today });
 
   return (
-    <Sheet
-      title={trip ? 'Змінити поїздку' : 'Нова поїздка'}
-      footer={<Button icon="check" label="Зберегти поїздку" onPress={save} />}
-    >
+    <Sheet title={trip ? 'Змінити поїздку' : 'Нова поїздка'} footer={<Button icon="check" label="Зберегти поїздку" onPress={save} />}>
       {form.restored && !found && <Restored onClear={form.clear} />}
       <Field label="Країна">
         <CountryPicker value={code} onChange={(next) => form.patch({ country: next })} />
@@ -125,7 +132,9 @@ function TripEditor({ trip, found, onSaved }: { trip: Trip | undefined; found: b
       )}
       <Lifted when={error}>
         <Field
-          label={start === null ? "День в'їзду" : seen === null ? 'День виїзду' : `${dateRange(start, seen.end)}, ${days(seen.end - start + 1)}`}
+          label={
+            start === null ? "День в'їзду" : seen === null ? 'День виїзду' : `${dateRange(start, seen.end)}, ${days(seen.end - start + 1)}`
+          }
           error={error?.text}
         >
           <Card pad={12}>
@@ -160,7 +169,9 @@ function TripEditor({ trip, found, onSaved }: { trip: Trip | undefined; found: b
           />
         </List>
       )}
-      {seen && seen.end >= today && seen.verdict.state !== 'go' && <PeopleAnswer title check={seen.check} start={seen.start} end={seen.end} today={today} />}
+      {seen && seen.end >= today && seen.verdict.state !== 'go' && (
+        <PeopleAnswer title check={seen.check} start={seen.start} end={seen.end} today={today} />
+      )}
       <Field label="Чим їдеш" hint="Необов'язково. Допоможе показати потрібний кордон.">
         <TransportPicker value={transport} onChange={(next) => form.patch({ transport: next })} />
       </Field>
@@ -218,7 +229,9 @@ function TripView({ trip, onEdit }: { trip: Trip; onEdit: () => void }) {
     >
       {check ? (
         <>
-          {state === 'now' && trip.end === null && <Button icon="sign-out" label="Відмітити виїзд" onPress={() => open('/stamp?kind=out')} />}
+          {state === 'now' && trip.end === null && (
+            <Button icon="sign-out" label="Відмітити виїзд" onPress={() => open('/stamp?kind=out')} />
+          )}
           <PeopleAnswer check={check} start={start} end={end} today={today} />
           {state === 'plan' && (
             <Fixes
@@ -229,7 +242,9 @@ function TripView({ trip, onEdit }: { trip: Trip; onEdit: () => void }) {
                 const before = pickData(useStore.getState());
                 if (fix.kind === 'dates') move(fix.start, fix.end);
                 else useStore.getState().saveTrip({ ...trip, travelerIds: fix.ids });
-                showToast(fix.kind === 'dates' ? `Нові дати: ${dateRange(fix.start, fix.end)}` : `Прибрано з поїздки: ${fix.out}`, () => useStore.getState().restore(before));
+                showToast(fix.kind === 'dates' ? `Нові дати: ${dateRange(fix.start, fix.end)}` : `Прибрано з поїздки: ${fix.out}`, () =>
+                  useStore.getState().restore(before),
+                );
               }}
             />
           )}
@@ -241,7 +256,14 @@ function TripView({ trip, onEdit }: { trip: Trip; onEdit: () => void }) {
         <Card style={{ gap: 12 }}>
           <T v="strong">Дати приблизні</T>
           <T color={theme.sub}>Точні знайдеш на штампах у паспорті, у квитках, виписці з картки або у фото з дороги.</T>
-          <Button size="s" kind="secondary" icon="pencil-simple" label="Уточнити дати" onPress={onEdit} style={{ alignSelf: 'flex-start' }} />
+          <Button
+            size="s"
+            kind="secondary"
+            icon="pencil-simple"
+            label="Уточнити дати"
+            onPress={onEdit}
+            style={{ alignSelf: 'flex-start' }}
+          />
         </Card>
       )}
       {state === 'plan' && (
@@ -274,7 +296,25 @@ function TripView({ trip, onEdit }: { trip: Trip; onEdit: () => void }) {
 }
 
 /** Відповідь на всю ширину: скільки днів, коли і чи можна. Виїзд рухається тут же. */
-function TripAnswer({ code, check, state, colors: c, start, end, today, onEnd }: { code: CountryCode; check: PlanCheck; state: Verdict; colors: FieldColors; start: Day; end: Day; today: Day; onEnd?: (day: Day) => void }) {
+function TripAnswer({
+  code,
+  check,
+  state,
+  colors: c,
+  start,
+  end,
+  today,
+  onEnd,
+}: {
+  code: CountryCode;
+  check: PlanCheck;
+  state: Verdict;
+  colors: FieldColors;
+  start: Day;
+  end: Day;
+  today: Day;
+  onEnd?: (day: Day) => void;
+}) {
   const theme = useTheme();
   const length = end - start + 1;
   const say = sayPlan(check);
@@ -284,11 +324,25 @@ function TripAnswer({ code, check, state, colors: c, start, end, today, onEnd }:
   const a11y = onEnd
     ? WEB
       ? ({ role: 'group', accessibilityLabel: 'День виїзду' } as const)
-      : slider({ label: 'День виїзду', text: `${text}, ${days(length)}. ${say.title}`, now: end, min: least, max: most, onChange: onEnd, page: 7, home: least })
+      : slider({
+          label: 'День виїзду',
+          text: `${text}, ${days(length)}. ${say.title}`,
+          now: end,
+          min: least,
+          max: most,
+          onChange: onEnd,
+          page: 7,
+          home: least,
+        })
     : null;
   return (
     <View style={{ gap: 20 }}>
-      <View accessible accessibilityLabel={`${say.title}. ${days(length)}, ${dateRange(start, end)}, ${relativeDay(start, today)}`} accessibilityLiveRegion="polite" style={{ flexDirection: 'row', gap: 12 }}>
+      <View
+        accessible
+        accessibilityLabel={`${say.title}. ${days(length)}, ${dateRange(start, end)}, ${relativeDay(start, today)}`}
+        accessibilityLiveRegion="polite"
+        style={{ flexDirection: 'row', gap: 12 }}
+      >
         <View style={{ flex: 1, gap: 12 }}>
           <T v="lead" color={c.ink}>
             {say.title}
@@ -309,12 +363,31 @@ function TripAnswer({ code, check, state, colors: c, start, end, today, onEnd }:
         </View>
       </View>
       {onEnd && (
-        <View {...a11y} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, padding: 4, borderRadius: radius.full, backgroundColor: c.chip }}>
-          <IconButton icon="minus" label="Виїхати на день раніше" feel="tick" kind="go" on={c} disabled={end <= least} onPress={() => onEnd(end - 1)} />
+        <View
+          {...a11y}
+          style={{ flexDirection: 'row', alignItems: 'center', gap: 8, padding: 4, borderRadius: radius.full, backgroundColor: c.chip }}
+        >
+          <IconButton
+            icon="minus"
+            label="Виїхати на день раніше"
+            feel="tick"
+            kind="go"
+            on={c}
+            disabled={end <= least}
+            onPress={() => onEnd(end - 1)}
+          />
           <T v="strong" color={c.ink} center accessibilityLiveRegion="polite" style={{ flex: 1 }}>
             {text}
           </T>
-          <IconButton icon="plus" label="Виїхати на день пізніше" feel="tick" kind="go" on={c} disabled={end >= most} onPress={() => onEnd(end + 1)} />
+          <IconButton
+            icon="plus"
+            label="Виїхати на день пізніше"
+            feel="tick"
+            kind="go"
+            on={c}
+            disabled={end >= most}
+            onPress={() => onEnd(end + 1)}
+          />
         </View>
       )}
     </View>
@@ -335,7 +408,17 @@ function PastTrip({ trip, who, start, end, today }: { trip: Trip; who: Traveler[
   return (
     <>
       <View style={{ alignItems: 'center', gap: 20 }}>
-        <Stamp seed={trip.id} code={trip.country} start={start} end={end} count={end - start + 1} transport={trip.transport} state="past" width={280} under={theme.paper} />
+        <Stamp
+          seed={trip.id}
+          code={trip.country}
+          start={start}
+          end={end}
+          count={end - start + 1}
+          transport={trip.transport}
+          state="past"
+          width={280}
+          under={theme.paper}
+        />
         <View style={{ gap: 2 }}>
           {facts.map((fact) => (
             <T key={fact} color={theme.sub} center>

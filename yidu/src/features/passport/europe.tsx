@@ -36,7 +36,14 @@ export function Europe({ places }: { places: readonly Place[] }) {
   const fill = (Math.ceil((been.length + 1) / ROW) + (been.length < 5 ? 1 : 0)) * ROW - been.length;
   const cell = width ? (width - 32) / ROW : 0;
   return (
-    <Section title="Моя Європа" hint={been.length ? `${been.length} ${plural(been.length, 'країна', 'країни', 'країн')} з ${COUNTRIES.length}` : 'Нашивка за кожну країну, де ти був чи була'}>
+    <Section
+      title="Моя Європа"
+      hint={
+        been.length
+          ? `${been.length} ${plural(been.length, 'країна', 'країни', 'країн')} з ${COUNTRIES.length}`
+          : 'Нашивка за кожну країну, де ти був чи була'
+      }
+    >
       <View onLayout={(e) => setWidth(Math.round(e.nativeEvent.layout.width))}>
         <Card pad={0} style={{ overflow: 'hidden' }}>
           {width > 0 && (
@@ -47,11 +54,21 @@ export function Europe({ places }: { places: readonly Place[] }) {
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', paddingHorizontal: 14, paddingTop: 16, paddingBottom: 12 }}>
             {cell > 0 &&
               [...places, ...(all ? rest : rest.slice(0, fill))].map((p) =>
-                typeof p === 'string' ? <Badge key={p} code={p} width={cell} /> : <Badge key={p.code} code={p.code} place={p} width={cell} />,
+                typeof p === 'string' ? (
+                  <Badge key={p} code={p} width={cell} />
+                ) : (
+                  <Badge key={p.code} code={p.code} place={p} width={cell} />
+                ),
               )}
           </View>
           {rest.length > fill && (
-            <Button kind="plain" size="s" label={all ? 'Згорнути' : `Показати всі ${COUNTRIES.length}`} onPress={() => setAll(!all)} style={{ alignSelf: 'center', marginBottom: 10 }} />
+            <Button
+              kind="plain"
+              size="s"
+              label={all ? 'Згорнути' : `Показати всі ${COUNTRIES.length}`}
+              onPress={() => setAll(!all)}
+              style={{ alignSelf: 'center', marginBottom: 10 }}
+            />
           )}
         </Card>
       </View>
@@ -71,12 +88,16 @@ function Badge({ code, place, width }: { code: CountryCode; place?: Place; width
       style={{ width, alignItems: 'center', paddingVertical: 8, gap: 4 }}
     >
       <CountryPatch code={code} size={Math.min(74, width - 14)} empty={!place} />
-      <T v="metaStrong" color={place ? theme.ink : theme.sub} center numberOfLines={1} maxFontSizeMultiplier={1.15} style={{ letterSpacing: 0 }}>
+      <T
+        v="metaStrong"
+        color={place ? theme.ink : theme.sub}
+        center
+        numberOfLines={1}
+        maxFontSizeMultiplier={1.15}
+        style={{ letterSpacing: 0 }}
+      >
         {name}
       </T>
     </Press>
   );
 }
-
-export const mapHeight = (width: number) => (width * MAP_BOX.height) / MAP_BOX.width;
-

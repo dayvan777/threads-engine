@@ -59,7 +59,9 @@ export function QueueSection() {
     ) : (
       <Section title="Живі черги">
         <Card>
-          <T>У браузері живих черг немає: сайти з даними не відповідають стороннім сторінкам. У застосунку на iPhone їх можна підключити.</T>
+          <T>
+            У браузері живих черг немає: сайти з даними не відповідають стороннім сторінкам. У застосунку на iPhone їх можна підключити.
+          </T>
         </Card>
       </Section>
     );
@@ -73,7 +75,15 @@ export function QueueSection() {
           <Row
             icon={problem ? 'warning-circle' : works ? 'check' : 'broadcast'}
             title="Nakordoni підключено"
-            subtitle={loading ? 'Питаємо дані' : problem ? LIVE_PROBLEM[problem] : works ? 'Черги оновлюються кожні 20 хвилин' : 'Свіжих вимірів поки немає'}
+            subtitle={
+              loading
+                ? 'Питаємо дані'
+                : problem
+                  ? LIVE_PROBLEM[problem]
+                  : works
+                    ? 'Черги оновлюються кожні 20 хвилин'
+                    : 'Свіжих вимірів поки немає'
+            }
           />
           <Row
             icon="trash"
@@ -116,7 +126,12 @@ export function QueueSection() {
       )}
       {!key && (
         <List>
-          <LinkRow icon="ticket" title="Отримати ключ" subtitle="nakordoni.eu, розділ для розробників" url="https://nakordoni.eu/en/developers" />
+          <LinkRow
+            icon="ticket"
+            title="Отримати ключ"
+            subtitle="nakordoni.eu, розділ для розробників"
+            url="https://nakordoni.eu/en/developers"
+          />
         </List>
       )}
     </Section>

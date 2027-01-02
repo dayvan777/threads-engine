@@ -75,7 +75,13 @@ export async function scan(library: Library, { since, today, signal, onStep }: O
     const work = async () => {
       while (next < days.length && !signal?.aborted) {
         const day = days[next++];
-        ready.set(day, await sample(byDay.get(day)!.sort((a, b) => a.at - b.at), library.locate));
+        ready.set(
+          day,
+          await sample(
+            byDay.get(day)!.sort((a, b) => a.at - b.at),
+            library.locate,
+          ),
+        );
         // Розповідаємо по порядку, хоч дивимось кілька днів водночас.
         while (told < days.length && ready.has(days[told]) && !signal?.aborted) {
           const on = days[told++];

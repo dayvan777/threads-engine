@@ -53,7 +53,10 @@ export function EmbroiderySheet() {
   };
 
   return (
-    <Sheet title="Звідки твій рід?" footer={<Button icon="check" label={region ? 'Вишивати так' : 'Вибери край'} disabled={!region} feel="sew" onPress={save} />}>
+    <Sheet
+      title="Звідки твій рід?"
+      footer={<Button icon="check" label={region ? 'Вишивати так' : 'Вибери край'} disabled={!region} feel="sew" onPress={save} />}
+    >
       <Preview style={style} />
       <View style={{ gap: 4, marginTop: -8 }}>
         <T v="strong">{style.label}</T>
@@ -65,15 +68,22 @@ export function EmbroiderySheet() {
         ))}
       </Chips>
       {region === 'Крим' && (
-        <T color={theme.sub}>Орнамент кримських татар, орьнек, має малювати кримськотатарський художник. Поки ми його шукаємо, тобі відкрито всі вишивки.</T>
+        <T color={theme.sub}>
+          Орнамент кримських татар, орьнек, має малювати кримськотатарський художник. Поки ми його шукаємо, тобі відкрито всі вишивки.
+        </T>
       )}
-      {place && !place.own && own.length > 0 && <T color={theme.sub}>{`Окремої теми для краю «${place.name}» ще немає. Це найближчі за мотивами.`}</T>}
+      {place && !place.own && own.length > 0 && (
+        <T color={theme.sub}>{`Окремої теми для краю «${place.name}» ще немає. Це найближчі за мотивами.`}</T>
+      )}
       {own.length > 0 && (
         <Section title={own.length > 1 ? 'Вишивки твого краю' : 'Вишивка твого краю'}>
           <Grid styles={own.map(styleOf)} chosen={id} region={region} plus={plus} onPick={pick} />
         </Section>
       )}
-      <Section title={own.length ? 'Інші краї' : 'Усі вишивки'} hint={plus ? undefined : own.length ? 'Відкриває «Їду Плюс». Вишивка твого краю безкоштовна' : undefined}>
+      <Section
+        title={own.length ? 'Інші краї' : 'Усі вишивки'}
+        hint={plus ? undefined : own.length ? 'Відкриває «Їду Плюс». Вишивка твого краю безкоштовна' : undefined}
+      >
         <Grid styles={others} chosen={id} region={region} plus={plus} onPick={pick} />
       </Section>
       <T v="small" color={theme.sub}>
@@ -94,7 +104,10 @@ function useBands(style: Style, width: number, count: number): { art: Art[]; hei
     if (!width) return { art: [], height: 0 };
     const cell = Math.round((width / (count === 1 ? 40 : 64)) * 10) / 10;
     const { bands, height } = rushnyk(SAMPLE.slice(0, count), style, { width, cell, label: 0, margin: cell * 2 });
-    return { art: bands.flatMap((b): Art[] => [...b.art, { d: b.daysPath, stroke: b.daysColor, width: Math.max(0.8, cell * 0.42) }]), height };
+    return {
+      art: bands.flatMap((b): Art[] => [...b.art, { d: b.daysPath, stroke: b.daysColor, width: Math.max(0.8, cell * 0.42) }]),
+      height,
+    };
   }, [style, width, count]);
 }
 
@@ -103,23 +116,66 @@ export function Preview({ style }: { style: Style }) {
   const [width, setWidth] = useState(0);
   const { art, height } = useBands(style, width, 2);
   return (
-    <View onLayout={(e) => setWidth(Math.round(e.nativeEvent.layout.width))} style={{ borderRadius: radius.l, borderCurve: 'continuous', overflow: 'hidden', backgroundColor: style.cloth, minHeight: 150 }}>
+    <View
+      onLayout={(e) => setWidth(Math.round(e.nativeEvent.layout.width))}
+      style={{ borderRadius: radius.l, borderCurve: 'continuous', overflow: 'hidden', backgroundColor: style.cloth, minHeight: 150 }}
+    >
       {width > 0 && <Picture key={style.id} art={art} box={{ x: 0, y: 0, width, height }} width={width} />}
     </View>
   );
 }
 
-function Grid({ styles, chosen, region, plus, onPick }: { styles: readonly Style[]; chosen: StyleId; region: string | null; plus: boolean; onPick: (id: StyleId) => void }) {
+function Grid({
+  styles,
+  chosen,
+  region,
+  plus,
+  onPick,
+}: {
+  styles: readonly Style[];
+  chosen: StyleId;
+  region: string | null;
+  plus: boolean;
+  onPick: (id: StyleId) => void;
+}) {
   const [width, setWidth] = useState(0);
   const tile = Math.floor((width - 12) / 2);
   return (
-    <View role="radiogroup" onLayout={(e) => setWidth(e.nativeEvent.layout.width)} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
-      {width > 0 && styles.map((s) => <Tile key={s.id} style={s} width={tile} on={s.id === chosen} locked={!canSew(s.id, region, plus)} free={s.id === FIRST} onPress={() => onPick(s.id)} />)}
+    <View
+      role="radiogroup"
+      onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
+      style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}
+    >
+      {width > 0 &&
+        styles.map((s) => (
+          <Tile
+            key={s.id}
+            style={s}
+            width={tile}
+            on={s.id === chosen}
+            locked={!canSew(s.id, region, plus)}
+            free={s.id === FIRST}
+            onPress={() => onPick(s.id)}
+          />
+        ))}
     </View>
   );
 }
 
-function Tile({ style, width, on, locked, onPress }: { style: Style; width: number; on: boolean; locked: boolean; free: boolean; onPress: () => void }) {
+function Tile({
+  style,
+  width,
+  on,
+  locked,
+  onPress,
+}: {
+  style: Style;
+  width: number;
+  on: boolean;
+  locked: boolean;
+  free: boolean;
+  onPress: () => void;
+}) {
   const theme = useTheme();
   const { art, height } = useBands(style, width, 1);
   const { ink, ...cloth } = theme.patch[on ? 'blue' : 'linen'];

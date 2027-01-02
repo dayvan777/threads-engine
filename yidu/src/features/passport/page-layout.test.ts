@@ -16,7 +16,13 @@ describe('сторінка паспорта', () => {
   it('два звичайні штампи стають поруч навіть на найвужчому iPhone', async () => {
     await fc.assert(
       fc.property(fc.uuid(), fc.uuid(), (a, b) => {
-        const { spots } = stampPage([{ id: a, days: 4 }, { id: b, days: 7 }], 325);
+        const { spots } = stampPage(
+          [
+            { id: a, days: 4 },
+            { id: b, days: 7 },
+          ],
+          325,
+        );
         expect(spots[1].x).toBeGreaterThan(spots[0].x + 100);
         expect(spots[1].y).toBeLessThan(spots[0].y + 40);
       }),
@@ -24,13 +30,19 @@ describe('сторінка паспорта', () => {
   });
 
   it('великі штампи, які стоять по одному, чергують боки, а не липнуть до лівого краю', () => {
-    const { spots } = stampPage(['a', 'b', 'c', 'd'].map((id) => ({ id, days: 14 })), 340);
+    const { spots } = stampPage(
+      ['a', 'b', 'c', 'd'].map((id) => ({ id, days: 14 })),
+      340,
+    );
     const sides = spots.map((s) => (s.x + s.width / 2 < 170 ? 'left' : 'right'));
     expect(sides).toEqual(['left', 'right', 'left', 'right']);
   });
 
   it('на широкій сторінці ряд іде зліва направо і стоїть посередині', () => {
-    const { spots } = stampPage(['a', 'b', 'c'].map((id) => ({ id, days: 5 })), 600);
+    const { spots } = stampPage(
+      ['a', 'b', 'c'].map((id) => ({ id, days: 5 })),
+      600,
+    );
     expect(spots[1].x).toBeGreaterThan(spots[0].x + 100);
     expect(spots[2].x).toBeGreaterThan(spots[1].x + 100);
     const right = 600 - (spots[2].x + spots[2].width);
@@ -59,7 +71,11 @@ describe('сторінка паспорта', () => {
   });
 
   it('та сама сторінка завжди має той самий вигляд', () => {
-    const list = [{ id: 'a', days: 4 }, { id: 'b', days: 17 }, { id: 'c', days: 2 }];
+    const list = [
+      { id: 'a', days: 4 },
+      { id: 'b', days: 17 },
+      { id: 'c', days: 2 },
+    ];
     expect(stampPage(list, 326)).toEqual(stampPage(list, 326));
   });
 

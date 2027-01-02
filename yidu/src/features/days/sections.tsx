@@ -201,7 +201,12 @@ export function NextTripCard({ person, today }: Props) {
   const { trip, start, end, check, verdict } = next;
   const { state } = verdict;
   const mine = check.people.find((p) => p.traveler.id === person.id);
-  const answer = state !== 'go' ? sayPlan(check).line : mine?.counts ? `Можна їхати, лишиться ${days(mine.leftAfter)}` : 'Можна їхати, дні тут не рахуються';
+  const answer =
+    state !== 'go'
+      ? sayPlan(check).line
+      : mine?.counts
+        ? `Можна їхати, лишиться ${days(mine.leftAfter)}`
+        : 'Можна їхати, дні тут не рахуються';
   return (
     <Section title="Наступна поїздка" action={{ label: 'Усі поїздки', onPress: () => router.navigate('/passport') }}>
       <Ticket
@@ -244,10 +249,19 @@ export function ReceiptCard({ person, day, today, onShow }: Props & { day: Day; 
       <List>
         {left !== null && (
           <View key="sum" style={{ padding: 20, gap: 12 }}>
-            <Equation used={used} back={back} left={left} state={left === 0 && o.until === null ? 'stop' : left <= WARN_AT ? 'warn' : 'go'} />
+            <Equation
+              used={used}
+              back={back}
+              left={left}
+              state={left === 0 && o.until === null ? 'stop' : left <= WARN_AT ? 'warn' : 'go'}
+            />
             {!byDays && (
               <T v="strong">
-                {o.until !== null ? `Але паспорт дозволяє лише до ${dayMonth(o.until)}` : o.inside ? 'Але паспорт уже недійсний' : 'Але з цим паспортом уже не пустять'}
+                {o.until !== null
+                  ? `Але паспорт дозволяє лише до ${dayMonth(o.until)}`
+                  : o.inside
+                    ? 'Але паспорт уже недійсний'
+                    : 'Але з цим паспортом уже не пустять'}
               </T>
             )}
           </View>
@@ -293,7 +307,14 @@ export function ReceiptCard({ person, day, today, onShow }: Props & { day: Day; 
             onPress={() => router.push(`/trip?id=${rough.trip.id}`)}
           />
         )}
-        {shown.length < rows.length && <Row key="all" title={`Показати всі ${rows.length} ${plural(rows.length, 'поїздку', 'поїздки', 'поїздок')}`} onPress={() => setAll(true)} trail={<Icon name="caret-down" size={16} color={theme.sub} />} />}
+        {shown.length < rows.length && (
+          <Row
+            key="all"
+            title={`Показати всі ${rows.length} ${plural(rows.length, 'поїздку', 'поїздки', 'поїздок')}`}
+            onPress={() => setAll(true)}
+            trail={<Icon name="caret-down" size={16} color={theme.sub} />}
+          />
+        )}
       </List>
     </Section>
   );

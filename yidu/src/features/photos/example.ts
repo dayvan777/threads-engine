@@ -8,9 +8,19 @@ const p = (lat: number, lon: number): Place => ({ lat, lon });
 const HOME = [p(50.45, 30.52), p(49.84, 24.03)];
 /** Куди їздять у прикладі. */
 const TOWNS: Partial<Record<CountryCode, Place>> = {
-  PL: p(50.06, 19.94), HU: p(47.5, 19.04), SK: p(48.72, 21.26), RO: p(45.65, 25.6), MD: p(47.01, 28.86),
-  BG: p(43.21, 27.8), IT: p(41.9, 12.5), DE: p(52.52, 13.4), CZ: p(50.08, 14.43), AT: p(48.21, 16.37),
-  ES: p(41.4, 2.1), TR: p(41.01, 28.9), ME: p(42.45, 19.2),
+  PL: p(50.06, 19.94),
+  HU: p(47.5, 19.04),
+  SK: p(48.72, 21.26),
+  RO: p(45.65, 25.6),
+  MD: p(47.01, 28.86),
+  BG: p(43.21, 27.8),
+  IT: p(41.9, 12.5),
+  DE: p(52.52, 13.4),
+  CZ: p(50.08, 14.43),
+  AT: p(48.21, 16.37),
+  ES: p(41.4, 2.1),
+  TR: p(41.01, 28.9),
+  ME: p(42.45, 19.2),
 };
 
 /** Поїздки, про які в прикладі забули: країна, скільки днів тому, у які дні знімали. */
@@ -50,7 +60,9 @@ export function exampleShots(trips: readonly Trip[], me: Traveler, today: Day): 
     away.push({ from: start - (code === 'DE' ? 1 : 0), to: end + (code === 'DE' ? 1 : 0), shots });
   }
   const isAway = (d: Day) => away.some((a) => d >= a.from && d <= a.to);
-  const home = Array.from({ length: 1130 }, (_, i) => today - i).filter((d) => !isAway(d) && (d % 3 === 0 || isAway(d + 1) || isAway(d - 1)));
+  const home = Array.from({ length: 1130 }, (_, i) => today - i).filter(
+    (d) => !isAway(d) && (d % 3 === 0 || isAway(d + 1) || isAway(d - 1)),
+  );
   return [...away.flatMap((a) => a.shots), ...home.flatMap((d) => day(d, HOME[Math.floor(d / 40) % 2]))];
 }
 

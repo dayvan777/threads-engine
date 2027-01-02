@@ -32,7 +32,12 @@ export async function exportReport(report: Report, traveler: Traveler): Promise<
     // Без шрифтів довідка теж годиться: телефон підставить свої.
     const html = reportPage(report, traveler, { embroidery, fonts: await fonts().catch(() => ({})) });
     const { width, height, margin } = SHEET;
-    const printed = await Print.printToFileAsync({ html, width, height, margins: { top: margin, right: margin, bottom: margin, left: margin } });
+    const printed = await Print.printToFileAsync({
+      html,
+      width,
+      height,
+      margins: { top: margin, right: margin, bottom: margin, left: margin },
+    });
     const named = new File(Paths.cache, 'travel-record-90-180.pdf');
     if (named.exists) named.delete();
     await new File(printed.uri).move(named);

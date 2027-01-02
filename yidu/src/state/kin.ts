@@ -46,7 +46,10 @@ const askedAt = new Map<string, number>();
 
 const keep = () => {
   const { list, mine } = useKin.getState();
-  const saved = { list: list.map((k) => ({ ...k, shared: k.shared && pack(k.shared) })), mine: mine && { who: mine.who, sent: mine.sent, sentAt: mine.sentAt } };
+  const saved = {
+    list: list.map((k) => ({ ...k, shared: k.shared && pack(k.shared) })),
+    mine: mine && { who: mine.who, sent: mine.sent, sentAt: mine.sentAt },
+  };
   return storage.setItem(KEY, JSON.stringify(saved)).catch(() => {});
 };
 const set = (next: Partial<KinState>) => {
@@ -112,14 +115,26 @@ export const DEMO = 'demo';
 /** Приклад рідних: у вигаданої родини теж є хтось на іншому телефоні. */
 export function demoKin(now: Day): Kin {
   const iso = (offset: number) => toISO(now + offset);
-  const trip = (country: SharedTrip['country'], start: number, end: number | null) => ({ country, start: iso(start), end: end === null ? null : iso(end) });
+  const trip = (country: SharedTrip['country'], start: number, end: number | null) => ({
+    country,
+    start: iso(start),
+    end: end === null ? null : iso(end),
+  });
   return {
     id: DEMO,
     kind: 'live',
     name: 'Мама',
     shared: {
       at: Date.now(),
-      people: [{ name: 'Мама', child: false, status: { kind: 'visaFree' }, passport: { expires: iso(1700) }, trips: [trip('IT', -128, -97), trip('PL', -5, 6)] }],
+      people: [
+        {
+          name: 'Мама',
+          child: false,
+          status: { kind: 'visaFree' },
+          passport: { expires: iso(1700) },
+          trips: [trip('IT', -128, -97), trip('PL', -5, 6)],
+        },
+      ],
     },
   };
 }
@@ -132,7 +147,8 @@ export function useKinList(): Kin[] {
   return useMemo(() => (sample && !list.length ? [demoKin(day)] : list), [sample, list, day]);
 }
 
-export type Meeting = { kind: 'found'; shared: Shared; link: { id: string; key: string } | null } | { kind: 'unknown' | 'gone' | 'down' | 'broken' };
+export type Meeting =
+  { kind: 'found'; shared: Shared; link: { id: string; key: string } | null } | { kind: 'unknown' | 'gone' | 'down' | 'broken' };
 
 /** Хто за цим кодом. Нічого ще не додає: спершу людина бачить, чиї це дні. */
 export async function meetKin(text: string): Promise<Meeting> {

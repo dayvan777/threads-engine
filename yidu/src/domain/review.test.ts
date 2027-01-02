@@ -4,7 +4,13 @@ import { happyEnd } from './review';
 import type { Trip } from './travel';
 
 const TODAY = toDay('2026-12-25');
-const trip = (id: string, from: number, to: number | null): Trip => ({ id, travelerIds: ['o'], country: 'PL', start: toISO(TODAY + from), end: to === null ? null : toISO(TODAY + to) });
+const trip = (id: string, from: number, to: number | null): Trip => ({
+  id,
+  travelerIds: ['o'],
+  country: 'PL',
+  start: toISO(TODAY + from),
+  end: to === null ? null : toISO(TODAY + to),
+});
 const data = (trips: Trip[], settings: Partial<Settings> = {}) => ({
   ...emptyData(),
   travelers: [{ id: 'o', name: 'Олена', child: false, status: { kind: 'visaFree' as const }, passport: {} }],

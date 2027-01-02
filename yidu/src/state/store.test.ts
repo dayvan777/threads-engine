@@ -27,10 +27,14 @@ it('приклад показує всі три відповіді: можна, 
     exceptTripId: next.id,
   });
   expect(plan.ok).toBe(false);
-  expect(plan.people.map((p) => [p.ok, p.refused])).toEqual([[true, false], [true, false], [true, true]]);
+  expect(plan.people.map((p) => [p.ok, p.refused])).toEqual([
+    [true, false],
+    [true, false],
+    [true, true],
+  ]);
 });
 
-it('приклад пам\'ятає й минулі черги, але лише там, де справді їздили', () => {
+it("приклад пам'ятає й минулі черги, але лише там, де справді їздили", () => {
   const data = demoData(TODAY);
   expect(data.reports.length).toBeGreaterThan(0);
   for (const r of data.reports) {

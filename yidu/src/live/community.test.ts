@@ -55,7 +55,9 @@ describe('мій час у черзі', () => {
     ask.mockResolvedValue('ok');
     const mine = { ...report, note: 'біла машина', travelerIds: ['a'] };
     expect(await sendReport(mine, DEVICE)).toBe('ok');
-    expect(ask.mock.calls).toEqual([['report_queue', { device: DEVICE, crossing: 'krakivets-korczowa', mode: 'bus', direction: 'out', minutes: 95 }]]);
+    expect(ask.mock.calls).toEqual([
+      ['report_queue', { device: DEVICE, crossing: 'krakivets-korczowa', mode: 'bus', direction: 'out', minutes: 95 }],
+    ]);
   });
 
   it('пів хвилини нікому не потрібні, а сервер приймає лише цілі', async () => {

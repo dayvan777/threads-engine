@@ -31,7 +31,8 @@ const open = async ({ on = false, plus = true, leave = 'ask' as Leave, sample = 
   await act(async () => {});
   return app;
 };
-const press = (name: string | RegExp, role: 'button' | 'switch' = 'button') => act(async () => void fireEvent.press(screen.getByRole(role, { name })));
+const press = (name: string | RegExp, role: 'button' | 'switch' = 'button') =>
+  act(async () => void fireEvent.press(screen.getByRole(role, { name })));
 const toggle = () => press('Помічати кордон', 'switch');
 
 beforeEach(() => jest.clearAllMocks());

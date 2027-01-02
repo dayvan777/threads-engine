@@ -4,8 +4,14 @@ import { database } from './db.mjs';
 
 const PLACE = 'krakivets-korczowa';
 const OTHERS = [
-  'yahodyn-dorohusk', 'ustyluh-zosin', 'uhryniv-dolhobyczow', 'rava-ruska-hrebenne',
-  'hrushiv-budomierz', 'shehyni-medyka', 'nyzhankovychi-malhowice', 'smilnytsia-kroscienko',
+  'yahodyn-dorohusk',
+  'ustyluh-zosin',
+  'uhryniv-dolhobyczow',
+  'rava-ruska-hrebenne',
+  'hrushiv-budomierz',
+  'shehyni-medyka',
+  'nyzhankovychi-malhowice',
+  'smilnytsia-kroscienko',
 ];
 
 let db;
@@ -66,7 +72,10 @@ describe('звіт про чергу', () => {
   it('черги може не бути зовсім, а може бути й на добу', async () => {
     assert.equal(await report(1, 0), 'ok');
     assert.equal(await report(2, 1440, { crossing: 'shehyni-medyka' }), 'ok');
-    assert.deepEqual((await queues()).map((r) => r.minutes).sort((a, b) => a - b), [0, 1440]);
+    assert.deepEqual(
+      (await queues()).map((r) => r.minutes).sort((a, b) => a - b),
+      [0, 1440],
+    );
   });
 
   it('за пів години людина лише уточнює, потім повідомляє знову', async () => {
@@ -235,7 +244,9 @@ describe('що лишається на сервері', () => {
     const [row] = await db.owner('select r::text as whole, encode(r.device, $1) as hash from public.reports r', ['hex']);
     assert.ok(!row.whole.includes(phone(1)) && !row.whole.includes(Buffer.from(phone(1)).toString('hex')));
     const hash = async (day) =>
-      (await db.owner(`select encode(public.device_hash($1, (now() at time zone 'utc')::date + $2::int), 'hex') as hash`, [phone(1), day]))[0].hash;
+      (
+        await db.owner(`select encode(public.device_hash($1, (now() at time zone 'utc')::date + $2::int), 'hex') as hash`, [phone(1), day])
+      )[0].hash;
     assert.equal(row.hash, await hash(0));
     assert.notEqual(await hash(0), await hash(-1));
   });
@@ -250,9 +261,15 @@ describe('що лишається на сервері', () => {
         `select minutes, counts from public.reports where device = public.device_hash($1, (now() at time zone 'utc')::date - $2::int) order by at`,
         [phone(1), day],
       );
-    assert.deepEqual(await under(1), [{ minutes: 40, counts: true }, { minutes: 60, counts: true }]);
+    assert.deepEqual(await under(1), [
+      { minutes: 40, counts: true },
+      { minutes: 60, counts: true },
+    ]);
     // Цей ще мав голос. Щоб не рахувати людину двічі, він перейшов під сьогоднішній хеш, до нового звіту.
-    assert.deepEqual(await under(0), [{ minutes: 50, counts: false }, { minutes: 45, counts: true }]);
+    assert.deepEqual(await under(0), [
+      { minutes: 50, counts: false },
+      { minutes: 45, counts: true },
+    ]);
   });
 
   it('звіти, старші за дві доби, зникають, щойно хтось надішле новий', async () => {

@@ -6,10 +6,27 @@ import { overview, type Traveler, type Trip } from './travel';
 const TODAY = toDay('2026-12-25');
 const NOW = Date.UTC(2026, 11, 25, 12);
 const day = (n: number) => toISO(TODAY + n);
-const olena: Traveler = { id: 'olena', name: 'Олена', child: false, status: { kind: 'visaFree' }, passport: { issued: '2022-11-16', expires: '2032-11-13' } };
-const andrii: Traveler = { id: 'andrii', name: 'Андрій', child: false, status: { kind: 'protection', country: 'DE', until: '2027-03-04' }, passport: {} };
+const olena: Traveler = {
+  id: 'olena',
+  name: 'Олена',
+  child: false,
+  status: { kind: 'visaFree' },
+  passport: { issued: '2022-11-16', expires: '2032-11-13' },
+};
+const andrii: Traveler = {
+  id: 'andrii',
+  name: 'Андрій',
+  child: false,
+  status: { kind: 'protection', country: 'DE', until: '2027-03-04' },
+  passport: {},
+};
 const trip = (id: string, travelerIds: string[], from: number, to: number | null, more: Partial<Trip> = {}): Trip => ({
-  id, travelerIds, country: 'PL', start: day(from), end: to === null ? null : day(to), ...more,
+  id,
+  travelerIds,
+  country: 'PL',
+  start: day(from),
+  end: to === null ? null : day(to),
+  ...more,
 });
 const trips = [
   trip('old', ['olena'], -260, -200),
@@ -64,10 +81,18 @@ describe('запис для пересилання', () => {
     expect(JSON.stringify(pack(shared)).length).toBeLessThan(JSON.stringify(shared).length / 2);
   });
 
-  it.each([null, 7, 'ні', [], [2, 0, []], [1, 0, []], [1, 'x', [['Олена']]], [1, 0, [['', 0, 0, 0, 0, '']]], [1, 0, [['Олена', 0, 0, 0, 0, 'XXg25']]], [1, 0, [['Олена', 0, 0, 0, 0, 'PL!!']]]])(
-    'чуже чи зламане не читається: %j',
-    (x) => expect(unpack(x)).toBeNull(),
-  );
+  it.each([
+    null,
+    7,
+    'ні',
+    [],
+    [2, 0, []],
+    [1, 0, []],
+    [1, 'x', [['Олена']]],
+    [1, 0, [['', 0, 0, 0, 0, '']]],
+    [1, 0, [['Олена', 0, 0, 0, 0, 'XXg25']]],
+    [1, 0, [['Олена', 0, 0, 0, 0, 'PL!!']]],
+  ])('чуже чи зламане не читається: %j', (x) => expect(unpack(x)).toBeNull());
 
   it('ніколи не падає', () => {
     fc.assert(fc.property(fc.jsonValue(), (x) => void unpack(x)));

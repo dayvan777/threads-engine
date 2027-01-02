@@ -23,7 +23,7 @@ describe('нова людина', () => {
     expect(problem()).toBeNull();
   });
 
-  it('стерте ім\'я помічає, щойно людина пішла далі', async () => {
+  it("стерте ім'я помічає, щойно людина пішла далі", async () => {
     const input = screen.getByLabelText(NAME);
     await fireEvent.changeText(input, 'О');
     await fireEvent.changeText(input, '');
@@ -150,7 +150,9 @@ describe('дати', () => {
     await open('/traveler?id=olena');
     await type('Захист діє з', '15.03.2022');
     await type('Захист діє до', '10.10.2026');
-    expect(screen.getByText('У Польщі дні не рахуються з 15 березня 2022 до 10 жовтня 2026. Решта днів у Шенгені йде в ліміт 90/180.')).toBeOnTheScreen();
+    expect(
+      screen.getByText('У Польщі дні не рахуються з 15 березня 2022 до 10 жовтня 2026. Решта днів у Шенгені йде в ліміт 90/180.'),
+    ).toBeOnTheScreen();
     await save();
     expect(saved().status).toEqual({ kind: 'protection', country: 'PL', since: '2022-03-15', until: '2026-10-10' });
   });

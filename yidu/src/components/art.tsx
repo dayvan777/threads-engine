@@ -27,7 +27,16 @@ function Piece({ art, id }: { art: Art; id: string }) {
   }
   if (isWords(art))
     return (
-      <Text x={art.x} y={art.y} fontSize={art.size} fontFamily={art.font} fill={art.fill} textAnchor={art.anchor} letterSpacing={art.spacing} opacity={art.opacity}>
+      <Text
+        x={art.x}
+        y={art.y}
+        fontSize={art.size}
+        fontFamily={art.font}
+        fill={art.fill}
+        textAnchor={art.anchor}
+        letterSpacing={art.spacing}
+        opacity={art.opacity}
+      >
         {art.text}
       </Text>
     );

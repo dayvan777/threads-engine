@@ -29,7 +29,10 @@ const KLEK = 104;
 export function Packing({ trip }: { trip: Trip }) {
   const travelers = useStore((s) => s.travelers);
   const checked = useStore((s) => s.checks[trip.id] ?? none);
-  const items = checklistFor(trip, travelers.filter((t) => trip.travelerIds.includes(t.id)));
+  const items = checklistFor(
+    trip,
+    travelers.filter((t) => trip.travelerIds.includes(t.id)),
+  );
   return (
     <View style={{ gap: 16 }}>
       <Bag trip={trip} items={items} checked={checked} />
@@ -42,7 +45,10 @@ export function Packing({ trip }: { trip: Trip }) {
 export function TripPacking({ trip }: { trip: Trip }) {
   const travelers = useStore((s) => s.travelers);
   const checked = useStore((s) => s.checks[trip.id] ?? none);
-  const items = checklistFor(trip, travelers.filter((t) => trip.travelerIds.includes(t.id)));
+  const items = checklistFor(
+    trip,
+    travelers.filter((t) => trip.travelerIds.includes(t.id)),
+  );
   const packed = checked.filter((id) => items.some((x) => x.id === id));
   return (
     <View style={{ gap: 12 }}>
@@ -73,9 +79,14 @@ function Bag({ trip, items, checked }: { trip: Trip; items: readonly CheckItem[]
   const full = packed.length >= total;
   const sack = Math.min(236, width * 0.58);
   return (
-    <View onLayout={(e) => setWidth(e.nativeEvent.layout.width)} style={{ borderRadius: radius.xl, borderCurve: 'continuous', backgroundColor: c.chipEdge, paddingBottom: EDGE }}>
+    <View
+      onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
+      style={{ borderRadius: radius.xl, borderCurve: 'continuous', backgroundColor: c.chipEdge, paddingBottom: EDGE }}
+    >
       <View style={{ borderRadius: radius.xl, borderCurve: 'continuous', backgroundColor: c.bg, overflow: 'hidden' }}>
-        <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 12, padding: 20, paddingRight: 14, paddingBottom: 0, zIndex: 1 }}>
+        <View
+          style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 12, padding: 20, paddingRight: 14, paddingBottom: 0, zIndex: 1 }}
+        >
           <View accessible accessibilityLabel={`${when} ${where}`} style={{ flex: 1 }}>
             <Amount v="numL" color={c.ink}>
               {when}
@@ -92,7 +103,13 @@ function Bag({ trip, items, checked }: { trip: Trip; items: readonly CheckItem[]
               <Scene colors={scene} width={width} x={parked} bare />
             </View>
             <View aria-hidden style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: ROAD, backgroundColor: scene.road }}>
-              <Dash color={scene.onRoad} opacity={0.3} width={3} dash={[14, 10]} style={{ position: 'absolute', left: 0, right: 0, bottom: 7 }} />
+              <Dash
+                color={scene.onRoad}
+                opacity={0.3}
+                width={3}
+                dash={[14, 10]}
+                style={{ position: 'absolute', left: 0, right: 0, bottom: 7 }}
+              />
             </View>
             <View style={{ position: 'absolute', right: 10, bottom: 14 }}>
               <Sack packed={packed} total={total} width={sack} />
@@ -100,7 +117,16 @@ function Bag({ trip, items, checked }: { trip: Trip; items: readonly CheckItem[]
             <View style={{ position: 'absolute', left: 4, bottom: ROAD - 8, height: storkSize(KLEK).ground }}>
               <Stork size={KLEK} mood={full ? 'happy' : 'talk'} cheer={packed.length} />
             </View>
-            <Bubble style={{ position: 'absolute', left: 14, bottom: ROAD + storkSize(KLEK).ground + 2, maxWidth: Math.max(140, width - sack * 0.62 - 28) }}>{sayPacking({ done: packed, total, left })}</Bubble>
+            <Bubble
+              style={{
+                position: 'absolute',
+                left: 14,
+                bottom: ROAD + storkSize(KLEK).ground + 2,
+                maxWidth: Math.max(140, width - sack * 0.62 - 28),
+              }}
+            >
+              {sayPacking({ done: packed, total, left })}
+            </Bubble>
           </View>
         )}
         {verdict.state !== 'go' && (
@@ -109,9 +135,21 @@ function Bag({ trip, items, checked }: { trip: Trip; items: readonly CheckItem[]
               {sayPlan(check).line}
             </T>
             {verdict.why === 'passport' ? (
-              <Button kind="go" size="s" icon="identification-card" label={`Змінити паспорт: ${first.name}`} onPress={() => router.push(`/traveler?id=${first.id}`)} />
+              <Button
+                kind="go"
+                size="s"
+                icon="identification-card"
+                label={`Змінити паспорт: ${first.name}`}
+                onPress={() => router.push(`/traveler?id=${first.id}`)}
+              />
             ) : (
-              <Button kind="go" size="s" icon="calendar-dots" label="Підібрати інші дати" onPress={() => router.push(`/trip?id=${trip.id}`)} />
+              <Button
+                kind="go"
+                size="s"
+                icon="calendar-dots"
+                label="Підібрати інші дати"
+                onPress={() => router.push(`/trip?id=${trip.id}`)}
+              />
             )}
           </View>
         )}

@@ -27,7 +27,10 @@ export const readStatus = (x: unknown): Status => {
 const MORE = 4;
 /** Порожній список не записуємо: у більшості людей попередніх документів немає. */
 export const readEarlier = (x: unknown): Pick<Traveler, 'earlier'> => {
-  const earlier = list(x).map(readStatus).filter((s): s is Permit => s.kind !== 'visaFree').slice(0, MORE);
+  const earlier = list(x)
+    .map(readStatus)
+    .filter((s): s is Permit => s.kind !== 'visaFree')
+    .slice(0, MORE);
   return earlier.length ? { earlier } : {};
 };
 
@@ -38,7 +41,14 @@ export const readPassport = (x: unknown): Passport => ({
 
 export const readTraveler = (x: unknown): Traveler | null =>
   isObj(x) && isText(x.id) && isText(x.name)
-    ? { id: x.id, name: x.name, child: x.child === true, status: readStatus(x.status), ...readEarlier(x.earlier), passport: readPassport(x.passport) }
+    ? {
+        id: x.id,
+        name: x.name,
+        child: x.child === true,
+        status: readStatus(x.status),
+        ...readEarlier(x.earlier),
+        passport: readPassport(x.passport),
+      }
     : null;
 
 export const readTrip = (x: unknown, people: Set<string>): Trip | null => {

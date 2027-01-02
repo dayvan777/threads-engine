@@ -4,7 +4,15 @@ jest.mock('expo-crypto', () => ({ getRandomBytes: (n: number) => crypto.getRando
 
 const shared = {
   at: Date.UTC(2026, 11, 25, 12),
-  people: [{ name: 'Олена', child: false, status: { kind: 'visaFree' as const }, passport: { expires: '2032-11-13' }, trips: [{ country: 'PL' as const, start: '2026-12-22', end: null }] }],
+  people: [
+    {
+      name: 'Олена',
+      child: false,
+      status: { kind: 'visaFree' as const },
+      passport: { expires: '2032-11-13' },
+      trips: [{ country: 'PL' as const, start: '2026-12-22', end: null }],
+    },
+  ],
 };
 
 describe('код', () => {
@@ -29,5 +37,7 @@ describe('код', () => {
     expect(readKinCode(wrap(live))).toMatchObject({ kind: 'live' });
   });
 
-  it.each(['', 'привіт', 's.', 's.AAAA', 'https://example.com', live.slice(0, -4)])('чуже: %j', (text) => expect(readKinCode(text)).toBeNull());
+  it.each(['', 'привіт', 's.', 's.AAAA', 'https://example.com', live.slice(0, -4)])('чуже: %j', (text) =>
+    expect(readKinCode(text)).toBeNull(),
+  );
 });

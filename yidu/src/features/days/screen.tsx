@@ -91,15 +91,19 @@ export function DaysScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: theme.paper }}>
       <Weave />
-    <ScrollView
-      ref={scroll}
-      style={[{ flex: 1 }, keepClear(bottom)]}
-      contentInsetAdjustmentBehavior="never"
-      contentContainerStyle={{ paddingBottom: bottom }}
-    >
-      <Hero key={person.id} person={person} day={day} today={today} onDay={onDay} />
-      <View style={{ paddingHorizontal: gutter, paddingTop: 24, width: '100%', maxWidth: poster ? undefined : 680, marginHorizontal: 'auto' }}>{sections}</View>
-    </ScrollView>
+      <ScrollView
+        ref={scroll}
+        style={[{ flex: 1 }, keepClear(bottom)]}
+        contentInsetAdjustmentBehavior="never"
+        contentContainerStyle={{ paddingBottom: bottom }}
+      >
+        <Hero key={person.id} person={person} day={day} today={today} onDay={onDay} />
+        <View
+          style={{ paddingHorizontal: gutter, paddingTop: 24, width: '100%', maxWidth: poster ? undefined : 680, marginHorizontal: 'auto' }}
+        >
+          {sections}
+        </View>
+      </ScrollView>
     </View>
   );
 }

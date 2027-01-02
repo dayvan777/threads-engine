@@ -6,7 +6,13 @@ import { sayTitle, yearOf, yearToShow } from './year';
 
 const me: Traveler = { id: 'me', name: 'Я', child: false, status: { kind: 'visaFree' }, passport: {} };
 let n = 0;
-const trip = (country: CountryCode, start: string, end: string | null, who = ['me']): Trip => ({ id: `t${n++}`, travelerIds: who, country, start, end });
+const trip = (country: CountryCode, start: string, end: string | null, who = ['me']): Trip => ({
+  id: `t${n++}`,
+  travelerIds: who,
+  country,
+  start,
+  end,
+});
 const today = toDay('2026-12-25');
 const of = (trips: Trip[], reports: QueueReport[] = [], year = 2026) => yearOf({ trips, me, year, today, reports });
 
@@ -20,7 +26,10 @@ describe('рік у числах', () => {
   it('спільний день двох країн рахується раз, а кожній країні свій', () => {
     const v = of([trip('PL', '2026-05-01', '2026-05-03'), trip('DE', '2026-05-03', '2026-05-05')]);
     expect(v.days).toBe(5);
-    expect(v.places.map((p) => [p.code, p.days])).toEqual([['PL', 3], ['DE', 3]]);
+    expect(v.places.map((p) => [p.code, p.days])).toEqual([
+      ['PL', 3],
+      ['DE', 3],
+    ]);
   });
 
   it('майбутні та чужі поїздки не враховано', () => {
@@ -45,14 +54,21 @@ describe('рік у числах', () => {
   });
 
   it('у чергах рахуються лише власні заміри цього року', () => {
-    const wait = (iso: string, minutes: number): QueueReport => ({ crossingId: 'krakivets-korczowa', mode: 'bus', direction: 'out', minutes, at: new Date(`${iso}T12:00`).getTime() });
+    const wait = (iso: string, minutes: number): QueueReport => ({
+      crossingId: 'krakivets-korczowa',
+      mode: 'bus',
+      direction: 'out',
+      minutes,
+      at: new Date(`${iso}T12:00`).getTime(),
+    });
     const v = of([trip('PL', '2026-04-01', '2026-04-05')], [wait('2026-04-01', 95), wait('2026-04-05', 210), wait('2025-04-05', 500)]);
     expect(v.waited).toEqual({ times: 2, minutes: 305 });
   });
 });
 
 describe('титул року', () => {
-  const short = (code: CountryCode, month: number) => trip(code, `2026-${String(month).padStart(2, '0')}-05`, `2026-${String(month).padStart(2, '0')}-07`);
+  const short = (code: CountryCode, month: number) =>
+    trip(code, `2026-${String(month).padStart(2, '0')}-05`, `2026-${String(month).padStart(2, '0')}-07`);
   const titles: [string, Trip[]][] = [
     ['first', [short('PL', 3)]],
     ['shores', [trip('PL', '2026-01-10', '2026-08-20')]],

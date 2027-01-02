@@ -43,7 +43,12 @@ export function Checklist({ trip, items, checked }: { trip: Trip; items: readonl
         const on = open.includes(group.id);
         return (
           <View key={group.id} style={i > 0 && { borderTopWidth: 1.5, borderTopColor: theme.line }}>
-            <GroupHead title={group.title} {...progress(group.items, checked)} open={on} onPress={() => setOpen(on ? open.filter((x) => x !== group.id) : [...open, group.id])} />
+            <GroupHead
+              title={group.title}
+              {...progress(group.items, checked)}
+              open={on}
+              onPress={() => setOpen(on ? open.filter((x) => x !== group.id) : [...open, group.id])}
+            />
             {on && (
               <View style={{ paddingBottom: 8 }}>
                 {group.items.map((item) => (
@@ -58,7 +63,19 @@ export function Checklist({ trip, items, checked }: { trip: Trip; items: readonl
   );
 }
 
-function GroupHead({ title, done, total, open, onPress }: { title: string; done: number; total: number; open: boolean; onPress: () => void }) {
+function GroupHead({
+  title,
+  done,
+  total,
+  open,
+  onPress,
+}: {
+  title: string;
+  done: number;
+  total: number;
+  open: boolean;
+  onPress: () => void;
+}) {
   const theme = useTheme();
   return (
     <Press
@@ -73,7 +90,9 @@ function GroupHead({ title, done, total, open, onPress }: { title: string; done:
         {title}
       </T>
       {done === total ? <Check on size={24} /> : <Amount v="row">{`${done} з ${total}`}</Amount>}
-      <Animated.View style={{ transform: [{ rotate: open ? '180deg' : '0deg' }], transitionProperty: 'transform', transitionDuration: time.quick }}>
+      <Animated.View
+        style={{ transform: [{ rotate: open ? '180deg' : '0deg' }], transitionProperty: 'transform', transitionDuration: time.quick }}
+      >
         <Icon name="caret-down" size={18} color={theme.sub} />
       </Animated.View>
     </Press>
@@ -96,12 +115,31 @@ function Item({ item, on, onToggle }: { item: CheckItem; on: boolean; onToggle: 
           accessibilityRole="checkbox"
           aria-checked={on}
           accessibilityLabel={[item.title, item.alert, item.hint].filter(Boolean).join('. ')}
-          style={{ flex: 1, minHeight: HIT + 16, flexDirection: 'row', alignItems: 'center', gap: 14, paddingLeft: 20, paddingRight: 8, paddingVertical: 8 }}
+          style={{
+            flex: 1,
+            minHeight: HIT + 16,
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 14,
+            paddingLeft: 20,
+            paddingRight: 8,
+            paddingVertical: 8,
+          }}
         >
           <View>
             <Token {...thing(item.id)} chalk={!on} size={42} />
             {on && (
-              <View style={{ position: 'absolute', right: -7, bottom: -5, borderRadius: 8, backgroundColor: theme.card, padding: 2, paddingBottom: 0 }}>
+              <View
+                style={{
+                  position: 'absolute',
+                  right: -7,
+                  bottom: -5,
+                  borderRadius: 8,
+                  backgroundColor: theme.card,
+                  padding: 2,
+                  paddingBottom: 0,
+                }}
+              >
                 <Check on size={19} />
               </View>
             )}

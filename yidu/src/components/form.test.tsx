@@ -65,10 +65,15 @@ describe('клавіатура', () => {
     await open('/traveler');
     for (const box of screen.root!.queryAll((n) => typeof n.props.onLayout === 'function'))
       await fireEvent(box, 'layout', { persist() {}, nativeEvent: { layout: { x: 0, y: 0, width: 402, height: 800 } } });
-    const room = () => find(isField)[0].map((n) => (StyleSheet.flatten(n.props.style as object) as { paddingBottom?: number } | undefined)?.paddingBottom);
+    const room = () =>
+      find(isField)[0].map((n) => (StyleSheet.flatten(n.props.style as object) as { paddingBottom?: number } | undefined)?.paddingBottom);
     const before = room();
     await act(async () => {
-      DeviceEventEmitter.emit('keyboardWillShow', { duration: 0, easing: 'keyboard', endCoordinates: { screenX: 0, screenY: 500, width: 402, height: 374 } });
+      DeviceEventEmitter.emit('keyboardWillShow', {
+        duration: 0,
+        easing: 'keyboard',
+        endCoordinates: { screenX: 0, screenY: 500, width: 402, height: 374 },
+      });
     });
     expect(room()).toEqual(before);
   });

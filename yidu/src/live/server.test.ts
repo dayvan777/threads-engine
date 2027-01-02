@@ -5,7 +5,10 @@ const KEY = 'sb_publishable_example';
 
 /** Адресу й ключ модуль читає один раз, коли його підключають. */
 function load(url?: string, key?: string): Server {
-  for (const [name, value] of [['EXPO_PUBLIC_YIDU_URL', url], ['EXPO_PUBLIC_YIDU_KEY', key]] as const) {
+  for (const [name, value] of [
+    ['EXPO_PUBLIC_YIDU_URL', url],
+    ['EXPO_PUBLIC_YIDU_KEY', key],
+  ] as const) {
     if (value === undefined) delete process.env[name];
     else process.env[name] = value;
   }
@@ -23,7 +26,11 @@ const answer = (reply: (call: Call) => Promise<unknown>) => {
   }) as unknown as typeof fetch;
 };
 const json = (body: unknown, status = 200) => ({ ok: status < 400, status, json: async () => body });
-const failure = (promise: Promise<unknown>) => promise.then(() => 'відповідь', (e) => e.reason);
+const failure = (promise: Promise<unknown>) =>
+  promise.then(
+    () => 'відповідь',
+    (e) => e.reason,
+  );
 
 const before = { ...process.env };
 beforeEach(() => {
@@ -33,7 +40,12 @@ beforeEach(() => {
 afterAll(() => void (process.env = before));
 
 describe('адреса сервера', () => {
-  it.each([[undefined, undefined], [URL_, undefined], [undefined, KEY], ['', '']])('немає адреси або ключа (%p, %p): сервера немає', async (url, key) => {
+  it.each([
+    [undefined, undefined],
+    [URL_, undefined],
+    [undefined, KEY],
+    ['', ''],
+  ])('немає адреси або ключа (%p, %p): сервера немає', async (url, key) => {
     const { SERVER, rpc } = load(url, key);
     expect(SERVER).toBeNull();
     expect(await failure(rpc('queues_now', {}))).toBe('down');
@@ -50,7 +62,10 @@ describe('запит', () => {
     expect(await load(URL_, KEY).rpc('queues_now', { mode: 'bus', direction: 'out' })).toEqual([{ crossing: 'x' }]);
     expect(calls).toHaveLength(1);
     expect(calls[0].url).toBe(`${URL_}/rest/v1/rpc/queues_now`);
-    expect(calls[0].init).toMatchObject({ method: 'POST', headers: { apikey: KEY, Authorization: `Bearer ${KEY}`, 'Content-Type': 'application/json' } });
+    expect(calls[0].init).toMatchObject({
+      method: 'POST',
+      headers: { apikey: KEY, Authorization: `Bearer ${KEY}`, 'Content-Type': 'application/json' },
+    });
     expect(JSON.parse(String(calls[0].init.body))).toEqual({ mode: 'bus', direction: 'out' });
   });
 
@@ -58,7 +73,12 @@ describe('запит', () => {
     ['ключ не підійшов', async () => json({ message: 'Invalid API key' }, 401)],
     ['функції немає або її вимкнули', async () => json({ code: 'PGRST202' }, 404)],
     ['сервер упав', async () => json({}, 500)],
-    ['немає мережі', async () => { throw new TypeError('Network request failed'); }],
+    [
+      'немає мережі',
+      async () => {
+        throw new TypeError('Network request failed');
+      },
+    ],
     ['замість відповіді сторінка помилки', async () => ({ ok: true, status: 200, json: async () => JSON.parse('<html>') })],
   ])('%s: причина одна, «down»', async (_, reply) => {
     answer(reply);

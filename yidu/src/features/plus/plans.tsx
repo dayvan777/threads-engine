@@ -9,7 +9,17 @@ import { radius, useTheme } from '@/theme';
 const NAME: Record<PlanId, string> = { year: 'На рік', life: 'Назавжди', month: 'На місяць' };
 
 /** Три однакові картки. Велика лише справжня сума, місячна дрібніша і з позначкою «приблизно». */
-export function Plans({ offers, value, disabled, onChange }: { offers: readonly Offer[]; value: PlanId; disabled?: boolean; onChange: (id: PlanId) => void }) {
+export function Plans({
+  offers,
+  value,
+  disabled,
+  onChange,
+}: {
+  offers: readonly Offer[];
+  value: PlanId;
+  disabled?: boolean;
+  onChange: (id: PlanId) => void;
+}) {
   const saves = saving(offers);
   const note = (offer: Offer): string => {
     if (offer.id === 'life') return 'Один платіж, без підписки';
@@ -20,15 +30,41 @@ export function Plans({ offers, value, disabled, onChange }: { offers: readonly 
   return (
     <View role="radiogroup" accessibilityLabel="Яким буде твій Плюс" style={{ gap: 12 }}>
       {offers.map((offer, i) => (
-        <Animated.View key={offer.id} entering={FadeInUp.duration(300).delay(120 + i * 150).reduceMotion(ReduceMotion.System)}>
-          <Plan offer={offer} note={note(offer)} tag={offer.id === 'year' && saves ? `дешевше на ${saves} %` : undefined} on={offer.id === value} disabled={disabled} onPress={() => onChange(offer.id)} />
+        <Animated.View
+          key={offer.id}
+          entering={FadeInUp.duration(300)
+            .delay(120 + i * 150)
+            .reduceMotion(ReduceMotion.System)}
+        >
+          <Plan
+            offer={offer}
+            note={note(offer)}
+            tag={offer.id === 'year' && saves ? `дешевше на ${saves} %` : undefined}
+            on={offer.id === value}
+            disabled={disabled}
+            onPress={() => onChange(offer.id)}
+          />
         </Animated.View>
       ))}
     </View>
   );
 }
 
-function Plan({ offer, note, tag, on, disabled, onPress }: { offer: Offer; note: string; tag?: string; on: boolean; disabled?: boolean; onPress: () => void }) {
+function Plan({
+  offer,
+  note,
+  tag,
+  on,
+  disabled,
+  onPress,
+}: {
+  offer: Offer;
+  note: string;
+  tag?: string;
+  on: boolean;
+  disabled?: boolean;
+  onPress: () => void;
+}) {
   const theme = useTheme();
   const { ink, ...cloth } = theme.patch[on ? 'blue' : 'linen'];
   const sub = on ? ink : theme.sub;
@@ -43,7 +79,18 @@ function Plan({ offer, note, tag, on, disabled, onPress }: { offer: Offer; note:
       patch={{ ...cloth, radius: radius.l, thick: 5, plain: !on }}
       face={{ minHeight: 76, paddingHorizontal: 18, paddingVertical: 12, flexDirection: 'row', alignItems: 'center', gap: 14 }}
     >
-      <View style={{ width: 26, height: 26, borderRadius: 13, borderWidth: 2.5, borderColor: on ? ink : theme.faint, backgroundColor: on ? ink : 'transparent', alignItems: 'center', justifyContent: 'center' }}>
+      <View
+        style={{
+          width: 26,
+          height: 26,
+          borderRadius: 13,
+          borderWidth: 2.5,
+          borderColor: on ? ink : theme.faint,
+          backgroundColor: on ? ink : 'transparent',
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
+      >
         {on && <Icon name="check" size={15} color={cloth.face} />}
       </View>
       <View style={{ flex: 1, gap: 2 }}>

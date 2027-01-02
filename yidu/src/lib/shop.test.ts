@@ -61,7 +61,11 @@ describe('покупка', () => {
 describe('що вже куплено', () => {
   it('читає строк, пробний час і пільгові дні', async () => {
     store.owned = [
-      bought({ expirationDateIOS: 5, offerIOS: { id: '', paymentMode: 'FreeTrial', type: 'introductory' }, renewalInfoIOS: { willAutoRenew: false, gracePeriodExpirationDate: 9 } }),
+      bought({
+        expirationDateIOS: 5,
+        offerIOS: { id: '', paymentMode: 'FreeTrial', type: 'introductory' },
+        renewalInfoIOS: { willAutoRenew: false, gracePeriodExpirationDate: 9 },
+      }),
       bought({ id: 'old', productId: MONTH.id, isUpgradedIOS: true }),
     ];
     expect(await owned()).toEqual([{ productId: YEAR.id, until: 5, revoked: false, pending: false, grace: 9, trial: true, renews: false }]);

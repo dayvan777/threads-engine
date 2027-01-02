@@ -59,7 +59,10 @@ it('вкладки названі, а відкрита позначена', asyn
   expect(tabs.map((t) => t.props['aria-selected'] ?? t.props.accessibilityState?.selected)).toEqual([true, false, false, false, false]);
   await fireEvent.press(tabs[2]);
   expect(await screen.findAllByText(/^Кордон$/)).not.toHaveLength(0);
-  expect(screen.getByRole('tab', { name: 'Кордон' }).props['aria-selected'] ?? screen.getByRole('tab', { name: 'Кордон' }).props.accessibilityState?.selected).toBe(true);
+  expect(
+    screen.getByRole('tab', { name: 'Кордон' }).props['aria-selected'] ??
+      screen.getByRole('tab', { name: 'Кордон' }).props.accessibilityState?.selected,
+  ).toBe(true);
 });
 
 /** Застосунок закрито, його відкриває дотик до таймера чи сповіщення: під шторкою мають бути вкладки. */
@@ -98,7 +101,7 @@ describe('картка нагадувань', () => {
     await waitFor(() => expect(title()).toBeTruthy());
   });
 
-  it('у прикладі не з\'являється: вигадані люди нікого не будять', async () => {
+  it("у прикладі не з'являється: вигадані люди нікого не будять", async () => {
     await open('/');
     await waitFor(() => expect(useAccess.getState().access).toBe('ask'));
     expect(title()).toBeNull();
@@ -182,7 +185,7 @@ describe('екран «Дні»', () => {
 
   it('квиток поїздки VoiceOver читає разом із відповіддю', async () => {
     await open('/');
-expect(screen.getAllByRole('button', { name: /Австрія.*Софійка: паспорт не підходить/ })).toHaveLength(1);
+    expect(screen.getAllByRole('button', { name: /Австрія.*Софійка: паспорт не підходить/ })).toHaveLength(1);
   });
 
   it('про паспорт сказано один раз: окрема картка потрібна, лише коли квиток мовчить', async () => {

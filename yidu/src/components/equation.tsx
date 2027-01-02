@@ -32,7 +32,9 @@ export function Equation({ used, back, left, state, on }: Props) {
   return (
     <View
       accessible
-      accessibilityLabel={[`${LIMIT} ліміт`, `мінус ${used} використано`, back > 0 && `плюс ${back} повернеться`, `разом ${left}`].filter(Boolean).join(', ')}
+      accessibilityLabel={[`${LIMIT} ліміт`, `мінус ${used} використано`, back > 0 && `плюс ${back} повернеться`, `разом ${left}`]
+        .filter(Boolean)
+        .join(', ')}
       style={{ flexDirection: 'row', gap }}
     >
       {parts.map((p) => (
@@ -57,7 +59,17 @@ export function Equation({ used, back, left, state, on }: Props) {
       <T v="num" color={sub} maxFontSizeMultiplier={grow} style={digits}>
         =
       </T>
-      <View style={{ alignSelf: 'flex-start', marginLeft: gap, paddingHorizontal: 10, marginVertical: -3, paddingVertical: 3, borderRadius: radius.full, backgroundColor: on ? on.solid : result.bg }}>
+      <View
+        style={{
+          alignSelf: 'flex-start',
+          marginLeft: gap,
+          paddingHorizontal: 10,
+          marginVertical: -3,
+          paddingVertical: 3,
+          borderRadius: radius.full,
+          backgroundColor: on ? on.solid : result.bg,
+        }}
+      >
         <T v="num" color={on ? on.onSolid : result.ink} maxFontSizeMultiplier={grow} style={digits}>
           {left}
         </T>

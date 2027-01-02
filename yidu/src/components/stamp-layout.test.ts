@@ -14,11 +14,7 @@ describe('напис на штампі', () => {
         // Найвища точка літер: саме там рамка найвужча.
         const top = s.name.y - s.name.size * 0.69;
         const edge =
-          s.shape === 'oval'
-            ? 93 * Math.sqrt(1 - ((66 - top) / 59) ** 2)
-            : s.shape === 'octagon'
-              ? 93 - Math.max(0, 29 - top)
-              : 93;
+          s.shape === 'oval' ? 93 * Math.sqrt(1 - ((66 - top) / 59) ** 2) : s.shape === 'octagon' ? 93 - Math.max(0, 29 - top) : 93;
         expect({ name, shape, fits: half + 3 <= edge }).toEqual({ name, shape, fits: true });
       }
   });
@@ -38,7 +34,12 @@ describe('напис на штампі', () => {
         const s = stampLayout('Польща', 8, shape, dates);
         const half = textWidth(dates, s.dates.size, s.dates.track) / 2;
         // Низ літер: там овал і восьмикутник найвужчі.
-        const edge = s.shape === 'oval' ? 93 * Math.sqrt(1 - ((s.dates.y - 66) / 59) ** 2) : s.shape === 'octagon' ? 93 - Math.max(0, s.dates.y - 103) : 93;
+        const edge =
+          s.shape === 'oval'
+            ? 93 * Math.sqrt(1 - ((s.dates.y - 66) / 59) ** 2)
+            : s.shape === 'octagon'
+              ? 93 - Math.max(0, s.dates.y - 103)
+              : 93;
         expect({ shape, dates, fits: half + 3 <= edge }).toEqual({ shape, dates, fits: true });
       }
       expect(stampLayout('Польща', 8, shape, usual).dates.size * (stampWidth(1) / STAMP.width)).toBeGreaterThanOrEqual(12);

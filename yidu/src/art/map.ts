@@ -19,6 +19,14 @@ export function mapArt(been: readonly CountryCode[], dark: boolean): Art[] {
       const c = COLOR[LOOK[code].base === 'white' ? LOOK[code].land : LOOK[code].base];
       return felt(LANDS[code], { fill: c.face, edge: c.edge, seam: c.seam, inset: 5, width: 2, dash: [8, 6], thick: 7 });
     }),
-    ...felt(LANDS.UA, { fill: COLOR.yellow.face, edge: COLOR.blue.face, seam: COLOR.yellow.seam, inset: 6, width: 2.2, dash: [9, 7], thick: 9 }),
+    ...felt(LANDS.UA, {
+      fill: COLOR.yellow.face,
+      edge: COLOR.blue.face,
+      seam: COLOR.yellow.seam,
+      inset: 6,
+      width: 2.2,
+      dash: [9, 7],
+      thick: 9,
+    }),
   ];
 }

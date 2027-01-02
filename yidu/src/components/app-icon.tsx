@@ -24,7 +24,14 @@ export const AppIcon = memo(function AppIcon({ size, kind = 'letter', embroidery
   return (
     <View style={[{ width: size, height: size, borderRadius: round, borderCurve: 'continuous', overflow: 'hidden' }, style]}>
       <Picture art={art} box={ICON} width={size} />
-      {dark && <View style={[StyleSheet.absoluteFill, { borderRadius: round, borderCurve: 'continuous', borderWidth: 1, borderColor: 'rgba(255,255,255,0.18)' }]} />}
+      {dark && (
+        <View
+          style={[
+            StyleSheet.absoluteFill,
+            { borderRadius: round, borderCurve: 'continuous', borderWidth: 1, borderColor: 'rgba(255,255,255,0.18)' },
+          ]}
+        />
+      )}
     </View>
   );
 });

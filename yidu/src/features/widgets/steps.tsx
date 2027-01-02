@@ -18,14 +18,39 @@ export function Steps({ children }: { children: string[] }) {
         const { face, edge, ink } = SPOOL[spool];
         const last = i === children.length - 1;
         return (
-          <View key={text} role="listitem" accessible accessibilityLabel={`Крок ${i + 1}. ${text}`} style={{ flexDirection: 'row', gap: 16 }}>
+          <View
+            key={text}
+            role="listitem"
+            accessible
+            accessibilityLabel={`Крок ${i + 1}. ${text}`}
+            style={{ flexDirection: 'row', gap: 16 }}
+          >
             <View style={{ width: SIZE }}>
-              <View style={{ width: SIZE, height: SIZE, borderRadius: 13, borderCurve: 'continuous', backgroundColor: face, boxShadow: `0px ${THICK}px 0px ${edge}`, alignItems: 'center', justifyContent: 'center' }}>
+              <View
+                style={{
+                  width: SIZE,
+                  height: SIZE,
+                  borderRadius: 13,
+                  borderCurve: 'continuous',
+                  backgroundColor: face,
+                  boxShadow: `0px ${THICK}px 0px ${edge}`,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+              >
                 <T v="num" color={ink} maxFontSizeMultiplier={1}>
                   {i + 1}
                 </T>
               </View>
-              {!last && <Dash upright color={theme.faint} width={2} dash={[6, 5]} style={{ position: 'absolute', left: SIZE / 2 - 1, top: SIZE + THICK + 4, bottom: 4 }} />}
+              {!last && (
+                <Dash
+                  upright
+                  color={theme.faint}
+                  width={2}
+                  dash={[6, 5]}
+                  style={{ position: 'absolute', left: SIZE / 2 - 1, top: SIZE + THICK + 4, bottom: 4 }}
+                />
+              )}
             </View>
             <T style={{ flex: 1, minHeight: last ? 0 : SIZE + 36, paddingTop: 10, paddingBottom: last ? 0 : 24 }}>{text}</T>
           </View>

@@ -4,7 +4,13 @@ import type { Traveler, Trip } from './travel';
 
 const now = toDay('2026-12-25');
 const olena: Traveler = { id: 'o', name: 'Олена', child: false, status: { kind: 'visaFree' }, passport: {} };
-const trip = (id: string, country: Trip['country'], start: string, end: string | null): Trip => ({ id, travelerIds: ['o'], country, start, end });
+const trip = (id: string, country: Trip['country'], start: string, end: string | null): Trip => ({
+  id,
+  travelerIds: ['o'],
+  country,
+  start,
+  end,
+});
 
 it('бере лише поїздки, які торкаються останніх 180 днів і вже почались', () => {
   const report = stayReport(
@@ -57,7 +63,11 @@ it('текст читається і українською, і англійсь
 });
 
 it('документ, за яким дні не рахуються, названо обома мовами', () => {
-  const anna: Traveler = { ...olena, status: { kind: 'residence', country: 'PL' }, earlier: [{ kind: 'protection', country: 'DE', since: '2022-03-15', until: '2026-10-10' }] };
+  const anna: Traveler = {
+    ...olena,
+    status: { kind: 'residence', country: 'PL' },
+    earlier: [{ kind: 'protection', country: 'DE', since: '2022-03-15', until: '2026-10-10' }],
+  };
   const text = reportText(stayReport([], anna, now), anna);
   expect(text).toContain('Посвідка або віза D, Польща / Residence permit or D visa, Poland');
   expect(text).toContain('Тимчасовий захист, Німеччина, 15.03.2022 – 10.10.2026 / Temporary protection, Germany');

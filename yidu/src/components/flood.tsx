@@ -40,7 +40,20 @@ export function useFlood(): { layer: ReactNode; flood: (color: string, from: Poi
   const spread = useAnimatedStyle(() => ({ opacity: fade.get(), transform: [{ scale: grow.get() }] }));
   const layer = drop && (
     <View aria-hidden pointerEvents="none" style={[StyleSheet.absoluteFill, { overflow: 'hidden', zIndex: 10 }]}>
-      <Animated.View style={[{ position: 'absolute', left: drop.x - reach, top: drop.y - reach, width: reach * 2, height: reach * 2, borderRadius: reach, backgroundColor: drop.color }, spread]} />
+      <Animated.View
+        style={[
+          {
+            position: 'absolute',
+            left: drop.x - reach,
+            top: drop.y - reach,
+            width: reach * 2,
+            height: reach * 2,
+            borderRadius: reach,
+            backgroundColor: drop.color,
+          },
+          spread,
+        ]}
+      />
     </View>
   );
   return { layer, flood };

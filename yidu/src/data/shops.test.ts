@@ -13,7 +13,11 @@ const load = (env: Record<string, string> = {}) => {
 
 it('поки договору немає, посилання звичайне і партнерським не називається', () => {
   const { shop } = load();
-  expect(shop('insurance')).toEqual({ label: 'Порівняти страховки на hotline.finance', url: 'https://hotline.finance/ua/insurance-travel', paid: false });
+  expect(shop('insurance')).toEqual({
+    label: 'Порівняти страховки на hotline.finance',
+    url: 'https://hotline.finance/ua/insurance-travel',
+    paid: false,
+  });
   expect(shop('bus').url).toBe('https://infobus.eu/');
 });
 

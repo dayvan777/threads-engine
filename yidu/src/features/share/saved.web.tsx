@@ -31,7 +31,22 @@ export function SavedPicture({ shot, label, onClose }: { shot: Shot; label: stri
           <IconButton icon="x" label="Закрити" keys="Esc" onPress={onClose} />
         </View>
         <T color={theme.sub}>Утримуй її пальцем або клацни правою кнопкою, щоб зберегти.</T>
-        {url && <img src={url} alt={label} style={{ maxWidth: '100%', maxHeight: height * 0.56, objectFit: 'contain', margin: '0 auto', borderRadius: 18, display: 'block', WebkitTouchCallout: 'default', userSelect: 'auto' }} />}
+        {url && (
+          <img
+            src={url}
+            alt={label}
+            style={{
+              maxWidth: '100%',
+              maxHeight: height * 0.56,
+              objectFit: 'contain',
+              margin: '0 auto',
+              borderRadius: 18,
+              display: 'block',
+              WebkitTouchCallout: 'default',
+              userSelect: 'auto',
+            }}
+          />
+        )}
         <Button icon="copy" kind="secondary" label="Скопіювати картинку" onPress={copy} />
       </View>
     </Dialog>

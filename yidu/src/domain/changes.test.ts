@@ -35,18 +35,33 @@ describe("відмітка про в'їзд", () => {
 
   it("другий в'їзд того ж дня це нова поїздка, а не та, що вже скінчилась", () => {
     const next = checkIn(data([trip('morning', 0, 0)]), { id: 'new', travelerIds: ['a', 'b'], country: 'PL', on: TODAY });
-    expect(next.trips.map((t) => [t.id, t.end])).toEqual([['morning', iso(0)], ['new', null]]);
+    expect(next.trips.map((t) => [t.id, t.end])).toEqual([
+      ['morning', iso(0)],
+      ['new', null],
+    ]);
   });
 
   it("закриває поїздку, з якої ще не виїхали: в'їхав далі, отже там уже не є", () => {
-    const next = checkIn(data([trip('pl', -5, null), trip('old', -40, -30)]), { id: 'cz', travelerIds: ['a', 'b'], country: 'CZ', on: TODAY });
-    expect(next.trips.map((t) => [t.id, t.end])).toEqual([['pl', iso(0)], ['old', iso(-30)], ['cz', null]]);
+    const next = checkIn(data([trip('pl', -5, null), trip('old', -40, -30)]), {
+      id: 'cz',
+      travelerIds: ['a', 'b'],
+      country: 'CZ',
+      on: TODAY,
+    });
+    expect(next.trips.map((t) => [t.id, t.end])).toEqual([
+      ['pl', iso(0)],
+      ['old', iso(-30)],
+      ['cz', null],
+    ]);
   });
 
   it('хто далі не поїхав, для того попередня поїздка триває', () => {
     const next = checkIn(data([trip('pl', -5, null)]), { id: 'cz', travelerIds: ['a'], country: 'CZ', on: TODAY - 1 });
     const of = (who: string) => next.trips.filter((t) => t.travelerIds.includes(who)).map((t) => [t.country, t.end]);
-    expect(of('a')).toEqual([['PL', iso(-1)], ['CZ', null]]);
+    expect(of('a')).toEqual([
+      ['PL', iso(-1)],
+      ['CZ', null],
+    ]);
     expect(of('b')).toEqual([['PL', null]]);
     expect(new Set(next.trips.map((t) => t.id)).size).toBe(3);
   });
@@ -119,12 +134,22 @@ describe('кордон одним рухом', () => {
   const me = person('a');
 
   it('хто за кордоном, той виїжджає: з тією ж країною і людьми', () => {
-    expect(crossingNow(data([trip('t', -5, null)]), me, TODAY)).toEqual({ kind: 'out', country: 'PL', travelerIds: ['a', 'b'], transport: undefined });
+    expect(crossingNow(data([trip('t', -5, null)]), me, TODAY)).toEqual({
+      kind: 'out',
+      country: 'PL',
+      travelerIds: ['a', 'b'],
+      transport: undefined,
+    });
   });
 
   it('поїздка вже ось-ось: країну, людей і транспорт беремо з плану', () => {
     const plan: Trip = { ...trip('plan', 2, 9), country: 'AT', transport: 'train' };
-    expect(crossingNow(data([trip('old', -40, -30), plan]), me, TODAY)).toEqual({ kind: 'in', country: 'AT', travelerIds: ['a', 'b'], transport: 'train' });
+    expect(crossingNow(data([trip('old', -40, -30), plan]), me, TODAY)).toEqual({
+      kind: 'in',
+      country: 'AT',
+      travelerIds: ['a', 'b'],
+      transport: 'train',
+    });
   });
 
   it('до далекого плану ще рано: їдемо туди, куди їздили востаннє, і лише я', () => {

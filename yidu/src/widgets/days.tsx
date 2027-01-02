@@ -27,7 +27,11 @@ const Days = (props: DaysProps, env: WidgetEnvironment<Choice | undefined> & { s
   });
   // Цей рядок система завжди пише своїм шрифтом.
   if (family === 'accessoryInline') return <Text modifiers={[widgetURL(scene.url)]}>{scene.said}</Text>;
-  return draw(scene, [containerBackground(scene.sky || '#00000000', 'widget'), widgetURL(scene.url)], family === 'accessoryCircular' ? <AccessoryWidgetBackground /> : null);
+  return draw(
+    scene,
+    [containerBackground(scene.sky || '#00000000', 'widget'), widgetURL(scene.url)],
+    family === 'accessoryCircular' ? <AccessoryWidgetBackground /> : null,
+  );
 };
 
 /** Поки даних немає, віджет показує лише запрошення. */

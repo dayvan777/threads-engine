@@ -20,7 +20,13 @@ export function showDays(entries: WidgetEntry[], { plus, style }: { plus: boolea
   const kit = { plus, cloth: clothOf(style), ...widgetFit(Dimensions.get('screen')) };
   for (const widget of [daysWidget, personWidget]) {
     if (entries.length === 0) widget.updateSnapshot({ ...invitation, ...kit });
-    else widget.updateTimeline(entries.map(({ day, props }, i): { date: Date; props: DaysProps } => ({ date: i === 0 ? new Date() : at(day), props: { ...props, ...kit } })));
+    else
+      widget.updateTimeline(
+        entries.map(({ day, props }, i): { date: Date; props: DaysProps } => ({
+          date: i === 0 ? new Date() : at(day),
+          props: { ...props, ...kit },
+        })),
+      );
   }
 }
 
