@@ -23,6 +23,7 @@ import { usePlus } from '@/state/plus';
 import { useStore } from '@/state/store';
 import { PlusCard } from '@/features/plus/card';
 import { YearCard } from '@/features/year/card';
+import { useWidth } from '@/lib/width';
 import { useLayout, useTheme } from '@/theme';
 import { Cloth, GAP, SIDE } from './cloth';
 import { Europe } from './europe';
@@ -224,14 +225,14 @@ function describe(trip: Trip, today: Day) {
 }
 
 function Stamps({ trips, today }: Omit<PageProps, 'person'>) {
-  const [width, setWidth] = useState(0);
+  const [width, onLayout] = useWidth();
   const { spots, height } = stampPage(
     trips.map((t) => ({ id: t.id, days: describe(t, today).count })),
     width,
   );
   return (
     <View style={{ paddingHorizontal: 8, paddingBottom: 20 }}>
-      <View onLayout={(e) => setWidth(Math.round(e.nativeEvent.layout.width))} style={{ height }}>
+      <View onLayout={onLayout} style={{ height }}>
         {width > 0 &&
           spots.map((spot, i) => {
             const trip = trips[i];

@@ -1,6 +1,6 @@
 import { MOTIFS } from '@/data/motifs';
 import { REGIONS, STYLES } from '@/data/embroidery';
-import { crossPath, rushnyk, tile } from './rushnyk';
+import { crossPath, dayRows, rushnyk, tile } from './rushnyk';
 import { isPaint, type Art } from './shape';
 
 const trip = (id: string, days: number, code: 'PL' | 'RO' | 'DE' = 'PL') => ({ id, code, days, label: `${id}` });
@@ -37,6 +37,12 @@ describe('рушник', () => {
   it('дев’яносто днів теж вміщаються, нічого не губиться', () => {
     const { bands } = rushnyk([trip('a', 90)], style, { width: 340, cell: 4 });
     expect(crosses(bands[0].daysPath)).toBe(90);
+  });
+
+  it('без ширини рушник просто порожній: схований екран звітує про нуль', () => {
+    expect(dayRows(5, 0)).toEqual([]);
+    expect(dayRows(5, -Infinity)).toEqual([]);
+    expect(rushnyk([trip('a', 5)], STYLES[0], { width: 0, cell: 0 })).toEqual({ bands: [], height: 0 });
   });
 
   it('довша поїздка дає ширшу смугу', () => {

@@ -1,4 +1,4 @@
-import { type ReactNode, useState } from 'react';
+import { type ReactNode } from 'react';
 import { View } from 'react-native';
 import { Amount } from '@/components/amount';
 import { Checkpoint } from '@/components/checkpoint';
@@ -8,6 +8,7 @@ import { T } from '@/components/text';
 import { country } from '@/data/countries';
 import type { Crossing } from '@/data/crossings';
 import type { Direction, Mode } from '@/domain/changes';
+import { useWidth } from '@/lib/width';
 import { EDGE, radius, useTheme } from '@/theme';
 import { amountSize } from '@/theme/figure';
 import type { Verdict } from '@/theme/tokens';
@@ -38,7 +39,7 @@ type Props = {
 export function AnswerCard({ place, direction, mode, state, label, value, minutes, line, titled, children, onPress }: Props) {
   const theme = useTheme();
   const c = theme.field[state];
-  const [width, setWidth] = useState(0);
+  const [width, onLayout] = useWidth();
   const [from, to] = direction === 'out' ? [place.ua, place.foreign] : [place.foreign, place.ua];
   const body = (
     <>
@@ -76,7 +77,7 @@ export function AnswerCard({ place, direction, mode, state, label, value, minute
     </>
   );
   return (
-    <View onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
+    <View onLayout={onLayout}>
       {onPress ? (
         <Press
           onPress={onPress}

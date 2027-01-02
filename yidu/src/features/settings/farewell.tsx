@@ -8,6 +8,7 @@ import { Scene } from '@/components/scene';
 import { Stork } from '@/components/stork';
 import { T } from '@/components/text';
 import { nextPhrase, PHRASES } from '@/data/phrases';
+import { useWidth } from '@/lib/width';
 import { radius, useTheme } from '@/theme';
 
 const HEIGHT = 300;
@@ -17,11 +18,11 @@ const KLEK = 128;
 export function Farewell() {
   const theme = useTheme();
   const { bg, sub } = theme.field.go;
-  const [width, setWidth] = useState(0);
+  const [width, onLayout] = useWidth();
   const [at, setAt] = useState(0);
   return (
     <View
-      onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
+      onLayout={onLayout}
       style={{ height: HEIGHT, borderRadius: radius.xl, borderCurve: 'continuous', overflow: 'hidden', backgroundColor: bg }}
     >
       {width > 0 && <Scene colors={theme.scene.go} width={width} />}

@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useRef } from 'react';
 import { type StyleProp, View, type ViewStyle } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
@@ -14,6 +14,7 @@ import Animated, {
 import { scheduleOnRN } from 'react-native-worklets';
 import { BUS, busArt, GATE, gateArm, gatePost, HINGE } from '@/art/icons';
 import { haptic } from '@/lib/haptics';
+import { useWidth } from '@/lib/width';
 import { radius, useTheme } from '@/theme';
 import { Picture } from './art';
 import { Dash } from './dash';
@@ -46,7 +47,7 @@ type Props = {
 export function SlideButton({ label, onDone, back, style, hint }: Props) {
   const theme = useTheme();
   const calm = useReducedMotion();
-  const [width, setWidth] = useState(0);
+  const [width, onLayout] = useWidth();
   const way = Math.max(1, width - KNOB.width - PAD * 2);
   const x = useSharedValue(0);
   const held = useSharedValue(0);
@@ -126,7 +127,7 @@ export function SlideButton({ label, onDone, back, style, hint }: Props) {
               },
             } as object)
           : { onStartShouldSetResponder: () => true, onResponderRelease: drive })}
-        onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
+        onLayout={onLayout}
         style={[
           {
             height: HEIGHT + THICK,

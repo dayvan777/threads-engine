@@ -83,7 +83,9 @@ it('хто ще там і дати виїзду не має: шкала попе
   await open();
   await fireEvent(screen.getByLabelText(/^Шкала часу/), 'layout', { nativeEvent: { layout: { width: 350, height: 90 } } });
   // Шкала починається за 180 днів до сьогодні, один день це 6 точок. Дивимось на 55 днів уперед.
-  await fireEvent.scroll(screen.getByTestId('strip'), { nativeEvent: { contentOffset: { x: (180 + 55) * 6, y: 0 } } });
+  await fireEvent.scroll(screen.getByTestId('strip'), {
+    nativeEvent: { contentOffset: { x: (180 + 55) * 6, y: 0 }, layoutMeasurement: { width: 350, height: 90 } },
+  });
   expect(screen.getByRole('header', { name: 'Олена. 18 лютого буде понад ліміт 5 днів. Виїхати треба до 13 лютого' })).toBeOnTheScreen();
   expect(button(/^Польща, з 16 листопада: мінус 95 днів, ще триває/)).toBeOnTheScreen();
   expect(screen.getByText('Польща, 18 лют')).toBeOnTheScreen();

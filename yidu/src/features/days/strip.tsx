@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, ScrollView, type ScrollViewInstance, View } from 'react-native';
+import { type NativeScrollEvent, Pressable, ScrollView, type ScrollViewInstance, View } from 'react-native';
 import { useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 import Svg, { Path } from 'react-native-svg';
 import type { Mood } from '@/art/stork';
@@ -120,8 +120,9 @@ export function TimeStrip({ day, today, trips, stays, until, opensOn, used, colo
   }, []);
   useDragScroll(scroll, release);
 
-  const onScroll = (x: number) => {
-    if (hidden.current) return;
+  const onScroll = ({ contentOffset: { x }, layoutMeasurement: { width: seen } }: NativeScrollEvent) => {
+    // Останню подію прокрутки браузер шле із запізненням: вкладку вже сховали, а звістка про це ще в дорозі.
+    if (hidden.current || seen === 0) return;
     const next = Math.min(last, Math.max(first, first + Math.round(x / STEP)));
     if (target.current !== null) {
       if (next === target.current) target.current = null;
@@ -230,7 +231,7 @@ export function TimeStrip({ day, today, trips, stays, until, opensOn, used, colo
           snapToInterval={STEP}
           decelerationRate="fast"
           onScrollBeginDrag={release}
-          onScroll={(e) => onScroll(e.nativeEvent.contentOffset.x)}
+          onScroll={(e) => onScroll(e.nativeEvent)}
           style={
             {
               position: 'absolute',

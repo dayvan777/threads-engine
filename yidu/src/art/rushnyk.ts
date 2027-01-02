@@ -80,6 +80,7 @@ export function sew(rows: Rows, style: Style, i: number, cell: number, x: number
 
 /** Смужка днів: по сім хрестиків, як тижні в календарі. */
 export function dayRows(days: number, cells: number): string[] {
+  if (cells < 1) return [];
   const line = Array.from({ length: days }, (_, i) => (i > 0 && i % 7 === 0 ? '.#' : '#')).join('');
   const rows: string[] = [];
   for (let at = 0; at < line.length; at += cells) rows.push(line.slice(at, at + cells).padEnd(cells, '.'));
@@ -111,6 +112,8 @@ export function rushnyk(
   { width, cell, label = 22, margin = 14 }: Size,
 ): { bands: Band[]; height: number } {
   const cells = Math.floor((width - margin * 2) / cell);
+  // Екран ще не виміряно або його сховали: шити ні на чому.
+  if (!(cells >= 1)) return { bands: [], height: 0 };
   const x = (width - cells * cell) / 2;
   let y = margin;
   const motifs = motifsFor(trips, style);

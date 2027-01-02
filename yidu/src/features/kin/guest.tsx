@@ -22,6 +22,7 @@ import { currentTrip, tripEnd, tripsOf, tripStart } from '@/domain/travel';
 import { haptic } from '@/lib/haptics';
 import { today as dayOn } from '@/lib/dates';
 import { dateRangeSmart, dayMonth, days } from '@/lib/uk';
+import { useWidth } from '@/lib/width';
 import { useToday } from '@/state/hooks';
 import { acceptKin, DEMO, dropKin, meetKin, type Meeting, useKinList } from '@/state/kin';
 import { askConfirm, showToast } from '@/state/overlay';
@@ -204,12 +205,12 @@ const letter = [at(238, 92, envelope, { rotate: -5 })];
 function Window({ guest }: { guest: Guest }) {
   const theme = useTheme();
   const today = useToday();
-  const [width, setWidth] = useState(0);
+  const [width, onLayout] = useWidth();
   const o = countOf(guest, today);
   const { bg, ink } = theme.field[o.state];
   return (
     <View
-      onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
+      onLayout={onLayout}
       style={{
         borderRadius: radius.xl,
         borderCurve: 'continuous',

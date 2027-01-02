@@ -20,6 +20,7 @@ import { regionStyles } from '@/domain/plus';
 import { checkTrip } from '@/domain/travel';
 import type { Day } from '@/lib/dates';
 import { dateRange, dateRangeSmart, days, relativeDay, roughly } from '@/lib/uk';
+import { useWidth } from '@/lib/width';
 import { useStore } from '@/state/store';
 import { radius, useLayout, useTheme } from '@/theme';
 
@@ -63,7 +64,7 @@ export function Cloth({
   const theme = useTheme();
   const { content, wide } = useLayout();
   // Перший кадр малюємо за розрахунком сторінки, а точну ширину дає сам макет: порожнього місця не видно.
-  const [width, setWidth] = useState(wide ? Math.min(content, PAGE) - SIDE - GAP : content);
+  const [width, onLayout] = useWidth(wide ? Math.min(content, PAGE) - SIDE - GAP : content);
   const [all, setAll] = useState(false);
   const settings = useStore((s) => s.settings);
   const style = styleOf(settings.embroidery);
@@ -71,7 +72,7 @@ export function Cloth({
   const none = view.chalk.length > 0 ? 'минулих поїздок немає' : 'поїздок поки немає';
   return (
     <View style={{ gap: 16 }}>
-      <View onLayout={(e) => setWidth(Math.round(e.nativeEvent.layout.width))} style={{ minHeight: 200 }}>
+      <View onLayout={onLayout} style={{ minHeight: 200 }}>
         <Rushnyk
           key={style.id}
           rows={shown.map(rowOf)}

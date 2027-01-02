@@ -20,6 +20,7 @@ import { haptic } from '@/lib/haptics';
 import { CAN_SAVE, sharePicture, type Shot } from '@/lib/picture';
 import { sendText } from '@/lib/send';
 import { clockTime } from '@/lib/uk';
+import { useWidth } from '@/lib/width';
 import { letter, linkTo, readKinCode, snapshotCode } from '@/live/code';
 import { linkCode } from '@/live/links';
 import { SERVER } from '@/live/server';
@@ -71,7 +72,7 @@ function MyCode() {
     const card = kinCard({ link: linkTo(code), names, style: styleOf(settings.embroidery) });
     return { code, card, art: flatCard(card) };
   }, [link, travelers, trips, who, today, settings.embroidery]);
-  const [width, setWidth] = useState(0);
+  const [width, onLayout] = useWidth();
 
   const toggle = (id: string) => {
     const next = who.includes(id) ? who.filter((x) => x !== id) : [...who, id];
@@ -118,7 +119,7 @@ function MyCode() {
       )}
       {card ? (
         <View
-          onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
+          onLayout={onLayout}
           accessible
           accessibilityRole="image"
           accessibilityLabel={card.spoken}

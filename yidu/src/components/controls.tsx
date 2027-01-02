@@ -3,6 +3,7 @@ import { TextInput, type TextInputInstance, type TextInputProps, View } from 're
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSpring } from 'react-native-reanimated';
 import { sewButton } from '@/art/scene';
 import { slider } from '@/lib/a11y';
+import { useWidth } from '@/lib/width';
 import { HIT, radius, time, TYPE, useTheme } from '@/theme';
 import { Picture } from './art';
 import { IconButton } from './button';
@@ -31,7 +32,7 @@ export function Segmented<V extends string>({
 }) {
   const theme = useTheme();
   const calm = useReducedMotion();
-  const [width, setWidth] = useState(0);
+  const [width, onLayout] = useWidth();
   const index = Math.max(
     0,
     options.findIndex((o) => o.value === value),
@@ -47,7 +48,7 @@ export function Segmented<V extends string>({
     <View
       accessibilityRole="radiogroup"
       accessibilityLabel={label}
-      onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
+      onLayout={onLayout}
       style={{ flexDirection: 'row', padding: INSET, borderRadius: radius.l, borderCurve: 'continuous', backgroundColor: theme.fillStrong }}
     >
       {width > 0 && (

@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { useRef, useState } from 'react';
+import { useRef } from 'react';
 import { type ScrollViewInstance, View } from 'react-native';
 import { Button } from '@/components/button';
 import { Card, List, Section } from '@/components/card';
@@ -13,6 +13,7 @@ import { type Article, ARTICLES, GROUPS, HOTLINES, upcomingChanges } from '@/dat
 import { currentTrip, nextTrip } from '@/domain/travel';
 import { toDay } from '@/lib/dates';
 import { dayMonthSmart } from '@/lib/uk';
+import { useWidth } from '@/lib/width';
 import { useActive, useToday } from '@/state/hooks';
 import { useStore } from '@/state/store';
 import { radius, useLayout, useTheme } from '@/theme';
@@ -105,11 +106,11 @@ const NOTHING: string[] = [];
 function Covers({ items }: { items: readonly Article[] }) {
   const theme = useTheme();
   const { ink, ...cloth } = theme.patch.linen;
-  const [width, setWidth] = useState(0);
+  const [width, onLayout] = useWidth();
   const count = Math.max(2, Math.floor(width / 190));
   const tile = Math.floor((width - 12 * (count - 1)) / count);
   return (
-    <View onLayout={(e) => setWidth(e.nativeEvent.layout.width)} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
+    <View onLayout={onLayout} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
       {items.map((a) => (
         <Press
           key={a.id}

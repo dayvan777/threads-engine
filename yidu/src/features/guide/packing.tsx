@@ -1,5 +1,4 @@
 import { router } from 'expo-router';
-import { useState } from 'react';
 import { View } from 'react-native';
 import { useSharedValue } from 'react-native-reanimated';
 import { LAND } from '@/art/scene';
@@ -16,6 +15,7 @@ import { type CheckItem, checklistFor, progress } from '@/domain/checklist';
 import { sayPacking, sayPlan } from '@/domain/say';
 import { checkTrip, type Trip } from '@/domain/travel';
 import { days } from '@/lib/uk';
+import { useWidth } from '@/lib/width';
 import { useToday } from '@/state/hooks';
 import { useStore } from '@/state/store';
 import { EDGE, radius, useTheme } from '@/theme';
@@ -65,7 +65,7 @@ function Bag({ trip, items, checked }: { trip: Trip; items: readonly CheckItem[]
   const today = useToday();
   const trips = useStore((s) => s.trips);
   const travelers = useStore((s) => s.travelers);
-  const [width, setWidth] = useState(0);
+  const [width, onLayout] = useWidth();
   const parked = useSharedValue(1780);
   const { start, check, verdict } = checkTrip(trip, { trips, travelers, today });
   const left = start - today;
@@ -80,7 +80,7 @@ function Bag({ trip, items, checked }: { trip: Trip; items: readonly CheckItem[]
   const sack = Math.min(236, width * 0.58);
   return (
     <View
-      onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
+      onLayout={onLayout}
       style={{ borderRadius: radius.xl, borderCurve: 'continuous', backgroundColor: c.chipEdge, paddingBottom: EDGE }}
     >
       <View style={{ borderRadius: radius.xl, borderCurve: 'continuous', backgroundColor: c.bg, overflow: 'hidden' }}>

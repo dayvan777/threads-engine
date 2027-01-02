@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LOGO, logoArt } from '@/art/logo';
 import { QueueBar } from '@/features/border/queue-bar';
 import { haptic } from '@/lib/haptics';
+import { useWidth } from '@/lib/width';
 import { useStore } from '@/state/store';
 import { EDGE, radius, SIDEBAR, SIDEBAR_FROM, useTheme } from '@/theme';
 import { Picture } from './art';
@@ -105,14 +106,14 @@ const PAD = 5;
 
 function Row({ place, style }: { place: SharedValue<number>; style: object }) {
   const theme = useTheme();
-  const [width, setWidth] = useState(0);
+  const [width, onLayout] = useWidth();
   const cell = (width - PAD * 2 - 3) / TABS.length;
   const slide = useAnimatedStyle(() => ({
     transform: [{ translateX: Math.max(0, place.get()) * cell }],
     opacity: place.get() < 0 ? 0 : 1,
   }));
   return (
-    <View role="navigation" onLayout={(e) => setWidth(e.nativeEvent.layout.width)} style={[{ flexDirection: 'row', padding: PAD }, style]}>
+    <View role="navigation" onLayout={onLayout} style={[{ flexDirection: 'row', padding: PAD }, style]}>
       {width > 0 && (
         <Animated.View
           aria-hidden

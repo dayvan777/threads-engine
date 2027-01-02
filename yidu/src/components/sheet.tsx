@@ -1,8 +1,9 @@
 import { type Href, router } from 'expo-router';
-import { createContext, type ReactNode, use, useState } from 'react';
+import { createContext, type ReactNode, use } from 'react';
 import { useWindowDimensions, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useWidth } from '@/lib/width';
 import { type FieldColors, time, useTheme } from '@/theme';
 import { IconButton } from './button';
 import { Dialog } from './dialog';
@@ -56,15 +57,12 @@ function Body({ title, answer, children, footer, action }: Props) {
   const { width: full } = useWindowDimensions();
   const close = useDialogClose();
   const c = answer?.colors;
-  const [width, setWidth] = useState(WEB ? 520 : full);
+  const [width, onLayout] = useWidth(WEB ? 520 : full);
   // Боковий виріз камери, коли телефон лежить.
   const side = { paddingLeft: 24 + insets.left, paddingRight: 24 + insets.right };
   const tint = { backgroundColor: c?.bg, transitionProperty: 'backgroundColor', transitionDuration: time.base } as const;
   return (
-    <View
-      onLayout={(e) => setWidth(Math.round(e.nativeEvent.layout.width))}
-      style={{ flex: WEB ? undefined : 1, flexShrink: 1, backgroundColor: theme.paper }}
-    >
+    <View onLayout={onLayout} style={{ flex: WEB ? undefined : 1, flexShrink: 1, backgroundColor: theme.paper }}>
       <Weave />
       <Animated.View
         style={{

@@ -118,7 +118,9 @@ function Hello({ onStart, onDemo }: { onStart: (event?: GestureResponderEvent) =
   const { height, gutter, content, low } = useLayout();
   const c = theme.field.go;
   const scene = theme.scene.go;
-  const logo = Math.min(content * 0.86, 460, height * 0.42);
+  // Невисоке вікно: усе тісніше, щоб обидві кнопки лишились на екрані.
+  const tight = low || height < 720;
+  const logo = Math.min(content * 0.86, 460, height * (tight ? 0.33 : 0.42));
   const [landed, setLanded] = useState(calm);
   const t = useSharedValue(calm ? 1 : 0);
   const parked = useSharedValue(180);
@@ -134,7 +136,7 @@ function Hello({ onStart, onDemo }: { onStart: (event?: GestureResponderEvent) =
 
   const klek = storkSize(KLEK);
   const seat = full * 0.47 - klek.feet;
-  const top = insets.top + (low ? 16 : Math.max(32, height * 0.07));
+  const top = insets.top + (tight ? 14 : Math.max(32, height * 0.07));
   // Летить уздовж назви, а в кінці круто сідає на дорогу.
   const flight = useAnimatedStyle(() => {
     const p = t.get();
@@ -147,14 +149,14 @@ function Hello({ onStart, onDemo }: { onStart: (event?: GestureResponderEvent) =
   return (
     <View style={{ flex: 1, backgroundColor: c.bg }}>
       <ScrollView contentContainerStyle={{ flexGrow: 1 }}>
-        <View style={{ flexGrow: 1, paddingTop: top, minHeight: low ? 420 : undefined }}>
-          <View style={{ alignItems: 'center', gap: low ? 8 : 20, paddingHorizontal: gutter + 4 }}>
+        <View style={{ flexGrow: 1, paddingTop: top }}>
+          <View style={{ alignItems: 'center', gap: tight ? 8 : 20, paddingHorizontal: gutter + 4 }}>
             <View accessible accessibilityRole="header" accessibilityLabel="Їду" style={{ width: logo, height: logoHeight(logo) }}>
               <Animated.View style={[{ overflow: 'hidden' }, sewn]}>
                 <Logo width={logo} />
               </Animated.View>
             </View>
-            <T v="h1" center color={c.ink} style={{ maxWidth: 380 }}>
+            <T v={low ? 'h2' : 'h1'} center color={c.ink} style={{ maxWidth: low ? 800 : full >= 700 ? 560 : 380 }}>
               Скільки ще можна бути в Європі, і чи можна їхати
             </T>
           </View>
@@ -179,7 +181,7 @@ function Hello({ onStart, onDemo }: { onStart: (event?: GestureResponderEvent) =
             <Button kind="go" label="Порахувати мої дні" onPress={onStart} />
             <Button kind="plain" on={{ ...c, ink: scene.onRoad }} label="Спробувати з прикладом" onPress={onDemo} />
             <T v="small" center color={theme.patch.navy.ink} style={{ opacity: 0.86 }}>
-              Без реєстрації. Усе лишається на твоєму телефоні
+              Без реєстрації. Ділитись даними чи ні, вирішуєш ти
             </T>
           </View>
         </View>

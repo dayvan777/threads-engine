@@ -1,5 +1,4 @@
 import { router } from 'expo-router';
-import { useState } from 'react';
 import { View } from 'react-native';
 import { Amount } from '@/components/amount';
 import { Button } from '@/components/button';
@@ -7,6 +6,7 @@ import { Checkpoint } from '@/components/checkpoint';
 import { T } from '@/components/text';
 import { isOpen, type Line } from '@/domain/queues';
 import { plural } from '@/lib/uk';
+import { useWidth } from '@/lib/width';
 import { SERVER } from '@/live/server';
 import { LIVE_AVAILABLE, useLive } from '@/state/live';
 import { useStore } from '@/state/store';
@@ -18,7 +18,7 @@ export function NoData({ lines, now }: { lines: Line[]; now: number }) {
   const theme = useTheme();
   const { direction, mode } = useStore((s) => s.settings);
   const { key, problem, polishDown, loading } = useLive();
-  const [width, setWidth] = useState(0);
+  const [width, onLayout] = useWidth();
   const c = theme.field.neutral;
   const official = direction === 'in' && mode !== 'foot';
   const text =
@@ -42,7 +42,7 @@ export function NoData({ lines, now }: { lines: Line[]; now: number }) {
   const value = `${open} ${plural(open, 'пункт', 'пункти', 'пунктів')}`;
   return (
     <View
-      onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
+      onLayout={onLayout}
       style={{ borderRadius: radius.xl, borderCurve: 'continuous', backgroundColor: c.chipEdge, paddingBottom: EDGE }}
     >
       <View style={{ borderRadius: radius.xl, borderCurve: 'continuous', backgroundColor: c.bg, overflow: 'hidden' }}>

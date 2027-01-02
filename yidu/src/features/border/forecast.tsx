@@ -12,6 +12,7 @@ import { sayForecast } from '@/domain/say';
 import { slider } from '@/lib/a11y';
 import { haptic } from '@/lib/haptics';
 import { clockTime, duration } from '@/lib/uk';
+import { useWidth } from '@/lib/width';
 import { radius, useTheme } from '@/theme';
 
 const HOUR = 3_600_000;
@@ -28,7 +29,7 @@ const isNight = (at: number) => {
 /** Наступна доба по годинах: спершу відповідь, коли їхати, далі графік, де її видно. */
 export function Forecast({ crossing, mode, direction, now }: { crossing: Crossing; mode: Mode; direction: Direction; now: number }) {
   const theme = useTheme();
-  const [width, setWidth] = useState(0);
+  const [width, onLayout] = useWidth();
   const first = Math.floor(now / HOUR) * HOUR;
   const points = useMemo(
     () =>
@@ -114,7 +115,7 @@ export function Forecast({ crossing, mode, direction, now }: { crossing: Crossin
             page: 6,
             home: 0,
           })}
-          onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
+          onLayout={onLayout}
           style={{ height: HEIGHT }}
         >
           {width > 0 &&

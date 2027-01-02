@@ -11,6 +11,7 @@ import { T } from '@/components/text';
 import { COUNTRIES, type CountryCode } from '@/data/countries';
 import type { Place } from '@/domain/passport';
 import { days, plural } from '@/lib/uk';
+import { useWidth } from '@/lib/width';
 import { useTheme } from '@/theme';
 
 /** Мапа обрізана знизу й зверху: порожнє море місця не варте. */
@@ -29,7 +30,7 @@ const ROW = 4;
 /** «Моя Європа»: мапа і нашивки країн. Порожні чекають на свою поїздку. */
 export function Europe({ places }: { places: readonly Place[] }) {
   const theme = useTheme();
-  const [width, setWidth] = useState(0);
+  const [width, onLayout] = useWidth();
   const [all, setAll] = useState(false);
   const been = useMemo(() => places.map((p) => p.code), [places]);
   const rest = COUNTRIES.filter((c) => !been.includes(c.code)).map((c) => c.code);
@@ -44,7 +45,7 @@ export function Europe({ places }: { places: readonly Place[] }) {
           : 'Нашивка за кожну країну, де ти був чи була'
       }
     >
-      <View onLayout={(e) => setWidth(Math.round(e.nativeEvent.layout.width))}>
+      <View onLayout={onLayout}>
         <Card pad={0} style={{ overflow: 'hidden' }}>
           {width > 0 && (
             <View style={{ backgroundColor: theme.dark ? '#101A30' : '#D6E4F8' }}>

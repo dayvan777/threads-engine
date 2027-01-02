@@ -1,5 +1,4 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
 import { View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { Amount } from '@/components/amount';
@@ -16,6 +15,7 @@ import { article, type Block } from '@/data/guide';
 import { legal } from '@/data/legal';
 import { toDay } from '@/lib/dates';
 import { dayMonthYear } from '@/lib/uk';
+import { useWidth } from '@/lib/width';
 import { radius, useLayout, useTheme } from '@/theme';
 import { COVER, type Thing } from './things';
 
@@ -66,11 +66,11 @@ export function ArticleScreen() {
 /** Обкладинка з тієї ж тканини, що й клаптик статті в гіді. */
 function Cover({ icon, color, title }: Thing & { title: string }) {
   const { face, edge, ink } = SPOOL[color];
-  const [width, setWidth] = useState(0);
+  const [width, onLayout] = useWidth();
   const size = Math.min(148, width * 0.4);
   return (
     <View
-      onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
+      onLayout={onLayout}
       style={{
         borderRadius: radius.xl,
         borderCurve: 'continuous',

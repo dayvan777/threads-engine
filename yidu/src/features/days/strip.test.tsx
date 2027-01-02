@@ -28,8 +28,10 @@ const show = (day: number) => (
 const strip = () => screen.getByLabelText(/^Шкала часу/);
 const layout = (width: number) => fireEvent(strip(), 'layout', { nativeEvent: { layout: { width, height: 90 } } });
 /** Шкала починається за 180 днів до сьогодні, один день це 6 точок. */
-const scrollTo = (iso: string) =>
-  fireEvent.scroll(screen.getByTestId('strip'), { nativeEvent: { contentOffset: { x: (toDay(iso) - (today - 180)) * 6, y: 0 } } });
+const scrollTo = (iso: string, width = 350) =>
+  fireEvent.scroll(screen.getByTestId('strip'), {
+    nativeEvent: { contentOffset: { x: (toDay(iso) - (today - 180)) * 6, y: 0 }, layoutMeasurement: { width, height: 90 } },
+  });
 
 beforeEach(async () => {
   onChange.mockClear();
@@ -45,6 +47,13 @@ it('гортання пальцем змінює день', async () => {
 it('схована вкладка скидає прокрутку, але день лишається', async () => {
   await layout(0);
   await scrollTo('2026-06-28');
+  await layout(350);
+  expect(onChange).not.toHaveBeenCalled();
+});
+
+it('браузер сказав про скинуту прокрутку раніше, ніж про сховану вкладку: день лишається', async () => {
+  await scrollTo('2026-06-28', 0);
+  await layout(0);
   await layout(350);
   expect(onChange).not.toHaveBeenCalled();
 });

@@ -14,6 +14,7 @@ import { T } from '@/components/text';
 import { REGIONS, type Style, type StyleId, STYLES, styleOf } from '@/data/embroidery';
 import { canSew, FIRST, regionStyles } from '@/domain/plus';
 import { haptic } from '@/lib/haptics';
+import { useWidth } from '@/lib/width';
 import { usePlus } from '@/state/plus';
 import { useStore } from '@/state/store';
 import { radius, useTheme } from '@/theme';
@@ -113,11 +114,11 @@ function useBands(style: Style, width: number, count: number): { art: Art[]; hei
 
 /** Шматок рушника з двома смугами: як виглядатиме вишивка. */
 export function Preview({ style }: { style: Style }) {
-  const [width, setWidth] = useState(0);
+  const [width, onLayout] = useWidth();
   const { art, height } = useBands(style, width, 2);
   return (
     <View
-      onLayout={(e) => setWidth(Math.round(e.nativeEvent.layout.width))}
+      onLayout={onLayout}
       style={{ borderRadius: radius.l, borderCurve: 'continuous', overflow: 'hidden', backgroundColor: style.cloth, minHeight: 150 }}
     >
       {width > 0 && <Picture key={style.id} art={art} box={{ x: 0, y: 0, width, height }} width={width} />}
@@ -138,14 +139,10 @@ function Grid({
   plus: boolean;
   onPick: (id: StyleId) => void;
 }) {
-  const [width, setWidth] = useState(0);
+  const [width, onLayout] = useWidth();
   const tile = Math.floor((width - 12) / 2);
   return (
-    <View
-      role="radiogroup"
-      onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
-      style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}
-    >
+    <View role="radiogroup" onLayout={onLayout} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
       {width > 0 &&
         styles.map((s) => (
           <Tile

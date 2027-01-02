@@ -26,19 +26,20 @@ execFileSync('npx', ['expo', 'export', '-p', 'web', '--output-dir', raw], {
 const files = readdirSync(raw, { recursive: true, withFileTypes: true })
   .filter((f) => f.isFile())
   .map((f) => join(f.parentPath, f.name));
-const one = (ext) => {
-  const found = files.filter((f) => f.includes('_expo') && extname(f) === ext);
-  if (found.length !== 1) throw new Error(`Очікували один файл ${ext}, а їх ${found.length}`);
-  return found[0];
-};
-const js = one('.js');
-const css = one('.css');
+const built = (ext) => files.filter((f) => f.includes('_expo') && extname(f) === ext);
+const [js, ...extra] = built('.js');
+if (!js || extra.length) throw new Error(`Очікували один скрипт, а їх ${extra.length + (js ? 1 : 0)}`);
+// Стилі окремим файлом з'являються, лише коли їх має якась бібліотека.
+const styles = built('.css');
 
 rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
 
-/** /assets/a/b/Name.<хеш>.ttf → assets/Name.ttf */
-const flat = (path) => `assets/${basename(path).replace(/\.[0-9a-f]{32}/, '')}`;
+/** /assets/a/b/Name.<хеш>.ttf → assets/Name.ttf. Звук m4a це і є mp4, а сторінки-прев'ю приймають лише друге ім'я. */
+const flat = (path) =>
+  `assets/${basename(path)
+    .replace(/\.[0-9a-f]{32}/, '')
+    .replace(/\.m4a$/, '.mp4')}`;
 let code = readFileSync(js, 'utf8');
 for (const file of files.filter((f) => f.startsWith(join(raw, 'assets')))) {
   const url = file.slice(raw.length);
@@ -50,14 +51,14 @@ for (const file of files.filter((f) => f.startsWith(join(raw, 'assets')))) {
 if (!code.includes('yidu-embed-history')) throw new Error('Підміна історії браузера не спрацювала: перевір metro.config.js');
 if (code.includes('uri:"/assets/')) throw new Error('У скрипті лишився абсолютний шлях до файлу');
 writeFileSync(join(out, 'app.js'), code);
-cpSync(css, join(out, 'app.css'));
+for (const css of styles) cpSync(css, join(out, basename(css)));
 cpSync(join(root, 'assets/images/favicon.png'), join(out, 'favicon.png'));
 
 const url = (file) => file.slice(raw.length);
-const html = readFileSync(join(raw, 'index.html'), 'utf8')
+const html = styles
+  .reduce((page, css) => page.replaceAll(url(css), basename(css)), readFileSync(join(raw, 'index.html'), 'utf8'))
   .replace(/<link rel="preload"[^>]*>\s*/g, '')
   .replace(/<link rel="icon"[^>]*>/, '<link rel="icon" href="favicon.png"/>')
-  .replace(url(css), 'app.css')
   .replace(url(js), 'app.js')
   .replace(/<title>[^<]*<\/title>/, `<title>${TITLE}</title>\n    <meta name="claude:search" content="${ABOUT}" />`);
 if (/(src|href)="\//.test(html)) throw new Error('У сторінці лишився абсолютний шлях');

@@ -12,6 +12,7 @@ import { APP_ICONS, type AppIconInfo, iconName, readIcon } from '@/data/app-icon
 import type { StyleId } from '@/data/embroidery';
 import { ICONS } from '@/lib/app-icon';
 import { haptic } from '@/lib/haptics';
+import { useWidth } from '@/lib/width';
 import { useWornIcon, wear } from '@/state/app-icon';
 import { showToast } from '@/state/overlay';
 import { usePlus } from '@/state/plus';
@@ -37,7 +38,7 @@ export function IconsSheet() {
   const [turn, setTurn] = useState(0);
   const { width: full, height } = useWindowDimensions();
   // Шторка на всю ширину телефона, на більших екранах 520 з полями по 24.
-  const [width, setWidth] = useState(Math.min(full, 520) - 48);
+  const [width, onLayout] = useWidth(Math.min(full, 520) - 48);
   const roomy = height >= ROOMY_FROM;
   const kind = tried ?? readIcon(worn).kind;
   const icon = APP_ICONS.find((i) => i.kind === kind)!;
@@ -56,7 +57,7 @@ export function IconsSheet() {
 
   return (
     <Sheet title="Іконка" footer={<Footer locked={locked} on={name === worn} onPut={put} />}>
-      <View onLayout={(e) => setWidth(Math.round(e.nativeEvent.layout.width))} style={{ gap: 16 }}>
+      <View onLayout={onLayout} style={{ gap: 16 }}>
         <HomeScreen width={width} roomy={roomy} kind={kind} embroidery={embroidery} label={icon.title} turn={turn} />
         <View accessibilityLiveRegion="polite">
           <T v="h2">{icon.title}</T>
