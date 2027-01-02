@@ -5,7 +5,8 @@ import { Picture } from '@/components/art';
 import { CountryPatch } from '@/components/land';
 import type { CountryCode } from '@/data/countries';
 
-const MET: CountryCode[] = ['PL', 'CZ', 'IT', 'ES', 'FR', 'DE', 'HU'];
+// Синіх нашивок тут немає: на синьому небі вони губляться.
+const MET: CountryCode[] = ['PL', 'AT', 'IT', 'ES', 'HR', 'NL', 'HU'];
 
 /** Слід на мапі: нитка йде від країни до країни. */
 export function Trail({ width, ink, size }: { width: number; ink: string; size: number }) {
