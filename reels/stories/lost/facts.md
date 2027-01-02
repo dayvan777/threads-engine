@@ -14,6 +14,9 @@ Checked on 2 January 2027.
 | **Atlantic, May 1968.** USS Scorpion goes down with 99 men and two Mark 45 torpedoes with nuclear warheads, about 400 miles south-west of the Azores, more than 9,800 ft deep | [EBSCO](https://ebsco.com/research-starters/history/scorpion-disappearance-ship), [USNI 2025](https://www.usni.org/magazines/naval-history/2025/february/uss-scorpion-buried-sea), [Broken Arrow Project](https://scalar.usc.edu/works/brokenarrowproject/1968---at-sea-atlantic) |
 | **Goldsboro, North Carolina, 24 January 1961.** A B-52 breaks apart; one Mark 39 comes down by parachute; the other falls free and buries itself; its uranium part was never recovered and lies about 180 ft down; the government bought an easement that forbids digging; a round grove stands on the spot | [Wikipedia](https://en.wikipedia.org/wiki/1961_Goldsboro_B-52_crash), [NC DNCR](https://www.dncr.nc.gov/blog/2016/01/24/broken-arrow-incident-wayne-county), [National Archives](https://prologue.blogs.archives.gov/2021/01/22/brush-with-catastrophe-the-day-the-u-s-almost-nuked-itself), [National Geographic](https://www.nationalgeographic.com/history/article/remembering-night-two-atomic-bombs-dropped-on-north-carolina), [ScienceAlert](https://www.sciencealert.com/a-thermonuclear-bomb-slammed-into-a-us-farm-in-1961-and-part-of-it-is-still-missing) |
 | "One switch from exploding": a declassified review of 1969: "one simple, dynamo-technology low voltage switch stood between the United States and a major catastrophe". How many safety devices really held is disputed, so the film shows one switch and no count | [NBC](https://www.nbcnews.com/news/us-news/one-cheap-switch-saved-us-nuclear-catastrophe-1961-declassified-document-flna4b11221026), [Arms Control Center](https://armscontrolcenter.org/the-goldsboro-b-52-crash/) |
+| "250 × HIROSHIMA": a Mark 39 is given as 3.8 megatons, the Hiroshima bomb as about 15 kilotons; 3,800 / 15 = 253 (own sum; one paper writes 260 times) | [Wikipedia](https://en.wikipedia.org/wiki/1961_Goldsboro_B-52_crash), [Broken Arrow Project](https://scalar.usc.edu/works/brokenarrowproject/1961---goldsboro-north-carolina-1.13), [National Security Archive](https://nsarchive2.gwu.edu/nukevault/ebb475/), [CS Monitor](https://csmonitor.com/layout/set/amphtml/USA/2013/0921/How-a-Cold-War-nuke-almost-exploded-in-North-Carolina) |
+| The B-47 flew on with a damaged right wing and an engine hanging loose | [This Day in Aviation](https://www.thisdayinaviation.com/tag/tybee-bomb/), [WTOC](https://www.wtoc.com/story/15785875/bomber/) |
+| Empire State Building: 1,454 ft with its antenna | [official figures](https://www.esbnyc.com/about/facts-figures), [tower facts](https://www.esbnyc.com/about/tower-facts) |
 | Notices on milk cartons: an American habit of the 1980s, from Des Moines in September 1984 | [Wikipedia](https://en.wikipedia.org/wiki/Missing-children_milk_carton), [Mental Floss](https://www.mentalfloss.com/article/555133/missing-kids-on-milk-cartons-1980s) |
 
 ## Maps and measures
@@ -24,8 +27,9 @@ Checked on 2 January 2027.
 
 ## What is drawn freely
 - Aeroplanes, ships, boats and bombs are toys, far larger than the maps under them. The milk crown follows the photographs of Harold Edgerton (1936 and 1957).
+- The flame and the smoke on the B-47 are drawn freely; the sources tell of a damaged wing, not of a fire.
 - The pictures on the cartons are our own small models in a coarse print, not photographs.
 - No names of the dead and no faces: the submarine has its number of men and nothing else.
 
 ## Music
-Own tune in the manner of a milk commercial of the 1950s.
+Own tune in the manner of a milk commercial of the 1950s (`compose.py`). It breaks off one note before its end at the stamp DO NOT TOUCH and never gets that last note; every NOT FOUND is the same unfinished chord. Under the submarine there is no tune: one falling note for every thousand feet of depth.

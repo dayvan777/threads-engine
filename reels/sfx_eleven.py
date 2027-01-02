@@ -121,6 +121,23 @@ SFX = {   # name: (seconds, how closely to follow the text, text)
   'rock_strain': (3, .65, 'Enormous layers of rock bend slowly under growing pressure: deep groaning stone, creaks that get tighter and higher, rising tension, no voices, no music'),
   'cards_flip': (1.5, .7, 'A hundred small stiff paper cards flip over one after another extremely fast: a crisp fluttering cascade of paper, close microphone, no music'),
   'sneaker_step': (.6, .75, 'One single step of a rubber soled sneaker on a wooden floor: short soft dry tap, close microphone, no echo'),
+  'milk_splash': (2.4, .6, 'One heavy object plunges into a big bowl of thick milk: deep wet plunge, tall crown of liquid, then large drops falling back one after another, close up, clean studio sound'),
+  'milk_plop': (1.2, .6, 'One small heavy object drops into a bowl of milk, a single deep plop with a few drops, close up, clean, no music'),
+  'mid_air': (2.6, .55, 'Two aircraft hit each other in the air at night: one hard metal crunch with a short muffled explosion, tearing sheet metal, then a hollow whistling wind, cinematic'),
+  'bomb_whistle': (1.7, .6, 'A falling bomb whistle, one long pitch sliding steadily downwards, clean, no explosion at the end'),
+  'tray_turn': (4, .5, 'A heavy wooden turning tray on a kitchen table spins smoothly on ball bearings, dishes and glass rattle softly on it, close up'),
+  'carton_turn': (.8, .6, 'A full milk carton is turned around quickly on a wooden table, short cardboard scrape and a soft knock'),
+  'tape_out': (1.4, .65, 'A steel tape measure is pulled out quickly and steadily, metallic ribbon sliding, close up'),
+  'tape_snap': (.9, .65, 'A steel tape measure retracts very fast and snaps shut with a sharp metal click'),
+  'engine_die': (1.6, .55, 'A big piston aircraft engine coughs, sputters, backfires once and winds down to a stop, close up'),
+  'prop_fly': (7, .55, 'Inside an old four engine propeller airliner in steady flight: buzzing rattling engine drone in the middle range, vibrating metal panels, constant, no voices, no take off'),
+  'deck_roll': (1.0, .6, 'Small aircraft wheels roll over a steel deck and go over a metal edge with a clank, short'),
+  'hull_groan': (6, .55, 'Steel submarine hull under pressure: slow metallic creaks and whining groans with a long underwater echo, a few bubbles, lonely and dark, clearly audible, no sonar ping, no music'),
+  'chute_open': (1.0, .6, 'A large parachute opens: fast flapping cloth and one heavy whump of fabric filling with air'),
+  'switch_shake': (1.2, .6, 'A small metal toggle switch rattles nervously in its housing, tiny metallic tremble, very close'),
+  'cake_cut': (1.3, .6, 'A long bread knife cuts down through a large crunchy layered cake in one slow stroke, close up, then touches the plate'),
+  'sign_thud': (.8, .65, 'A wooden sign post is driven into soft ground with one heavy blow, deep wooden thud'),
+  'kitchen': (9, .55, 'Cheerful morning birds singing right outside an open kitchen window and a wall clock ticking clearly, sunny and peaceful, close, no voices'),
 }
 def make(n):
     d, inf, text = SFX[n]; p = f'sfx/{n}.mp3'
