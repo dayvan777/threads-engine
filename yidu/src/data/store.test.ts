@@ -28,7 +28,7 @@ const code = (() => {
     .replaceAll(' ', ' ');
 })();
 
-describe.each(pages)('сторінка в App Store, %s', (_, page) => {
+describe.each(pages)('сторінка в App Store, %s', (lang, page) => {
   it('вкладається в межі Apple', () => {
     expect(page.title.length).toBeLessThanOrEqual(30);
     expect(page.subtitle.length).toBeLessThanOrEqual(30);
@@ -41,6 +41,16 @@ describe.each(pages)('сторінка в App Store, %s', (_, page) => {
     const shown = new Set(words(`${page.title} ${page.subtitle}`));
     expect(page.keywords.filter((k) => shown.has(k) || /\s|,/.test(k))).toEqual([]);
     expect(new Set(page.keywords).size).toBe(page.keywords.length);
+  });
+
+  it('розділи опису відділяє порожній рядок: App Store показує його суцільним текстом', () => {
+    for (const without of [true, false]) {
+      const { description } = build(without).info[lang as keyof Listing['info']];
+      const heads = description.split('\n').filter((l) => /^[\p{Lu}\d /,?!’'-]+$/u.test(l));
+      expect(heads.length).toBeGreaterThanOrEqual(6);
+      for (const head of heads) expect(description).toContain(`\n\n${head}\n`);
+      expect(description).not.toMatch(/\n{3}|false|undefined/);
+    }
   });
 
   it('каже все, чого Apple вимагає про підписку', () => {

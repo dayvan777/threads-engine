@@ -9,7 +9,8 @@
  */
 const EULA = 'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/';
 
-const lines = (...rows) => rows.filter(Boolean).join('\n');
+/** Порожній рядок лишається, а те, чого в цій збірці немає (`server && …`), випадає. */
+const lines = (...rows) => rows.filter((row) => row || row === '').join('\n');
 
 module.exports = ({ site, server, crossings, styles }) => {
   const links = { marketingUrl: site, supportUrl: `${site}/support`, privacyPolicyUrl: `${site}/privacy` };
