@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Brow } from '@/components/brow';
 import { Button, IconButton } from '@/components/button';
 import { type CalendarTrip, MonthList, type Note, type Range } from '@/components/calendar';
-import { Card } from '@/components/card';
+import { Card, STITCHED } from '@/components/card';
 import { Field } from '@/components/controls';
 import { Icon } from '@/components/icon';
 import { Land } from '@/components/land';
@@ -25,7 +25,7 @@ import { capitalize, dateSpan, dayMonth, dayMonthSmart, days, MONTHS } from '@/l
 import { useToday } from '@/state/hooks';
 import { showToast } from '@/state/overlay';
 import { useStore } from '@/state/store';
-import { radius, useLayout, useTheme } from '@/theme';
+import { HIT, radius, useLayout, useTheme } from '@/theme';
 import { Finder } from './finder';
 import { PeopleAnswer, VerdictCard } from './verdict';
 
@@ -183,6 +183,18 @@ export function PlanScreen() {
           <IconButton icon="x" kind="ghost" label="Скинути дати" iconSize={20} onPress={clear} style={{ marginTop: -4 }} />
         )}
       </View>
+      {/* Стоїть завжди: якби зникало з першим дотиком, місяці стрибнули б під пальцем. */}
+      <Press
+        row
+        accessibilityHint="Відкриває читання квитка"
+        onPress={() => router.push('/ticket')}
+        style={{ minHeight: HIT, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', gap: 8 }}
+      >
+        <Icon name="ticket" size={20} color={theme.text.go} />
+        <T v="smallStrong" color={theme.text.go} style={STITCHED}>
+          Є квиток? Дати прочитаються самі
+        </T>
+      </Press>
       <View style={{ paddingHorizontal: 8 }}>
         <MonthList
           value={{ start, end }}

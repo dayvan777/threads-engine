@@ -40,6 +40,7 @@ describe('екрани відкриваються на iOS', () => {
     ['/crossing/shehyni-medyka', /Шегині/],
     ['/article/ees', /EES/],
     ['/queue', /таймер/i],
+    ['/ticket', /^Поїздка з квитка$/],
   ])('%s', async (path, text) => {
     await open(path);
     expect(screen.getAllByText(text).length).toBeGreaterThan(0);
@@ -67,7 +68,7 @@ it('вкладки названі, а відкрита позначена', asyn
 
 /** Застосунок закрито, його відкриває дотик до таймера чи сповіщення: під шторкою мають бути вкладки. */
 describe('холодний запуск за посиланням', () => {
-  it.each(['/queue', '/trip?id=d9', '/stamp?kind=in', '/article/ees'])('%s має куди повернутись', async (path) => {
+  it.each(['/queue', '/trip?id=d9', '/stamp?kind=in', '/article/ees', '/ticket'])('%s має куди повернутись', async (path) => {
     const app = await open(path);
     expect(router.canGoBack()).toBe(true);
     await act(async () => router.back());

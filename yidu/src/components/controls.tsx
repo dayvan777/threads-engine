@@ -266,6 +266,7 @@ export function Input({
   label,
   error,
   hint,
+  style,
   ...rest
 }: TextInputProps & { ref?: Ref<TextInputInstance>; label: string; error?: string | null; hint?: string }) {
   const theme = useTheme();
@@ -310,6 +311,7 @@ export function Input({
             color: theme.ink,
           },
           WEB && ({ outlineStyle: 'none' } as object),
+          style,
         ]}
       />
     </Field>

@@ -12,6 +12,7 @@ import { ToastHost } from '@/components/toast';
 import { RecoveryScreen } from '@/features/recovery/screen';
 import { hideSplash, keepSplash } from '@/lib/splash';
 import { useAutoCross } from '@/state/auto';
+import { useIncoming } from '@/state/inbox';
 import { useKinSync } from '@/state/kin';
 import { usePlusSync } from '@/state/plus';
 import { useReminderLinks, useReminderSync } from '@/state/reminders';
@@ -98,6 +99,7 @@ function Screens({ paper }: { paper: string }) {
   const onboarded = useStore((s) => s.onboarded);
   useReminderLinks();
   useShortcuts();
+  useIncoming();
   useKinSync();
   return (
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: paper } }}>
@@ -114,6 +116,7 @@ function Screens({ paper }: { paper: string }) {
         <Stack.Screen name="widgets" />
         <Stack.Screen name="photos" />
         <Stack.Screen name="timeline" />
+        <Stack.Screen name="ticket" />
         <Stack.Screen name="crossing/[id]" />
         <Stack.Screen name="article/[id]" />
         {/* Не модальний: з таймера можна відкрити статтю, а вона не лягає поверх модального екрана. */}

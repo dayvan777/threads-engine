@@ -64,6 +64,19 @@
           "words": { "Auto": "Як у застосунку", "Дні на твій вибір Configuration": "Дні на твій вибір" }
         }
       ],
+      "./plugins/with-share-name",
+      [
+        "expo-sharing",
+        {
+          "ios": {
+            "enabled": true,
+            "appGroupId": "group.app.yidu.ios",
+            "extensionBundleIdentifier": "app.yidu.ios.share",
+            "activationRule": "SUBQUERY(extensionItems, $item, SUBQUERY($item.attachments, $file, ANY $file.registeredTypeIdentifiers UTI-CONFORMS-TO \"com.adobe.pdf\" || ANY $file.registeredTypeIdentifiers UTI-CONFORMS-TO \"public.image\" || ANY $file.registeredTypeIdentifiers UTI-CONFORMS-TO \"public.plain-text\").@count >= 1).@count >= 1"
+          }
+        }
+      ],
+      ["expo-image-picker", { "cameraPermission": "Їду не вмикає камеру: квиток береться з готового файла чи знімка." }],
       ["expo-router", { "asyncRoutes": false }],
       [
         "expo-splash-screen",

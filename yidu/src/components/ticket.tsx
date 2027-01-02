@@ -30,7 +30,7 @@ type Props = {
 };
 
 /** Лінія відриву з двома просічками. Просічки вирізані кольором тла під квитком. */
-function Tear({ upright }: { upright?: boolean }) {
+export function Tear({ upright }: { upright?: boolean }) {
   const { paper } = useTheme();
   const hole = { position: 'absolute', width: NOTCH * 2, height: NOTCH * 2, borderRadius: NOTCH, backgroundColor: paper } as const;
   return upright ? (
