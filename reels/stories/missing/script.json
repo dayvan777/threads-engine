@@ -1,0 +1,48 @@
+{
+ "title": "Lost: one hydrogen bomb",
+ "voice": "onwK4e9ZLuTAKqWW03F9",
+ "engine": "elevenlabs:eleven_multilingual_v2",
+ "lines": [
+  {
+   "text": "One hydrogen bomb. Last seen near a beach in Georgia. If found, do not touch.",
+   "pause": 0.34
+  },
+  {
+   "text": "The US has lost at least six nuclear weapons. And never got them back.",
+   "pause": 0.36
+  },
+  {
+   "text": "Two jets collide in the dark. To land safely, the bomber drops its bomb into the sea. Ten weeks of searching. Nothing.",
+   "cap": "Two jets collide in the dark. To land safely, the bomber drops its bomb into the sea. 10 weeks of searching. Nothing.",
+   "pause": 0.36
+  },
+  {
+   "text": "A cargo plane loses two engines. So the crew dumps two atomic bombs. Off New Jersey.",
+   "cap": "A cargo plane loses 2 engines. So the crew dumps 2 atomic bombs. Off New Jersey.",
+   "pause": 0.34
+  },
+  {
+   "text": "A jet with a hydrogen bomb rolls off an aircraft carrier. The Pentagon said: five hundred miles from land. It was eighty. From Japan.",
+   "cap": "A jet with a hydrogen bomb rolls off an aircraft carrier. The Pentagon said: 500 miles from land. It was 80. From Japan.",
+   "pause": 0.36
+  },
+  {
+   "text": "A submarine goes down with ninety-nine men, and two nuclear torpedoes. Almost two miles deep.",
+   "cap": "A submarine goes down with 99 men, and 2 nuclear torpedoes. Almost 2 miles deep.",
+   "pause": 0.4
+  },
+  {
+   "text": "That makes six. And then, there's this field in North Carolina.",
+   "pause": 0.3
+  },
+  {
+   "text": "A bomber breaks apart. One bomb comes down by parachute, one switch from exploding. Part of the other is still down there. Digging is not allowed.",
+   "pause": 0.4
+  },
+  {
+   "text": "Which one is closest to you? Like, follow, and keep an eye out for...",
+   "cap": "Which one is closest to you? Like, follow, and keep an eye out for",
+   "pause": 0.2
+  }
+ ]
+}

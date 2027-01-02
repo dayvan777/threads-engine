@@ -31,6 +31,7 @@ REG = {'world': {'world': None},
   'shadow': {'way': (-12, 56, 7, 42, 30, .13, None), 'egy': (22, 39, 20, 33, 15, .060, None), 'gib': (-14, 4, 29, 41, 15, .075, None), 'tri': (12.2, 14.2, 32.2, 33.6, 3.75, .040, None)},
   'sieve': {'col': (-81, -66, -5, 13.5, 15, .075, None), 'rui': (-76.8, -74.0, 3.3, 6.3, 3.75, .040, None), 'gua': (-75.5, -69.8, 8.4, 13.2, 7.5, .050, None), 'ros': (-78.5, -73.2, 6.9, 11.7, 7.5, .050, None)},
   'orphan': {'cas': (-135, -113, 38.5, 54.5, 15, .075, None)},
+  'missing': {'sou': (-87, -73, 27.5, 40.5, 12, .070, None), 'njy': (-80, -68, 34, 44.5, 12, .070, None), 'jpw': (108, 152, 14, 46, 60, .20, None), 'phs': (127, 136, 23.5, 31.5, 15, .085, None), 'atl': (-40, -26, 27.5, 39.5, 15, .085, None), 'usa': (-90, -62, 24, 45, 30, .14, None)},
   'yesterday': {'sam': (-174.4, -168.0, -16.6, -11.4, 7.5, .055, None)},
   'sorgel': {'med': (-14, 40, 27, 49, 30, .13, None), 'gib': (-9.5, -.5, 33.5, 38.5, 15, .070, None), 'ita': (6, 21, 33.5, 47.5, 15, .075, None)}}[STORY]
 RAW = {'qattara': (25.5, 29.6, 28.2, 30.62)}.get(STORY)   # dry land below sea level that must keep its true depth
@@ -132,8 +133,8 @@ for name, r in REG.items():
     if name == 'fun': bake(name, reefs(lo0, lo1, la0, la1, st), lo0, la1, st, ex); continue
     if name in ('kir', 'bak'): bake(name, atoll(name, lo0, lo1, la0, la1, st), lo0, la1, st, ex); continue
     if sec < 15:   # finer than the data: smooth interpolation plus invented small dunes and gullies, so close-ups stay crisp; heights near a shore are left alone
-        k = round(15 / sec); h = ndi.zoom(tiles15(lo0, lo1, la0, la1), k, order=3, grid_mode=True, mode='nearest').astype('float32'); n, m = h.shape; X = (lo0 + (np.arange(m) + .5) * st)[None, :].repeat(n, 0); Y = (la1 - (np.arange(n) + .5) * st)[:, None].repeat(m, 1)
-        if STORY in ('cut', 'yesterday'): w = np.clip((np.abs(h) - 8) / 60, 0, 1); h = h * w + ndi.gaussian_filter(h, 7 if STORY == 'cut' else 3) * (1 - w)   # low shores are smoothed: stretched, their one-cell steps stand up as teeth
+        k = 15 / sec; h = ndi.zoom(tiles15(lo0, lo1, la0, la1), k, order=3, grid_mode=True, mode='nearest').astype('float32'); n, m = h.shape; X = (lo0 + (np.arange(m) + .5) * st)[None, :].repeat(n, 0); Y = (la1 - (np.arange(n) + .5) * st)[:, None].repeat(m, 1)
+        if STORY in ('cut', 'yesterday', 'missing'): w = np.clip((np.abs(h) - 8) / 60, 0, 1); h = h * w + ndi.gaussian_filter(h, 7 if STORY == 'cut' else 3) * (1 - w)   # low shores are smoothed: stretched, their one-cell steps stand up as teeth
         gr = np.hypot(*np.gradient(ndi.gaussian_filter(h, 6))); amp = 1.2 + 9 * np.clip(gr / 3, 0, 1); v = 0
         for i, c in enumerate((.03, .015, .0075, .004)): v = v + (.62 ** i) * (1 - 2 * np.abs(2 * fake.noise(X * 1.3 + Y * .5, Y - X * .4, c, 40 + i) - 1))
         h = np.where(h > .5, np.maximum(h + v * amp * np.clip(np.abs(h) / 12, 0, 1), .6), h + v * amp * .5 * np.clip(-h / 12, 0, 1) * (h < -2)); inland = ndi.binary_erosion(idmap(h.shape, lo0, la1, st) > 0, iterations=24); a = np.zeros(h.shape, bool)
