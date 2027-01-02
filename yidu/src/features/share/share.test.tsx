@@ -1,5 +1,6 @@
 import { act, fireEvent, screen } from '@testing-library/react-native';
 import { renderRouter } from 'expo-router/testing-library';
+import { Dimensions } from 'react-native';
 import { sendText } from '@/lib/send';
 import { savePicture, sharePicture } from '@/lib/picture';
 import { today } from '@/lib/dates';
@@ -67,6 +68,19 @@ describe('«Поділитись»', () => {
     expect(screen.getByRole('radio', { name: 'Наліпка' })).toBeTruthy();
     await act(async () => press('Мапа', 'radio'));
     expect(screen.queryByRole('radio', { name: 'Наліпка' })).toBeNull();
+  });
+});
+
+describe('«Поділитись» на iPad', () => {
+  const phone = Dimensions.get('window');
+  const resize = (size: typeof phone) => act(async () => Dimensions.set({ window: size, screen: size }));
+  afterEach(() => resize(phone));
+
+  it('картки гортаються на всю ширину й заходять під панель, а не обриваються посеред екрана', async () => {
+    await resize({ width: 1180, height: 820, scale: 2, fontScale: 1 });
+    await open('/share?what=cloth');
+    expect(screen.getByTestId('pager')).toHaveStyle({ width: 1180 });
+    expect(screen.getByRole('button', { name: 'Поділитись' })).toBeTruthy();
   });
 });
 

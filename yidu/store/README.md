@@ -9,6 +9,7 @@
 | Сайт: головна, приватність, умови, підтримка, дні для рідних | `site/` | `node scripts/build-site.cjs` |
 | Наліпки з Клеком для Telegram і WhatsApp | `stickers/` | `node scripts/build-stickers.cjs` |
 | Ролик «Вже їду» для TikTok, Reels і сторіс, 16 с | `video/` | `node scripts/build-video.cjs` |
+| Перші дев’ять постів для Threads, до кожного підказано картинку | `posts.md` | руками, до 500 знаків |
 
 Знімки, сайт, наліпки й ролик малює Playwright із Chromium. У залежностях його немає: `npm i --no-save playwright && npx playwright install chromium`.
 Ролик склеює `ffmpeg`, він має бути встановлений. Останній кадр каже «Скоро в App Store»: після випуску зміни рядок у `video/story.cjs`.

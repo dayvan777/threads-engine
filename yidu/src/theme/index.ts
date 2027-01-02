@@ -28,16 +28,17 @@ export type Layout = {
   content: number;
 };
 
-/** Ширина бокової панелі на великих екранах вебу. */
+/** Ширина бокової панелі на великих екранах: iPad боком, комп'ютер. */
 export const SIDEBAR = 224;
 export const SIDEBAR_FROM = 900;
+/** Скільки місця забирає бокова панель. Каже вона сама і лише вкладкам: екранам поверх них вона не заважає. */
+export const SidebarContext = createContext(0);
 
 export function useLayout(): Layout {
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const notch = Math.max(insets.left, insets.right);
-  const side = process.env.EXPO_OS === 'web' && width >= SIDEBAR_FROM;
-  const inner = width - (side ? SIDEBAR : 0) - notch * 2;
+  const inner = width - useContext(SidebarContext) - notch * 2;
   const compact = inner < 700;
   const margin = compact ? 16 : 24;
   return {
@@ -47,7 +48,7 @@ export function useLayout(): Layout {
     wide: inner >= 820 && height >= 560,
     poster: !compact && height > inner,
     low: inner > height && height < 560,
-    side,
+    side: width >= SIDEBAR_FROM,
     gutter: margin + notch,
     content: inner - margin * 2,
   };

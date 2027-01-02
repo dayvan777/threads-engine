@@ -14,7 +14,7 @@ import { clockTime, dayMonth, WEEKDAYS, WEEKDAYS_SHORT } from '@/lib/uk';
 import { useNow, useToday } from '@/state/hooks';
 import { usePlus } from '@/state/plus';
 import { useStore } from '@/state/store';
-import { SIDEBAR, useLayout } from '@/theme';
+import { useLayout } from '@/theme';
 import { WIDGETS } from '@/widgets';
 import type { DaysProps, Look } from '@/widgets/place';
 import { clothOf } from '@/widgets/skins';
@@ -64,14 +64,13 @@ const COLUMNS_FROM = 940;
 
 /** Патерн: вітрина. Як виглядає Їду, коли застосунок закрито, і як це поставити. */
 export function WidgetsScreen() {
-  const { content, side } = useLayout();
+  const { content } = useLayout();
   const [place, setPlace] = useState<Place>('home');
   const props = useProps();
   const ready = useFelt();
   if (!props) return null;
 
-  // Цей екран відкривається поверх вкладок: бокової панелі тут немає, її ширина вільна.
-  const room = Math.min(content + (side ? SIDEBAR : 0), 1120);
+  const room = Math.min(content, 1120);
   const columns = room >= COLUMNS_FROM;
   const width = columns ? (room - GAP * 2) / 3 : Math.min(WIDEST, room + BLEED * 2);
   const column = (one: Place) => (

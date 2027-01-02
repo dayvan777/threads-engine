@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import { ScrollView, type ScrollViewInstance, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Brow, useSky } from '@/components/brow';
-import { keepClear, useTabInset } from '@/components/page';
+import { keepClear, useBarHeight, useTabInset } from '@/components/page';
 import { Weave } from '@/components/weave';
 import { DemoCard } from '@/features/settings/demo-card';
 import { currentTrip, overview } from '@/domain/travel';
@@ -15,7 +15,6 @@ import { KinSection } from '@/features/kin/section';
 import { YearCard } from '@/features/year/card';
 import { CheckInCard, NextTripCard, PassportAlert, ReceiptCard, RemindersCard, WriteHomeCard } from './sections';
 
-const WEB = process.env.EXPO_OS === 'web';
 /** Коли підбивають підсумки року: у грудні й січні «Рік у дорозі» стоїть просто на головному екрані. */
 const YEAR_MONTHS = [12, 1];
 
@@ -23,7 +22,8 @@ const YEAR_MONTHS = [12, 1];
 export function DaysScreen() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
-  const { wide, poster, side, gutter } = useLayout();
+  const { wide, poster, gutter } = useLayout();
+  const bar = useBarHeight();
   const bottom = useTabInset();
   const today = useToday();
   const person = useActive();
@@ -80,7 +80,7 @@ export function DaysScreen() {
     return (
       <View style={{ flex: 1, flexDirection: 'row', backgroundColor: theme.paper, paddingTop: insets.top }}>
         <Weave />
-        <View style={{ width: '46%', maxWidth: 620, padding: 16, paddingBottom: WEB && !side ? 96 : 16 }}>
+        <View style={{ width: '46%', maxWidth: 620, padding: 16, paddingBottom: bar + 16 }}>
           <Hero key={person.id} panel person={person} day={day} today={today} onDay={onDay} />
         </View>
         <ScrollView

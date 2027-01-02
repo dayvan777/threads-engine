@@ -34,6 +34,8 @@ type Props = Omit<PressableProps, 'style' | 'children'> & {
   face?: StyleProp<ViewStyle>;
   /** Рядок на всю ширину картки: ледь втискається, темнішає під мишею, контур фокуса тримає всередині. */
   row?: boolean;
+  /** Чим рядок темнішає під мишею, коли лежить не на картці, а скажімо на полотні рушника. */
+  shade?: string;
   /** Тактильна відповідь; false вимикає. */
   feel?: keyof typeof haptic | false;
   /** Наскільки кнопка «втискається», якщо вона не клапоть. */
@@ -51,6 +53,7 @@ export function Press({
   patch,
   face,
   row,
+  shade,
   feel = 'tap',
   scale = row ? 0.99 : 0.97,
   onPress,
@@ -106,7 +109,7 @@ export function Press({
                   transitionTimingFunction: 'ease-out',
                 },
                 style,
-                row && over && { backgroundColor: theme.fill },
+                row && over && { backgroundColor: shade ?? theme.fill },
                 { transform: [{ scale: down ? scale : 1 }], opacity: disabled ? 0.4 : down ? 0.85 : 1 },
               ]
         }

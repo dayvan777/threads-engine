@@ -1,6 +1,6 @@
 import { TabTrigger, type TabTriggerSlotProps } from 'expo-router/ui';
 import { type ReactNode, type Ref, useEffect, useState } from 'react';
-import { Pressable, useWindowDimensions, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import Animated, { type SharedValue, useAnimatedStyle, useReducedMotion, useSharedValue, withSpring } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LOGO, logoArt } from '@/art/logo';
@@ -8,7 +8,7 @@ import { QueueBar } from '@/features/border/queue-bar';
 import { haptic } from '@/lib/haptics';
 import { useWidth } from '@/lib/width';
 import { useStore } from '@/state/store';
-import { EDGE, radius, SIDEBAR, SIDEBAR_FROM, useTheme } from '@/theme';
+import { EDGE, radius, SIDEBAR, SidebarContext, useLayout, useTheme } from '@/theme';
 import { Picture } from './art';
 import { FeltIcon } from './felt-icon';
 import { Seam } from './seam';
@@ -26,7 +26,7 @@ export const QUEUE = 56;
 export function TabBar({ children }: { children: ReactNode }) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
-  const { width } = useWindowDimensions();
+  const { side } = useLayout();
   const queue = useStore((s) => s.queue);
   const place = useSharedValue(-1);
   const cloth = {
@@ -37,7 +37,7 @@ export function TabBar({ children }: { children: ReactNode }) {
     boxShadow: `0px ${EDGE - 1}px 0px ${theme.edge}, ${theme.shadow}`,
   } as const;
 
-  if (width >= SIDEBAR_FROM)
+  if (side)
     return (
       <View style={{ flex: 1, flexDirection: 'row', backgroundColor: theme.paper }}>
         <View
@@ -65,7 +65,7 @@ export function TabBar({ children }: { children: ReactNode }) {
           {queue && <QueueBar height={72} side />}
         </View>
         <View role="main" style={{ flex: 1 }}>
-          {children}
+          <SidebarContext value={SIDEBAR}>{children}</SidebarContext>
         </View>
       </View>
     );

@@ -18,7 +18,7 @@ export function useBarHeight(): number {
   const insets = useSafeAreaInsets();
   const { side } = useLayout();
   const queue = useStore((s) => s.queue !== null);
-  if (side) return WEB ? 0 : insets.bottom;
+  if (side) return insets.bottom;
   return barGap(insets.bottom) + BAR + (queue ? QUEUE + 8 : 0);
 }
 

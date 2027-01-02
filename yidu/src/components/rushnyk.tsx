@@ -25,6 +25,8 @@ export const CLOTH_INK = '#2A2320';
 export const CLOTH_SUB = '#5A4D40';
 /** Крейда кравця: нею накреслено те, чого ще не було. */
 export const CHALK = '#6F86AD';
+/** Тінь на полотні: складка під жердкою, смуга під мишею. */
+const FOLD = 'rgba(80,58,30,0.16)';
 
 const ROD = 14;
 const SEW = 1100;
@@ -69,10 +71,7 @@ export function Rushnyk({ rows, style, width, onOpen, top, sew, children }: Prop
       <Animated.View style={[{ marginTop: -ROD / 2, marginHorizontal: 8, transformOrigin: 'top' }, hang]}>
         <View style={{ backgroundColor: style.cloth, paddingTop: ROD / 2 + 4 }}>
           {/* Складка під жердкою. */}
-          <View
-            aria-hidden
-            style={{ position: 'absolute', left: 0, right: 0, top: 0, height: ROD, backgroundColor: 'rgba(80,58,30,0.16)' }}
-          />
+          <View aria-hidden style={{ position: 'absolute', left: 0, right: 0, top: 0, height: ROD, backgroundColor: FOLD }} />
           {top}
           {children}
           {rows.length > 0 && (
@@ -180,7 +179,7 @@ const Strip = memo(function Strip({
   const place = { position: 'absolute' as const, left: 0, right: 0, top: band.y, height: band.height };
   if (!onOpen) return <View style={place}>{inside}</View>;
   return (
-    <Press row onPress={() => onOpen(row.id)} accessibilityLabel={row.spoken} style={[place, { backgroundColor: undefined }]}>
+    <Press row shade={FOLD} onPress={() => onOpen(row.id)} accessibilityLabel={row.spoken} style={place}>
       {inside}
     </Press>
   );

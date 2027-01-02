@@ -11,11 +11,12 @@ import Animated, {
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type Svg from 'react-native-svg';
-import { type Card, type CardLook, cardOf, type CardShape, flatCard } from '@/art/cards';
+import { type Card as CardArt, type CardLook, cardOf, type CardShape, flatCard } from '@/art/cards';
 import { yearPages } from '@/art/cards/year';
 import { Picture } from '@/components/art';
 import { Brow } from '@/components/brow';
 import { Button, Chip, ChipRow, Chips, IconButton } from '@/components/button';
+import { Card } from '@/components/card';
 import { Segmented } from '@/components/controls';
 import { leave } from '@/components/sheet';
 import { T } from '@/components/text';
@@ -42,7 +43,7 @@ const WALL = 1290 / 1080;
 type Slide = {
   id: string;
   label: string;
-  card: Card;
+  card: CardArt;
   /** Сторінки року вже мають свої кольори. */ fixed?: boolean;
   shapes: readonly CardShape[];
   words?: string;
@@ -113,8 +114,9 @@ export function ShareScreen() {
   const at = Math.min(index, slides.length - 1);
   const slide = slides[at];
   const locked = !slide.fixed && !plus && PLUS_LOOKS.includes(look);
-  const panel = 380;
-  const area = wide ? Math.min(width, 1120) - panel - gutter * 2 : width;
+  // На великому екрані картки гортаються на всю його ширину, а керування лежить поверх них окремим клаптем.
+  const edge = Math.max(0, (width - 1120) / 2) + gutter;
+  const stage = wide ? { x: edge, width: width - edge * 2 - PANEL } : { x: 0, width };
   // Скільки лишається картці, скаже сам макет. До того беремо приблизно, щоб перший кадр не блимав.
   const [tall, setTall] = useState(height - insets.top - insets.bottom - (wide ? 140 : slide.fixed ? 250 : 340));
   const shot = (): Shot => ({
@@ -201,7 +203,7 @@ export function ShareScreen() {
       style={{ flex: 1, alignSelf: 'stretch', justifyContent: 'center' }}
       onLayout={(e) => setTall(Math.round(e.nativeEvent.layout.height) - 44)}
     >
-      <Pager slides={slides} index={at} width={area} height={tall} onIndex={setIndex} pictures={pictures.current} />
+      <Pager slides={slides} index={at} width={width} stage={stage} height={tall} onIndex={setIndex} pictures={pictures.current} />
     </View>
   );
 
@@ -228,11 +230,13 @@ export function ShareScreen() {
         </T>
       </View>
       {wide ? (
-        <View style={{ flex: 1, flexDirection: 'row', width: '100%', maxWidth: 1120, marginHorizontal: 'auto', alignItems: 'center' }}>
+        <View style={{ flex: 1 }}>
           {pager}
-          <View style={{ width: panel, paddingRight: gutter, gap: 24 }}>
-            {names}
-            {controls}
+          <View pointerEvents="box-none" style={{ position: 'absolute', right: edge, top: 0, bottom: 0, justifyContent: 'center' }}>
+            <Card style={{ width: PANEL, gap: 24 }}>
+              {names}
+              {controls}
+            </Card>
           </View>
         </View>
       ) : (
@@ -251,25 +255,28 @@ export function ShareScreen() {
 }
 
 const GAP = 18;
+const PANEL = 396;
 
 type PagerProps = {
   slides: Slide[];
   index: number;
   width: number;
+  /** Де на цій ширині стоїть вибрана картка. */
+  stage: { x: number; width: number };
   height: number;
   onIndex: (i: number) => void;
   pictures: Map<string, Svg>;
 };
 
 /** Картки віялом: середня рівна, сусідні визирають і нахилені, поки не дійде їхня черга. */
-function Pager({ slides, index, width, height, onIndex, pictures }: PagerProps) {
+function Pager({ slides, index, width, stage, height, onIndex, pictures }: PagerProps) {
   const calm = useReducedMotion();
   const list = useRef<Animated.ScrollView>(null);
   const x = useSharedValue(0);
   // Усі картки займають однакову колонку, щоб крок гортання був сталий.
-  const column = Math.min(width * 0.74, (height * 9) / 16 + 24, 420);
+  const column = Math.min(stage.width * 0.74, (height * 9) / 16 + 24, 420);
   const step = column + GAP;
-  const side = (width - column) / 2;
+  const before = stage.x + (stage.width - column) / 2;
   const settled = useRef(index);
   useDragScroll(list);
   const onScroll = useAnimatedScrollHandler((e) => x.set(e.contentOffset.x));
@@ -289,6 +296,7 @@ function Pager({ slides, index, width, height, onIndex, pictures }: PagerProps) 
   return (
     <Animated.ScrollView
       ref={list}
+      testID="pager"
       horizontal
       showsHorizontalScrollIndicator={false}
       decelerationRate="fast"
@@ -300,7 +308,7 @@ function Pager({ slides, index, width, height, onIndex, pictures }: PagerProps) 
       onScrollEndDrag={settle}
       onLayout={() => show(index, false)}
       style={{ width, height: height + 40, flexGrow: 0 }}
-      contentContainerStyle={{ paddingHorizontal: side, gap: GAP, alignItems: 'center' }}
+      contentContainerStyle={{ paddingLeft: before, paddingRight: width - before - column, gap: GAP, alignItems: 'center' }}
     >
       {slides.map((s, i) => (
         <Turn key={s.id} x={x} at={i * step} step={step} still={calm}>
