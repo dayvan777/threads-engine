@@ -65,7 +65,7 @@ const lut = new Uint8Array(256 * 2 * 4); U.uLut.value = new THREE.DataTexture(lu
 const IDS = HAS_ID ? S.idNames || await json('/calc/ids.json') : [], idOf = n => IDS.findIndex(x => x[1] === n) + 1;
 const COMMON = `
   precision highp float; precision highp sampler2D;
-  uniform sampler2D uWh, uWl, uRh, uRl; uniform vec4 uBox; uniform float uFade, uMix, uX, uLevel, uT, uIso, uGlobe, uNew, uGlow, uAlpha; uniform vec3 uEye, uSun; uniform vec4 uVort, uSee; uniform float uSS, uLH, uBord, uSat; uniform sampler2D uWi, uWa, uRi, uRa, uLut; uniform vec3 uSunT, uSeeP; uniform vec2 uSeeA; uniform sampler2D uFh, uFl; uniform vec4 uFk, uBas; uniform float uBasL; ${S.gl ? S.gl.decl : ''}
+  uniform sampler2D uWh, uWl, uRh, uRl; uniform vec4 uBox; uniform float uFade, uMix, uX, uLevel, uT, uIso, uGlobe, uNew, uGlow, uAlpha; uniform vec3 uEye, uSun; uniform vec4 uVort, uSee; uniform float uSS, uLH, uBord, uSat; uniform sampler2D uWi, uWa, uRi, uRa, uLut; uniform vec3 uSunT, uSeeP; uniform vec2 uSeeA; uniform sampler2D uFh, uFl; uniform vec4 uFk, uBas; uniform float uBasL; ${S.gl ? S.gl.decl : ''} ${S.gl && S.gl.wave ? `float wave(vec2 q) { ${S.gl.wave} }` : ''}
   const float PI = 3.14159265;
   // QUAD/QEND: pixels that will be thrown away skip the body; decided for all four pixels of a block together, because slopes are taken across it
   // SwiftShader runs both sides of an if for every pixel; only a loop that starts with no pixel alive is really skipped
@@ -200,7 +200,17 @@ function layTiles() {
   out.sort((a, b) => a[3] - b[3]); if (out.length > TMAX) console.error('too many ground tiles', out.length); for (const o of out.slice(0, TMAX)) A.setXYZ(tiles++, o[0], o[1], o[2]);   // nearest first: hidden slopes are not shaded
   A.needsUpdate = true; gridGeo.instanceCount = tiles; window.TILES = tiles;
 }
-const landGeo = rings(N_RING, N_SEC); for (const m of [land, sea]) { const o = new THREE.Mesh(m === sea ? rings(140, 360) : GRID ? gridGeo : landGeo, m); o.frustumCulled = false; o.renderOrder = m === sea ? 2 : 1; scene.add(o); }
+// S.gl.wave: GLSL body of a function wave(vec2 q) (longitude, latitude -> height of the sea in earth radii). The sea is then a grid nailed to the globe like the land, so its waves have real shape.
+const WAVE = GRID && S.gl && S.gl.wave; if (WAVE) sea.vertexShader = `${COMMON}
+  attribute vec3 aT; varying vec3 vP; varying vec3 vW;
+  vec3 pt(vec2 q) { vec2 r = q * PI / 180.; return normalize(vec3(cos(r.y) * cos(r.x), sin(r.y), -cos(r.y) * sin(r.x))); }
+  void main() {
+    float c = aT.z / ${TN}.; vec2 q = aT.xy + position.xy * c, o = mod(position.xy, 2.); vec3 p = pt(q); vP = p;
+    float Rp = ${TK}. * aT.z * 2. * PI / 180., k = smoothstep(.70, .97, distance(p, uEye) / Rp), f = wave(q);
+    WHEN(k > 0. && o.x + o.y > 0.) { vec2 e = vec2(o.x, -o.y) * c; f = mix(f, .5 * (wave(q + e) + wave(q - e)), k); }
+    vW = p * (1. + f); gl_Position = projectionMatrix * viewMatrix * vec4(vW, 1.);
+  }`;
+const landGeo = rings(N_RING, N_SEC); for (const m of [land, sea]) { const o = new THREE.Mesh(m === sea ? WAVE ? gridGeo : rings(140, 360) : GRID ? gridGeo : landGeo, m); o.frustumCulled = false; o.renderOrder = m === sea ? 2 : 1; scene.add(o); }
 // countries that rise out of the map: the same relief drawn again, raised, for the ids whose lift matches, plus walls along their outlines
 const slabs = [], walls = {};
 if (S.outlines) {
@@ -288,7 +298,7 @@ chunks.forEach((c, i) => { c.start = c[0].s; const nx = chunks[i + 1]; c.end = n
 
 const ctx = { renderer, cam3, overlay, div, E, prog, clamp, lerp, vis, project, surf, facing, vec, heightAt, routeAt, routes, U, F, THREE, scene, W, H, Line2, LineGeometry, LineMaterial, lonlat, aim: t => (ctx.cam = setCam(camAt(t), t)) };   // aim(t): point the camera for another moment, for motion blur
 if (S.init3) await S.init3(ctx);
-window.DBG = { scene, renderer, U, slabs, walls, routes, cam3 }; window.CAMAT = camAt;   // for smoothness checks without drawing
+ctx.land = land; ctx.sea = sea; window.DBG = { scene, renderer, U, slabs, walls, routes, cam3 }; window.CAMAT = camAt;   // for smoothness checks without drawing
 window.renderFrame = t => {
   const level = S.level(t); texNow = 'world'; for (const [a, n] of S.tex || []) if (t >= a) texNow = n;
   const c = setCam(camAt(t), t); ctx.cam = c; ctx.level = level;
