@@ -13,14 +13,16 @@ const collected = (type) => ({
 
 module.exports = ({ config }) => {
   const { EXPO_PUBLIC_YIDU_SITE: site, EXPO_PUBLIC_YIDU_URL: server, YIDU_WEB_BASE: baseUrl } = process.env;
-  const { privacyManifests } = config.ios;
   return {
     ...config,
     ios: {
       ...config.ios,
       ...(site && { associatedDomains: [`applinks:${new URL(site).host}`] }),
       ...(server && {
-        privacyManifests: { ...privacyManifests, NSPrivacyCollectedDataTypes: [collected('OtherUserContent'), collected('DeviceID')] },
+        privacyManifests: {
+          ...config.ios.privacyManifests,
+          NSPrivacyCollectedDataTypes: [collected('OtherUserContent'), collected('DeviceID')],
+        },
       }),
     },
     ...(baseUrl && { experiments: { ...config.experiments, baseUrl } }),

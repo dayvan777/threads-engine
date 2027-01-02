@@ -28,6 +28,7 @@ const { inBeak } = load('art/props.ts');
 const { dark, light } = load('theme/tokens.ts');
 const { today } = load('lib/dates.ts');
 const { toBackup } = load('domain/backup.ts');
+const { exampleFile } = load('features/timeline/example.ts');
 
 const args = process.argv.slice(2);
 const real = args.includes('--real');
@@ -87,6 +88,9 @@ async function raw() {
         await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: { ...insets, left: 0, right: 0 } });
         await page.clock.setFixedTime(NOW);
         const data = family(today(NOW));
+        const all = data.trips;
+        // Поїздок у застосунку ще немає, вони лежать у файлі Хронології.
+        if (frame.past) data.trips = all.filter((t) => t.id === 'd9');
         if (frame.queue)
           data.queue = {
             crossingId: 'krakivets-korczowa',
@@ -111,7 +115,14 @@ async function raw() {
           const [kind, name] = step.split(':');
           if (kind === 'wait') await page.waitForTimeout(Number(name));
           else if (kind === 'label') await page.locator(`[aria-label*="${name}"]`).first().click();
-          else if (kind === 'top')
+          else if (kind === 'timeline') {
+            const file = exampleFile(all, data.travelers[0], today(NOW));
+            const window = page.waitForEvent('filechooser');
+            await page.getByRole('button', { name }).click();
+            const buffer = Buffer.from(await file.read(0, file.size));
+            await (await window).setFiles({ name: 'location-history.json', mimeType: 'application/json', buffer });
+            await page.getByText('Клек знайшов').waitFor();
+          } else if (kind === 'top')
             await page.evaluate((y) => {
               for (const el of document.querySelectorAll('*'))
                 if (el.scrollHeight > el.clientHeight + 40 && /auto|scroll/.test(getComputedStyle(el).overflowY)) el.scrollTop = y;

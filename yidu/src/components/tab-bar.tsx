@@ -29,14 +29,6 @@ export function TabBar({ children }: { children: ReactNode }) {
   const { side } = useLayout();
   const queue = useStore((s) => s.queue);
   const place = useSharedValue(-1);
-  const cloth = {
-    backgroundColor: theme.raised,
-    borderWidth: 1.5,
-    borderColor: theme.line,
-    borderCurve: 'continuous',
-    boxShadow: `0px ${EDGE - 1}px 0px ${theme.edge}, ${theme.shadow}`,
-  } as const;
-
   if (side)
     return (
       <View style={{ flex: 1, flexDirection: 'row', backgroundColor: theme.paper }}>
@@ -93,7 +85,7 @@ export function TabBar({ children }: { children: ReactNode }) {
             <QueueBar height={QUEUE} />
           </View>
         )}
-        <Row place={place} style={{ width: '100%', maxWidth: 440, height: BAR, borderRadius: 26, ...cloth }} />
+        <Row place={place} />
       </View>
     </View>
   );
@@ -104,7 +96,7 @@ export const barGap = (inset: number) => Math.max(inset - 6, 14) + EDGE;
 
 const PAD = 5;
 
-function Row({ place, style }: { place: SharedValue<number>; style: object }) {
+function Row({ place }: { place: SharedValue<number> }) {
   const theme = useTheme();
   const [width, onLayout] = useWidth();
   const cell = (width - PAD * 2 - 3) / TABS.length;
@@ -113,7 +105,23 @@ function Row({ place, style }: { place: SharedValue<number>; style: object }) {
     opacity: place.get() < 0 ? 0 : 1,
   }));
   return (
-    <View role="navigation" onLayout={onLayout} style={[{ flexDirection: 'row', padding: PAD }, style]}>
+    <View
+      role="navigation"
+      onLayout={onLayout}
+      style={{
+        flexDirection: 'row',
+        width: '100%',
+        maxWidth: 440,
+        height: BAR,
+        padding: PAD,
+        borderRadius: 26,
+        borderCurve: 'continuous',
+        borderWidth: 1.5,
+        borderColor: theme.line,
+        backgroundColor: theme.raised,
+        boxShadow: `0px ${EDGE - 1}px 0px ${theme.edge}, ${theme.shadow}`,
+      }}
+    >
       {width > 0 && (
         <Animated.View
           aria-hidden

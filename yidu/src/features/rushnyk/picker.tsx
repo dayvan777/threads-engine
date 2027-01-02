@@ -12,7 +12,7 @@ import { Seam } from '@/components/seam';
 import { leave, Sheet } from '@/components/sheet';
 import { T } from '@/components/text';
 import { REGIONS, type Style, type StyleId, STYLES, styleOf } from '@/data/embroidery';
-import { canSew, FIRST, regionStyles } from '@/domain/plus';
+import { canSew, regionStyles } from '@/domain/plus';
 import { haptic } from '@/lib/haptics';
 import { useWidth } from '@/lib/width';
 import { usePlus } from '@/state/plus';
@@ -145,34 +145,13 @@ function Grid({
     <View role="radiogroup" onLayout={onLayout} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
       {width > 0 &&
         styles.map((s) => (
-          <Tile
-            key={s.id}
-            style={s}
-            width={tile}
-            on={s.id === chosen}
-            locked={!canSew(s.id, region, plus)}
-            free={s.id === FIRST}
-            onPress={() => onPick(s.id)}
-          />
+          <Tile key={s.id} style={s} width={tile} on={s.id === chosen} locked={!canSew(s.id, region, plus)} onPress={() => onPick(s.id)} />
         ))}
     </View>
   );
 }
 
-function Tile({
-  style,
-  width,
-  on,
-  locked,
-  onPress,
-}: {
-  style: Style;
-  width: number;
-  on: boolean;
-  locked: boolean;
-  free: boolean;
-  onPress: () => void;
-}) {
+function Tile({ style, width, on, locked, onPress }: { style: Style; width: number; on: boolean; locked: boolean; onPress: () => void }) {
   const theme = useTheme();
   const { art, height } = useBands(style, width, 1);
   const { ink, ...cloth } = theme.patch[on ? 'blue' : 'linen'];

@@ -379,8 +379,6 @@ export const dark: Theme = {
   shadow: '0px 10px 28px rgba(0,0,0,0.3)',
 };
 
-/** Сітка 4/8. */
-export const space = { xs: 4, s: 8, m: 12, l: 16, xl: 24, xxl: 32, xxxl: 48 } as const;
 export const radius = { s: 10, m: 14, l: 18, xl: 24, full: 999 } as const;
 export const time = { tap: 90, quick: 150, base: 220, slow: 320 } as const;
 /** Мінімальна зона дотику. */
