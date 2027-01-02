@@ -47,6 +47,7 @@
     },
     "plugins": [
       "./plugins/with-extension-privacy",
+      "./plugins/without-fetch",
       [
         "./plugins/with-widget-fonts",
         {
