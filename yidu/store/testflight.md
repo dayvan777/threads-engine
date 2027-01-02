@@ -7,7 +7,7 @@
 Збирає сервер Expo, тож годиться будь-який комп'ютер із Node 22.
 
 ```sh
-git clone https://github.com/dayvan777/threads-engine.git
+git clone -b claude/determined-maxwell-kocotk https://github.com/dayvan777/threads-engine.git
 cd threads-engine/yidu
 npm install
 npx eas-cli@latest login
@@ -39,6 +39,8 @@ xed ios
 ```
 
 У Xcode для кожної цілі (застосунок, віджет, «Поділитись») вкладка «Signing & Capabilities», вибери свою Team. Під'єднай iPhone, вибери його вгорі й натисни ▶. Код JavaScript віддає Metro: у сусідньому вікні запусти `npx expo start`. Щоб застосунок жив без комп'ютера, у схемі постав Release.
+
+У TestFlight можна й звідси, без акаунта Expo. Створи застосунок в App Store Connect (bundle id `app.yidu.ios`), у Xcode вибери вгорі «Any iOS Device», далі «Product», «Archive», «Distribute App», «App Store Connect». Для кожної нової збірки збільшуй номер «Build» в усіх трьох цілях.
 
 Тека `ios` генерується з `app.json` і не лежить у git: правки, зроблені в самому Xcode, зітре наступний `prebuild`. Сталі зміни роби в `app.json`, `plugins` і `modules`.
 
