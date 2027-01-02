@@ -14,7 +14,6 @@ export const EMPTY: Face = {
   short: 'Відкрий Їду',
   used: 0,
   left: 0,
-  next: null,
 };
 
 export const NOBODY: WidgetProps = { people: [EMPTY], active: 0 };

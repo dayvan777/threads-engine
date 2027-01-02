@@ -4,16 +4,27 @@ import { toDay } from '@/lib/dates';
 import { offerPeople, showDays } from '.';
 import { clothOf } from './skins';
 
-/** Спільна пам'ять віджетів у iOS: що в неї записано. */
+/** Спільна пам'ять віджетів у iOS: що в неї записано. Порожніх значень вона не приймає: застосунок одразу падає. */
 const mockStored: Record<string, { kind: string; value: unknown }> = {};
+const mockStore = (key: string, kind: string, value: unknown) => {
+  mockOnlyFull(value, key);
+  mockStored[key] = { kind, value };
+};
+const mockOnlyFull = (value: unknown, path: string): void => {
+  if (value === null || value === undefined) throw new Error(`iOS не збереже ${path}`);
+  if (typeof value === 'object') for (const [key, one] of Object.entries(value)) mockOnlyFull(one, `${path}.${key}`);
+};
 const mockWidget = (name: string) => ({
-  updateTimeline: (value: unknown) => void (mockStored[name] = { kind: 'timeline', value }),
-  updateSnapshot: (value: unknown) => void (mockStored[name] = { kind: 'snapshot', value }),
-  setConfigurationParameterEnum: (parameter: string, value: unknown) => void (mockStored[parameter] = { kind: 'options', value }),
+  updateTimeline: (value: unknown) => mockStore(name, 'timeline', value),
+  updateSnapshot: (value: unknown) => mockStore(name, 'snapshot', value),
+  setConfigurationParameterEnum: (parameter: string, value: unknown) => mockStore(parameter, 'options', value),
 });
 jest.mock('expo', () => ({ ...jest.requireActual('expo'), requireOptionalNativeModule: () => ({}) }));
 jest.mock('expo-widgets', () => ({
-  createWidget: (name: string) => mockWidget(name),
+  createWidget: (name: string, _: string, initial: unknown) => {
+    mockStore(`${name}.initial`, 'initial', initial);
+    return mockWidget(name);
+  },
   createLiveActivity: () => ({ getInstances: () => [] }),
 }));
 

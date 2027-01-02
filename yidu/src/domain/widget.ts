@@ -28,7 +28,8 @@ export type Face = {
   used: number;
   /** Скільки лишилось: що менше, то нижче сонце. */
   left: number;
-  next: { title: string; line: string } | null;
+  /** Немає поїздки, немає й поля: порожніх значень спільна пам'ять віджетів у iOS не приймає, застосунок падає. */
+  next?: { title: string; line: string };
 };
 
 /** Усе, що треба намалювати віджету. Він живе окремо від застосунку і сам нічого не рахує. */
@@ -132,7 +133,7 @@ export function widgetTimeline(
       ...say(o, day),
       used: o.used,
       left: o.days,
-      next: trip ? { title: country(trip.country).name, line: relativeDay(tripStart(trip), day) } : null,
+      ...(trip && { next: { title: country(trip.country).name, line: relativeDay(tripStart(trip), day) } }),
     };
   };
   const entries = Array.from({ length: count }, (_, i): WidgetEntry => ({

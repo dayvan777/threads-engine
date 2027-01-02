@@ -31,8 +31,8 @@ describe('стрічка віджета', () => {
       brief: 'до 10 тра',
       used: 0,
       left: 90,
-      next: null,
     });
+    expect(entry.props.people[0]).not.toHaveProperty('next');
     // На заблокованому екрані й над годинником заголовка нема, тож рядки мають бути зрозумілі самі.
     expect(entry.props.people[0]).toMatchObject({ lock: 'до 10 травня', short: '90 днів, до 10 травня' });
   });
@@ -125,7 +125,7 @@ describe('стрічка віджета', () => {
     expect(list.slice(0, 3).map((f) => f.next)).toEqual([
       { title: 'Австрія', line: 'через 2 дні' },
       { title: 'Австрія', line: 'завтра' },
-      null,
+      undefined,
     ]);
   });
 

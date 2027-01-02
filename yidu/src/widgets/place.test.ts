@@ -20,7 +20,6 @@ const face = (state: Face['state'], name: string, left: number, more: Partial<Fa
   lock: 'до 28 листопада',
   brief: 'до 28 лист',
   short: `${left} днів`,
-  next: null,
   ...more,
 });
 const olena = face('go', 'Олена', 75);
@@ -194,7 +193,7 @@ describe('усе вміщається', () => {
   const cases = sizes.flatMap(([family, w]) => looks.flatMap((look) => [false, true].map((plain) => ({ family, w, look, plain }))));
   test.each(cases)('$family $w, $look, без кольорів: $plain', ({ family, w, look, plain }) => {
     for (const f of everyone)
-      for (const next of [null, { title: 'Боснія і Герцеговина', line: 'післязавтра' }]) {
+      for (const next of [undefined, { title: 'Боснія і Герцеговина', line: 'післязавтра' }]) {
         const scene = days(props([{ ...f, next }]), env({ family, look, plain }));
         const boxes = [...new Map(readable(scene).map((l) => [`${l.text}${l.x}${l.y}`, { text: l.text, ...box(l, w, 170) }])).values()];
         for (const b of boxes) {
