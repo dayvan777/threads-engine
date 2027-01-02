@@ -14,6 +14,8 @@
 Знімки, сайт, наліпки й ролик малює Playwright із Chromium. У залежностях його немає: `npm i --no-save playwright && npx playwright install chromium`.
 Ролик склеює `ffmpeg`, він має бути встановлений. Останній кадр каже «Скоро в App Store»: після випуску зміни рядок у `video/story.cjs`.
 
+Як потрапити в TestFlight і відкрити проєкт у Xcode, розказує [testflight.md](testflight.md).
+
 ## Змінні
 
 Тримай їх у `.env.local`: цей файл не потрапляє в git. Для хмарної збірки: `npx eas-cli@latest env:push --environment production --path .env.local`.
