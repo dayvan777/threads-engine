@@ -54,15 +54,18 @@ function bubble(value, x, y, { right, face, edge, ink, size = 74 }) {
 const WHITE = { face: C.white, edge: '#9FB0CC', ink: C.navy };
 const YELLOW = { face: C.yellow, edge: C.yellowEdge, ink: C.navy };
 
+/** Правіше в TikTok і Reels стоять їхні кнопки: там нічого важливого. */
+const SAFE = 930;
 /** Репліка водія: хвостик іде вниз, до кабіни. */
 const says = (value) => {
   const width = wordWidth(value, FONT.strong, 58) + 88;
+  const left = Math.min(540, SAFE - width);
   const tail = 'M604 984L584 1128L704 984Z';
   return [
     at(0, 7, [{ d: tail, fill: WHITE.edge }]),
-    ...felt(round(Math.min(540, 1040 - width), 880, width, 116, 44), { fill: WHITE.face, edge: WHITE.edge, thick: 7 }),
+    ...felt(round(left, 880, width, 116, 44), { fill: WHITE.face, edge: WHITE.edge, thick: 7 }),
     { d: tail, fill: WHITE.face },
-    { text: value, x: Math.min(540, 1040 - width) + 44, y: 958, size: 58, font: FONT.strong, fill: WHITE.ink },
+    { text: value, x: left + 44, y: 958, size: 58, font: FONT.strong, fill: WHITE.ink },
   ];
 };
 
