@@ -1,7 +1,9 @@
 import { act, fireEvent, screen } from '@testing-library/react-native';
 import { renderRouter } from 'expo-router/testing-library';
+import { StyleSheet } from 'react-native';
 import { emptyData } from '@/domain/changes';
 import { useStore } from '@/state/store';
+import { dark } from '@/theme/tokens';
 
 jest.mock('expo-notifications', () => require('@/testing/notifications').module);
 
@@ -146,4 +148,11 @@ describe('звідки твій рід', () => {
     await finish();
     expect(useStore.getState().settings).toMatchObject({ region: null, embroidery: 'naddnipro' });
   });
+});
+
+it('у темній темі рядок під кнопками на дорозі світлий', async () => {
+  useStore.setState((s) => ({ settings: { ...s.settings, appearance: 'dark' } }));
+  await renderRouter('./src/app', { initialUrl: '/welcome' });
+  const { color } = StyleSheet.flatten(screen.getByText(/^Без реєстрації/).props.style);
+  expect(color).toBe(dark.scene.go.onRoad);
 });

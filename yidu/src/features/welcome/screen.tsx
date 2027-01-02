@@ -222,7 +222,7 @@ function Hello({ onStart, onDemo }: { onStart: (event?: GestureResponderEvent) =
           <View style={{ width: '100%', maxWidth: 480, gap: 4, marginTop: 10 }}>
             <Button kind="go" label="Порахувати мої дні" onPress={onStart} />
             <Button kind="plain" on={{ ...c, ink: scene.onRoad }} label="Спробувати з прикладом" onPress={onDemo} />
-            <T v="small" center color={theme.patch.navy.ink} style={{ opacity: 0.86 }}>
+            <T v="small" center color={scene.onRoad} style={{ opacity: 0.86 }}>
               Без реєстрації. Ділитись даними чи ні, вирішуєш ти
             </T>
           </View>
