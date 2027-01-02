@@ -23,7 +23,7 @@ npx eas-cli@latest build -p ios --profile production --auto-submit
 
 Нова версія це та сама остання команда: номер збірки росте сам.
 
-**Якщо збірка впала з назвою `YiduWake`.** Це наш маленький модуль, який будить застосунок біля кордону, і на Mac його ще ніхто не збирав. Вимкни його в `package.json` і збери знову. Усе інше працюватиме, а вивантажений застосунок помітить кордон, щойно його відкриють.
+**Якщо збірка впала з назвою `YiduWake`.** Це наш маленький модуль, який будить застосунок біля кордону. У Xcode 27.3 з Expo 58 він збирається, але новіша версія Expo може його зламати. Тоді вимкни його в `package.json` і збери знову. Усе інше працюватиме, а вивантажений застосунок помітить кордон, щойно його відкриють.
 
 ```json
 "expo": { "autolinking": { "exclude": ["yidu-wake"] } }
@@ -34,13 +34,23 @@ npx eas-cli@latest build -p ios --profile production --auto-submit
 Mac із Xcode 26 або новішим і CocoaPods.
 
 ```sh
-npx expo prebuild -p ios
+YIDU_TEAM_ID=твоя_команда npx expo prebuild -p ios
 xed ios
 ```
 
-У Xcode для кожної цілі (застосунок, віджет, «Поділитись») вкладка «Signing & Capabilities», вибери свою Team. Під'єднай iPhone, вибери його вгорі й натисни ▶. Код JavaScript віддає Metro: у сусідньому вікні запусти `npx expo start`. Щоб застосунок жив без комп'ютера, у схемі постав Release.
+Номер команди (десять літер і цифр) лежить на [сторінці акаунта Apple Developer](https://developer.apple.com/account), розділ «Membership». Без нього вибери Team сам у кожній цілі (застосунок, віджет, «Поділитись»), вкладка «Signing & Capabilities». Під'єднай iPhone, вибери його вгорі й натисни ▶. Код JavaScript віддає Metro: у сусідньому вікні запусти `npx expo start`. Щоб застосунок жив без комп'ютера, у схемі постав Release.
 
-У TestFlight можна й звідси, без акаунта Expo. Створи застосунок в App Store Connect (bundle id `app.yidu.ios`), у Xcode вибери вгорі «Any iOS Device», далі «Product», «Archive», «Distribute App», «App Store Connect». Для кожної нової збірки збільшуй номер «Build» в усіх трьох цілях.
+У TestFlight можна й звідси, без акаунта Expo. Створи застосунок в App Store Connect (bundle id `app.yidu.ios`), у Xcode вибери вгорі «Any iOS Device», далі «Product», «Archive», «Distribute App», «App Store Connect». Номер збірки Xcode під час відправлення збільшує сам.
+
+Те саме без вікна Xcode, якщо в ньому вже є вхід в акаунт розробника:
+
+```sh
+xcodebuild archive -workspace ios/Idu.xcworkspace -scheme Idu -configuration Release \
+  -destination 'generic/platform=iOS' -archivePath out/Idu.xcarchive -allowProvisioningUpdates
+xcodebuild -exportArchive -archivePath out/Idu.xcarchive -exportOptionsPlist store/upload.plist -allowProvisioningUpdates
+```
+
+Перша збірка з нуля забирає на MacBook Air хвилин десять і майже всю пам'ять: закрий зайве або додай `-jobs 4`.
 
 Тека `ios` генерується з `app.json` і не лежить у git: правки, зроблені в самому Xcode, зітре наступний `prebuild`. Сталі зміни роби в `app.json`, `plugins` і `modules`.
 

@@ -48,6 +48,7 @@
     "plugins": [
       "./plugins/with-extension-privacy",
       "./plugins/with-separate-files",
+      "./plugins/with-team",
       "./plugins/without-fetch",
       [
         "./plugins/with-widget-fonts",

@@ -27,7 +27,7 @@
 | `EXPO_PUBLIC_YIDU_INSURANCE`, `EXPO_PUBLIC_YIDU_GREEN_CARD`, `EXPO_PUBLIC_YIDU_BUS` | партнерські посилання | звичайні посилання, без відсотка |
 | `YIDU_SUPPORT_EMAIL` | пошта на сторінці підтримки | сторінка лишається чернеткою |
 | `YIDU_STORE_URL` | кнопка «Завантажити» на сайті | «Скоро в App Store» |
-| `YIDU_TEAM_ID` | посилання рідних відкриває одразу застосунок | відкриває сайт |
+| `YIDU_TEAM_ID` | посилання рідних відкриває одразу застосунок; Xcode підписує всі цілі сам | відкриває сайт; команду вибирають у Xcode для кожної цілі |
 | `YIDU_OWNER` і `YIDU_REVIEW_FIRST_NAME`, `_LAST_NAME`, `_EMAIL`, `_PHONE` | чиї права й кому писати з Apple | `metadata:push` не спрацює |
 
 ## Порядок

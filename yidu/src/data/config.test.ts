@@ -1,7 +1,7 @@
 type Reason = { NSPrivacyAccessedAPIType: string; NSPrivacyAccessedAPITypeReasons: string[] };
 type Privacy = { NSPrivacyTracking: boolean; NSPrivacyCollectedDataTypes: unknown[]; NSPrivacyAccessedAPITypes: Reason[] };
 type Config = {
-  ios: { bundleIdentifier: string; associatedDomains?: string[]; privacyManifests: Privacy };
+  ios: { bundleIdentifier: string; appleTeamId?: string; associatedDomains?: string[]; privacyManifests: Privacy };
   experiments: { baseUrl?: string; typedRoutes: boolean };
 };
 const config = (env: Record<string, string> = {}): Config => {
@@ -23,6 +23,10 @@ describe('налаштування збірки', () => {
     const { ios } = config({ EXPO_PUBLIC_YIDU_SITE: 'https://yidu.test/' });
     expect(ios.associatedDomains).toEqual(['applinks:yidu.test']);
     expect(ios.bundleIdentifier).toBe('app.yidu.ios');
+  });
+
+  it('з номером команди Xcode підписує всі цілі сам', () => {
+    expect(config({ YIDU_TEAM_ID: 'ABCDE12345' }).ios.appleTeamId).toBe('ABCDE12345');
   });
 
   it('вебверсія для сайту збирається в теку /app, а решта дослідів лишається', () => {
