@@ -268,7 +268,7 @@ async function toWebp({ source, quality }) {
 
   // Аркуш-огляд: увесь набір разом.
   const cell = 300;
-  await page.setViewportSize({ width: cell * 4 + 80, height: cell * 3 + 80 });
+  await page.setViewportSize({ width: cell * 4 + 80, height: cell * Math.ceil(done.length / 4) + 80 });
   await page.setContent(
     `<style>body{margin:0;padding:40px;background:#E9EEF5;display:grid;grid-template-columns:repeat(4,${cell}px)}img{width:${cell - 24}px;height:${cell - 24}px;margin:12px}</style>${done.map((s) => `<img src="${url(s.png)}">`).join('')}`,
   );

@@ -14,6 +14,7 @@ import type Svg from 'react-native-svg';
 import { type Card, type CardLook, cardOf, type CardShape, flatCard } from '@/art/cards';
 import { yearPages } from '@/art/cards/year';
 import { Picture } from '@/components/art';
+import { Brow } from '@/components/brow';
 import { Button, Chip, ChipRow, Chips, IconButton } from '@/components/button';
 import { Segmented } from '@/components/controls';
 import { leave } from '@/components/sheet';
@@ -243,6 +244,7 @@ export function ShareScreen() {
           </View>
         </View>
       )}
+      <Brow />
       {shown && <SavedPicture shot={shown} label={slide.card.spoken} onClose={() => setShown(null)} />}
     </View>
   );

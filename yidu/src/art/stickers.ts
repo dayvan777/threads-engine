@@ -25,6 +25,7 @@ const BLUE: Ink = ['#2567DE', '#123A86'];
 const RED: Ink = ['#D93A25', '#8E1D0F'];
 const GREEN: Ink = ['#23824A', '#0F4F2A'];
 const PLUM: Ink = ['#6A2A6E', '#3A123D'];
+const COFFEE: Ink = ['#8A4B16', '#4A2507'];
 
 const rect = (x: number, y: number, w: number, h: number, r: number) =>
   `M${x + r} ${y}H${x + w - r}Q${x + w} ${y} ${x + w} ${y + r}V${y + h - r}Q${x + w} ${y + h} ${x + w - r} ${y + h}H${x + r}Q${x} ${y + h} ${x} ${y + h - r}V${y + r}Q${x} ${y} ${x + r} ${y}Z`;
@@ -192,6 +193,37 @@ const sun = (r: number, rays: number): Art[] => [
 ];
 
 const tick = (x: number, y: number, k = 1): Art => at(x, y, [{ d: 'M-13 0L-3 11L15 -13', stroke: C.white, width: 9 }], { scale: k });
+
+/** Заряду лишилась одна смужка, кабель уже напоготові. */
+const flat: Art[] = [
+  { d: 'M52 214C52 268 4 246 -26 262', stroke: C.navyEdge, width: 9 },
+  at(-62, 244, [
+    { d: 'M-16 8H-2M-16 24H-2', stroke: '#8E9BB3', width: 6, cap: 'butt' },
+    ...felt(rect(0, 0, 36, 32, 9), { fill: C.white, edge: C.whiteEdge, thick: 4 }),
+  ]),
+  ...felt(rect(0, 0, 106, 210, 22), { fill: C.navy, edge: C.navyEdge, thick: 7 }),
+  { d: rect(10, 20, 86, 166, 10), fill: '#33435F' },
+  { d: 'M42 11H64', stroke: '#33435F', width: 6 },
+  { d: rect(20, 82, 60, 40, 9), stroke: C.white, width: 7 },
+  { d: 'M89 96V108', stroke: C.white, width: 9 },
+  { d: rect(28, 90, 11, 24, 3), fill: C.red },
+];
+
+/** Паперовий стаканчик із заправки: кришка, картонна манжета, ґудзик. */
+const cup: Art[] = [
+  ...felt('M8 46H122L108 212C107 221 101 226 92 226H38C29 226 23 221 22 212Z', {
+    fill: C.white,
+    edge: '#B9C6DB',
+    thick: 7,
+    print: [
+      { d: 'M-4 92H136L128 172H4Z', fill: '#C98B4E' },
+      { d: 'M4 101H130M8 163H124', stroke: '#F3CF9F', width: 3, dash: [9, 7], cap: 'butt' },
+    ],
+  }),
+  at(65, 132, sewButton(20, { face: C.red, edge: C.redEdge, thread: C.white, thick: 4 })),
+  ...felt(rect(-2, 26, 134, 24, 10), { fill: C.navy, edge: C.navyEdge, thick: 4 }),
+  ...felt('M16 26L24 6C25 3 28 1 32 1H98C102 1 105 3 106 6L114 26Z', { fill: C.navy, edge: C.navyEdge, thick: 0 }),
+];
 
 /** Сидить на валізі, ноги вперед. */
 const seated: Pose = { legs: [-72, -62] };
@@ -410,7 +442,77 @@ const home = (): Art[] => {
   ];
 };
 
+/** Найчесніша наліпка набору: «вже їду» пишуть саме звідси. */
+const going = (): Art[] => [
+  ...felt(rect(0, 74, 38, 242, 16), { fill: '#B5763B', edge: '#7A4A1D', thick: 7 }),
+  ...felt(rect(26, 250, 400, 52, 16), { fill: C.white, edge: C.whiteEdge, thick: 7 }),
+  at(
+    34,
+    116,
+    felt(rect(0, 0, 104, 148, 34), { fill: '#BFDCFF', edge: '#7FA8DF', seam: '#FFFFFF', inset: 9, width: 3, dash: [11, 8], thick: 6 }),
+    { rotate: -5 },
+  ),
+  {
+    clip: 'M-200 -200H700V290H-200Z',
+    kids: [klek(34, 22, 0.9, { mood: 'sleep', head: -4, held: [at(246, 92, phone, { rotate: 9, scale: 1.12 })] })],
+  },
+  // Ноги не вміщаються під ковдру: лелека ж.
+  { d: 'M372 244H488V218M372 284H470V258', stroke: C.redEdge, width: 11 },
+  { d: 'M372 240H488V214M372 280H470V254', stroke: C.red, width: 11 },
+  ...felt('M64 216C104 192 176 188 232 202C290 216 352 214 384 232C396 262 396 288 388 308H60C50 280 52 244 64 216Z', {
+    fill: C.red,
+    edge: C.redEdge,
+    seam: '#FFC3B8',
+    inset: 9,
+    width: 3,
+    dash: [11, 8],
+    thick: 7,
+    print: Array.from({ length: 15 }, (_, i): Art => ({
+      d: circle(86 + (i % 8) * 40 + (i > 7 ? 20 : 0), i > 7 ? 284 : 242, 10),
+      fill: C.white,
+    })),
+  }),
+  ...felt(rect(394, 206, 30, 124, 14), { fill: '#B5763B', edge: '#7A4A1D', thick: 7 }),
+  ...say(['Вже їду'], 352, BLUE, { max: 130 }),
+];
+
+const arrived = (): Art[] => {
+  const scrap = (x: number, y: number, turn: number, fill: string): Art => at(x, y, [{ d: 'M-13 -8H13V8H-13Z', fill }], { rotate: turn });
+  return [
+    ...felt(circle(MID, 158, 152), { fill: '#23824A', edge: '#125430', seam: '#9BDBB4', inset: 9, width: 3, dash: [11, 8], thick: 7 }),
+    scrap(96, 92, 24, C.yellow),
+    scrap(140, 40, -32, C.red),
+    scrap(352, 44, 12, C.yellow),
+    scrap(330, 150, -20, '#8FBBFA'),
+    scrap(372, 104, 40, C.red),
+    scrap(92, 168, -16, '#8FBBFA'),
+    scrap(300, 74, 30, C.white),
+    scrap(44, 64, 18, C.red),
+    scrap(404, 168, -28, C.yellow),
+    scrap(238, 20, 8, C.yellow),
+    at(232, 218, recolor(caseArt), { scale: 1.3 }),
+    klek(58, -12, 0.94, { mood: 'happy', wing: 46, head: -10 }),
+    ...say(['Доїхали!'], 350, GREEN, { max: 120 }),
+  ];
+};
+
+const socket = (): Art[] => [
+  ...felt(circle(MID - 10, 156, 152), { fill: '#FFC9BE', edge: '#D98C7C', seam: '#FFFFFF', inset: 9, width: 3, dash: [11, 8], thick: 7 }),
+  klek(-30, 0, 0.94, { mood: 'worry', head: 6 }),
+  at(300, 64, flat, { rotate: 7 }),
+  ...say(['Розетка', 'є?'], 350, RED),
+];
+
+const coffee = (): Art[] => [
+  ...felt(circle(MID - 10, 156, 152), { fill: '#FFB84A', edge: '#C97F14', seam: '#FFFFFF', inset: 9, width: 3, dash: [11, 8], thick: 7 }),
+  ...steam(296, 66),
+  klek(-36, -4, 0.94, { mood: 'happy', head: 4 }),
+  at(262, 92, cup, { scale: 1.02 }),
+  ...say(['По каві', 'й далі'], 350, COFFEE),
+];
+
 export const STICKERS: readonly Sticker[] = [
+  { id: 'going', text: 'Вже їду', art: going() },
   { id: 'write', text: 'Напиши, як доїдеш', art: write() },
   { id: 'five', text: "П'ять хвилин", art: five() },
   { id: 'border', text: 'Ми на кордоні. І досі на кордоні', art: border() },
@@ -418,9 +520,12 @@ export const STICKERS: readonly Sticker[] = [
   { id: 'bag', text: 'Торбу беремо', art: bag() },
   { id: 'passport', text: 'Паспорт? Перевірено всьоме', art: checked() },
   { id: 'sit', text: 'Посидьмо хвилинку', art: sit() },
+  { id: 'coffee', text: 'По каві й далі', art: coffee() },
+  { id: 'socket', text: 'Розетка є?', art: socket() },
   { id: 'food', text: 'Що ти там їси?', art: food() },
   { id: 'bus', text: 'Зате в правильний бік', art: bus() },
   { id: 'dawn', text: 'Світає', art: dawn() },
   { id: 'signal', text: 'Тут уже ловить', art: signal() },
+  { id: 'arrived', text: 'Доїхали!', art: arrived() },
   { id: 'home', text: 'З поверненням!', art: home() },
 ];

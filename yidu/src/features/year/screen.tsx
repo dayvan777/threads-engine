@@ -19,6 +19,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { Layer } from '@/art/cards';
 import { type YearPage, yearPages } from '@/art/cards/year';
 import { Picture } from '@/components/art';
+import { Brow } from '@/components/brow';
 import { Button, IconButton } from '@/components/button';
 import { leave } from '@/components/sheet';
 import { Stork } from '@/components/stork';
@@ -136,16 +137,16 @@ function Story({ pages, index, onIndex }: { pages: YearPage[]; index: number; on
               backgroundColor: page.ground,
             }}
           />
-          <Pressable aria-hidden accessible={false} focusable={false} tabIndex={-1} onPress={tap} style={StyleSheet.absoluteFill}>
-            <View
-              accessible
-              accessibilityRole="image"
-              accessibilityLabel={page.card.spoken}
-              style={{ position: 'absolute', left: 0, top, width, height: cardHeight }}
-            >
-              <Layers page={page} k={k} />
-            </View>
-          </Pressable>
+          <View
+            accessible
+            accessibilityRole="image"
+            accessibilityLabel={page.card.spoken}
+            style={{ position: 'absolute', left: 0, top, width, height: cardHeight }}
+          >
+            <Layers page={page} k={k} />
+          </View>
+          {/* Дотик лежить поверх малюнка, а не навколо: інакше разом із ним від VoiceOver ховається й опис сторінки. */}
+          <Pressable aria-hidden accessible={false} focusable={false} tabIndex={-1} onPress={tap} style={StyleSheet.absoluteFill} />
         </Animated.View>
 
         <View style={{ position: 'absolute', left: 0, right: 0, top: bar, paddingHorizontal: 16, gap: 10, pointerEvents: 'box-none' }}>
@@ -208,6 +209,7 @@ function Story({ pages, index, onIndex }: { pages: YearPage[]; index: number; on
           )}
         </View>
       </Animated.View>
+      <Brow sky={!framed && { bg: page.sky, ink: on.ink }} />
     </Animated.View>
   );
 }

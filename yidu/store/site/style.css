@@ -549,10 +549,12 @@ footer p {
     grid-template-columns: repeat(4, 1fr);
   }
 }
-@media (min-width: 900px) {
+@media (min-width: 1100px) {
   .stickers {
-    grid-template-columns: repeat(6, 1fr);
+    grid-template-columns: repeat(8, 1fr);
   }
+}
+@media (min-width: 900px) {
   .hero {
     grid-template-columns: 1.1fr 1fr;
     align-items: end;

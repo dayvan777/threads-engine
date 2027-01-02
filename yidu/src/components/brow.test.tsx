@@ -66,3 +66,16 @@ it('«Дні»: поки видно небо, годинник білий, а к
   await fireEvent.scroll(list, { nativeEvent: { contentOffset: { x: 0, y: 200 } } });
   expect(clock()).toBe('light');
 });
+
+it('«Рік у дорозі»: на синій сторінці годинник білий, на жовтій темний, а «Поділитись» лежить на папері', async () => {
+  useStore.setState({ ...demoData(today()), drafts: {}, onboarded: true, ready: true });
+  await renderRouter('./src/app', { initialUrl: '/year' });
+  expect(clock()).toBe('light');
+  const next = () => fireEvent.press(screen.getByRole('button', { name: /^(Поглянути|Далі)$/ }));
+  while (!screen.queryByLabelText(/^Через кордон/)) await next();
+  expect(clock()).toBe('dark');
+  await next();
+  expect(clock()).toBe('light');
+  await act(() => router.push('/share?what=year&page=title'));
+  expect(clock()).toBe('dark');
+});

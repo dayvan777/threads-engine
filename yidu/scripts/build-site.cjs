@@ -20,7 +20,6 @@ const { hills, LAND, sewButton } = load('art/scene.ts');
 const { svgOf } = load('art/svg.ts');
 const { STORK, storkArt } = load('art/stork.ts');
 const { BUS, busArt, FELT, ICON } = load('art/icons.ts');
-const { bagArt } = load('art/props.ts');
 const { STICKERS } = load('art/stickers.ts');
 const { LOGO, logoArt } = load('art/logo.ts');
 const { skyGround } = load('art/cards/stage.ts');
@@ -157,7 +156,7 @@ const home = () =>
 <div class="go">${STORE ? `<a class="patch" href="${esc(STORE)}">Завантажити для iPhone</a><a class="patch quiet" href="/app">Відкрити в браузері</a>` : `<a class="patch" href="/app">Відкрити в браузері</a><span class="small">Скоро в App Store</span>`}</div>
 </div>
 <div class="count">
-<label for="used">Днів у Європі за останні 180: <span id="was">${FIRST} днів</span></label>
+<label for="used">За останні 180 днів у Європі: <span id="was">${FIRST} днів</span></label>
 <input id="used" type="range" min="0" max="90" value="${FIRST}" data-warn="${WARN_AT}" aria-describedby="exact">
 <output for="used" class="answer"><span class="stitch" aria-hidden="true"><span>${90 - FIRST}</span><span>${90 - FIRST}</span><span>${90 - FIRST}</span></span><div class="sun" aria-hidden="true">${svgOf(sewButton(44, { face: paint.sun, edge: paint.sunEdge }), { x: -46, y: -46, width: 92, height: 98 }, { width: 92, height: 98 }, 's')}</div><p id="words">днів поспіль точно є</p></output>
 <p class="small" id="exact">Застосунок скаже точніше: він знає дати поїздок і бачить, коли старі дні повертаються.</p>
