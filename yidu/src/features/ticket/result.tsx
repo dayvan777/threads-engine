@@ -6,7 +6,9 @@ import { Button } from '@/components/button';
 import { Field } from '@/components/controls';
 import { Icon } from '@/components/icon';
 import { CountryPicker, PeoplePicker, TransportPicker } from '@/components/pickers';
+import { Road } from '@/components/road';
 import { Lifted } from '@/components/scroll';
+import { Message, SkyPage, Words } from '@/components/sky-page';
 import { Stitched } from '@/components/stitched';
 import { T } from '@/components/text';
 import { country } from '@/data/countries';
@@ -25,11 +27,9 @@ import { pickData, useStore } from '@/state/store';
 import { useTheme } from '@/theme';
 import { rise } from '@/theme/motion';
 import { Dates } from './dates';
-import { Frame, Words } from './frame';
 import { PaperTicket } from './paper';
 import { notesOf, type Sky, skyOf } from './say';
 import type { Reading } from './use-reading';
-import { Way } from './way';
 
 const NEXT = { country: 'Вибрати країну', start: "Вибрати день в'їзду", end: 'Вибрати день виїзду' } as const;
 const DONE = { new: 'Додати поїздку', update: 'Оновити поїздку', close: 'Записати виїзд', same: 'Відкрити поїздку' } as const;
@@ -100,9 +100,9 @@ export function Result({ ticket, reading, today }: { ticket: Ticket; reading: Re
   const notes = notesOf({ ticket, draft, plan, failed, today, known: start !== null && coveredOn(others, who, start, today) });
 
   return (
-    <Frame
+    <SkyPage
       verdict={state}
-      example={example}
+      badge={example}
       top={<Answer sky={sky} />}
       picture={<Scene sky={sky} />}
       footer={
@@ -174,7 +174,7 @@ export function Result({ ticket, reading, today }: { ticket: Ticket; reading: Re
         </>
       )}
       {!example && <Button kind="plain" label="Вибрати інший квиток" onPress={reading.again} />}
-    </Frame>
+    </SkyPage>
   );
 }
 
@@ -210,7 +210,7 @@ function Scene({ sky: { state, mood, number } }: { sky: Sky }) {
   const { width, height } = useWindowDimensions();
   const small = height < 720;
   return (
-    <Way
+    <Road
       bare
       dip={32}
       width={width}
@@ -225,30 +225,8 @@ function Scene({ sky: { state, mood, number } }: { sky: Sky }) {
 }
 
 /** Записувати нічого: лише слова, дорога й Клек. */
-export function Nothing({ sky, footer }: { sky: Sky; footer: ReactNode }) {
-  const theme = useTheme();
-  const { width, height } = useWindowDimensions();
-  const small = height < 720;
-  return (
-    <Frame
-      sky
-      top={<Words title={sky.title} text={sky.lines[0]} />}
-      picture={
-        <View style={{ marginTop: 16 }}>
-          <Way
-            width={width}
-            colors={theme.scene[sky.state]}
-            land={small ? 136 : undefined}
-            size={small ? 132 : 176}
-            mood={sky.mood}
-            cheer={sky.mood === 'happy' ? 1 : 0}
-            place={width > 700 ? 0.5 : 0.36}
-          />
-        </View>
-      }
-      footer={footer}
-    />
-  );
+export function Nothing({ sky: { state, mood, title, lines }, footer }: { sky: Sky; footer: ReactNode }) {
+  return <Message verdict={state} mood={mood} title={title} text={lines[0]} footer={footer} />;
 }
 
 /** Минула поїздка вже нічого не дозволить і не заборонить, але змінить залишок. Кажемо, на скільки. */

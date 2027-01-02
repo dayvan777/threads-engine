@@ -2,13 +2,14 @@ import { useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Brow } from '@/components/brow';
 import { Button } from '@/components/button';
+import { Road } from '@/components/road';
+import { Bar, MAX } from '@/components/sky-page';
 import { T } from '@/components/text';
 import { country, type CountryCode } from '@/data/countries';
 import { type Day, yearMonth } from '@/lib/dates';
 import { capitalize, MONTHS } from '@/lib/uk';
 import { useLayout, useTheme } from '@/theme';
-import { Bar, MAX } from './frame';
-import { Falling, Road, SIDE, Thread } from './road';
+import { Falling, SIDE, Thread } from './line';
 import type { Origin } from './target';
 import { WORDS } from './words';
 

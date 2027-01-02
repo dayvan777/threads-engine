@@ -11,6 +11,7 @@ const SOURCES = [
     title: 'Взяти з Google Карт',
     subtitle: 'Якщо вони записували, де ти буваєш',
   },
+  { href: '/ticket', icon: 'ticket-fill', tone: 'yellow', title: 'Взяти з квитка', subtitle: 'Квиток або бронювання, навіть старі' },
 ] as const;
 
 export function Find() {

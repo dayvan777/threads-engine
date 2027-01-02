@@ -2,7 +2,7 @@ import { View } from 'react-native';
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
 import { T } from '@/components/text';
-import { Line } from '@/features/found/road';
+import { Line } from '@/features/found/line';
 import type { Origin } from '@/features/found/target';
 import { Trail } from '@/features/timeline/trail';
 import { PHOTOS } from '@/lib/photos';

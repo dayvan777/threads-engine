@@ -5,16 +5,17 @@ import { Button } from '@/components/button';
 import { List, Row } from '@/components/card';
 import { Input } from '@/components/controls';
 import { Icon } from '@/components/icon';
+import { Road } from '@/components/road';
 import { Lifted } from '@/components/scroll';
+import { SkyPage, Words } from '@/components/sky-page';
 import { T } from '@/components/text';
 import { copied, pickFiles, pickShots, SHOTS, SIGHT } from '@/lib/papers';
 import { useToday } from '@/state/hooks';
 import { useTheme } from '@/theme';
-import { Frame, Words } from './frame';
+import { TICKET } from './art';
 import { Nothing, Result } from './result';
 import { sayTrouble } from './say';
 import { type Reading, useReading } from './use-reading';
-import { Way } from './way';
 
 const WEB = process.env.EXPO_OS === 'web';
 
@@ -60,7 +61,7 @@ function Start({ reading, typing, onTyping }: StartProps) {
     read(found);
   };
   return (
-    <Frame
+    <SkyPage
       top={
         second ? (
           <Words title="Тепер квиток назад" text="Додамо його до дороги туди." />
@@ -70,9 +71,9 @@ function Start({ reading, typing, onTyping }: StartProps) {
       }
       picture={
         <View style={{ marginTop: 14 }}>
-          <Way
+          <Road
             bare
-            carries
+            held={TICKET}
             width={width}
             colors={theme.scene.go}
             dip={small ? 32 : 0}
@@ -151,7 +152,7 @@ function Start({ reading, typing, onTyping }: StartProps) {
           </Promise>
         )}
       </View>
-    </Frame>
+    </SkyPage>
   );
 }
 
@@ -173,7 +174,7 @@ function Walk() {
   const { width, height } = useWindowDimensions();
   const small = height < 720;
   return (
-    <Frame
+    <SkyPage
       sky
       top={
         <View
@@ -192,9 +193,9 @@ function Walk() {
         </View>
       }
       picture={
-        <Way
+        <Road
           walking
-          carries
+          held={TICKET}
           width={width}
           colors={theme.scene.go}
           land={small ? 136 : undefined}

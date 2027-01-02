@@ -94,11 +94,11 @@ it('знайомство: на небі годинник білий, на пап
   expect(screen.getByTestId('brow', { includeHiddenElements: true })).toBeTruthy();
 });
 
-it.each(['/timeline', '/photos'])('%s: поки видно небо, годинник білий, а далі темний', async (initialUrl) => {
+it.each(['/timeline', '/photos', '/ticket'])('%s: поки видно небо, годинник білий, а далі темний', async (initialUrl) => {
   useStore.setState({ ...demoData(today()), drafts: {}, onboarded: true, ready: true });
   await renderRouter('./src/app', { initialUrl });
   expect(clock()).toBe('light');
   await fireEvent(screen.getByTestId('sky'), 'layout', { nativeEvent: { layout: { x: 0, y: 0, width: 393, height: 420 } } });
-  await fireEvent.scroll(screen.getByTestId('found'), { nativeEvent: { contentOffset: { x: 0, y: 500 } } });
+  await fireEvent.scroll(screen.getByTestId('page'), { nativeEvent: { contentOffset: { x: 0, y: 500 } } });
   expect(clock()).toBe('dark');
 });

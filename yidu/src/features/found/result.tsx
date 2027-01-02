@@ -5,6 +5,8 @@ import { Field } from '@/components/controls';
 import { Icon } from '@/components/icon';
 import { PeoplePicker } from '@/components/pickers';
 import { Stitched } from '@/components/stitched';
+import { Road } from '@/components/road';
+import { MAX, SkyPage } from '@/components/sky-page';
 import { T } from '@/components/text';
 import { emptyData } from '@/domain/changes';
 import { sayShort } from '@/domain/say';
@@ -14,8 +16,6 @@ import { countedDays, overview } from '@/domain/travel';
 import type { Day } from '@/lib/dates';
 import { plural } from '@/lib/uk';
 import { useLayout, useTheme } from '@/theme';
-import { Frame, MAX } from './frame';
-import { Road } from './road';
 import { StayCard } from './stay-card';
 import { type Origin, type Target, trips } from './target';
 import { WORDS } from './words';
@@ -77,7 +77,7 @@ export function Result({ origin, target, findings: { found, known }, badge, toda
     picks.length ? target.add(picks, who) : setEdits((was) => Object.fromEntries(found.map((f) => [f.id, { ...was[f.id], on: true }])));
 
   return (
-    <Frame
+    <SkyPage
       verdict={after.state}
       badge={badge}
       onBack={target.leave}
@@ -175,6 +175,6 @@ export function Result({ origin, target, findings: { found, known }, badge, toda
       <T v="small" color={theme.sub}>
         {`${known ? `Ще ${trips(known)} ${words.known}. ` : ''}${words.check}`}
       </T>
-    </Frame>
+    </SkyPage>
   );
 }

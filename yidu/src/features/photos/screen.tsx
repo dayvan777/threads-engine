@@ -4,11 +4,12 @@ import type { Mood } from '@/art/stork';
 import { Button } from '@/components/button';
 import { List, Row } from '@/components/card';
 import { Field, Segmented } from '@/components/controls';
+import { Road } from '@/components/road';
+import { Message, SkyPage } from '@/components/sky-page';
 import { T } from '@/components/text';
 import { type Depth, findTrips, SINCE } from '@/domain/stays';
-import { Frame, Message } from '@/features/found/frame';
 import { Result } from '@/features/found/result';
-import { Line, Road } from '@/features/found/road';
+import { Line } from '@/features/found/line';
 import { type Target, useOwn } from '@/features/found/target';
 import { Walk } from '@/features/found/walk';
 import { photoAccess, PHOTOS } from '@/lib/photos';
@@ -100,7 +101,7 @@ function Start({ search, target, example }: Props) {
   const snap = small ? 52 : 66;
   const land = small ? 62 : 96;
   return (
-    <Frame
+    <SkyPage
       badge={example}
       onBack={target.leave}
       top={
@@ -175,7 +176,7 @@ function Start({ search, target, example }: Props) {
           Далі телефон спитає про доступ до Фото. Вибери повний: з окремими знімками частина поїздок загубиться.
         </T>
       )}
-    </Frame>
+    </SkyPage>
   );
 }
 

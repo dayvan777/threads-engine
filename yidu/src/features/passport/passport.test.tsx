@@ -60,4 +60,10 @@ describe('розділ «Знайти минулі поїздки» веде і 
     await find();
     expect(screen).toHavePathname('/timeline');
   });
+
+  it("і до квитків: старі бронювання теж пам'ятають дати", async () => {
+    await renderRouter('./src/app', { initialUrl: '/passport' });
+    await act(async () => void fireEvent.press(screen.getByRole('button', { name: /^Взяти з квитка/ })));
+    expect(screen.getByText('Поїздка з квитка')).toBeOnTheScreen();
+  });
 });

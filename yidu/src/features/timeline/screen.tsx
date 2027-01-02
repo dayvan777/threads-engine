@@ -6,12 +6,12 @@ import { Button } from '@/components/button';
 import { Card, List, Row, Section } from '@/components/card';
 import { Segmented } from '@/components/controls';
 import { Icon } from '@/components/icon';
+import { Road } from '@/components/road';
+import { Message, SkyPage } from '@/components/sky-page';
 import { T } from '@/components/text';
 import { findTrips, SINCE } from '@/domain/stays';
 import type { Timeline } from '@/domain/timeline';
-import { Frame, Message } from '@/features/found/frame';
 import { Result } from '@/features/found/result';
-import { Road } from '@/features/found/road';
 import { type Target, useOwn } from '@/features/found/target';
 import { Walk } from '@/features/found/walk';
 import { Steps } from '@/features/widgets/steps';
@@ -127,7 +127,7 @@ function Start({ target, onPick, onShow }: { target: Target; onPick: () => void;
   const c = theme.field.go;
   const small = height < 720;
   return (
-    <Frame
+    <SkyPage
       onBack={target.leave}
       top={
         <View style={{ gap: 8 }}>
@@ -195,7 +195,7 @@ function Start({ target, onPick, onShow }: { target: Target; onPick: () => void;
         <Row icon="lock-simple-fill" tone="yellow" title="Файл нікуди не йде" subtitle="І в застосунку не зберігається" />
         <Row icon="needle-fill" tone="red" title="Записуєш лише ти" subtitle="Спершу покажемо знайдене й спитаємо" />
       </List>
-    </Frame>
+    </SkyPage>
   );
 }
 

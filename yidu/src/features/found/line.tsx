@@ -1,84 +1,15 @@
-import { memo, useEffect, useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import { View } from 'react-native';
-import Animated, {
-  cancelAnimation,
-  Easing,
-  useAnimatedStyle,
-  useReducedMotion,
-  useSharedValue,
-  withRepeat,
-  withSpring,
-  withTiming,
-} from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSpring } from 'react-native-reanimated';
 import { landArt } from '@/art/patch';
-import { LAND, TILE } from '@/art/scene';
 import { type Art, at, felt } from '@/art/shape';
-import type { Mood } from '@/art/stork';
 import { THREAD } from '@/art/thread';
 import { Picture } from '@/components/art';
-import { ROAD } from '@/components/checkpoint';
-import { Dash } from '@/components/dash';
 import { CountryPatch } from '@/components/land';
-import { Scene } from '@/components/scene';
-import { Stork, storkSize } from '@/components/stork';
 import { T } from '@/components/text';
 import { country, type CountryCode } from '@/data/countries';
 import { haptic } from '@/lib/haptics';
-import { type SceneColors, time } from '@/theme';
-
-/** Скільки точок дороги Клек минає за секунду. */
-const SPEED = 88;
-/** Після стількох точок усі пагорби знову стоять так само: коло можна починати спочатку. */
-const LAP = TILE * 50;
-const FROM = 1780;
-
-type Props = {
-  width: number;
-  colors: SceneColors;
-  /** Клек іде. */
-  walking?: boolean;
-  mood?: Mood;
-  cheer?: number;
-  /** Зріст Клека. */
-  size: number;
-  /** Скільки пейзажу видно над дорогою. */
-  land?: number;
-  /** Де Клек стоїть, частка ширини. */
-  place?: number;
-  /** Без сонця й хмар: у небі вже є що читати. */
-  bare?: boolean;
-  /** Наскільки пагорби сховано за дорогою, щоб не лізли під текст. */
-  dip?: number;
-};
-
-/** Дорога, якою Клек іде назад у часі. */
-export const Road = memo(function Road({ width, colors, walking, mood, cheer, size, land = LAND, place = 0.5, bare, dip = 0 }: Props) {
-  const calm = useReducedMotion();
-  // Гніздо й тополі стоять праворуч: зупинка не стирчить із голови Клека.
-  const x = useSharedValue(FROM);
-  useEffect(() => {
-    if (!walking || calm) return;
-    x.set(withRepeat(withTiming(FROM + LAP, { duration: (LAP / SPEED) * 1000, easing: Easing.linear }), -1));
-    return () => cancelAnimation(x);
-  }, [walking, calm, x]);
-  const lines = useAnimatedStyle(() => ({ transform: [{ translateX: -(x.get() % 24) }] }));
-  const s = storkSize(size);
-  return (
-    <View aria-hidden pointerEvents="none" style={{ height: land + ROAD }}>
-      <View style={{ position: 'absolute', left: 0, right: 0, bottom: ROAD - dip, height: LAND }}>
-        <Scene colors={colors} width={width} x={x} bare={bare} />
-      </View>
-      <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: ROAD, backgroundColor: colors.road, overflow: 'hidden' }}>
-        <Animated.View style={[{ position: 'absolute', left: 0, width: width + 24, bottom: 6 }, lines]}>
-          <Dash color={colors.onRoad} opacity={0.3} width={3} dash={[14, 10]} />
-        </Animated.View>
-      </View>
-      <View style={{ position: 'absolute', left: width * place - s.feet, bottom: ROAD - 14 + s.ground - s.height }}>
-        <Stork size={size} mood={mood} cheer={cheer} stride={walking && !calm ? x : undefined} />
-      </View>
-    </View>
-  );
-});
+import { time } from '@/theme';
 
 const SNAP = { x: -4, y: -14, width: 88, height: 122 } as const;
 const PAPER = 'M8 0L72 0C77 0 80 3 80 8L80 92C80 97 77 100 72 100L8 100C3 100 0 97 0 92L0 8C0 3 3 0 8 0Z';
